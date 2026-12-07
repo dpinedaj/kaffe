@@ -1,8 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import type { Plugin, ViteDevServer } from "vite";
+import type { Plugin } from "vite";
+import {
+  DEFAULT_OPENAI_MODEL,
+  buildInput,
+  buildInstructions,
+  extractErrorMessage,
+  extractOutputText,
+} from "../src/lib/ai/openaiResponses";
 
 const STATUS_PATH = "/api/overlay-coach/status";
 const CHAT_PATH = "/api/overlay-coach";
+const OPENAI_URL = "https://api.openai.com/v1/responses";
+const TIMEOUT_MS = 60_000;
 
 export function overlayCoachPlugin(env: Record<string, string>): Plugin {
   return {
@@ -16,7 +25,7 @@ export function overlayCoachPlugin(env: Record<string, string>): Plugin {
           return;
         }
         if (req.method === "POST" && url === CHAT_PATH) {
-          void handleChat(req, res, env, server);
+          void handleChat(req, res, env);
           return;
         }
         next();
@@ -26,13 +35,13 @@ export function overlayCoachPlugin(env: Record<string, string>): Plugin {
 }
 
 function statusPayload(env: Record<string, string>) {
-  const hasKey = Boolean(env.CURSOR_API_KEY?.trim());
+  const hasKey = Boolean(env.OPENAI_API_KEY?.trim());
   return {
     enabled: hasKey,
-    model: env.CURSOR_MODEL?.trim() || "composer-2.5",
+    model: env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
     reason: hasKey
       ? null
-      : "Set CURSOR_API_KEY in .env (see .env.example) and restart npm run dev.",
+      : "Set OPENAI_API_KEY in .env (see .env.example) and restart npm run dev.",
   };
 }
 
@@ -40,9 +49,8 @@ async function handleChat(
   req: IncomingMessage,
   res: ServerResponse,
   env: Record<string, string>,
-  server: ViteDevServer,
 ) {
-  const key = env.CURSOR_API_KEY?.trim();
+  const key = env.OPENAI_API_KEY?.trim();
   if (!key) {
     await writeJson(res, 503, { error: statusPayload(env).reason });
     return;
@@ -65,57 +73,35 @@ async function handleChat(
     return;
   }
 
-  const model = env.CURSOR_MODEL?.trim() || "composer-2.5";
-  const prompt = buildPrompt(question, body.context, body.history, body.intent);
-
+  const model = env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const { Agent } = await import("@cursor/sdk");
-    const result = await Agent.prompt(prompt, {
-      apiKey: key,
-      model: { id: model },
-      tools: [],
-      local: { cwd: server.config.root, settingSources: [] },
+    const upstream = await fetch(OPENAI_URL, {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        instructions: buildInstructions(),
+        input: buildInput(question, body.context, body.history, body.intent),
+        text: { format: { type: "json_object" } },
+      }),
     });
-    if (result.status === "error") {
-      await writeJson(res, 502, { error: result.error?.message ?? "Cursor agent run failed." });
+    const data: unknown = await upstream.json().catch(() => null);
+    if (!upstream.ok) {
+      await writeJson(res, 502, { error: extractErrorMessage(data, upstream.status) });
       return;
     }
-    await writeJson(res, 200, { text: result.result ?? "" });
+    await writeJson(res, 200, { text: extractOutputText(data) });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Cursor agent failed to start.";
-    await writeJson(res, 502, { error: message });
+    const aborted = err instanceof Error && err.name === "AbortError";
+    await writeJson(res, 502, {
+      error: aborted ? "OpenAI request timed out after 60 s." : "OpenAI request failed.",
+    });
+  } finally {
+    clearTimeout(timer);
   }
-}
-
-function buildPrompt(
-  question: string,
-  context: unknown,
-  history: unknown,
-  intent: unknown,
-): string {
-  return [
-    "You are Kaffe's local overlay roast coach for a Kaffelogic Nano 7.",
-    "The user already has the BOOST kit and will enter load size on the machine.",
-    "Do not retune the time-temperature curve for batch size.",
-    "Reply with a single JSON object only, no markdown outside it:",
-    '{ "feedback": "markdown-ok string", "intentPatch": { ... } or null }',
-    "intentPatch may only contain RoastIntent fields: originId, varietyId, process, altitudeM, moisture, autoDensity, densityGL, expectFc, autoZones, drinkPlan, brew, roastStyle, autoLevel, level, flavors, name.",
-    "flavors is at most two { id, weight } objects. Use allowed ids from the context.",
-    "If you are only answering, set intentPatch to null.",
-    "If you propose a new profile, fill intentPatch so Kaffe can call generateProfile locally.",
-    "",
-    "Current Generate intent:",
-    JSON.stringify(intent ?? null),
-    "",
-    "Overlay context:",
-    JSON.stringify(context ?? null),
-    "",
-    "Recent chat:",
-    JSON.stringify(history ?? []),
-    "",
-    "User question:",
-    question,
-  ].join("\n");
 }
 
 function readBody(req: IncomingMessage): Promise<string> {
