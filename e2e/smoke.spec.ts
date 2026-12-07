@@ -21,7 +21,9 @@ test("loads, shows the Brew | Roast switch and dismisses the welcome screen", as
   await page.goto("/");
   await expect(page).toHaveTitle(/Kaffe/);
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(en["sponsor.cta"]) })).toHaveAttribute("href", "https://github.com/sponsors/dpinedaj");
   await page.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) }).click();
+  await expect(page.getByRole("link", { name: en["sponsor.aria"] }).first()).toHaveAttribute("href", "https://github.com/sponsors/dpinedaj");
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toHaveCount(0);
   const switcher = page.getByRole("tablist", { name: en["mode.label"] }).filter({ visible: true });
   await expect(switcher.getByRole("tab", { name: en["mode.brew"] })).toHaveAttribute("aria-selected", "true");

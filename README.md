@@ -1,5 +1,9 @@
 # Kaffe
 
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/dpinedaj) [![Open the app](https://img.shields.io/badge/Open-the%20app-2ea44f)](https://dpinedaj.github.io/kaffe/)
+
+> ☕ **Kaffe is free, open source, with no ads and no tracking.** If it helps your coffee, [**buy me a coffee ☕**](https://github.com/sponsors/dpinedaj) on GitHub Sponsors: it keeps Kaffe free and funds testing new scales, roasters and recipes.
+
 Local-first coffee studio for **brewing** and **roasting**. Nothing is uploaded; it works offline.
 
 Kaffe has two sections, switched from the top bar:
@@ -61,8 +65,6 @@ docker compose up --build
 ```
 
 Live: [https://dpinedaj.github.io/kaffe/](https://dpinedaj.github.io/kaffe/)
-
-**Support Kaffe:** Kaffe is free, open source and has no ads or tracking. If it helps your coffee, you can [sponsor it on GitHub](https://github.com/sponsors/dpinedaj) ☕
 
 ## What it does
 

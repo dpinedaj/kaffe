@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "node",
       include: ["src/**/*.test.ts"],
+      // Variety/flavor sweeps take ~5 s locally; CI runners are slower.
+      testTimeout: 60_000,
     },
   };
 });
