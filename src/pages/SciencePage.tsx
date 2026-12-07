@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../i18n/LocaleContext";
+import { REPO_URL } from "../lib/sponsor";
 import { SCIENCE, type ScienceTopic } from "../science/content";
 
-const DOCS = "https://github.com/dpinedaj/kaffe/blob/main/docs/";
+const DOCS = `${REPO_URL}/blob/main/docs/`;
 const FULL: Record<ScienceTopic, string> = { brew: `${DOCS}BREW.md`, roast: `${DOCS}ROAST-MODEL.md` };
 
 /** `**bold**` is the only markup the curated text uses. */

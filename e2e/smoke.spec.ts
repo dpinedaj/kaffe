@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
+import { KOFI_URL } from "../src/lib/sponsor";
 
 /** localStorage keys read by src/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
 async function seedMode(page: Page, mode: "brew" | "roast") {
@@ -21,9 +22,9 @@ test("loads, shows the Brew | Roast switch and dismisses the welcome screen", as
   await page.goto("/");
   await expect(page).toHaveTitle(/Kaffe/);
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toBeVisible();
-  await expect(page.getByRole("link", { name: new RegExp(en["sponsor.cta"]) })).toHaveAttribute("href", "https://github.com/sponsors/dpinedaj");
+  await expect(page.getByRole("link", { name: new RegExp(en["sponsor.cta"]) })).toHaveAttribute("href", KOFI_URL);
   await page.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) }).click();
-  await expect(page.getByRole("link", { name: en["sponsor.aria"] }).first()).toHaveAttribute("href", "https://github.com/sponsors/dpinedaj");
+  await expect(page.getByRole("link", { name: en["sponsor.aria"] }).first()).toHaveAttribute("href", KOFI_URL);
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toHaveCount(0);
   const switcher = page.getByRole("tablist", { name: en["mode.label"] }).filter({ visible: true });
   await expect(switcher.getByRole("tab", { name: en["mode.brew"] })).toHaveAttribute("aria-selected", "true");

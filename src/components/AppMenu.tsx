@@ -6,7 +6,7 @@ import type { RoasterId } from "../lib/roasters";
 import { openScience } from "../lib/science";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
-import { SPONSOR_URL } from "../lib/sponsor";
+import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
 
 
 export function AppMenu({
@@ -146,6 +146,20 @@ export function AppMenu({
           </button>
           <a
             role="menuitem"
+            href={KOFI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
+          >
+            <span className="min-w-0">
+              <span className="block text-[14px] text-white">{t("menu.kofi")}</span>
+              <span className="block text-[12px] text-muted">{t("menu.kofiBody")}</span>
+            </span>
+            <span className="text-muted" aria-hidden="true">↗</span>
+          </a>
+          <a
+            role="menuitem"
             href={SPONSOR_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -155,6 +169,20 @@ export function AppMenu({
             <span className="min-w-0">
               <span className="block text-[14px] text-white">{t("menu.sponsor")}</span>
               <span className="block text-[12px] text-muted">{t("menu.sponsorBody")}</span>
+            </span>
+            <span className="text-muted" aria-hidden="true">↗</span>
+          </a>
+          <a
+            role="menuitem"
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
+          >
+            <span className="min-w-0">
+              <span className="block text-[14px] text-white">{t("menu.source")}</span>
+              <span className="block text-[12px] text-muted">{t("menu.sourceBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">↗</span>
           </a>

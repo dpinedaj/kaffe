@@ -1,0 +1,27 @@
+# Contributing to Kaffe
+
+Thanks for helping! Bug reports, scale and roaster test results, recipes with sources, translations and code are all welcome.
+
+## Ways to help
+
+- **Own a Bluetooth scale?** Tell us in an issue whether connect, live weight and tare worked. See [docs/SCALES.md](docs/SCALES.md).
+- **Own another roaster?** Real profile and log files are the first step to supporting it. See [docs/ROASTERS.md](docs/ROASTERS.md).
+- **Found a wrong number?** Open an issue with the source (paper, SCA, manufacturer doc).
+
+## Pull requests
+
+1. Set up the project: [docs/LOCAL-DEV.md](docs/LOCAL-DEV.md).
+2. Keep the change focused, and add or update tests.
+3. Before opening the PR, these must pass:
+   ```bash
+   npm test
+   npx tsc -b
+   npm run e2e
+   ```
+
+## House rules
+
+- **Local-first.** Kaffe is a static app on GitHub Pages: no backend, no tracking, no account. Data stays on the device.
+- **Two languages.** Every user-facing string goes in both `src/i18n/en.ts` and `src/i18n/es.ts` (Latin American Spanish).
+- **Cite the science.** Roast and brew coefficients must cite a source or be labelled as a Kaffe heuristic in [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) or [docs/BREW.md](docs/BREW.md). When a number changes, update that doc and the in-app science page (`src/science/content.ts`, EN and ES).
+- **No secrets.** Never commit `.env` or API keys.

@@ -27,7 +27,7 @@ import {
   type SavedProfile,
   upsertProfile,
 } from "./lib/storage";
-import { SPONSOR_URL } from "./lib/sponsor";
+import { KOFI_URL } from "./lib/sponsor";
 
 const SciencePage = lazy(() => import("./pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
@@ -183,7 +183,7 @@ export default function App() {
               <span className="hidden rounded-lg bg-card2 px-2 py-1 text-[11px] text-orange lg:inline">Local AI</span>
             )}
             <a
-              href={SPONSOR_URL}
+              href={KOFI_URL}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={t("sponsor.aria")}
