@@ -19,6 +19,8 @@ What the Roast section does with it:
 - `.kpro` is plain `key:value` ASCII with LF line endings and no checksum. Curves are cubic Bézier groups of three pairs. Parser and writer: `src/lib/kpro.ts`.
 - A `.klog` already contains the design curve in its `=profile` column. Overlay uses that when a log is loaded, and only analyses samples up to `roast_end`. Parser: `src/lib/klog.ts`.
 
+Community profiles and logs for this roaster: [community/kaffelogic-nano7](../community/README.md).
+
 The science behind the generated curves (phase slopes, first crack, development, boosts, fan) is in [ROAST-MODEL.md](ROAST-MODEL.md).
 
 ## Adding a roaster

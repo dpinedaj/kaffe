@@ -5,6 +5,7 @@ Thanks for helping! Bug reports, scale and roaster test results, recipes with so
 ## Ways to help
 
 - **Own a Bluetooth scale?** Tell us in an issue whether connect, live weight and tare worked. See [docs/SCALES.md](docs/SCALES.md).
+- **Roast on a supported machine?** Share your profiles and logs in [community/](community/README.md).
 - **Own another roaster?** Real profile and log files are the first step to supporting it. See [docs/ROASTERS.md](docs/ROASTERS.md).
 - **Found a wrong number?** Open an issue with the source (paper, SCA, manufacturer doc).
 
@@ -25,3 +26,5 @@ Thanks for helping! Bug reports, scale and roaster test results, recipes with so
 - **Two languages.** Every user-facing string goes in both `src/i18n/en.ts` and `src/i18n/es.ts` (Latin American Spanish).
 - **Cite the science.** Roast and brew coefficients must cite a source or be labelled as a Kaffe heuristic in [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) or [docs/BREW.md](docs/BREW.md). When a number changes, update that doc and the in-app science page (`src/science/content.ts`, EN and ES).
 - **No secrets.** Never commit `.env` or API keys.
+
+By contributing you agree that your work is shared under the repository's [MIT licence](LICENSE).

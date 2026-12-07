@@ -5,7 +5,7 @@
 A local-first coffee studio for **brewing** and **roasting**. Free, open source, offline, with no account, no ads and no tracking. Nothing leaves your device.
 
 - **Brew**: recipes from world champions and trusted community guides for 15 brewers, grinder clicks for ~210 mills, a step-by-step timer, [Bluetooth scales](docs/SCALES.md), a TDS / extraction chart and two-tap tasting that says what to change next.
-- **Roast**: design roast profiles for your [roaster](docs/ROASTERS.md), overlay them with your roast logs and keep a library. Any roast opens in Brew with one tap.
+- **Roast**: design roast profiles for your [roaster](docs/ROASTERS.md), overlay them with your roast logs and keep a library. Any roast opens in Brew with one tap, and you can [share your profiles and logs](community/README.md) with other roasters.
 
 ## Open it
 
@@ -56,12 +56,17 @@ where $h$ is your kitchen altitude in metres and $m$ is all the water for immers
 |---|---|
 | Supported roasters and adding a new one | [docs/ROASTERS.md](docs/ROASTERS.md) |
 | Bluetooth scales | [docs/SCALES.md](docs/SCALES.md) |
+| Share your roast profiles and logs | [community/](community/README.md) |
 | Run locally (npm, make, Docker, tests) | [docs/LOCAL-DEV.md](docs/LOCAL-DEV.md) |
 | Set up the AI overlay coach (OpenAI today) | [docs/AI-COACH.md](docs/AI-COACH.md) |
 | Roast science | [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) |
 | Brew science | [docs/BREW.md](docs/BREW.md) |
 | How to contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | What changed | [CHANGELOG.md](CHANGELOG.md) |
+
+## Licence
+
+[MIT](LICENSE). Use it, change it, share it; keep the copyright notice.
 
 ## Support
 
