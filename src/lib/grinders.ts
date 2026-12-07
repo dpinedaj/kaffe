@@ -305,18 +305,23 @@ export function formatSetting(value: number, kind: SettingKind, grinder?: Pick<G
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+/** One "My grinder offset" step = half a grind word of band-t (positive = coarser). */
+export const OFFSET_STEP_T = 0.07;
+export const OFFSET_MAX = 3;
+
 export function resolveGrindSetting(
   grinderId: string | undefined,
   method: BrewMethod,
   grind: Grind,
-  dose?: { coffeeG?: number; cardDoseG?: number; nudgeT?: number },
+  dose?: { coffeeG?: number; cardDoseG?: number; nudgeT?: number; offsetSteps?: number },
 ): GrindSetting | undefined {
   const grinder = grinderById(grinderId);
   if (!grinder || grinder.kind === "label" || !grinderFitsMethod(grinder, method)) return undefined;
   const bandId = bandForMethod(method);
   const range = grinder.bands[bandId];
   if (!range) return undefined;
-  const extraT = doseGrindT(method, dose?.coffeeG, dose?.cardDoseG) + (dose?.nudgeT ?? 0);
+  const extraT = doseGrindT(method, dose?.coffeeG, dose?.cardDoseG) + (dose?.nudgeT ?? 0) +
+    (dose?.offsetSteps ?? 0) * OFFSET_STEP_T;
   const at = settingAt(range.lo, range.hi, grind, grinder.minSafe, extraT);
   const mid = formatSetting(at, grinder.kind, grinder);
   const lo = formatSetting(range.lo, grinder.kind, grinder);
@@ -393,6 +398,37 @@ export function saveKitchenGrinder(id: string | undefined): void {
   try {
     if (!id) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, id);
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+const OFFSET_KEY = "kaffe.grinderOffset.v1";
+
+function loadOffsets(): Record<string, number> {
+  if (typeof localStorage === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(OFFSET_KEY);
+    const o = raw ? JSON.parse(raw) : {};
+    return o && typeof o === "object" ? o : {};
+  } catch {
+    return {};
+  }
+}
+
+export function loadGrinderOffset(id: string | undefined): number {
+  if (!id) return 0;
+  const v = Number(loadOffsets()[id]);
+  return Number.isFinite(v) ? Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Math.round(v))) : 0;
+}
+
+export function saveGrinderOffset(id: string | undefined, steps: number): void {
+  if (!id || typeof localStorage === "undefined") return;
+  try {
+    const all = loadOffsets();
+    if (steps) all[id] = steps;
+    else delete all[id];
+    localStorage.setItem(OFFSET_KEY, JSON.stringify(all));
   } catch {
     /* quota / private mode */
   }

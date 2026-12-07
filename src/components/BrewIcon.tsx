@@ -8,7 +8,8 @@ export function BrewIcon({ id, className = "" }: { id: BrewMethod; className?: s
   );
 }
 
-function shape(id: BrewMethod) {
+/** The brewer's line drawing (48×48 box), shared with the technique ghost. */
+export function shape(id: BrewMethod) {
   switch (id) {
     case "v60":
       return (

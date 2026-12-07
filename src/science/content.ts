@@ -51,6 +51,8 @@ const REF_URL: Record<string, string> = {
   "rao-resting": "https://www.scottrao.com/blog/restingbeans",
   // Roast
   "hernandez-2007": "https://doi.org/10.1016/j.jfoodeng.2005.12.041",
+  "hernandez-2008": "https://doi.org/10.1016/j.jfoodeng.2007.12.009",
+  "baggenstoss-2008": "https://doi.org/10.1021/jf800327j",
   "van-boekel-2006": "https://doi.org/10.1016/j.biotechadv.2005.11.004",
   "kamal-2021": "https://doi.org/10.22161/ijhaf.5.3.1",
   "randriani-2016": "https://doi.org/10.22302/iccri.jur.pelitaperkebunan.v32i3.241",
@@ -95,7 +97,7 @@ const BREW_EN: ScienceTab = {
       title: "Your kitchen altitude",
       body: [
         "An open kettle cannot get hotter than your local boiling point, which drops about **1 °C every 300 m**: boil ≈ 100 − altitude/300 °C. That gives about **95.0 °C** at 1 500 m, **94.0 °C** at 1 800 m and **91.4 °C** at 2 600 m; weather moves it by about ±0.5 °C. Kaffe aims the kettle no higher than 1 °C under local boil and tells you to pour at a rolling boil instead of printing 96 °C when you can’t reach it.",
-        "It does **not** grind finer just because a sea-level card is out of reach. At 2 000 m the kettle sits near 92 °C — Kasuya’s published 4:6 temperature and inside the SCA band. Grind, time and ratio only move once the kettle falls under the SCA **92 °C** floor (above about 2 400 m, like Bogotá or Cuzco): for every 3 °C short, pour-over gets about **+20 s**, immersion **+40 s**, a ~7% tighter ratio and one grind step finer (two at most). Those sizes are an estimate; your After brew reading closes the rest.",
+        "It does **not** grind finer just because a sea-level card is out of reach. At 2 000 m the kettle sits near 92 °C — Kasuya’s published 4:6 temperature and inside the SCA band. Grind, time and ratio only move once the kettle falls under the SCA **92 °C** floor (above about 2 400 m, like Bogotá or Cuzco): for every 3 °C short, pour-over gets about **+20 s**, immersion **+40 s**, a ~7% tighter ratio and one grind step finer (two at most; filter methods cap total finer at one). Those sizes are an estimate; your After brew reading closes the rest.",
         "Kitchen altitude is its own setting, separate from the farm metres on the bag. Espresso is pressurized, so a 93 °C group still works up high; on a moka only the fill water is capped.",
       ],
       refs: ["boil-table", "pdg-2018", "batali-2020", "sca-golden-cup"],
@@ -126,7 +128,7 @@ const BREW_EN: ScienceTab = {
       body: [
         "Every card uses one of five grind words, from coarse to fine. Pick your grinder in Kitchen (about **210** mills from the Honest Coffee Guide charts) and Kaffe prints **starting clicks**, where zero is the burrs touching. “Medium” sits near the middle of each method’s range, not at the fine edge.",
         "On pour-over, Switch, Clever, espresso and moka the clicks also follow your dose: a bigger dose makes a deeper bed, so it goes coarser to keep the drain from stalling, and a tighter ratio goes finer to keep extraction. Full immersion doesn’t shift, because it settles at the same extraction anyway. On espresso the list shows only espresso-capable grinders.",
-        "Clicks are a place to start, not a lock — burr wear and bean density move the number.",
+        "Bright, fruity or floral flavors do **not** grind finer: finer raises extraction, and higher extraction lowers perceived sourness. Hard or small beans move only half a grind word, and on filter methods the total finer shift is capped at one word. If your mill always tastes too sour or too bitter, set **My grinder offset** in Kitchen (−3 to +3, half a grind word per step, positive = coarser); it is saved per grinder. Clicks are a place to start, not a lock — burr wear and bean density move the number.",
       ],
       refs: ["honest-coffee-guide", "liang-2021"],
     },
@@ -294,10 +296,18 @@ const ROAST_EN: ScienceTab = {
       title: "Development and DTR",
       body: [
         "DTR = time after first crack ÷ total time to drop. Münchow and colleagues found roast **colour** predicts flavor most, but at the same colour, **development time** moved the cup more than time-to-crack. Holding Agtron 76 and changing only post-crack time, short development tasted fruitier, sweeter and more acidic; long development roastier, nuttier and more bitter.",
-        "The familiar **20–25%** is Scott Rao’s craft band for loaded drum roasters, and he notes high-energy roasters develop well nearer **15%**. The Nano is a high-power fluid bed, so Kaffe works in **15–27%**, adds a little for espresso and takes a little off for Light filter, and designs at least **60 s** of development.",
+        "The familiar **20–25%** is Scott Rao’s craft band for loaded drum roasters, and he notes high-energy roasters develop well nearer **15%**. The Nano is a high-power fluid bed, so Kaffe works in **15–27%** for Medium and Dark (at least **60 s** of development), adding a little for espresso. **Light is designed by RoR, not DTR.** A Light drop sits only ~4 °C above crack, so a DTR floor used to stall development at 2–3 °C/min and bake the bean. Kaffe now keeps the average development RoR at **≥ 5 °C/min** (and ≥ 0.55 × the RoR at crack), with a **36 s** minimum; DTR is just reported (~8–15% on this fluid bed). The whole curve is built RoR-first: one smooth RoR that peaks early and only declines (Newtonian heating, no crash, no flick), integrated to the yellow, crack and drop pins.",
         "Kaffelogic’s roast level (0.1–5.9) is a stop on the profile’s temperature table, not a colour and not DTR. Kaffe’s Light is **1.6** (~209 °C), Medium **3.2** (~212 °C), Dark **4.6** (~215 °C): style sets the drop temperature, and the curve is reshaped so DTR stays in band.",
       ],
       refs: ["munchow-2020", "alstrup-2020", "rao-2014", "rao-dtr-2016", "rao-espresso-2017", "hilder-dta", "ribes-2020"],
+    },
+    {
+      id: "dose",
+      title: "Heat dose",
+      body: [
+        "**Heat dose.** Studio shows an Arrhenius-weighted time above 150 °C (Kaffe heuristic, 100 kJ/mol; the ratio barely moves for 60–140 kJ/mol) against Kaffelogic’s own Nordic roast dropped at level 2.0. The same drop °C on a longer roast is darker, and equal colour reached by short-hot vs long-cool roasting changes chemistry (Baggenstoss 2008). If a Light roast exceeds **1.15×**, Kaffe steepens Maillard, trims development to its minimum, then lowers the drop (never below crack + 3 °C).",
+      ],
+      refs: ["hernandez-2008", "baggenstoss-2008"],
     },
     {
       id: "density",
@@ -393,6 +403,8 @@ const ROAST_EN: ScienceTab = {
       refs: [
         ref("munchow-2020", "Münchow, Alstrup, Steen & Giacalone (2020). Beverages 6:29 — colour is the stronger flavor predictor; at constant colour, development time moves the cup more than time to crack."),
         ref("alstrup-2020", "Alstrup, Petersen, Larsen & Münchow (2020). Beverages 6:70 — Agtron 76 held, post-crack time 90 / 143 / 266 / 390 s: short reads fruitier and more acidic, long roastier and more bitter."),
+        ref("hernandez-2008", "Hernández, J.A., Heyd, B. & Trystram, G. (2008). On-line assessment of brightness and surface kinetics during coffee roasting. J. Food Eng. 87(3):314–322."),
+        ref("baggenstoss-2008", "Baggenstoss et al. (2008). J. Agric. Food Chem. 56:5836–5846 — the same colour reached by high-temperature-short-time vs low-temperature-long-time roasting changes the chemistry."),
         ref("rao-dtr-2016", "Rao, S. (2016). Blog note on development time ratio — the 20–25% band as craft, not a law."),
         ref("rao-espresso-2017", "Rao, S. (2017). Blog note on roasting for espresso vs filter — espresso is often a slightly darker colour, not a much longer DTR."),
         ref("hilder-dta", "Hilder, C. Development Time Analysis. Kaffelogic community — on a fixed curve, raising roast level always raises DTR; default profiles sit near 20% at light levels."),
@@ -467,7 +479,7 @@ const BREW_ES: ScienceTab = {
       body: [
         "Cada carta usa una de cinco palabras de molienda, de gruesa a fina. Elige tu molinillo en Cocina (cerca de **210** molinos de las cartas de Honest Coffee Guide) y Kaffe imprime **clicks de partida**, donde cero es burrs tocando. “Media” queda cerca del centro del rango de cada método, no en el borde fino.",
         "En pour-over, Switch, Clever, espresso y moka los clicks también siguen tu dosis: más dosis hace una cama más alta, así que va más gruesa para que el drenaje no se atasque, y un ratio más cerrado va más fino para conservar la extracción. La inmersión total no se mueve, porque igual se asienta en la misma extracción. En espresso la lista muestra solo molinillos aptos para espresso.",
-        "Los clicks son un punto de partida, no un candado — el desgaste de los burrs y la densidad del grano mueven el número.",
+        "Los sabores brillantes, frutales o florales **no** muelen más fino: más fino sube la extracción, y más extracción baja la acidez percibida. Los granos duros o pequeños mueven solo media palabra de molienda, y en métodos de filtro el total hacia más fino se limita a una palabra. Si tu molino siempre sabe muy ácido o muy amargo, usa **Ajuste personal del molino** en Cocina (−3 a +3, media palabra por paso, positivo = más grueso); se guarda por molino. Los clicks son un punto de partida, no un candado — el desgaste de los burrs y la densidad del grano mueven el número.",
       ],
       refs: ["honest-coffee-guide", "liang-2021"],
     },
@@ -635,10 +647,18 @@ const ROAST_ES: ScienceTab = {
       title: "Development y DTR",
       body: [
         "DTR = tiempo después del first crack ÷ tiempo total hasta el drop. Münchow y colegas encontraron que el **color** del tueste predice más el sabor, pero con el mismo color el **tiempo de development** movió la taza más que el tiempo hasta el crack. Con Agtron 76 fijo y cambiando solo el tiempo después del crack, el development corto supo más frutal, dulce y ácido; el largo, más tostado, a nuez y amargo.",
-        "El conocido **20–25%** es la banda de oficio de Scott Rao para tambores cargados, y él mismo nota que las tostadoras de mucha energía desarrollan bien cerca de **15%**. El Nano es un lecho fluido de mucha potencia, así que Kaffe trabaja en **15–27%**, suma un poco para espresso, resta un poco para filtro Light y diseña al menos **60 s** de development.",
+        "El conocido **20–25%** es la banda de oficio de Scott Rao para tambores cargados, y él mismo nota que las tostadoras de mucha energía desarrollan bien cerca de **15%**. El Nano es un lecho fluido de mucha potencia, así que Kaffe trabaja en **15–27%** para Medium y Dark (al menos **60 s** de development), sumando un poco para espresso. **El Light se diseña por RoR, no por DTR.** Un drop Light queda solo ~4 °C sobre el crack, así que un piso de DTR estancaba el development en 2–3 °C/min y horneaba el grano. Kaffe ahora mantiene el RoR promedio de development en **≥ 5 °C/min** (y ≥ 0,55 × el RoR en el crack), con un mínimo de **36 s**; el DTR solo se reporta (~8–15% en este lecho fluido). Toda la curva se construye primero como RoR: un RoR suave que sube pronto y solo desciende (calentamiento newtoniano, sin desplome ni latigazo), integrado hasta los puntos de amarillo, crack y drop.",
         "El nivel de tueste de Kaffelogic (0,1–5,9) es una parada en la tabla de temperaturas del perfil, no un color ni un DTR. El Light de Kaffe es **1,6** (~209 °C), Medium **3,2** (~212 °C), Dark **4,6** (~215 °C): el estilo fija la temperatura de drop y la curva se rehace para que el DTR quede en banda.",
       ],
       refs: ["munchow-2020", "alstrup-2020", "rao-2014", "rao-dtr-2016", "rao-espresso-2017", "hilder-dta", "ribes-2020"],
+    },
+    {
+      id: "dose",
+      title: "Dosis térmica",
+      body: [
+        "**Dosis térmica.** Studio muestra el tiempo sobre 150 °C ponderado por Arrhenius (heurística de Kaffe, 100 kJ/mol; la razón casi no cambia entre 60 y 140 kJ/mol) frente al tueste Nordic de Kaffelogic soltado en el nivel 2,0. La misma temperatura de drop en un tueste más largo es más oscura, y llegar al mismo color con tueste corto-caliente o largo-frío cambia la química (Baggenstoss 2008). Si un Light pasa de **1,15×**, Kaffe empina el Maillard, recorta el development al mínimo y luego baja el drop (nunca bajo crack + 2,5 °C).",
+      ],
+      refs: ["hernandez-2008", "baggenstoss-2008"],
     },
     {
       id: "density",
@@ -734,6 +754,8 @@ const ROAST_ES: ScienceTab = {
       refs: [
         ref("munchow-2020", "Münchow, Alstrup, Steen & Giacalone (2020). Beverages 6:29 — el color predice más el sabor; con el mismo color, el tiempo de development mueve la taza más que el tiempo hasta el crack."),
         ref("alstrup-2020", "Alstrup, Petersen, Larsen & Münchow (2020). Beverages 6:70 — Agtron 76 fijo, tiempo después del crack 90 / 143 / 266 / 390 s: corto sabe más frutal y ácido, largo más tostado y amargo."),
+        ref("hernandez-2008", "Hernández, J.A., Heyd, B. & Trystram, G. (2008). On-line assessment of brightness and surface kinetics during coffee roasting. J. Food Eng. 87(3):314–322."),
+        ref("baggenstoss-2008", "Baggenstoss et al. (2008). J. Agric. Food Chem. 56:5836–5846 — el mismo color por tueste corto-caliente o largo-frío cambia la química."),
         ref("rao-dtr-2016", "Rao, S. (2016). Nota de blog sobre el development time ratio — la banda de 20–25% como oficio, no como ley."),
         ref("rao-espresso-2017", "Rao, S. (2017). Nota de blog sobre tostar para espresso vs filtro — el espresso suele ser de un color un poco más oscuro, no de un DTR mucho más largo."),
         ref("hilder-dta", "Hilder, C. Development Time Analysis. Comunidad Kaffelogic — en una curva fija, subir el nivel de tueste siempre sube el DTR; los perfiles por defecto quedan cerca de 20% en niveles claros."),

@@ -120,11 +120,28 @@ export function saveKitchenWater(water: WaterId): void {
   }
 }
 
+export type StepKind = "pour" | "bloom" | "wait" | "swirl" | "stir" | "press" | "flip" | "open" | "close" | "remove" | "serve";
+export type StepMotion = "swirl" | "stir-ns-ew" | "spiral" | "center" | "press" | "flip";
+
+/**
+ * One card of a recipe. Only `at`, `title` and `detail` are required (Mine recipes and shared links carry just
+ * those); the rest is optional metadata the built-in recipes add so the timer can show a pour window and motion.
+ */
 export interface BrewStep {
   at: string;
   title: string;
   detail: string;
+  kind?: StepKind;
+  /** Seconds from the start by which this pour should be finished (the rest of the card is waiting). */
+  pourEndS?: number;
+  /** Scale reading (g) when the pour ends / when it starts. */
+  toG?: number;
+  fromG?: number;
+  motion?: StepMotion;
 }
+
+/** Kinds that are a single action, not a stretch of time: shown as a compact event row. */
+export const INSTANT_KINDS: readonly StepKind[] = ["open", "close", "remove", "flip", "serve"];
 
 export interface BrewRecipe {
   method: BrewMethod;
@@ -1576,13 +1593,17 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     grindShift += whole;
     if (whole < 2) grindNudgeT = -0.1 * (stepsN - whole);
   }
-  if (acid && !skipFinerOnGas) grindShift += 1;
+  // Acid flavors no longer grind finer: finer raises extraction, which lowers perceived sourness.
   if (heavy) grindShift -= 1;
-  if (!skipFinerOnGas && (query.densityClass === "hard" || query.beanSize === "small")) grindShift += 1;
+  // Hard / small beans: half a grind word, carried as a fractional nudge (shows only when it crosses a click).
+  if (!skipFinerOnGas && (query.densityClass === "hard" || query.beanSize === "small")) {
+    grindNudgeT -= HARD_BEAN_NUDGE_T;
+  }
   if (query.densityClass === "soft" || query.beanSize === "large") grindShift -= 1;
   if (gassy && paperBed) grindShift -= 1;
   else if (!gassy && processClogsPaper(query.process) && query.method !== "espresso") grindShift -= 1;
-  grindShift = protocol ? 0 : Math.max(-2, Math.min(2, grindShift));
+  const filterMethod = query.method !== "espresso" && query.method !== "moka";
+  grindShift = protocol ? 0 : Math.max(-2, Math.min(filterMethod ? 1 : 2, grindShift));
   if (bedResistsDose(query.method)) {
     const doseRel = coffeeG / cardDoseG;
     if (doseRel >= 1.45) grindShift -= 1;
@@ -1750,7 +1771,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     suggestedTechnique: suggestedTech,
     gaggiuino: tech?.gaggiuino,
     origin: recipeOrigin(query.method, tech?.id),
-    grindNudgeT: grindNudgeT || undefined,
+    grindNudgeT: protocol ? undefined : grindNudgeT || undefined,
     gassy: ctx.gassy,
     natural: ctx.natural,
     steps: buildBrewSteps(ctx),
@@ -1954,6 +1975,9 @@ function parseFlavorNames(text: string): FlavorId[] {
   }
   return found.slice(0, 2);
 }
+
+/** Half a grind word as a share of a method band (grinders.ts GRIND_STEP_T / 2). Kaffe heuristic. */
+const HARD_BEAN_NUDGE_T = 0.07;
 
 function shiftFiner(grind: Grind, steps: number): Grind {
   const i = Math.min(GRINDS.length - 1, Math.max(0, GRINDS.indexOf(grind) + steps));

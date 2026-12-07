@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/LocaleContext";
 import { grindLabel } from "../i18n/labels";
 import { DraftNumber } from "./ui";
+import { TechniqueMotion } from "./TechniqueMotion";
 import { BREW_METHODS, type BrewMethod, type BrewStep } from "../lib/brew";
 import {
   GRIND_OPTIONS,
@@ -67,7 +68,13 @@ export default function BrewRecipeSheet({
   function patchStep(i: number, partial: Partial<BrewStep>) {
     setRec((prev) => ({
       ...prev,
-      steps: prev.steps.map((s, j) => (j === i ? { ...s, ...partial } : s)),
+      // Moving a step makes its stored pour window stale: let the timer treat it as a plain card from then on.
+      steps: prev.steps.map((s, j) => {
+        if (j !== i) return s;
+        const next = { ...s, ...partial };
+        if (partial.at != null && partial.at !== s.at) delete next.pourEndS;
+        return next;
+      }),
     }));
   }
 
@@ -259,6 +266,7 @@ export default function BrewRecipeSheet({
                     className="w-full resize-none bg-transparent text-[13px] leading-relaxed text-label outline-none"
                     placeholder={t("sheet.stepDetail")}
                   />
+                  {step.motion && <TechniqueMotion motion={step.motion} method={rec.method} />}
                 </div>
               ))}
             </div>

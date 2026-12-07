@@ -32,16 +32,18 @@ npm run dev
 
 Open http://localhost:5173
 
+Or with **make** (`make help` lists everything): `make up` starts the dev server in the background, `make down` stops it, `make status` / `make logs`, `make preview-up` serves the production build on :4173, and `make check` runs typecheck + tests + build like CI.
+
 ### Local overlay coach (dev only)
 
 GitHub Pages never ships this. `npm run build` / `npm run preview` keep Overlay as it is today.
 
 1. Copy `.env.example` to `.env`
-2. Paste a Cursor API key from [Integrations](https://cursor.com/dashboard/integrations) as `CURSOR_API_KEY`
-3. `npm run dev` — Overlay shows a **Local Cursor coach** box
+2. Create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys) and paste it as `OPENAI_API_KEY` (optionally set `OPENAI_MODEL`, default `gpt-5.4-mini`)
+3. `npm run dev` — Overlay shows a **Local AI coach** box
 4. Ask about a loaded `.klog` / `.kpro`. If the coach proposes parameters, open them in Generate or add the regenerated `.kpro` to the overlay
 
-The key is read by the Vite **dev server** only (`CURSOR_API_KEY`, no `VITE_` prefix), so it is not baked into the browser bundle. The agent is called with an empty tool list so it cannot edit the repo.
+The key is read by the Vite **dev server** only (`OPENAI_API_KEY`, no `VITE_` prefix), so it is not baked into the browser bundle. The model is asked for JSON only and is given no tools, so it cannot edit the repo.
 
 Production preview (what GitHub Pages serves):
 
@@ -60,6 +62,8 @@ docker compose up --build
 
 Live: [https://dpinedaj.github.io/kaffe/](https://dpinedaj.github.io/kaffe/)
 
+**Support Kaffe:** Kaffe is free, open source and has no ads or tracking. If it helps your coffee, you can [sponsor it on GitHub](https://github.com/sponsors/dpinedaj) ☕
+
 ## What it does
 
 ### Brew
@@ -71,10 +75,27 @@ Live: [https://dpinedaj.github.io/kaffe/](https://dpinedaj.github.io/kaffe/)
 - **Brew timer** — every step as a card: read ahead, countdowns, chimes, Jump here
 - **After brew** — Brix/TDS on a brew control chart (extraction on total water for immersion, drained cup for percolation), plus two-tap **Taste** with next-cup advice
 
+### Scales
+
+One **Connect scale** button (brew timer header or Kitchen card) works with several Bluetooth scales: live grams, a bar of scale vs expected, a pour hint ("Pour a bit faster", "Slow down", "On track", "Stop") and a Tare button. Optional **Start timer on first pour**.
+
+| Scale | Status |
+| --- | --- |
+| BOOKOO Themis (Mini and Ultra) | Built from the official protocol spec |
+| Decent Scale / Half Decent Scale | Community-tested (official API doc; service UUID inferred) |
+| Acaia (Lunar, Pearl S, Pyxis, ...; new-style only) | Community-tested (service UUID inferred) |
+| DiFluid Microbalance / Microbalance Ti | Community-tested |
+| Felicita (Arc, Parallel, Incline) | Community-tested |
+
+"Community-tested" means built from open-source community protocol notes and not yet confirmed on real hardware by the maintainer. **Do you own one of these scales? Please open a GitHub issue and tell us whether connect, live weight and tare worked** (add `?scale=debug` to the URL to see the raw bytes). Sources and licences: `THIRD_PARTY_NOTICES.md`.
+
+- Needs Web Bluetooth: **Chrome or Edge on desktop or Android** only (not iOS Safari, not Firefox). Elsewhere the button explains this and the timer works as before.
+- Privacy: readings go from the scale to the page and nowhere else. Nothing leaves the device.
+
 ### Roast (Kaffelogic Nano 7)
 
 - **Generate** — origin, variety (~110 cultivars and species grouped into roast families), process, altitude, typed g/L, or vessel mass/volume, moisture, brew, roast style, **Rest / RTD** cup timing, up to two flavor goals, recommended boost zones, live Bézier preview (add / delete / smooth spikes / reset), download `.kpro`
-- **Overlay** — compare profiles, design vs actual from a `.klog` with RoR and a ±3 °C band, zone/scalar diff, phases, send a logged first crack back to Generate. Local `npm run dev` only: Cursor overlay coach (off on GitHub Pages).
+- **Overlay** — compare profiles, design vs actual from a `.klog` with RoR and a ±3 °C band, zone/scalar diff, phases, send a logged first crack back to Generate. Local `npm run dev` only: OpenAI overlay coach (off on GitHub Pages).
 - **Library** — save, rename, favorite, roast date and notes (Brew counts rest days from the date), last tasted cup, export JSON (this device only)
 
 `.kpro` is plain `key:value` ASCII, LF, no checksum. Curves are cubic Bézier groups of three pairs. A `.klog` already contains the design curve in the `=profile` column — Overlay uses that when a log is present, and only analyses samples up to `roast_end`.

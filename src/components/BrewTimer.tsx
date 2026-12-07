@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../i18n/LocaleContext";
-import type { BrewStep } from "../lib/brew";
-import { buildTimeline, formatTimer, stepIndexAt } from "../lib/brewTimer";
+import { INSTANT_KINDS, type BrewMethod, type BrewStep } from "../lib/brew";
+import { buildTimeline, formatTimer, stepIndexAt, stepPhase } from "../lib/brewTimer";
+import { TechniqueMotion } from "./TechniqueMotion";
+import { GlossText } from "./GlossText";
+import { firstMentions } from "../lib/glossary";
+import { PourScale, PrepWeigh, ScaleButton, ScaleTareStrip, WaitScale } from "./ScalePanels";
+import { scaleConnected, useScale } from "../hooks/useScale";
+import { loadScaleAutoStart } from "../lib/scale/prefs";
+import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -35,24 +42,40 @@ function chime(ctx: AudioContext | null, times = 1, freq = 880) {
 type WakeLock = { release: () => Promise<void> };
 
 export function BrewTimer({
+  method,
   title,
   subtitle,
   about,
   steps,
   totalS,
+  doseG,
   onClose,
   onDone,
 }: {
+  method: BrewMethod;
   title: string;
   subtitle: string;
   about?: string;
   steps: BrewStep[];
   totalS: number;
+  /** Coffee dose, shown as "Weigh {dose} g" in Prep when a scale is connected. */
+  doseG?: number;
   onClose: () => void;
   onDone: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const scale = useScale();
+  const scaleOn = scaleConnected(scale);
+  const scaleG = scaleOn ? (scale.reading?.grams ?? null) : null;
   const timeline = useMemo(() => buildTimeline(steps, totalS), [steps, totalS]);
+  // Glossary words are explained at their first mention across the recipe, in reading order.
+  const gloss = useMemo(() => {
+    const marks = firstMentions(
+      [...timeline.prep, ...timeline.timed.map((i) => i.step), ...timeline.after].map((s) => s.detail),
+      locale,
+    );
+    return { prep: marks.slice(0, timeline.prep.length), timed: marks.slice(timeline.prep.length, timeline.prep.length + timeline.timed.length), after: marks.slice(timeline.prep.length + timeline.timed.length) };
+  }, [timeline, locale]);
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [sound, setSound] = useState(loadSound);
@@ -142,6 +165,26 @@ export function BrewTimer({
     setRunning(true);
     if (!aboutPinned.current) setAboutOpen(false);
   }
+
+  // "Start timer on first pour": arm once the scale reads ~empty (after a tare), fire when water lands.
+  const autoStart = useRef(loadScaleAutoStart());
+  const armed = useRef(false);
+  const prevScaleG = useRef<number | null>(null);
+  const startRef = useRef(start);
+  startRef.current = start;
+  useEffect(() => {
+    if (scaleG == null) return;
+    const prev = prevScaleG.current;
+    prevScaleG.current = scaleG;
+    if (!autoStart.current || running || elapsed !== 0) return;
+    const ev = autoStartStep(prev, scaleG, armed.current);
+    if (ev === "arm") armed.current = true;
+    else if (ev === "disarm") armed.current = false;
+    else if (ev === "start" && detectFirstPour(scaleG, true, true)) {
+      armed.current = false;
+      startRef.current();
+    }
+  }, [scaleG, running, elapsed]);
 
   function pause() {
     banked.current = elapsed;
@@ -235,6 +278,7 @@ export function BrewTimer({
               <path d="M12 11v5M12 8h.01" />
             </IconButton>
           )}
+          <ScaleButton variant="icon" />
           <IconButton label={sound ? t("timer.soundOn") : t("timer.soundOff")} active={sound} pressed={sound} onClick={toggleSound}>
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             {sound ? <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
@@ -275,10 +319,11 @@ export function BrewTimer({
               at={timeline.prep[0].at}
               title={timeline.prep.map((p) => p.title).join(" · ")}
             >
-              {timeline.prep.map((p) => (
+              {doseG != null && <PrepWeigh doseG={doseG} />}
+              {timeline.prep.map((p, pi) => (
                 <div key={p.title} className="mt-2 first:mt-0">
                   {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-white">{p.title}</div>}
-                  <p className="text-[14px] leading-relaxed text-label">{p.detail}</p>
+                  <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.prep[pi]} /></p>
                 </div>
               ))}
             </StepCard>
@@ -288,6 +333,21 @@ export function BrewTimer({
             const state = done || i < idx ? "done" : i === idx && !notStarted ? "now" : "next";
             const startsIn = item.s - elapsed;
             const warn = warnLeft != null && i === idx + 1;
+            const nextS = timeline.timed[i + 1]?.s ?? timeline.totalS;
+            if (item.step.kind && INSTANT_KINDS.includes(item.step.kind)) {
+              return (
+                <EventRow
+                  key={key}
+                  refFn={(el) => (cards.current[key] = el)}
+                  state={state}
+                  warn={warn}
+                  text={t("timer.event", { at: item.step.at, title: item.step.title })}
+                  why={<GlossText text={item.step.detail} terms={gloss.timed[i]} />}
+                  badge={state === "next" && !notStarted ? t("timer.in", { t: formatTimer(startsIn) }) : undefined}
+                />
+              );
+            }
+            const phase = state === "now" ? stepPhase(item.step, nextS, elapsed) : null;
             return (
               <StepCard
                 key={key}
@@ -306,7 +366,11 @@ export function BrewTimer({
                       : undefined
                 }
               >
-                <p className="text-[15px] leading-relaxed text-label">{item.step.detail}</p>
+                {phase && phase.phase !== "other" && phase.phase !== "instant" && (
+                  <PhaseBlock phase={phase} step={item.step} startS={item.s} elapsed={elapsed} scaleG={scaleG} />
+                )}
+                <p className="text-[15px] leading-relaxed text-label"><GlossText text={item.step.detail} terms={gloss.timed[i]} /></p>
+                {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
                 {state !== "now" && !warn && (
                   <button
                     type="button"
@@ -332,10 +396,10 @@ export function BrewTimer({
             title={done ? t("timer.done") : t("timer.finish")}
             badge={!done && !notStarted ? t("timer.in", { t: formatTimer(timeline.totalS - elapsed) }) : undefined}
           >
-            {timeline.after.map((p) => (
+            {timeline.after.map((p, ai) => (
               <div key={p.title} className="mb-2">
                 <div className="text-[14px] font-medium text-white">{p.title}</div>
-                <p className="text-[14px] leading-relaxed text-label">{p.detail}</p>
+                <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.after[ai]} /></p>
               </div>
             ))}
             <button
@@ -354,7 +418,8 @@ export function BrewTimer({
 
       <div className="border-t border-line bg-card/60 px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)] backdrop-blur">
         <div className="mx-auto w-full max-w-md">
-          <div className="-mx-4 h-1 bg-card2 sm:mx-0 sm:rounded-full">
+          <ScaleTareStrip />
+          <div className="-mx-4 mt-2 h-1 bg-card2 sm:mx-0 sm:rounded-full">
             <div
               className={`h-full transition-[width] duration-200 sm:rounded-full ${warnLeft != null ? "bg-red" : "bg-blue"}`}
               style={{ width: `${progress * 100}%` }}
@@ -410,6 +475,79 @@ export function BrewTimer({
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** Pour window: what to pour and by when, with a live scale target; then the wait until the next step. */
+function PhaseBlock({
+  phase,
+  step,
+  startS,
+  elapsed,
+  scaleG,
+}: {
+  phase: ReturnType<typeof stepPhase>;
+  step: BrewStep;
+  startS: number;
+  elapsed: number;
+  scaleG: number | null;
+}) {
+  const { t } = useI18n();
+  if (phase.phase === "pour") {
+    const endS = phase.pourEndS ?? startS;
+    const frac = Math.min(1, Math.max(0, 1 - phase.remainingS / Math.max(1, endS - startS)));
+    return (
+      <div className="mb-2 rounded-xl bg-blue/10 p-3" role="status">
+        <div className="text-[15px] font-semibold text-white">{t("timer.pourTo", { g: step.toG ?? 0, t: formatTimer(endS) })}</div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card2">
+          <div className="h-full bg-blue transition-[width] duration-200" style={{ width: `${frac * 100}%` }} />
+        </div>
+        {scaleG != null && step.toG != null ? (
+          <PourScale
+            grams={scaleG}
+            toG={step.toG}
+            coach={pourCoach({ fromG: step.fromG ?? 0, toG: step.toG, startS, pourEndS: endS, elapsedS: elapsed, grams: scaleG })}
+          />
+        ) : (
+          <div className="mt-2 text-[14px] tabular-nums text-label">{t("timer.scale", { g: phase.expectedG ?? 0 })}</div>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="mb-2 rounded-xl bg-card2/70 p-3" role="status">
+      <div className="text-[15px] font-semibold text-white">{t("timer.wait")}</div>
+      <div className="mt-1 text-[14px] tabular-nums text-label">{t("timer.waitLeft", { t: formatTimer(phase.remainingS) })}</div>
+      {scaleG != null && step.toG != null && <WaitScale grams={scaleG} toG={step.toG} />}
+    </div>
+  );
+}
+
+/** A single action (lift the dripper, open the valve, heat off): one line, not a card with a countdown. */
+function EventRow({
+  state,
+  warn,
+  text,
+  why,
+  badge,
+  refFn,
+}: {
+  state: "done" | "now" | "next";
+  warn?: boolean;
+  text: string;
+  why: React.ReactNode;
+  badge?: string;
+  refFn: (el: HTMLLIElement | null) => void;
+}) {
+  const tone = warn ? "ring-2 ring-red" : state === "now" ? "ring-1 ring-blue" : "";
+  return (
+    <li ref={refFn} className={`rounded-xl bg-card/80 px-4 py-2 ${tone} ${state === "done" ? "opacity-60" : ""}`}>
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1 text-[14px] font-semibold text-white">⚡ {text}</span>
+        {badge && <span className={`shrink-0 text-[12px] tabular-nums ${warn ? "animate-pulse font-bold text-red" : "text-muted"}`}>{badge}</span>}
+      </div>
+      <p className="text-[13px] leading-snug text-label">{why}</p>
+    </li>
   );
 }
 

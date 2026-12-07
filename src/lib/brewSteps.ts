@@ -1,6 +1,7 @@
 import { recipeText, type RecipeKey } from "../i18n/recipeCopy";
 import type { Locale } from "../i18n/translate";
-import type { BrewMethod, BrewStep, Grind, SwitchMode } from "./brew";
+import { INSTANT_KINDS, type BrewMethod, type BrewStep, type Grind, type StepKind, type StepMotion, type SwitchMode } from "./brew";
+import { stepSeconds } from "./brewTimer";
 import type { RoastStyleId } from "./knowledge";
 
 export interface BrewStepCtx {
@@ -82,13 +83,83 @@ function pourSeries(
   title: (n: number) => string,
   detail: (i: number, g: number, to: number) => string,
   firstN: number,
+  opts: PourOpts = {},
 ): BrewStep[] {
   let prev = before;
   return times.map((sec, i) => {
     const to = targets[i];
     const g = to - prev;
+    const from = prev;
     prev = to;
-    return { at: clock(sec), title: title(firstN + i), detail: detail(i, g, to) };
+    return pourStep({ at: clock(sec), title: title(firstN + i), detail: detail(i, g, to) }, from, to, opts);
+  });
+}
+
+
+/**
+ * Default pour speed used to size the pour window when a recipe does not publish an end time.
+ * Kaffe heuristic for a gooseneck kettle (about 5 g/s); a pour shorter than 5 s is not realistic.
+ */
+export const POUR_RATE_GPS = 5;
+const MIN_POUR_S = 5;
+/** Always leave at least this long between the end of a pour and the next card. */
+const MIN_GAP_S = 5;
+/** A pour window is never squeezed past this speed (g/s); the card before it ends later instead. */
+const MAX_POUR_GPS = 8;
+
+interface PourOpts {
+  /** Published end of this pour, seconds from the start (overrides the default pour rate). */
+  endS?: number;
+  motion?: StepMotion;
+}
+
+/** A pour with a scale target: the timer shows "pour to {toG} g" and ramps the expected reading. */
+function pourStep(step: BrewStep, fromG: number, toG: number, opts: PourOpts = {}, kind: StepKind = "pour"): BrewStep {
+  return {
+    ...step,
+    kind,
+    fromG,
+    toG,
+    ...(opts.endS != null ? { pourEndS: opts.endS } : {}),
+    ...(opts.motion ? { motion: opts.motion } : {}),
+  };
+}
+
+function bloomStep(step: BrewStep, fromG: number, toG: number, opts: PourOpts = {}): BrewStep {
+  return pourStep(step, fromG, toG, opts, "bloom");
+}
+
+/** A non-pour action: an instant one (open / close / remove / flip / serve) or a timed stir, swirl or press. */
+function act(step: BrewStep, kind: StepKind, motion?: StepMotion): BrewStep {
+  return { ...step, kind, ...(motion ? { motion } : {}) };
+}
+
+/**
+ * Give every pour its end time: the published one if the recipe has it, otherwise the grams at
+ * POUR_RATE_GPS, but always at least MIN_GAP_S before the next card so there is a wait phase to read.
+ */
+function finalizeSteps(ctx: BrewStepCtx, steps: BrewStep[]): BrewStep[] {
+  const starts = steps.map((st) => stepSeconds(st.at));
+  return steps.map((st, i) => {
+    if (st.kind && INSTANT_KINDS.includes(st.kind)) return st;
+    if (st.toG == null) return st;
+    const s = starts[i];
+    if (s == null) return st;
+    const grams = Math.max(0, st.toG - (st.fromG ?? 0));
+    const need = Math.max(MIN_POUR_S, Math.ceil(grams / POUR_RATE_GPS));
+    const later = starts.filter((x): x is number => x != null && x > s);
+    // The last card runs to the end of the brew, but never so short that its own pour does not fit.
+    const nextS = later.length ? Math.min(...later) : Math.max(ctx.timeS, s + need + MIN_GAP_S);
+    let end: number;
+    if (st.pourEndS != null) end = Math.min(st.pourEndS, nextS);
+    else {
+      end = Math.max(s + 1, Math.min(s + need, nextS - MIN_GAP_S));
+      // Keep the speed humanly possible: if the next card is close, use the gap before it.
+      end = Math.min(nextS, Math.max(end, s + Math.ceil(grams / MAX_POUR_GPS)));
+    }
+    // "{pourEnd}" / "{pourSec}" in a card's text name the window the timer shows, so text and card never disagree.
+    const detail = st.detail.replaceAll("{pourEnd}", clock(end)).replaceAll("{pourSec}", String(end - s));
+    return { ...st, detail, pourEndS: end };
   });
 }
 
@@ -100,46 +171,46 @@ function switchSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
   if (mode === "bull") {
     return [
       prep(ctx, "step.switch.bull.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.bull.pour.title"), detail: tx(ctx, "step.switch.bull.pour.detail", { g: Math.round(w * 0.4), temp }) },
-      { at: "0:55", title: tx(ctx, "step.switch.bull.steep.title"), detail: tx(ctx, "step.switch.bull.steep.detail", { mid: Math.round(w * 0.8), w }) },
-      { at: "2:00", title: tx(ctx, "step.switch.bull.drain.title"), detail: tx(ctx, "step.switch.bull.drain.detail", { t, stall }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.switch.bull.pour.title"), detail: tx(ctx, "step.switch.bull.pour.detail", { g: Math.round(w * 0.4), temp }) }, 0, Math.round(w * 0.4)),
+      pourStep({ at: "0:55", title: tx(ctx, "step.switch.bull.steep.title"), detail: tx(ctx, "step.switch.bull.steep.detail", { mid: Math.round(w * 0.8), w }) }, Math.round(w * 0.4), w),
+      act({ at: "2:00", title: tx(ctx, "step.switch.bull.drain.title"), detail: tx(ctx, "step.switch.bull.drain.detail", { t, stall }) }, "open"),
     ];
   }
   if (mode === "jaafar") {
     const half = Math.round(w / 2);
     return [
       prep(ctx, "step.switch.jaafar.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.jaafar.open.title"), detail: tx(ctx, "step.switch.jaafar.open.detail", { half, temp }) },
-      { at: "1:00", title: tx(ctx, "step.switch.jaafar.close.title"), detail: tx(ctx, "step.switch.jaafar.close.detail", { w }) },
-      { at: "2:00", title: tx(ctx, "step.switch.jaafar.drain.title"), detail: tx(ctx, "step.switch.jaafar.drain.detail", { t, stall }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.switch.jaafar.open.title"), detail: tx(ctx, "step.switch.jaafar.open.detail", { half, temp }) }, 0, half, { motion: "spiral" }),
+      pourStep({ at: "1:00", title: tx(ctx, "step.switch.jaafar.close.title"), detail: tx(ctx, "step.switch.jaafar.close.detail", { w }) }, half, w),
+      act({ at: "2:00", title: tx(ctx, "step.switch.jaafar.drain.title"), detail: tx(ctx, "step.switch.jaafar.drain.detail", { t, stall }) }, "open"),
     ];
   }
   if (mode === "fukahori") {
     const bloomAmt = Math.max(bloom, Math.round(ctx.coffeeG * 3.5));
     return [
       prep(ctx, "step.switch.fukahori.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.fukahori.bloom.title"), detail: tx(ctx, "step.switch.fukahori.bloom.detail", { bloom: bloomAmt, temp, wait: bloomWait }) },
-      { at: clock(bloomWait), title: tx(ctx, "step.switch.fukahori.pour.title"), detail: tx(ctx, "step.switch.fukahori.pour.detail", { w }) },
-      { at: t, title: tx(ctx, "step.switch.fukahori.cut.title"), detail: tx(ctx, "step.switch.fukahori.cut.detail", { t, stall }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.switch.fukahori.bloom.title"), detail: tx(ctx, "step.switch.fukahori.bloom.detail", { bloom: bloomAmt, temp, wait: bloomWait }) }, 0, bloomAmt, { motion: "swirl" }),
+      pourStep({ at: clock(bloomWait), title: tx(ctx, "step.switch.fukahori.pour.title"), detail: tx(ctx, "step.switch.fukahori.pour.detail", { w }) }, bloomAmt, w),
+      act({ at: t, title: tx(ctx, "step.switch.fukahori.cut.title"), detail: tx(ctx, "step.switch.fukahori.cut.detail", { t, stall }) }, "remove"),
     ];
   }
   if (mode === "hybrid") {
     return [
       prep(ctx, "step.switch.hybrid.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.hybrid.bloom.title"), detail: tx(ctx, "step.switch.hybrid.bloom.detail", { bloom: bloomG, temp, wait: bloomWait }) },
-      { at: clock(bloomWait), title: tx(ctx, "step.switch.hybrid.open.title"), detail: tx(ctx, "step.switch.hybrid.open.detail", { a: Math.round(w * 0.4) }) },
-      { at: clock(bloomWait + 45), title: tx(ctx, "step.switch.hybrid.second.title"), detail: tx(ctx, "step.switch.hybrid.second.detail", { b: Math.round(w * (2 / 3)) }) },
-      { at: clock(bloomWait + 90), title: tx(ctx, "step.switch.hybrid.last.title"), detail: tx(ctx, "step.switch.hybrid.last.detail", { w }) },
-      { at: clock(bloomWait + 135), title: tx(ctx, "step.switch.hybrid.drain.title"), detail: tx(ctx, "step.switch.hybrid.drain.detail", { t }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.switch.hybrid.bloom.title"), detail: tx(ctx, "step.switch.hybrid.bloom.detail", { bloom: bloomG, temp, wait: bloomWait }) }, 0, bloomG),
+      pourStep({ at: clock(bloomWait), title: tx(ctx, "step.switch.hybrid.open.title"), detail: tx(ctx, "step.switch.hybrid.open.detail", { a: Math.round(w * 0.4) }) }, bloomG, Math.round(w * 0.4)),
+      pourStep({ at: clock(bloomWait + 45), title: tx(ctx, "step.switch.hybrid.second.title"), detail: tx(ctx, "step.switch.hybrid.second.detail", { b: Math.round(w * (2 / 3)) }) }, Math.round(w * 0.4), Math.round(w * (2 / 3))),
+      pourStep({ at: clock(bloomWait + 90), title: tx(ctx, "step.switch.hybrid.last.title"), detail: tx(ctx, "step.switch.hybrid.last.detail", { w, until: clock(bloomWait + 135) }) }, Math.round(w * (2 / 3)), w),
+      act({ at: clock(bloomWait + 135), title: tx(ctx, "step.switch.hybrid.drain.title"), detail: tx(ctx, "step.switch.hybrid.drain.detail", { t }) }, "open"),
     ];
   }
   if (mode === "hold") {
     const first = Math.round(w * 0.6);
     return [
       prep(ctx, "step.switch.hold.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.hold.bloom.title"), detail: tx(ctx, "step.switch.hold.bloom.detail", { bloom: bloomG, temp, wait: bloomWait }) },
-      { at: clock(bloomWait), title: tx(ctx, "step.switch.hold.first.title"), detail: tx(ctx, "step.switch.hold.first.detail", { first }) },
-      { at: clock(bloomWait + 40), title: tx(ctx, "step.switch.hold.last.title"), detail: tx(ctx, "step.switch.hold.last.detail", { w }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.switch.hold.bloom.title"), detail: tx(ctx, "step.switch.hold.bloom.detail", { bloom: bloomG, temp, wait: bloomWait }) }, 0, bloomG),
+      pourStep({ at: clock(bloomWait), title: tx(ctx, "step.switch.hold.first.title"), detail: tx(ctx, "step.switch.hold.first.detail", { first, until: clock(bloomWait + 40) }) }, bloomG, first),
+      pourStep({ at: clock(bloomWait + 40), title: tx(ctx, "step.switch.hold.last.title"), detail: tx(ctx, "step.switch.hold.last.detail", { w }) }, first, w),
       { at: t, title: tx(ctx, "step.switch.hold.draw.title"), detail: tx(ctx, "step.switch.hold.draw.detail", { t, stall }) },
     ];
   }
@@ -147,18 +218,18 @@ function switchSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
     const first = Math.round(w * (100 / 220));
     return [
       prep(ctx, "step.switch.double.prep"),
-      { at: "0:00", title: tx(ctx, "step.switch.double.first.title"), detail: tx(ctx, "step.switch.double.first.detail", { first, temp }) },
-      { at: "0:40", title: tx(ctx, "step.switch.double.drain1.title"), detail: tx(ctx, "step.switch.double.drain1.detail") },
-      { at: "0:45", title: tx(ctx, "step.switch.double.second.title"), detail: tx(ctx, "step.switch.double.second.detail", { w }) },
-      { at: "1:50", title: tx(ctx, "step.switch.double.drain2.title"), detail: tx(ctx, "step.switch.double.drain2.detail", { t, stall }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.switch.double.first.title"), detail: tx(ctx, "step.switch.double.first.detail", { first, temp }) }, 0, first),
+      act({ at: "0:40", title: tx(ctx, "step.switch.double.drain1.title"), detail: tx(ctx, "step.switch.double.drain1.detail") }, "open"),
+      pourStep({ at: "0:45", title: tx(ctx, "step.switch.double.second.title"), detail: tx(ctx, "step.switch.double.second.detail", { w, temp }) }, first, w),
+      act({ at: "1:50", title: tx(ctx, "step.switch.double.drain2.title"), detail: tx(ctx, "step.switch.double.drain2.detail", { t, stall }) }, "open"),
     ];
   }
   return [
     prep(ctx, "step.switch.steep.prep"),
-    { at: "0:00", title: tx(ctx, "step.switch.steep.bloom.title"), detail: tx(ctx, "step.switch.steep.bloom.detail", { bloom: bloomG }) },
-    { at: clock(ctx.gassy ? 45 : 30), title: tx(ctx, "step.switch.steep.fill.title"), detail: tx(ctx, "step.switch.steep.fill.detail", { w, temp }) },
-    { at: "2:00", title: tx(ctx, "step.switch.steep.stir.title"), detail: tx(ctx, "step.switch.steep.stir.detail") },
-    { at: "2:15", title: tx(ctx, "step.switch.steep.open.title"), detail: tx(ctx, "step.switch.steep.open.detail", { t }) },
+    bloomStep({ at: "0:00", title: tx(ctx, "step.switch.steep.bloom.title"), detail: tx(ctx, "step.switch.steep.bloom.detail", { bloom: bloomG }) }, 0, bloomG, { motion: "swirl" }),
+    pourStep({ at: clock(ctx.gassy ? 45 : 30), title: tx(ctx, "step.switch.steep.fill.title"), detail: tx(ctx, "step.switch.steep.fill.detail", { w, temp }) }, bloomG, w),
+    act({ at: "2:00", title: tx(ctx, "step.switch.steep.stir.title"), detail: tx(ctx, "step.switch.steep.stir.detail") }, "stir", "stir-ns-ew"),
+    act({ at: "2:15", title: tx(ctx, "step.switch.steep.open.title"), detail: tx(ctx, "step.switch.steep.open.detail", { t }) }, "open"),
   ];
 }
 
@@ -171,12 +242,16 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const pour2 = first40 - pour1;
     return [
       prep(ctx, "step.v60.kasuya.prep"),
-      {
-        at: "0:00",
-        title: tx(ctx, mode === "kasuya-acid" ? "step.v60.kasuya.p1.acid" : "step.v60.kasuya.p1.sweet"),
-        detail: tx(ctx, "step.v60.kasuya.p1.detail", { pour1, temp }),
-      },
-      { at: "0:45", title: tx(ctx, "step.v60.kasuya.p2.title"), detail: tx(ctx, "step.v60.kasuya.p2.detail", { pour2, first40 }) },
+      bloomStep(
+        {
+          at: "0:00",
+          title: tx(ctx, mode === "kasuya-acid" ? "step.v60.kasuya.p1.acid" : "step.v60.kasuya.p1.sweet"),
+          detail: tx(ctx, "step.v60.kasuya.p1.detail", { pour1, temp }),
+        },
+        0,
+        pour1,
+      ),
+      pourStep({ at: "0:45", title: tx(ctx, "step.v60.kasuya.p2.title"), detail: tx(ctx, "step.v60.kasuya.p2.detail", { pour2, first40 }) }, pour1, first40),
       ...pourSeries(
         [90, 135, 165],
         evenTargets(first40, w, 3),
@@ -185,14 +260,14 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
         (i, g, to) => tx(ctx, i === 0 ? "step.v60.kasuya.later.first" : "step.v60.kasuya.later.detail", { g, to }),
         3,
       ),
-      { at: "3:30", title: tx(ctx, "step.v60.kasuya.lift.title"), detail: tx(ctx, "step.v60.kasuya.lift.detail", { t, stall }) },
+      act({ at: "3:30", title: tx(ctx, "step.v60.kasuya.lift.title"), detail: tx(ctx, "step.v60.kasuya.lift.detail", { t, stall }) }, "remove"),
     ];
   }
   if (mode === "chad") {
     return [
       prep(ctx, "step.v60.chad.prep"),
-      { at: "0:00", title: tx(ctx, "step.v60.chad.bloom.title"), detail: tx(ctx, "step.v60.chad.bloom.detail", { bloom }) },
-      { at: "0:30", title: tx(ctx, "step.v60.chad.pour.title"), detail: tx(ctx, "step.v60.chad.pour.detail", { w }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.chad.bloom.title"), detail: tx(ctx, "step.v60.chad.bloom.detail", { bloom }) }, 0, bloom),
+      pourStep({ at: "0:30", title: tx(ctx, "step.v60.chad.pour.title"), detail: tx(ctx, "step.v60.chad.pour.detail", { w }) }, bloom, w, { motion: "center" }),
       { at: t, title: tx(ctx, "step.v60.chad.draw.title"), detail: tx(ctx, "step.v60.chad.draw.detail", { t, stall }) },
     ];
   }
@@ -201,9 +276,9 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const mid = Math.round(w * (200 / 330));
     return [
       prep(ctx, "step.v60.rao.prep"),
-      { at: "0:00", title: tx(ctx, "step.v60.rao.bloom.title"), detail: tx(ctx, "step.v60.rao.bloom.detail", { first, temp }) },
-      { at: "0:40", title: tx(ctx, "step.v60.rao.p1.title"), detail: tx(ctx, "step.v60.rao.p1.detail", { mid }) },
-      { at: "1:30", title: tx(ctx, "step.v60.rao.p2.title"), detail: tx(ctx, "step.v60.rao.p2.detail", { w, t }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.rao.bloom.title"), detail: tx(ctx, "step.v60.rao.bloom.detail", { first, temp }) }, 0, first, { motion: "swirl" }),
+      pourStep({ at: "0:40", title: tx(ctx, "step.v60.rao.p1.title"), detail: tx(ctx, "step.v60.rao.p1.detail", { mid }) }, first, mid),
+      pourStep({ at: "1:30", title: tx(ctx, "step.v60.rao.p2.title"), detail: tx(ctx, "step.v60.rao.p2.detail", { w, t }) }, mid, w),
     ];
   }
   if (mode === "hedrick") {
@@ -213,9 +288,9 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const b2 = ctx.gassy ? 90 : 60;
     return [
       prep(ctx, "step.v60.hedrick.prep"),
-      { at: "0:00", title: tx(ctx, "step.v60.hedrick.b1.title"), detail: tx(ctx, "step.v60.hedrick.b1.detail", { first, temp, wait: b1 }) },
-      { at: clock(b1), title: tx(ctx, "step.v60.hedrick.b2.title"), detail: tx(ctx, "step.v60.hedrick.b2.detail", { second }) },
-      { at: clock(b2), title: tx(ctx, "step.v60.hedrick.pour.title"), detail: tx(ctx, "step.v60.hedrick.pour.detail", { w, t }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.hedrick.b1.title"), detail: tx(ctx, "step.v60.hedrick.b1.detail", { first, temp, wait: b1 }) }, 0, first),
+      bloomStep({ at: clock(b1), title: tx(ctx, "step.v60.hedrick.b2.title"), detail: tx(ctx, "step.v60.hedrick.b2.detail", { second }) }, first, second),
+      pourStep({ at: clock(b2), title: tx(ctx, "step.v60.hedrick.pour.title"), detail: tx(ctx, "step.v60.hedrick.pour.detail", { w, t }) }, second, w, { motion: "center" }),
     ];
   }
   if (mode === "winton") {
@@ -223,7 +298,7 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const cool = ctx.finishC ?? 88;
     return [
       prep(ctx, "step.v60.winton.prep", { cool }),
-      { at: "0:00", title: tx(ctx, "step.v60.winton.bloom.title"), detail: tx(ctx, "step.v60.winton.bloom.detail", { pour, temp }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.winton.bloom.title"), detail: tx(ctx, "step.v60.winton.bloom.detail", { pour, temp }) }, 0, pour),
       ...pourSeries(
         [30, 60, 90, 120],
         evenTargets(pour, w, 4),
@@ -232,14 +307,14 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
         (i, g, to) => tx(ctx, i === 0 ? "step.v60.winton.pour.first" : "step.v60.winton.pour.detail", { g, to, cool }),
         2,
       ),
-      { at: t, title: tx(ctx, "step.v60.winton.swirl.title"), detail: tx(ctx, "step.v60.winton.swirl.detail", { t, stall }) },
+      act({ at: t, title: tx(ctx, "step.v60.winton.swirl.title"), detail: tx(ctx, "step.v60.winton.swirl.detail", { t, stall }) }, "swirl", "swirl"),
     ];
   }
   if (mode === "hoffmann1") {
     const pulse = Math.round(w / 5);
     return [
       prep(ctx, "step.v60.hoffmann1.prep"),
-      { at: "0:00", title: tx(ctx, "step.v60.hoffmann1.bloom.title"), detail: tx(ctx, "step.v60.hoffmann1.bloom.detail", { pulse, temp }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.hoffmann1.bloom.title"), detail: tx(ctx, "step.v60.hoffmann1.bloom.detail", { pulse, temp }) }, 0, pulse, { motion: "swirl" }),
       ...pourSeries(
         [45, 70, 90, 110],
         [pulse * 2, pulse * 3, pulse * 4, w],
@@ -248,42 +323,47 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
         (_, g, to) => tx(ctx, "step.v60.hoffmann1.pulse.detail", { g, to }),
         1,
       ),
-      { at: "2:00", title: tx(ctx, "step.v60.hoffmann1.swirl.title"), detail: tx(ctx, "step.v60.hoffmann1.swirl.detail", { t, stall }) },
+      act({ at: "2:00", title: tx(ctx, "step.v60.hoffmann1.swirl.title"), detail: tx(ctx, "step.v60.hoffmann1.swirl.detail", { t, stall }) }, "swirl", "swirl"),
     ];
   }
   if (mode === "iced") {
     const ice = ctx.bypassG ?? Math.round(w * 0.67);
     return [
       prep(ctx, "step.v60.iced.prep", { ice }),
-      { at: "0:00", title: tx(ctx, "step.v60.iced.bloom.title"), detail: tx(ctx, "step.v60.iced.bloom.detail", { bloom }) },
-      { at: "0:45", title: tx(ctx, "step.v60.iced.pour.title"), detail: tx(ctx, "step.v60.iced.pour.detail", { w, temp, t }) },
-      { at: t, title: tx(ctx, "step.v60.iced.serve.title"), detail: tx(ctx, "step.v60.iced.serve.detail") },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.iced.bloom.title"), detail: tx(ctx, "step.v60.iced.bloom.detail", { bloom }) }, 0, bloom),
+      pourStep({ at: "0:45", title: tx(ctx, "step.v60.iced.pour.title"), detail: tx(ctx, "step.v60.iced.pour.detail", { w, temp, t }) }, bloom, w),
+      act({ at: t, title: tx(ctx, "step.v60.iced.serve.title"), detail: tx(ctx, "step.v60.iced.serve.detail") }, "serve"),
     ];
   }
   if (mode === "peng") {
     const cool = ctx.finishC ?? 80;
     return [
       prep(ctx, "step.v60.peng.prep", { cool }),
-      { at: "0:00", title: tx(ctx, "step.v60.peng.bloom.title"), detail: tx(ctx, "step.v60.peng.bloom.detail", { g: Math.round(w * (30 / 210)), temp }) },
-      { at: "0:30", title: tx(ctx, "step.v60.peng.mid.title"), detail: tx(ctx, "step.v60.peng.mid.detail", { g: Math.round(w * (120 / 210)), temp }) },
-      { at: "1:10", title: tx(ctx, "step.v60.peng.last.title"), detail: tx(ctx, "step.v60.peng.last.detail", { w, cool }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.peng.bloom.title"), detail: tx(ctx, "step.v60.peng.bloom.detail", { g: Math.round(w * (30 / 210)), temp }) }, 0, Math.round(w * (30 / 210))),
+      pourStep({ at: "0:30", title: tx(ctx, "step.v60.peng.mid.title"), detail: tx(ctx, "step.v60.peng.mid.detail", { g: Math.round(w * (120 / 210)), temp }) }, Math.round(w * (30 / 210)), Math.round(w * (120 / 210))),
+      pourStep({ at: "1:10", title: tx(ctx, "step.v60.peng.last.title"), detail: tx(ctx, "step.v60.peng.last.detail", { w, cool }) }, Math.round(w * (120 / 210)), w),
       { at: t, title: tx(ctx, "step.v60.peng.serve.title"), detail: tx(ctx, "step.v60.peng.serve.detail", { t, stall }) },
     ];
   }
   return [
     prep(ctx, "step.v60.hoffmann.prep"),
-    {
-      at: "0:00",
-      title: tx(ctx, "step.v60.hoffmann.bloom.title"),
-      detail: tx(ctx, "step.v60.hoffmann.bloom.detail", {
-        bloom,
-        bloomNote: tx(ctx, ctx.gassy ? "step.v60.hoffmann.bloom.gassy" : "step.v60.hoffmann.bloom.rested"),
-        wait: tx(ctx, ctx.gassy ? "step.v60.hoffmann.bloom.waitGassy" : "step.v60.hoffmann.bloom.waitRested"),
-      }),
-    },
-    { at: "0:45", title: tx(ctx, "step.v60.hoffmann.main.title"), detail: tx(ctx, "step.v60.hoffmann.main.detail", { pour60, w, temp }) },
-    { at: "1:15", title: tx(ctx, "step.v60.hoffmann.finish.title"), detail: tx(ctx, "step.v60.hoffmann.finish.detail", { w, stall }) },
-    { at: "1:30", title: tx(ctx, "step.v60.hoffmann.stir.title"), detail: tx(ctx, "step.v60.hoffmann.stir.detail", { t }) },
+    bloomStep(
+      {
+        at: "0:00",
+        title: tx(ctx, "step.v60.hoffmann.bloom.title"),
+        detail: tx(ctx, "step.v60.hoffmann.bloom.detail", {
+          bloom,
+          bloomNote: tx(ctx, ctx.gassy ? "step.v60.hoffmann.bloom.gassy" : "step.v60.hoffmann.bloom.rested"),
+          wait: tx(ctx, ctx.gassy ? "step.v60.hoffmann.bloom.waitGassy" : "step.v60.hoffmann.bloom.waitRested"),
+        }),
+      },
+      0,
+      bloom,
+      { motion: "swirl" },
+    ),
+    pourStep({ at: "0:45", title: tx(ctx, "step.v60.hoffmann.main.title"), detail: tx(ctx, "step.v60.hoffmann.main.detail", { pour60, w, temp }) }, bloom, pour60, { endS: 75, motion: "spiral" }),
+    pourStep({ at: "1:15", title: tx(ctx, "step.v60.hoffmann.finish.title"), detail: tx(ctx, "step.v60.hoffmann.finish.detail", { w, stall }) }, pour60, w, { endS: 105 }),
+    act({ at: "1:45", title: tx(ctx, "step.v60.hoffmann.stir.title"), detail: tx(ctx, "step.v60.hoffmann.stir.detail", { t }) }, "stir", "stir-ns-ew"),
   ];
 }
 
@@ -293,17 +373,17 @@ function aeroSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   if (mode === "pop") {
     return [
       prep(ctx, "step.aero.pop.prep", { bypass, cool: ctx.finishC ?? 50 }),
-      { at: "0:00", title: tx(ctx, "step.aero.pop.brew.title"), detail: tx(ctx, "step.aero.pop.brew.detail", { coffee: ctx.coffeeG, water: ctx.waterG, temp }) },
-      { at: "0:25", title: tx(ctx, "step.aero.pop.stir.title"), detail: tx(ctx, "step.aero.pop.stir.detail") },
-      { at: "0:50", title: tx(ctx, "step.aero.pop.press.title"), detail: tx(ctx, "step.aero.pop.press.detail", { t }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.pop.brew.title"), detail: tx(ctx, "step.aero.pop.brew.detail", { coffee: ctx.coffeeG, water: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "0:25", title: tx(ctx, "step.aero.pop.stir.title"), detail: tx(ctx, "step.aero.pop.stir.detail") }, "stir", "stir-ns-ew"),
+      act({ at: "0:50", title: tx(ctx, "step.aero.pop.press.title"), detail: tx(ctx, "step.aero.pop.press.detail", { t }) }, "press", "press"),
     ];
   }
   if (mode === "merikanto") {
     return [
       prep(ctx, "step.aero.merikanto.prep"),
-      { at: "0:00", title: tx(ctx, "step.aero.merikanto.bloom.title"), detail: tx(ctx, "step.aero.merikanto.bloom.detail", { g: Math.round(ctx.waterG * 0.25), temp }) },
-      { at: "0:15", title: tx(ctx, "step.aero.merikanto.fill.title"), detail: tx(ctx, "step.aero.merikanto.fill.detail", { w: ctx.waterG, temp }) },
-      { at: "1:40", title: tx(ctx, "step.aero.merikanto.press.title"), detail: tx(ctx, "step.aero.merikanto.press.detail") },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.aero.merikanto.bloom.title"), detail: tx(ctx, "step.aero.merikanto.bloom.detail", { g: Math.round(ctx.waterG * 0.25), temp }) }, 0, Math.round(ctx.waterG * 0.25)),
+      pourStep({ at: "0:15", title: tx(ctx, "step.aero.merikanto.fill.title"), detail: tx(ctx, "step.aero.merikanto.fill.detail", { w: ctx.waterG, temp }) }, Math.round(ctx.waterG * 0.25), ctx.waterG),
+      act({ at: "1:40", title: tx(ctx, "step.aero.merikanto.press.title"), detail: tx(ctx, "step.aero.merikanto.press.detail") }, "press", "press"),
     ];
   }
   if (mode === "tay") {
@@ -312,59 +392,63 @@ function aeroSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
     const room = Math.round((bypass || 55) * 0.5);
     const hot = (bypass || 55) - room;
     return [
-      prep(ctx, "step.aero.tay.prep", { first: firstDose, extra, room }),
-      { at: "0:00", title: tx(ctx, "step.aero.tay.pour.title"), detail: tx(ctx, "step.aero.tay.pour.detail", { w: ctx.waterG, temp }) },
-      { at: "0:30", title: tx(ctx, "step.aero.tay.stir.title"), detail: tx(ctx, "step.aero.tay.stir.detail") },
+      prep(ctx, "step.aero.tay.prep", { first: firstDose, extra, room, hot }),
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.tay.pour.title"), detail: tx(ctx, "step.aero.tay.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "0:30", title: tx(ctx, "step.aero.tay.stir.title"), detail: tx(ctx, "step.aero.tay.stir.detail") }, "stir"),
       { at: "0:45", title: tx(ctx, "step.aero.tay.charge.title"), detail: tx(ctx, "step.aero.tay.charge.detail", { extra }) },
-      { at: "1:35", title: tx(ctx, "step.aero.tay.press.title"), detail: tx(ctx, "step.aero.tay.press.detail") },
-      { at: "2:05", title: tx(ctx, "step.aero.tay.bypass.title"), detail: tx(ctx, "step.aero.tay.bypass.detail", { room, hot }) },
+      act({ at: "1:35", title: tx(ctx, "step.aero.tay.press.title"), detail: tx(ctx, "step.aero.tay.press.detail") }, "press", "press"),
+      pourStep({ at: "2:05", title: tx(ctx, "step.aero.tay.bypass.title"), detail: tx(ctx, "step.aero.tay.bypass.detail", { room, hot, total: room + hot, temp }) }, 0, room + hot),
     ];
   }
   if (mode === "little") {
     return [
-      prep(ctx, "step.aero.little.prep"),
-      { at: "0:00", title: tx(ctx, "step.aero.little.pour.title"), detail: tx(ctx, "step.aero.little.pour.detail", { w: ctx.waterG, temp }) },
-      { at: "1:20", title: tx(ctx, "step.aero.little.flip.title"), detail: tx(ctx, "step.aero.little.flip.detail") },
-      { at: "1:40", title: tx(ctx, "step.aero.little.press.title"), detail: tx(ctx, "step.aero.little.press.detail", { t }) },
-      { at: t, title: tx(ctx, "step.aero.little.bypass.title"), detail: tx(ctx, "step.aero.little.bypass.detail", { bypass, hot: ctx.finishC ?? 90 }) },
+      prep(ctx, "step.aero.little.prep", { bypass, hot: ctx.finishC ?? 90 }),
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.little.pour.title"), detail: tx(ctx, "step.aero.little.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "1:30", title: tx(ctx, "step.aero.little.flip.title"), detail: tx(ctx, "step.aero.little.flip.detail") }, "flip", "flip"),
+      act({ at: "1:40", title: tx(ctx, "step.aero.little.press.title"), detail: tx(ctx, "step.aero.little.press.detail", { t }) }, "press", "press"),
+      pourStep({ at: t, title: tx(ctx, "step.aero.little.bypass.title"), detail: tx(ctx, "step.aero.little.bypass.detail", { bypass, hot: ctx.finishC ?? 90 }) }, 0, bypass),
     ];
   }
   if (mode === "wendelien") {
     return [
       prep(ctx, "step.aero.wendelien.prep"),
-      { at: "0:00", title: tx(ctx, "step.aero.wendelien.pour.title"), detail: tx(ctx, "step.aero.wendelien.pour.detail", { w: ctx.waterG, temp }) },
-      { at: "0:40", title: tx(ctx, "step.aero.wendelien.press.title"), detail: tx(ctx, "step.aero.wendelien.press.detail") },
-      { at: "1:00", title: tx(ctx, "step.aero.wendelien.bypass.title"), detail: tx(ctx, "step.aero.wendelien.bypass.detail", { bypass }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.wendelien.pour.title"), detail: tx(ctx, "step.aero.wendelien.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG, { endS: 10 }),
+      act({ at: "0:40", title: tx(ctx, "step.aero.wendelien.press.title"), detail: tx(ctx, "step.aero.wendelien.press.detail") }, "press", "press"),
+      pourStep({ at: "1:00", title: tx(ctx, "step.aero.wendelien.bypass.title"), detail: tx(ctx, "step.aero.wendelien.bypass.detail", { bypass }) }, 0, bypass),
     ];
   }
   return [
     prep(ctx, "step.aero.stanica.prep"),
-    { at: "0:00", title: tx(ctx, "step.aero.stanica.bloom.title"), detail: tx(ctx, "step.aero.stanica.bloom.detail", { coffee: ctx.coffeeG, half: Math.round(ctx.waterG / 2), temp }) },
-    { at: "0:30", title: tx(ctx, "step.aero.stanica.fill.title"), detail: tx(ctx, "step.aero.stanica.fill.detail", { w: ctx.waterG }) },
-    { at: "1:20", title: tx(ctx, "step.aero.stanica.cap.title"), detail: tx(ctx, "step.aero.stanica.cap.detail") },
-    { at: "1:35", title: tx(ctx, "step.aero.stanica.press.title"), detail: tx(ctx, "step.aero.stanica.press.detail", { bypass, cup: ctx.coffeeG + ctx.waterG + bypass }) },
+    bloomStep({ at: "0:00", title: tx(ctx, "step.aero.stanica.bloom.title"), detail: tx(ctx, "step.aero.stanica.bloom.detail", { coffee: ctx.coffeeG, half: Math.round(ctx.waterG / 2), temp }) }, 0, Math.round(ctx.waterG / 2)),
+    pourStep({ at: "0:30", title: tx(ctx, "step.aero.stanica.fill.title"), detail: tx(ctx, "step.aero.stanica.fill.detail", { w: ctx.waterG }) }, Math.round(ctx.waterG / 2), ctx.waterG, { motion: "stir-ns-ew" }),
+    act({ at: "1:20", title: tx(ctx, "step.aero.stanica.cap.title"), detail: tx(ctx, "step.aero.stanica.cap.detail") }, "close"),
+    act({ at: "1:30", title: tx(ctx, "step.aero.stanica.flip.title"), detail: tx(ctx, "step.aero.stanica.flip.detail") }, "flip", "flip"),
+    act({ at: "1:35", title: tx(ctx, "step.aero.stanica.press.title"), detail: tx(ctx, "step.aero.stanica.press.detail") + (bypass > 0 ? "" : tx(ctx, "step.aero.stanica.press.serve")) }, "press", "press"),
+    ...(bypass > 0
+      ? [pourStep({ at: t, title: tx(ctx, "step.aero.stanica.bypass.title"), detail: tx(ctx, "step.aero.stanica.bypass.detail", { bypass, total: ctx.waterG + bypass }) }, 0, bypass)]
+      : []),
   ];
 }
 
-function frenchSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
+function frenchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   if (ctx.technique === "wendelboe") {
     const half = Math.round(ctx.waterG / 2);
     return [
       prep(ctx, "step.french.wendelboe.prep"),
-      { at: "0:00", title: tx(ctx, "step.french.wendelboe.half.title"), detail: tx(ctx, "step.french.wendelboe.half.detail", { half, temp }) },
-      { at: "0:30", title: tx(ctx, "step.french.wendelboe.top.title"), detail: tx(ctx, "step.french.wendelboe.top.detail", { w: ctx.waterG }) },
-      { at: "4:30", title: tx(ctx, "step.french.wendelboe.skim.title"), detail: tx(ctx, "step.french.wendelboe.skim.detail") },
-      { at: "5:00", title: tx(ctx, "step.french.wendelboe.press.title"), detail: tx(ctx, "step.french.wendelboe.press.detail") },
+      pourStep({ at: "0:00", title: tx(ctx, "step.french.wendelboe.half.title"), detail: tx(ctx, "step.french.wendelboe.half.detail", { half, temp }) }, 0, half),
+      pourStep({ at: "0:30", title: tx(ctx, "step.french.wendelboe.top.title"), detail: tx(ctx, "step.french.wendelboe.top.detail", { w: ctx.waterG }) }, half, ctx.waterG),
+      act({ at: "4:30", title: tx(ctx, "step.french.wendelboe.skim.title"), detail: tx(ctx, "step.french.wendelboe.skim.detail") }, "stir"),
+      act({ at: "5:00", title: tx(ctx, "step.french.wendelboe.press.title"), detail: tx(ctx, "step.french.wendelboe.press.detail", { t }) }, "press", "press"),
     ];
   }
   const classic = ctx.technique === "classic" || ctx.roastStyle === "dark";
   return [
     prep(ctx, "step.french.prep"),
-    { at: "0:00", title: tx(ctx, "step.french.pour.title"), detail: tx(ctx, "step.french.pour.detail", { w: ctx.waterG, temp }) },
-    { at: "4:00", title: tx(ctx, "step.french.break.title"), detail: tx(ctx, "step.french.break.detail") },
+    pourStep({ at: "0:00", title: tx(ctx, "step.french.pour.title"), detail: tx(ctx, "step.french.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+    { at: classic ? "3:30" : "4:00", title: tx(ctx, "step.french.break.title"), detail: tx(ctx, "step.french.break.detail") },
     classic
-      ? { at: "4:00", title: tx(ctx, "step.french.classic.title"), detail: tx(ctx, "step.french.classic.detail") }
-      : { at: "9:00–10:00", title: tx(ctx, "step.french.settle.title"), detail: tx(ctx, "step.french.settle.detail") },
+      ? act({ at: "4:00", title: tx(ctx, "step.french.classic.title"), detail: tx(ctx, "step.french.classic.detail") }, "press", "press")
+      : act({ at: "9:00–10:00", title: tx(ctx, "step.french.settle.title"), detail: tx(ctx, "step.french.settle.detail") }, "press", "press"),
   ];
 }
 
@@ -375,26 +459,25 @@ function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
     const ring = Math.round(half * 0.3);
     return [
       prep(ctx, "step.kalita.april.prep"),
-      { at: "0:00", title: tx(ctx, "step.kalita.april.p1.title"), detail: tx(ctx, "step.kalita.april.p1.detail", { ring, half, temp }) },
-      { at: "0:35", title: tx(ctx, "step.kalita.april.p2.title"), detail: tx(ctx, "step.kalita.april.p2.detail", { ring, w }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.kalita.april.p1.title"), detail: tx(ctx, "step.kalita.april.p1.detail", { ring, half, temp }) }, 0, half),
+      pourStep({ at: "0:35", title: tx(ctx, "step.kalita.april.p2.title"), detail: tx(ctx, "step.kalita.april.p2.detail", { ring, w }) }, half, w),
       { at: t, title: tx(ctx, "step.kalita.april.draw.title"), detail: tx(ctx, "step.kalita.april.draw.detail", { t, stall }) },
     ];
   }
   if (ctx.technique === "wendelboe") {
     const first = Math.max(bloom, Math.round(ctx.coffeeG * 2));
-    const mid = Math.round(w * 0.4);
     return [
       prep(ctx, "step.kalita.wendelboe.prep"),
-      { at: "0:00", title: tx(ctx, "step.kalita.wendelboe.bloom.title"), detail: tx(ctx, "step.kalita.wendelboe.bloom.detail", { first, temp }) },
-      { at: "0:30", title: tx(ctx, "step.kalita.wendelboe.mid.title"), detail: tx(ctx, "step.kalita.wendelboe.mid.detail", { mid, w }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.kalita.wendelboe.bloom.title"), detail: tx(ctx, "step.kalita.wendelboe.bloom.detail", { first, temp }) }, 0, first),
+      pourStep({ at: "0:30", title: tx(ctx, "step.kalita.wendelboe.mid.title"), detail: tx(ctx, "step.kalita.wendelboe.mid.detail", { first, w }) }, first, w, { endS: 135 }),
       { at: t, title: tx(ctx, "step.kalita.wendelboe.draw.title"), detail: tx(ctx, "step.kalita.wendelboe.draw.detail", { t, stall }) },
     ];
   }
   if (ctx.technique === "mccarthy") {
     return [
       prep(ctx, "step.kalita.mccarthy.prep"),
-      { at: "0:00", title: tx(ctx, "step.kalita.mccarthy.bloom.title"), detail: tx(ctx, "step.kalita.mccarthy.bloom.detail", { bloom, temp }) },
-      { at: "0:45", title: tx(ctx, "step.kalita.mccarthy.col.title"), detail: tx(ctx, "step.kalita.mccarthy.col.detail", { w: ctx.waterG }) },
+      bloomStep({ at: "0:00", title: tx(ctx, "step.kalita.mccarthy.bloom.title"), detail: tx(ctx, "step.kalita.mccarthy.bloom.detail", { bloom, temp }) }, 0, bloom),
+      pourStep({ at: "0:45", title: tx(ctx, "step.kalita.mccarthy.col.title"), detail: tx(ctx, "step.kalita.mccarthy.col.detail", { w: ctx.waterG }) }, bloom, w, { motion: "center" }),
       { at: t, title: tx(ctx, "step.kalita.mccarthy.draw.title"), detail: tx(ctx, "step.kalita.mccarthy.draw.detail", { t, stall }) },
     ];
   }
@@ -403,7 +486,7 @@ function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
   const every = Math.max(15, Math.min(30, Math.round((ctx.timeS - 75) / pulses / 5) * 5));
   return [
     prep(ctx, "step.kalita.wave.prep"),
-    { at: "0:00", title: tx(ctx, "step.kalita.wave.bloom.title"), detail: tx(ctx, "step.kalita.wave.bloom.detail", { bloom }) },
+    bloomStep({ at: "0:00", title: tx(ctx, "step.kalita.wave.bloom.title"), detail: tx(ctx, "step.kalita.wave.bloom.detail", { bloom }) }, 0, bloom, { motion: "swirl" }),
     ...pourSeries(
       Array.from({ length: pulses }, (_, i) => 45 + i * every),
       evenTargets(bloom, w, pulses),
@@ -411,6 +494,7 @@ function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
       (n) => tx(ctx, "step.pulse.title", { n }),
       (i, g, to) => tx(ctx, i === 0 ? "step.kalita.wave.pulse.first" : "step.kalita.wave.pulse.detail", { g, to }),
       1,
+      { motion: "center" },
     ),
     { at: t, title: tx(ctx, "step.kalita.wave.draw.title"), detail: tx(ctx, "step.kalita.wave.draw.detail", { t, stall }) },
   ];
@@ -421,15 +505,15 @@ function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string):
   if (ctx.technique === "du") {
     return [
       prep(ctx, "step.origami.du.prep"),
-      { at: "0:00", title: tx(ctx, "step.origami.du.p1.title"), detail: tx(ctx, "step.origami.du.p1.detail", { g: Math.round(w * (60 / 240)), temp }) },
-      { at: "0:18", title: tx(ctx, "step.origami.du.p2.title"), detail: tx(ctx, "step.origami.du.p2.detail", { g: Math.round(w * (140 / 240)) }) },
-      { at: "0:56", title: tx(ctx, "step.origami.du.p3.title"), detail: tx(ctx, "step.origami.du.p3.detail", { w, t, stall }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.origami.du.p1.title"), detail: tx(ctx, "step.origami.du.p1.detail", { g: Math.round(w * (60 / 240)), temp }) }, 0, Math.round(w * (60 / 240)), { motion: "spiral" }),
+      pourStep({ at: "0:18", title: tx(ctx, "step.origami.du.p2.title"), detail: tx(ctx, "step.origami.du.p2.detail", { g: Math.round(w * (140 / 240)) }) }, Math.round(w * (60 / 240)), Math.round(w * (140 / 240))),
+      pourStep({ at: "0:56", title: tx(ctx, "step.origami.du.p3.title"), detail: tx(ctx, "step.origami.du.p3.detail", { w, t, stall }) }, Math.round(w * (140 / 240)), w),
     ];
   }
   const pulse = Math.round(w / 5);
   return [
     prep(ctx, "step.origami.medina.prep"),
-    { at: "0:00", title: tx(ctx, "step.origami.medina.p1.title"), detail: tx(ctx, "step.origami.medina.p1.detail", { pulse, temp }) },
+    pourStep({ at: "0:00", title: tx(ctx, "step.origami.medina.p1.title"), detail: tx(ctx, "step.origami.medina.p1.detail", { pulse, temp }) }, 0, pulse, { motion: "spiral" }),
     ...pourSeries(
       [30, 60, 90, 120],
       evenTargets(pulse, w, 4),
@@ -437,6 +521,7 @@ function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string):
       (n) => tx(ctx, "step.pulse.title", { n }),
       (_, g, to) => tx(ctx, "step.origami.medina.later.detail", { g, to }),
       2,
+      { motion: "spiral" },
     ),
     { at: t, title: tx(ctx, "step.origami.medina.draw.title"), detail: tx(ctx, "step.origami.medina.draw.detail", { t }) },
   ];
@@ -449,7 +534,7 @@ function oreaSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): Br
     const cool = ctx.startC ?? 70;
     return [
       prep(ctx, "step.orea.hsu.prep", { cool }),
-      { at: "0:00", title: tx(ctx, "step.orea.hsu.p1.title"), detail: tx(ctx, "step.orea.hsu.p1.detail", { pulse, cool }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.orea.hsu.p1.title"), detail: tx(ctx, "step.orea.hsu.p1.detail", { pulse, cool }) }, 0, pulse),
       ...pourSeries(
         [30, 60, 90],
         evenTargets(pulse, w, 3),
@@ -463,10 +548,10 @@ function oreaSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): Br
   }
   return [
     prep(ctx, "step.orea.wolfl.prep"),
-    { at: "0:00", title: tx(ctx, "step.orea.wolfl.bloom.title"), detail: tx(ctx, "step.orea.wolfl.bloom.detail", { g: Math.round(w * (60 / 270)) }) },
-    { at: "0:40", title: tx(ctx, "step.orea.wolfl.second.title"), detail: tx(ctx, "step.orea.wolfl.second.detail", { g: Math.round(w * (120 / 270)) }) },
-    { at: "1:20", title: tx(ctx, "step.orea.wolfl.third.title"), detail: tx(ctx, "step.orea.wolfl.third.detail", { g: Math.round(w * (170 / 270)) }) },
-    { at: "2:00", title: tx(ctx, "step.orea.wolfl.finish.title"), detail: tx(ctx, "step.orea.wolfl.finish.detail", { w, t, stall }) },
+    bloomStep({ at: "0:00", title: tx(ctx, "step.orea.wolfl.bloom.title"), detail: tx(ctx, "step.orea.wolfl.bloom.detail", { g: Math.round(w * (60 / 270)) }) }, 0, Math.round(w * (60 / 270))),
+    pourStep({ at: "0:40", title: tx(ctx, "step.orea.wolfl.second.title"), detail: tx(ctx, "step.orea.wolfl.second.detail", { g: Math.round(w * (120 / 270)) }) }, Math.round(w * (60 / 270)), Math.round(w * (120 / 270))),
+    pourStep({ at: "1:20", title: tx(ctx, "step.orea.wolfl.third.title"), detail: tx(ctx, "step.orea.wolfl.third.detail", { g: Math.round(w * (170 / 270)) }) }, Math.round(w * (120 / 270)), Math.round(w * (170 / 270))),
+    pourStep({ at: "2:00", title: tx(ctx, "step.orea.wolfl.finish.title"), detail: tx(ctx, "step.orea.wolfl.finish.detail", { w, t, stall }) }, Math.round(w * (170 / 270)), w),
   ];
 }
 
@@ -476,18 +561,18 @@ function cleverSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
     const w = ctx.waterG;
     return [
       prep(ctx, "step.clever.gina.prep", { cool }),
-      { at: "0:00", title: tx(ctx, "step.clever.gina.i1.title"), detail: tx(ctx, "step.clever.gina.i1.detail", { g: Math.round(w * (50 / 220)), cool }) },
-      { at: "0:45", title: tx(ctx, "step.clever.gina.drip.title"), detail: tx(ctx, "step.clever.gina.drip.detail", { g: Math.round(w * (150 / 220)), temp }) },
-      { at: "1:45", title: tx(ctx, "step.clever.gina.i2.title"), detail: tx(ctx, "step.clever.gina.i2.detail", { w, finish: ctx.finishC ?? 80 }) },
-      { at: "2:30", title: tx(ctx, "step.clever.gina.drain.title"), detail: tx(ctx, "step.clever.gina.drain.detail", { t }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.clever.gina.i1.title"), detail: tx(ctx, "step.clever.gina.i1.detail", { g: Math.round(w * (50 / 220)), cool }) }, 0, Math.round(w * (50 / 220))),
+      pourStep({ at: "0:45", title: tx(ctx, "step.clever.gina.drip.title"), detail: tx(ctx, "step.clever.gina.drip.detail", { g: Math.round(w * (150 / 220)), temp }) }, Math.round(w * (50 / 220)), Math.round(w * (150 / 220))),
+      pourStep({ at: "1:45", title: tx(ctx, "step.clever.gina.i2.title"), detail: tx(ctx, "step.clever.gina.i2.detail", { w, finish: ctx.finishC ?? 80 }) }, Math.round(w * (150 / 220)), w),
+      act({ at: "2:30", title: tx(ctx, "step.clever.gina.drain.title"), detail: tx(ctx, "step.clever.gina.drain.detail", { t }) }, "open"),
     ];
   }
   const short = ctx.technique === "short";
   return [
     prep(ctx, "step.clever.steep.prep"),
-    { at: "0:00", title: tx(ctx, "step.clever.steep.fill.title"), detail: tx(ctx, "step.clever.steep.fill.detail", { w: ctx.waterG, temp }) },
+    pourStep({ at: "0:00", title: tx(ctx, "step.clever.steep.fill.title"), detail: tx(ctx, "step.clever.steep.fill.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
     { at: short ? "1:00" : "2:00", title: tx(ctx, "step.clever.steep.stir.title"), detail: tx(ctx, short ? "step.clever.steep.stir.short" : "step.clever.steep.stir.long") },
-    { at: short ? "1:15" : "2:15", title: tx(ctx, "step.clever.steep.drain.title"), detail: tx(ctx, "step.clever.steep.drain.detail", { t }) },
+    act({ at: short ? "1:15" : "2:15", title: tx(ctx, "step.clever.steep.drain.title"), detail: tx(ctx, "step.clever.steep.drain.detail", { t }) }, "open"),
   ];
 }
 
@@ -528,7 +613,7 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
       { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.lhl.setup", { prep, coffee: ctx.coffeeG, yieldG, ratio }) },
       { at: "0:00", title: tx(ctx, "step.espresso.lhl.low.title"), detail: tx(ctx, "step.espresso.lhl.low.detail") },
       { at: "0:04", title: tx(ctx, "step.espresso.lhl.high.title"), detail: tx(ctx, "step.espresso.lhl.high.detail", { mid }) },
-      { at: "0:16", title: tx(ctx, "step.espresso.lhl.low2.title"), detail: tx(ctx, "step.espresso.lhl.low2.detail", { yieldG, time }) },
+      { at: "0:16", title: tx(ctx, "step.espresso.lhl.low2.title"), detail: tx(ctx, "step.espresso.lhl.low2.detail", { yieldG, time, rest: yieldG - mid, sec: Math.max(1, time - 16) }) },
       { at: at(ctx, "step.at.taste"), title: tx(ctx, "step.espresso.lhl.dial.title"), detail: tx(ctx, "step.espresso.lhl.dial.detail") },
     ];
   }
@@ -536,9 +621,9 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
     return [
       { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.lever.setup", { prep, ratio, time }) },
       { at: "0:00", title: tx(ctx, "step.espresso.lever.fill.title"), detail: tx(ctx, "step.espresso.lever.fill.detail") },
-      { at: at(ctx, "step.at.soak"), title: tx(ctx, "step.espresso.lever.soak.title"), detail: tx(ctx, "step.espresso.lever.soak.detail") },
-      { at: at(ctx, "step.at.rise"), title: tx(ctx, "step.espresso.lever.rise.title"), detail: tx(ctx, "step.espresso.lever.rise.detail") },
-      { at: at(ctx, "step.at.decline"), title: tx(ctx, "step.espresso.lever.decline.title"), detail: tx(ctx, "step.espresso.lever.decline.detail", { yieldG }) },
+      { at: "~0:04", title: tx(ctx, "step.espresso.lever.soak.title"), detail: tx(ctx, "step.espresso.lever.soak.detail") },
+      { at: "~0:08", title: tx(ctx, "step.espresso.lever.rise.title"), detail: tx(ctx, "step.espresso.lever.rise.detail") },
+      { at: "~0:14", title: tx(ctx, "step.espresso.lever.decline.title"), detail: tx(ctx, "step.espresso.lever.decline.detail", { yieldG }) },
     ];
   }
   if (mode === "adaptive-dark") {
@@ -561,7 +646,7 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
   if (mode === "allonge") {
     return [
       { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.allonge.setup", { prep }) },
-      { at: "0:00", title: tx(ctx, "step.espresso.allonge.flow.title"), detail: tx(ctx, "step.espresso.allonge.flow.detail") },
+      { at: "0:00", title: tx(ctx, "step.espresso.allonge.flow.title"), detail: tx(ctx, "step.espresso.allonge.flow.detail", { yieldG, time, rate: Math.round((yieldG / time) * 10) / 10 }) },
       { at: `${time} s`, title: tx(ctx, "step.espresso.allonge.stop.title"), detail: tx(ctx, "step.espresso.allonge.stop.detail", { yieldG, time }) },
     ];
   }
@@ -570,7 +655,7 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
       { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.filter.setup", { prep }) },
       { at: "0:00", title: tx(ctx, "step.espresso.filter.fill.title"), detail: tx(ctx, "step.espresso.filter.fill.detail") },
       { at: "0:15", title: tx(ctx, "step.espresso.filter.pull.title"), detail: tx(ctx, "step.espresso.filter.pull.detail", { yieldG, time }) },
-      { at: at(ctx, "step.at.dilute"), title: tx(ctx, "step.espresso.filter.cut.title"), detail: tx(ctx, "step.espresso.filter.cut.detail", { bypass: ctx.bypassG ?? 230, temp }) },
+      pourStep({ at: clock(time), title: tx(ctx, "step.espresso.filter.cut.title"), detail: tx(ctx, "step.espresso.filter.cut.detail", { bypass: ctx.bypassG ?? 230, temp }) }, 0, ctx.bypassG ?? 230),
     ];
   }
   return [
@@ -583,20 +668,30 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
   ];
 }
 
-function coldSteps(ctx: BrewStepCtx, t: string): BrewStep[] {
+/** Cold brew runs for hours: "16 h" on the card instead of "960:00". */
+function hoursLabel(sec: number): string {
+  const h = Math.round((sec / 3600) * 10) / 10;
+  return `${h} h`;
+}
+
+/** Seconds to fill the Kyoto tower with ice and water before the drip valve opens (Kaffe heuristic). */
+const KYOTO_LOAD_S = 120;
+
+function coldSteps(ctx: BrewStepCtx): BrewStep[] {
   if (ctx.technique === "kyoto") {
     return [
       prep(ctx, "step.cold.kyoto.prep", { coffee: ctx.coffeeG }),
-      { at: "0:00", title: tx(ctx, "step.cold.kyoto.load.title"), detail: tx(ctx, "step.cold.kyoto.load.detail", { w: ctx.waterG, ice: Math.round(ctx.waterG * (2 / 3)) }) },
-      { at: "0:05", title: tx(ctx, "step.cold.kyoto.drip.title"), detail: tx(ctx, "step.cold.kyoto.drip.detail", { h: Math.round(ctx.timeS / 3600) }) },
+      pourStep({ at: "0:00", title: tx(ctx, "step.cold.kyoto.load.title"), detail: tx(ctx, "step.cold.kyoto.load.detail", { w: ctx.waterG, ice: Math.round(ctx.waterG * (2 / 3)) }) }, 0, ctx.waterG, { endS: KYOTO_LOAD_S }),
+      act({ at: clock(KYOTO_LOAD_S), title: tx(ctx, "step.cold.kyoto.open.title"), detail: tx(ctx, "step.cold.kyoto.open.detail") }, "open"),
+      { at: clock(KYOTO_LOAD_S + 5), title: tx(ctx, "step.cold.kyoto.drip.title"), detail: tx(ctx, "step.cold.kyoto.drip.detail", { h: hoursLabel(ctx.timeS) }) },
       { at: at(ctx, "step.at.filter"), title: tx(ctx, "step.cold.kyoto.serve.title"), detail: tx(ctx, "step.cold.kyoto.serve.detail") },
     ];
   }
   const concentrate = ctx.technique === "concentrate";
   return [
     prep(ctx, "step.cold.prep", { coffee: ctx.coffeeG }),
-    { at: "0:00", title: tx(ctx, "step.cold.fill.title"), detail: tx(ctx, "step.cold.fill.detail", { w: ctx.waterG }) },
-    { at: t, title: tx(ctx, "step.cold.fridge.title"), detail: tx(ctx, "step.cold.fridge.detail", { h: Math.round(ctx.timeS / 3600) }) },
+    pourStep({ at: "0:00", title: tx(ctx, "step.cold.fill.title"), detail: tx(ctx, "step.cold.fill.detail", { w: ctx.waterG }) }, 0, ctx.waterG),
+    { at: hoursLabel(ctx.timeS), title: tx(ctx, "step.cold.fridge.title"), detail: tx(ctx, "step.cold.fridge.detail", { h: hoursLabel(ctx.timeS) }) },
     {
       at: at(ctx, "step.at.filter"),
       title: tx(ctx, concentrate ? "step.cold.dilute.title" : "step.cold.decant.title"),
@@ -612,15 +707,15 @@ function siphonSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
       prep(ctx, "step.siphon.prep", { w }),
       { at: "0:00", title: tx(ctx, "step.siphon.bb.rise.title"), detail: tx(ctx, "step.siphon.bb.rise.detail", { temp }) },
       { at: "0:40", title: tx(ctx, "step.siphon.bb.add.title"), detail: tx(ctx, "step.siphon.bb.add.detail", { coffee: ctx.coffeeG }) },
-      { at: "1:50", title: tx(ctx, "step.siphon.bb.off.title"), detail: tx(ctx, "step.siphon.bb.off.detail") },
+      act({ at: "1:50", title: tx(ctx, "step.siphon.bb.off.title"), detail: tx(ctx, "step.siphon.bb.off.detail") }, "remove"),
       { at: t, title: tx(ctx, "step.siphon.draw.title"), detail: tx(ctx, "step.siphon.draw.detail", { t }) },
     ];
   }
   return [
     prep(ctx, "step.siphon.prep", { w }),
     { at: "0:00", title: tx(ctx, "step.siphon.sprudge.add.title"), detail: tx(ctx, "step.siphon.sprudge.add.detail", { coffee: ctx.coffeeG, temp }) },
-    { at: "0:30", title: tx(ctx, "step.siphon.sprudge.stir.title"), detail: tx(ctx, "step.siphon.sprudge.stir.detail") },
-    { at: "2:00", title: tx(ctx, "step.siphon.sprudge.off.title"), detail: tx(ctx, "step.siphon.sprudge.off.detail") },
+    act({ at: "0:30", title: tx(ctx, "step.siphon.sprudge.stir.title"), detail: tx(ctx, "step.siphon.sprudge.stir.detail") }, "stir"),
+    act({ at: "2:00", title: tx(ctx, "step.siphon.sprudge.off.title"), detail: tx(ctx, "step.siphon.sprudge.off.detail") }, "remove"),
     { at: t, title: tx(ctx, "step.siphon.draw.title"), detail: tx(ctx, "step.siphon.draw.detail", { t }) },
   ];
 }
@@ -650,6 +745,10 @@ function batchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
 }
 
 export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
+  return finalizeSteps(ctx, buildRawSteps(ctx));
+}
+
+function buildRawSteps(ctx: BrewStepCtx): BrewStep[] {
   const bloom = Math.round(ctx.coffeeG * (ctx.gassy ? 3 : 2));
   const pour60 = Math.round(ctx.waterG * 0.6);
   const t = formatBrewTime(ctx.timeS);
@@ -671,17 +770,17 @@ export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
       if (ctx.technique === "stumptown") {
         return [
           prep(ctx, "step.chemex.stumptown.prep"),
-          { at: "0:00", title: tx(ctx, "step.chemex.stumptown.bloom.title"), detail: tx(ctx, "step.chemex.stumptown.bloom.detail", { bloom: Math.round(ctx.waterG * (150 / 700)), temp }) },
-          { at: "0:45", title: tx(ctx, "step.chemex.stumptown.mid.title"), detail: tx(ctx, "step.chemex.stumptown.mid.detail", { mid: Math.round(ctx.waterG * (450 / 700)) }) },
-          { at: "1:45", title: tx(ctx, "step.chemex.stumptown.top.title"), detail: tx(ctx, "step.chemex.stumptown.top.detail", { w: ctx.waterG, t }) },
+          bloomStep({ at: "0:00", title: tx(ctx, "step.chemex.stumptown.bloom.title"), detail: tx(ctx, "step.chemex.stumptown.bloom.detail", { bloom: Math.round(ctx.waterG * (150 / 700)), temp }) }, 0, Math.round(ctx.waterG * (150 / 700))),
+          pourStep({ at: "0:45", title: tx(ctx, "step.chemex.stumptown.mid.title"), detail: tx(ctx, "step.chemex.stumptown.mid.detail", { mid: Math.round(ctx.waterG * (450 / 700)) }) }, Math.round(ctx.waterG * (150 / 700)), Math.round(ctx.waterG * (450 / 700))),
+          pourStep({ at: "1:45", title: tx(ctx, "step.chemex.stumptown.top.title"), detail: tx(ctx, "step.chemex.stumptown.top.detail", { w: ctx.waterG, t }) }, Math.round(ctx.waterG * (450 / 700)), ctx.waterG),
         ];
       }
       return [
         prep(ctx, "step.chemex.prep"),
-        { at: "0:00", title: tx(ctx, "step.chemex.bloom.title"), detail: tx(ctx, "step.chemex.bloom.detail", { bloom: Math.max(60, bloom) }) },
-        { at: "0:45", title: tx(ctx, "step.chemex.mid.title"), detail: tx(ctx, "step.chemex.mid.detail", { pour60 }) },
-        { at: "1:15", title: tx(ctx, "step.chemex.total.title"), detail: tx(ctx, "step.chemex.total.detail", { w: ctx.waterG }) },
-        { at: "1:45", title: tx(ctx, "step.chemex.stir.title"), detail: tx(ctx, "step.chemex.stir.detail", { t }) },
+        bloomStep({ at: "0:00", title: tx(ctx, "step.chemex.bloom.title"), detail: tx(ctx, "step.chemex.bloom.detail", { bloom: Math.max(60, bloom) }) }, 0, Math.max(60, bloom)),
+        pourStep({ at: "0:45", title: tx(ctx, "step.chemex.mid.title"), detail: tx(ctx, "step.chemex.mid.detail", { pour60 }) }, Math.max(60, bloom), pour60),
+        pourStep({ at: "1:15", title: tx(ctx, "step.chemex.total.title"), detail: tx(ctx, "step.chemex.total.detail", { w: ctx.waterG }) }, pour60, ctx.waterG),
+        act({ at: "1:45", title: tx(ctx, "step.chemex.stir.title"), detail: tx(ctx, "step.chemex.stir.detail", { t }) }, "swirl", "swirl"),
       ];
     case "switch":
       return switchSteps(ctx, bloom, temp, t, stall);
@@ -690,24 +789,24 @@ export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
     case "aeropress":
       return aeroSteps(ctx, temp, t);
     case "frenchpress":
-      return frenchSteps(ctx, temp);
+      return frenchSteps(ctx, temp, t);
     case "orea":
       return oreaSteps(ctx, temp, t, stall);
     case "coldbrew":
-      return coldSteps(ctx, t);
+      return coldSteps(ctx);
     case "moka":
       return [
         prep(ctx, "step.moka.prep", { temp, coffee: ctx.coffeeG }),
         { at: "0:00", title: tx(ctx, "step.moka.heat.title"), detail: tx(ctx, "step.moka.heat.detail") },
-        { at: "~1:00", title: tx(ctx, "step.moka.blonde.title"), detail: tx(ctx, "step.moka.blonde.detail") },
-        { at: at(ctx, "step.at.stop"), title: tx(ctx, "step.moka.stop.title"), detail: tx(ctx, "step.moka.stop.detail") },
+        act({ at: `~${t}`, title: tx(ctx, "step.moka.blonde.title"), detail: tx(ctx, "step.moka.blonde.detail") }, "remove"),
+        act({ at: at(ctx, "step.at.stop"), title: tx(ctx, "step.moka.stop.title"), detail: tx(ctx, "step.moka.stop.detail") }, "remove"),
       ];
     case "espresso":
       return espressoSteps(ctx, temp);
     case "cupping":
       return [
         prep(ctx, "step.cupping.prep", { coffee: ctx.coffeeG }),
-        { at: "0:00", title: tx(ctx, "step.cupping.pour.title"), detail: tx(ctx, "step.cupping.pour.detail", { w: ctx.waterG, temp }) },
+        pourStep({ at: "0:00", title: tx(ctx, "step.cupping.pour.title"), detail: tx(ctx, "step.cupping.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
         { at: "4:00", title: tx(ctx, "step.cupping.break.title"), detail: tx(ctx, "step.cupping.break.detail") },
         { at: "8:00–10:00", title: tx(ctx, "step.cupping.slurp.title"), detail: tx(ctx, "step.cupping.slurp.detail") },
       ];

@@ -190,13 +190,21 @@ describe("grinders", () => {
       daysSinceRoast: 14,
       flavors: ["juicy"],
     });
-    expect(juicy.grind).toBe("medium-fine");
+    expect(juicy.grind).toBe(plain.grind);
     const juicyClicks = resolveGrindSetting("timemore-c3s-pro", "v60", juicy.grind, {
       coffeeG: juicy.coffeeG,
       cardDoseG: juicy.cardDoseG,
     });
-    expect(juicyClicks?.at).toBeGreaterThanOrEqual(13.5);
-    expect(juicyClicks?.at).toBeLessThan(plainClicks?.at ?? 0);
+    expect(juicyClicks?.at).toBe(plainClicks?.at);
+  });
+
+  it("personal offset +2 moves the C3S Pro V60 setting about one grind word coarser", () => {
+    const dose = { coffeeG: 15, cardDoseG: 15 };
+    const a = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", dose);
+    const b = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", { ...dose, offsetSteps: 2 });
+    const word = 0.14 * ((a?.hi ?? 0) - (a?.lo ?? 0));
+    expect((b?.at ?? 0) - (a?.at ?? 0)).toBeCloseTo(word, 1);
+    expect(b?.at).toBeGreaterThan(a?.at ?? 0);
   });
 
   it("lands a day-7 Colombia natural Switch near 18 clicks on the C3S Pro, not 14", () => {

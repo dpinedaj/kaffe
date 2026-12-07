@@ -131,7 +131,9 @@ describe("defaults from the roast", () => {
       drinkPlan: "rest",
       daysSinceRoast: 14,
     });
-    expect(GRIND_ORDER.indexOf(kenya.grind)).toBeGreaterThan(GRIND_ORDER.indexOf(plain.grind));
+    // Hard density is now a half-word nudge, not a whole finer word.
+    expect(kenya.grind).toBe(plain.grind);
+    expect(kenya.grindNudgeT ?? 0).toBeLessThan(0);
 
     const brazilBag = bagBrewFields({
       roastStyle: "medium",

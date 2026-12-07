@@ -44,10 +44,15 @@ async function roundTrip(recipe: UserBrewRecipe, locale: Locale = "en") {
   return { link, got };
 }
 
+/** Links carry a step's text only; the timer fields (kind, pour window, motion) are not part of a shared recipe. */
+function textOnly(steps: UserBrewRecipe["steps"]) {
+  return steps.map(({ at, title, detail }) => ({ at, title, detail }));
+}
+
 function strip(r: UserBrewRecipe | null) {
   if (!r) return r;
   const { id: _i, createdAt: _c, updatedAt: _u, base: _b, ...rest } = r;
-  return rest;
+  return { ...rest, steps: textOnly(rest.steps) };
 }
 
 describe("share a built-in card as a short link", () => {
@@ -159,7 +164,7 @@ describe("share one of My recipes", () => {
       const legacy = { ...cloneFromCard(card, "Old save"), base: undefined };
       const { link, got } = await roundTrip(legacy);
       expect(link.length, label).toBeLessThan(260);
-      expect(got?.steps, label).toEqual(legacy.steps);
+      expect(textOnly(got?.steps ?? []), label).toEqual(textOnly(legacy.steps));
     }
   });
 
