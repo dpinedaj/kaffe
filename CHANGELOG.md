@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.1.0 — 2026-12-06
+
+Beginner-friendly brewing, a smoother and lighter roast model, and Bluetooth scales. Everything still runs on your device, offline, with no account.
+
+### Brew
+- **Pour, then wait**: each pour card shows “Pour to X g — finish by m:ss” with a pour bar and the weight the scale should read right now, then switches to a wait countdown with a visual cue (“until drips slow to a trickle”)
+- **Technique animations** on a ghost of your brewer: swirl, N–S / E–W stir, spiral pour, press and flip. They follow your system’s reduced-motion setting
+- **Instant actions** (lift the dripper, open the Switch, heat off, flip) appear as “At 3:30: …” events with a one-line reason, instead of full timed steps
+- **Every recipe reviewed for beginners** (EN and ES): plain-language steps, the moment each wait ends, a clear final step (lift, discard the paper, serve), and fixes wherever a card’s time or grams disagreed with its own text. Cold brew shows “16 h”; lever espresso phases have clocks
+- **Glossary**: tap bloom, bed, drawdown, crust, bypass, fines, puck, WDT, channeling, agitation or Melodrip for a one-line explanation
+- **Grind**: acid-forward flavor picks no longer push the grind finer (a finer grind raises extraction, which lowers perceived acidity). Dense beans get half a grind word instead of a full one. Filter methods move at most one word finer. New **personal grinder offset** in the Kitchen card, remembered per mill
+
+### Bluetooth scales (Chrome, Edge, Android)
+- **BOOKOO** (Themis Mini / Ultra), built from BOOKOO’s official open spec
+- **Acaia** (Lunar / Pearl / Pyxis), **Decent**, **DiFluid Microbalance** and **Felicita**, marked *community-tested* until owners confirm them on hardware
+- Live grams in the pour window with “pour a bit faster / slow down / on track / stop” hints, tare from the app, “Weigh 15 g” in Prep, and an optional **start the timer on the first pour** (arms only after a tare)
+- iPhone and Firefox keep the regular timer. Diagnostics: `?scale=debug`
+
+### Roast (Kaffelogic Nano 7)
+- **Smoother curves**: the rate of rise is designed first, as one curve that only declines after its early peak through yellow, crack and drop, and the temperature curve is built from it. No steps at phase joins. Across all ~110 varieties × processes × altitudes × styles, no 2-second RoR change exceeds 1 °C/min
+- **Light roasts that stay light**: development is set by a minimum rate of rise (no stall after first crack), and the total heat is capped against Kaffelogic’s own Nordic Light. A light washed Colombian goes from 7:47 to about 6:00, with ~36 s of development instead of a slow 80 s soak at 205–209 °C
+- **Heat dose** shown in Studio next to DTR (×1.0 = Kaffelogic Nordic Light), with a warning when body or deep-sweet goals push a Light roast toward medium
+- **Flavor goals keep their direction** at every style: floral / fruity / bright shorten Maillard and development; body / deep sweet lengthen them
+- A measured first crack close to the drop now raises the level (when Auto) instead of producing a stalled development
+
+### App
+- **Buy me a coffee ☕**: Kaffe is free and open source. A support link (GitHub Sponsors) sits in the top bar, the welcome screen and the ⋯ menu
+- Local dev overlay coach now uses OpenAI (dev server only; never in the published app)
+
+### Docs
+- [docs/research/light-roast-development.md](docs/research/light-roast-development.md): why “light” roasts came out dark (development %, heat dose and colour, with sources)
+- [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) and [docs/BREW.md](docs/BREW.md) updated; [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) credits the scale protocol sources
+
 ## 1.0.0 — 2026-09-29
 
 First public release. Kaffe is a local-first roast **and** brew studio: generate Kaffelogic Nano 7 `.kpro` profiles from the bean, overlay design vs log, keep a device-local library, and brew from the roast (or from a bag you bought) with a step timer, tasting and a measured After-brew reading. Installs as an offline app on phones and desktops.
