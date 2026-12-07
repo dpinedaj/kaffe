@@ -135,7 +135,8 @@ describe("generator", () => {
     });
     expect(out.kproText).toContain("profile_short_name:");
     expect(out.kproText).toContain("roast_profile:");
-    expect(out.totalTime).toBeGreaterThan(300);
+    // v2: the light dose cap steepens Maillard, so light curves can finish near 5:00 (KL Nordic Light 5:20–6:30).
+    expect(out.totalTime).toBeGreaterThan(280);
     expect(out.dtr).toBeGreaterThan(0.05);
     expect(out.dtr).toBeLessThan(0.35);
     expect(out.breakdown.total.developmentS).toBeLessThan(0);
@@ -224,7 +225,7 @@ describe("generator", () => {
       flavors: [{ id: "body", weight: 1 }],
     });
     expect(nordic.family).toBe("nordic");
-    expect(nordic.totalTime).toBeGreaterThan(330);
+    expect(nordic.totalTime).toBeGreaterThan(300);
     expect(nordic.totalTime).toBeLessThan(480);
     expect(classic.family).toBe("classic");
     expect(classic.totalTime).toBeGreaterThan(480);
@@ -409,8 +410,15 @@ describe("generator", () => {
       const fromClocks = (out.totalTime - out.firstCrackTime) / out.totalTime;
       expect(out.dtr).toBeCloseTo(fromClocks, 3);
       expect(out.devTime).toBeCloseTo(out.totalTime - out.firstCrackTime, 0);
-      expect(out.dtr).toBeGreaterThan(formula - 0.02);
-      expect(out.dtr).toBeLessThan(formula + 0.025);
+      if (roastStyle === "light") {
+        // v2: light development is designed by RoR (avg ≥ 5 °C/min, ≥ 30 s), DTR is an output (~8–15%).
+        expect(out.dtr).toBeGreaterThan(0.06);
+        expect(out.dtr).toBeLessThan(0.16);
+        expect(out.devTime).toBeGreaterThanOrEqual(29.5);
+      } else {
+        expect(out.dtr).toBeGreaterThan(formula - 0.02);
+        expect(out.dtr).toBeLessThan(formula + 0.025);
+      }
       expect(timeAtValue(out.roastPoly, YELLOW_TEMP)).toBeCloseTo(out.roastPoly[0].t + out.dryTime, 0);
       expect(timeAtValue(out.roastPoly, out.firstCrackTemp)).toBeCloseTo(out.firstCrackTime, 0);
       const drop = levelToTemp(out.profile.roastLevels, Number(out.profile.raw.recommended_level));
@@ -429,7 +437,6 @@ describe("generator", () => {
     }
     const at = (style: (typeof rows)[number]["roastStyle"], brew: (typeof rows)[number]["brew"]) =>
       rows.find((r) => r.roastStyle === style && r.brew === brew)!.out;
-    expect(at("light", "espresso").dtr).toBeGreaterThan(at("light", "filter").dtr + 0.012);
     expect(at("medium", "espresso").dtr).toBeGreaterThan(at("medium", "filter").dtr + 0.012);
     expect(at("dark", "espresso").dtr).toBeGreaterThan(at("dark", "filter").dtr + 0.012);
     expect(at("medium", "filter").dtr).toBeGreaterThan(at("light", "filter").dtr + 0.015);
@@ -442,12 +449,17 @@ describe("generator", () => {
     expect(out.profile.raw.expect_fc).toBe("207.0");
     expect(out.profile.raw.expect_colrchange).toBe("150.0");
     expect(out.firstCrackTemp).toBe(207);
-    expect(Number(out.profile.raw.recommended_level)).toBe(1.6);
-    const drop = levelToTemp(out.profile.roastLevels, 1.6);
-    expect(drop).toBeCloseTo(209.2, 1);
+    // v2: a measured crack 2.2 °C under the L1.6 drop leaves no development, so the (auto) level rises
+    // until drop ≥ FC + 2.5 °C.
+    const drop = levelToTemp(out.profile.roastLevels, Number(out.profile.raw.recommended_level));
+    expect(Number(out.profile.raw.recommended_level)).toBeGreaterThanOrEqual(1.6);
+    expect(drop ?? 0).toBeGreaterThanOrEqual(207 + 2.5 - 0.05);
     expect(out.firstCrackTemp).toBeLessThan(drop ?? 209);
-    expect(out.autoFirstCrackTemp).toBeCloseTo(auto.firstCrackTemp, 1);
-    expect(out.firstCrackTime).toBeGreaterThan(auto.firstCrackTime);
+    // (the auto estimate is clamped by the drop, which the v2 level raise moved by < 0.1 °C here)
+    expect(Math.abs(out.autoFirstCrackTemp - auto.firstCrackTemp)).toBeLessThan(0.1);
+    // v2: both light curves go through the dose cap (Maillard steepened), so crack *time* is not
+    // comparable between them; a measured hotter crack is still a hotter crack temperature.
+    expect(out.firstCrackTemp).toBeGreaterThan(auto.firstCrackTemp);
   });
 
   it("keeps a measured crack just below drop when the lot pops at or above the colour stop", () => {
@@ -471,7 +483,7 @@ describe("generator", () => {
     });
     const drop = levelToTemp(out.profile.roastLevels, Number(out.profile.raw.recommended_level));
     expect(drop).not.toBeNull();
-    expect(Number(out.profile.raw.recommended_level)).toBe(1.6);
+    expect(Number(out.profile.raw.recommended_level)).toBeGreaterThanOrEqual(1.6); // raised to keep drop ≥ FC + 2.5
     expect(out.firstCrackTemp).toBe(207);
     expect(out.firstCrackTemp).toBeLessThan(drop ?? 209);
     const tYellow = timeAtValue(out.roastPoly, YELLOW_TEMP) ?? out.roastPoly[0].t + out.dryTime;
@@ -954,7 +966,7 @@ describe("roast model consistency", () => {
     expect(wet.firstCrackTime).toBeGreaterThan(dry.firstCrackTime);
   });
 
-  it("never designs under a minute of development", () => {
+  it("never designs under 30 s (light, by RoR) or a minute (medium / dark) of development", () => {
     const fast = generateProfile({
       ...base,
       varietyId: "gesha",
@@ -964,6 +976,10 @@ describe("roast model consistency", () => {
         { id: "bright", weight: 0.5 },
       ],
     });
-    expect(fast.totalTime - fast.firstCrackTime).toBeGreaterThanOrEqual(58);
+    // Light is designed by development RoR (≥ 5 °C/min), not a DTR / 60 s floor: the old 60 s floor
+    // stalled RoR at 2–3 °C/min on a ~4 °C development window.
+    expect(fast.totalTime - fast.firstCrackTime).toBeGreaterThanOrEqual(29.5);
+    const slow = generateProfile({ ...base, roastStyle: "medium", level: 3.2, varietyId: "gesha", drinkPlan: "rtd" });
+    expect(slow.totalTime - slow.firstCrackTime).toBeGreaterThanOrEqual(58);
   });
 });

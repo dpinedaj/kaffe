@@ -102,6 +102,26 @@ DTR is (time from first crack to **drop**) / (time to drop). On the Nano, **roas
 
 **Espresso vs filter.** Rao ([2017](https://www.scottrao.com/blog/roasting-for-espresso-vs-filter)) argues espresso is often a **slightly darker colour** because brew temperature is lower, not a larger DTR at the same colour. Kaffe’s roast-style level is that colour lever. The extra **+2 pp DTR** for espresso is a modest solubility/body overlay (same direction as Alstrup’s longer development at constant colour). It is not a 25–30% internet rule. On this machine, Ribes (2020, LightSide on a Nano 7) compared **10% vs 15%** DTR as espresso; 15% gained body and bitterness. Light filter’s extra **−1.5 pp** matches short development → more acid/fruit at a light drop.
 
+### RoR-first synthesis (roast model v2)
+
+The curve is no longer the Nordic baseline stretched by a piecewise time warp (that put a 46 → 21 °C/min spike at the yellow join). Kaffe designs the **RoR first**: a lumped bean heated by hotter air follows Newton's law, so RoR rises to a peak within ~30–45 s of charge and then falls roughly exponentially to the drop (Rao: declining RoR, no crash, no flick). One monotone cubic (Fritsch–Carlson) through a few knots gives RoR(t); the knot values are solved so its integral lands on the phase pins (yellow 150 °C, first crack, drop) at the planned times. That RoR is integrated to °C, anchors sit on the pins plus 2–4 interior points, and every Bézier handle is the Hermite tangent at its anchor (cp = anchor ± (Δt/3)·(1, RoR/60)). The post-drop tail (~2 °C over 60 s, Studio-safe last span) is unchanged. Implementation: `src/lib/rorSynth.ts`, `buildRoastCurve` in `src/lib/generate.ts`. Smoothness guards (Kaffe heuristics): dehydration may not outrun the Maillard average by more than ~26 °C/min (the declining RoR would otherwise change by >1 °C/min per 2 s between peak and yellow); the crack RoR stays ≤ 0.7 × the Maillard average so Maillard still declines; the synthesis falls back to a monotone cubic through the pins when no declining solution exists; Bézier handles are scaled so T never falls and sit ≥ 12 s from their anchors; the tail starts at the drop RoR (no step).
+
+### Light development by RoR, not DTR
+
+A light drop sits only ~4 °C above first crack, so a DTR target (≥15%) plus a 60 s floor forced ~80 s of development at 2–3 °C/min: a stalled, baked 205–209 °C that darkens the bean. For **light**, Kaffe designs development by RoR: average development RoR at least $\max(5,\ 0.55\cdot\mathrm{RoR}_{\mathrm{FC}})$ °C/min, development time $(T_{\mathrm{drop}}-T_{\mathrm{FC}})/\overline{\mathrm{RoR}}$ with a **36 s** minimum (3 × the 12 s Studio handle gap), and DTR is reported (expect ~8–15% on this fluid bed; Rao says high energy-to-batch develops nearer 15%; Ribes 2020 compared 10% vs 15% on a Nano 7). **Medium and dark** keep the DTR blend and the 60 s minimum.
+
+### Thermal dose (Kaffe heuristic)
+
+The same drop °C on a longer roast is darker. Kaffe reports an Arrhenius-weighted time above 150 °C,
+
+$$
+D=\int_{T>150}\exp\!\Big[-\tfrac{E_a}{R}\Big(\tfrac{1}{T+273.15}-\tfrac{1}{473.15}\Big)\Big]\,dt,\qquad E_a=100\ \mathrm{kJ/mol},
+$$
+
+and shows `doseRatio` = D ÷ D_ref, where D_ref is the dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's official 1.5–2.0 lighter band; computed once from `BASELINE_KPRO`, `lightDoseRef()` in `src/lib/curve.ts`). This is a **Kaffe heuristic**: the Arrhenius form is the standard way to model roasting colour/browning kinetics (Hernández et al. 2008), but no verified coffee-colour $E_a$ is published, so only the **ratio** between two curves is used; it is robust for $E_a$ = 60–140 kJ/mol. Dose is not colour: Baggenstoss et al. (2008) reached the same colour with high-temperature-short-time and low-temperature-long-time roasts and got different chemistry, so a matched dose is a guard-rail, not a guarantee.
+
+**Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–28 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 28 °C/min). A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
+
 ### Roast style vs Kaffelogic level
 
 The Nano displays **level 0.1–5.9**. That number is a stop on the profile’s `roast_levels` table (seven temperatures, index 0…6 — Classic L3 = 227 °C). It is **not** a universal colour and it is **not** DTR.
@@ -120,7 +140,7 @@ $$
 \mathrm{DTR} \approx 0.20 + 0.035\,\mathbf{1}_{\mathrm{dark}} - 0.015\,\mathbf{1}_{\mathrm{light}} + 0.02\,\mathbf{1}_{\mathrm{espresso}} - 0.015\,\mathbf{1}_{\mathrm{light+filter}} + 0.025\,w_{\mathrm{heavy}} - 0.03\,w_{\mathrm{volatile}}
 $$
 
-Development time is 40% slope-based and 60% this DTR, then $t_{\mathrm{end}} \ge t_{\mathrm{FC}}/(1-\mathrm{DTR})$. Yellow, first crack, and drop are pinned, then rebuilt with **monotone cubics** (Fritsch–Carlson) so RoR stays C1 and declining through drop. Studio DTR, development clock, and late RoR are read off that finished curve.
+For **medium and dark**, development time is 40% slope-based and 60% this DTR, then $t_{\mathrm{end}} \ge t_{\mathrm{FC}}/(1-\mathrm{DTR})$ (min 60 s); for light the DTR terms above are only the old expectation, since light development is set by RoR. Yellow, first crack, and drop are pinned by the RoR-first synthesis (monotone-cubic RoR, C1, declining through drop). Studio DTR, development clock, dose and late RoR are read off that finished curve.
 
 **Roast family** is not a control. After the curve exists:
 
@@ -286,14 +306,15 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate
 
 - Coefficients are **Nano 7 fluid-bed**, ~120 g, not a drum or a 4 kg shop machine.
 - No lot-specific $E_{a}$, diameter, or bean-core thermocouple — only probe, density, moisture, process, variety, flavor.
-- DTR on a **light** drop is tight because drop sits only a few degrees above crack.
+- DTR on a **light** drop is tight because drop sits only a few degrees above crack. That is why light is designed by development RoR (§4), not by DTR.
 - `.kpro` start padding is **20 °C at t = 0** (Kaffelogic dummy). The first real handle on the Nordic baseline is ~49 °C at ~7 s; dragging it floors at 25 °C. Beans are still ambient at charge.
 
 ---
 
 - **Colour is not modelled from time.** Style maps to a drop temperature, but the same colour needs a hotter end on a fast roast than a slow one (Schenker/ETH fluid-bed data cited by Schwartzberg: ~245 °C at 3 min vs ~212 °C at 12 min). A 5:30 Nordic and an 11:00 slow roast at the same “Light” will not match in Agtron. Measure colour if you can.
 - **The probe reads air as well as bean.** Kaffelogic: the probe sits 5–10 °C above the bean surface and the gap grows with air speed. Kaffe changes fan RPM per lot but does not shift its crack / colour-change estimates for that. Colour change is written at 150 °C; Kaffelogic’s guide puts it nearer 160 °C on the probe.
-- **DTR is an output, not a law.** Rao’s 20–25% assumes a loaded drum dropped after first crack ends; Kaffe’s light drops are mid-crack. Kaffe designs at least **60 s** of development (Alstrup’s shortest arm was 90 s on a 1 kg drum) and reports DTR.
+- **DTR is an output, not a law.** Rao’s 20–25% assumes a loaded drum dropped after first crack ends; Kaffe’s light drops are mid-crack. Medium and dark design at least **60 s** of development; light designs by RoR (≥ 5 °C/min average, 30 s minimum, shorter than Alstrup’s 90 s shortest arm on a 1 kg drum, so cup effects there are extrapolation) and reports DTR.
+- **Thermal dose is a heuristic, not a colour model.** The Arrhenius dose (§4) has no verified coffee-colour $E_a$; the ratio is robust to 60–140 kJ/mol but only compares curves on this machine, and HTST vs LTLT at equal colour changes chemistry (Baggenstoss 2008). The 1.15 cap and the 48 °C/min dry-slope cap are Kaffe choices.
 - **Moisture and density enter once.** They set the drying / Maillard slopes through $k_{\mathrm{bean}}$; their second-count offsets only move preheat and fan.
 - **Naturals and anaerobics.** Naturals carry more glucose and fructose (Knopp et al. 2006), so they brown faster at a given temperature; Kaffe’s gentler natural RoR follows the craft response (lower thermal load). There is no good kinetic data for anaerobic lots — treat their offsets as guesses.
 - **Power headroom is not checked.** Kaffelogic suggests keeping heater power under ~1 300 W; cold rooms, low mains, wet or dense lots and high fan can leave a steep design curve unreachable, and the roast then runs below it.
@@ -311,6 +332,12 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate
 
 5. Kamal, B.K., Acharya, B., Srivastava, A.K. & Pandey, M. (2021). Effect of different altitudes in qualitative and quantitative attributes of green coffee beans (*Coffea arabica*) in Nepal. *International Journal of Horticulture, Agriculture and Food Science*, 5(3), 1–7. [https://doi.org/10.22161/ijhaf.5.3.1](https://doi.org/10.22161/ijhaf.5.3.1)
 6. Randriani, E., Dani, & Mubassysyir, H. (2016). Physical bean quality of Arabica coffee cultivated at high and medium altitude. *Pelita Perkebunan*, 32(3). Highland bulk density ~0.72 vs ~0.65 g/mL at medium altitude. [https://doi.org/10.22302/iccri.jur.pelitaperkebunan.v32i3.241](https://doi.org/10.22302/iccri.jur.pelitaperkebunan.v32i3.241)
+
+### Thermal dose and development
+
+16. Hernández, J.A., Heyd, B. & Trystram, G. (2008). On-line assessment of brightness and surface kinetics during coffee roasting. *Journal of Food Engineering*, 87(3), 314–322. [https://doi.org/10.1016/j.jfoodeng.2007.12.009](https://doi.org/10.1016/j.jfoodeng.2007.12.009)
+17. Alstrup, J., Petersen, M.A., Larsen, B. & Münchow, M. (2020). *Beverages*, 6(4), 70. [https://doi.org/10.3390/beverages6040070](https://doi.org/10.3390/beverages6040070) — constant colour, varied post-crack time.
+18. Baggenstoss, J., Poisson, L., Kaegi, R., Perren, R. & Escher, F. (2008). Coffee roasting and aroma formation: application of different time–temperature conditions. *Journal of Agricultural and Food Chemistry*, 56, 5836–5846. [https://doi.org/10.1021/jf800327j](https://doi.org/10.1021/jf800327j) — same colour via HTST vs LTLT changes chemistry.
 
 ### Craft roasting (DTR, acids, body)
 

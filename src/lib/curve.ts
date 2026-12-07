@@ -1,4 +1,5 @@
-import type { BezierSegment, CurveData, Point } from "./kpro";
+import { parseKpro, type BezierSegment, type CurveData, type Point } from "./kpro";
+import { BASELINE_KPRO } from "./template";
 
 export const MIN_ANCHOR_GAP = 8;
 /** Kaffelogic Studio warns if a yellow CP sits on a blue anchor (end RoR ~0 or dt/3 on a short span). */
@@ -8,10 +9,10 @@ function clampTemp(v: number): number {
   return Math.max(25, Math.min(228, v));
 }
 
-function cpOffset(dt: number): number {
+export function cpOffset(dt: number): number {
   if (dt <= 0) return 0;
   const third = dt / 3;
-  const minOff = Math.min(MIN_CP_GAP, dt * 0.28);
+  const minOff = Math.min(MIN_CP_GAP, dt * 0.42);
   return Math.min(Math.max(third, minOff), dt * 0.42);
 }
 
@@ -48,7 +49,7 @@ export function rebuildFromAnchors(anchors: Point[]): CurveData {
   return { anchors: pts, segments: segs };
 }
 
-function monotoneTangents(pts: Point[]): number[] {
+export function monotoneTangents(pts: Point[]): number[] {
   const n = pts.length;
   const d: number[] = [];
   for (let i = 0; i + 1 < n; i++) {
@@ -355,4 +356,44 @@ export function formatClockFine(seconds: number): string {
   const m = Math.floor(tenth / 600);
   const s = (tenth % 600) / 10;
   return `${m}:${s.toFixed(1).padStart(4, "0")}`;
+}
+
+/**
+ * Arrhenius-weighted time above 150 °C (equivalent seconds at 200 °C):
+ * D = ∫ exp(−Ea/R · (1/(T+273.15) − 1/473.15)) dt for T > 150.
+ * Kaffe heuristic for "how much heat the bean has seen" — no verified coffee-colour
+ * Ea is published; only the ratio between two curves is used, and it is robust for
+ * Ea 60–140 kJ/mol (docs/ROAST-MODEL.md §4). 0.5 s steps, linear interpolation.
+ */
+export function thermalDose(poly: Point[], tEnd: number, eaJ = 100_000): number {
+  if (poly.length < 2) return 0;
+  const R = 8.314;
+  const k = eaJ / R;
+  let sum = 0;
+  let i = 0;
+  for (let t = poly[0].t; t < tEnd; t += 0.5) {
+    while (i + 2 < poly.length && poly[i + 1].t < t) i++;
+    const a = poly[i];
+    const b = poly[i + 1];
+    const f = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
+    const T = a.v + f * (b.v - a.v);
+    if (T <= 150) continue;
+    sum += 0.5 * Math.exp(-k * (1 / (T + 273.15) - 1 / 473.15));
+  }
+  return sum;
+}
+
+let lightDoseRefCache: number | null = null;
+/**
+ * Dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's
+ * official 1.5–2.0 lighter band). Computed once from BASELINE_KPRO.
+ */
+export function lightDoseRef(): number {
+  if (lightDoseRefCache != null) return lightDoseRefCache;
+  const base = parseKpro(BASELINE_KPRO, "baseline.kpro");
+  const poly = expandCurve(base.roast);
+  const drop = levelToTemp(base.roastLevels, 2.0) ?? 210;
+  const tDrop = timeAtValue(poly, drop) ?? poly[poly.length - 1].t;
+  lightDoseRefCache = thermalDose(poly, tDrop);
+  return lightDoseRefCache;
 }
