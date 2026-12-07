@@ -3,8 +3,10 @@ import { BrewIcon } from "../components/BrewIcon";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
 import ExtractCard from "../components/ExtractCard";
 import { BrewTimer } from "../components/BrewTimer";
+import { ScaleButton } from "../components/ScalePanels";
+import { loadScaleAutoStart, saveScaleAutoStart } from "../lib/scale/prefs";
 import { TasteCard } from "../components/TasteCard";
-import { Card, DraftNumber, Field, Pill, Row, Select } from "../components/ui";
+import { Card, DraftNumber, Field, Pill, Row, Select, Toggle } from "../components/ui";
 import {
   BREW_METHODS,
   attachKeyOf,
@@ -77,7 +79,10 @@ import {
   grindNoteWithSetting,
   grinderById,
   grinderFitsMethod,
+  loadGrinderOffset,
   loadKitchenGrinder,
+  saveGrinderOffset,
+  OFFSET_MAX,
   formatSetting,
   resolveGrindSetting,
   saveKitchenGrinder,
@@ -125,6 +130,8 @@ export default function BrewPage({
 
   const [kitchenM, setKitchenM] = useState<number | undefined>(() => loadKitchenAltitudeM());
   const [grinderId, setGrinderId] = useState<string | undefined>(() => loadKitchenGrinder());
+  const [grinderOffset, setGrinderOffset] = useState<number>(() => loadGrinderOffset(loadKitchenGrinder()));
+  const [scaleAuto, setScaleAuto] = useState(loadScaleAutoStart);
   const [water, setWater] = useState<WaterId>(() => loadKitchenWater());
   const [method, setMethod] = useState<BrewMethod>(() => defaultMethod(snap?.brew ?? "filter"));
   const [daysTyped, setDaysTyped] = useState(() => daysSinceRoast(snap?.roastedOn) ?? defaultDays(snap?.drinkPlan ?? "rest"));
@@ -322,12 +329,20 @@ export default function BrewPage({
     const next = id || undefined;
     setGrinderId(next);
     saveKitchenGrinder(next);
+    setGrinderOffset(loadGrinderOffset(next));
+  }
+
+  function patchOffset(delta: number) {
+    const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, grinderOffset + delta));
+    setGrinderOffset(next);
+    saveGrinderOffset(grinderId, next);
   }
 
   const grindSetting = resolveGrindSetting(grinderId, method, shown.grind, {
     coffeeG: shown.coffeeG,
     cardDoseG: shown.cardDoseG,
     nudgeT: shown.grindNudgeT,
+    offsetSteps: grinderOffset,
   });
   const grindShown = grindNoteWithSetting(shown.grindNote, grindSetting);
   const settingValue = grindSetting
@@ -963,10 +978,50 @@ export default function BrewPage({
               ))}
             </Select>
           </Row>
-          <Row inline label={t("grinders.label")} last>
+          <ScaleButton variant="row" />
+          <div className="border-t border-line" />
+          <Row inline label={t("scale.autoStart")}>
+            <Toggle
+              on={scaleAuto}
+              onChange={(v) => {
+                setScaleAuto(v);
+                saveScaleAutoStart(v);
+              }}
+            />
+          </Row>
+          <Row inline label={t("grinders.label")} last={!grindSetting}>
             <GrinderPicker value={grinderId} onChange={patchGrinder} method={method} />
           </Row>
+          {grindSetting && (
+            <Row inline label={t("grinders.offset")} last>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="-"
+                  disabled={grinderOffset <= -OFFSET_MAX}
+                  onClick={() => patchOffset(-1)}
+                  className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
+                >
+                  −
+                </button>
+                <span className="w-8 text-center text-[14px] tabular-nums">
+                  {grinderOffset > 0 ? `+${grinderOffset}` : grinderOffset}
+                </span>
+                <button
+                  type="button"
+                  aria-label="+"
+                  disabled={grinderOffset >= OFFSET_MAX}
+                  onClick={() => patchOffset(1)}
+                  className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
+                >
+                  +
+                </button>
+              </div>
+            </Row>
+          )}
         </Card>
+        <p className="mt-1 px-1 text-[12px] leading-relaxed text-muted">{t("scale.autoStartHelp")}</p>
+        {grindSetting && <p className="mt-1 px-1 text-[12px] leading-relaxed text-muted">{t("grinders.offsetHelp")}</p>}
         {kitchenGrinder?.note && <p className="mt-1 px-1 text-[12px] leading-relaxed text-muted">{kitchenGrinder.note}</p>}
         {kitchenGrinder && !grinderFitsMethod(kitchenGrinder, method) && (
           <p className="mt-1 px-1 text-[12px] leading-relaxed text-orange">
@@ -1153,6 +1208,7 @@ export default function BrewPage({
 
       {timerOpen && (
         <BrewTimer
+          method={method}
           title={brewTitle}
           subtitle={`${shown.coffeeG} g · ${shown.waterG + (shown.bypassG ?? 0)} g · ${shown.kettleC.toFixed(0)} °C · ${grindLabel(shown.grind, t)}${
             grindSetting ? ` · ${grindSetting.label}` : ""
@@ -1160,6 +1216,7 @@ export default function BrewPage({
           about={aboutRecipe}
           steps={steps}
           totalS={shown.timeS}
+          doseG={shown.coffeeG}
           onClose={() => setTimerOpen(false)}
           onDone={() => {
             setTimerOpen(false);

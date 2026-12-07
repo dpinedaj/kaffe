@@ -134,13 +134,16 @@ export function Field({
   label,
   value,
   className = "",
+  title,
 }: {
   label: string;
   value: string;
   className?: string;
+  title?: string;
 }) {
   return (
     <div
+      title={title}
       className={`flex min-w-0 flex-col items-start gap-0.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${className}`}
     >
       <span className="shrink-0 text-[13px] text-muted sm:text-[15px] sm:text-label">{label}</span>

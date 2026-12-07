@@ -830,6 +830,19 @@ export default function Studio({
             />
             <Field label={t("studio.dtr")} value={`${(generated.dtr * 100).toFixed(1)}%`} />
             <Field
+              label={t("studio.dose")}
+              title={t("studio.doseHint")}
+              value={t("studio.doseValue", {
+                ratio: generated.doseRatio.toLocaleString(locale === "es" ? "es" : "en", { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+              })}
+            />
+            <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-muted">{t("studio.doseHint")}</p>
+            {!generated.doseCapMet && (
+              <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
+                {generated.doseHeavyGoal ? t("studio.doseWarnHeavy") : t("studio.doseWarn")}
+              </p>
+            )}
+            <Field
               label={t("studio.dehydration")}
               value={`${formatClock(generated.dryTime)} · ${generated.drySlope.toFixed(1)} °C/min`}
             />

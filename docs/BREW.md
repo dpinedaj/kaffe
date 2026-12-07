@@ -60,6 +60,8 @@ Pour at a **rolling boil** when you are against the ceiling. Do not print 96 °C
 
 Grind / time / ratio only move when the kettle sits **under the SCA 92 °C floor** (above ~2 400 m: Bogotá, Cuzco). The correction grows **continuously** with the deficit instead of jumping at 92.0 °C: per 3 °C short, pour-over **+20 s**, immersion / hybrid **+40 s**, ~7% tighter ratio, and **one grind word** finer (max two). Between whole steps the grinder click moves a fraction of the band. The size is an estimate — Batali 2020 matched extraction with grind and time, but no paper gives Kaffe’s numbers. Let the After-brew reading close the rest.
 
+**Grind rules (Kaffe heuristics).** Acid flavors (fruity, bright, juicy, floral, winey) do **not** grind finer: finer raises extraction, and higher extraction lowers perceived sourness (Barista Hustle Coffee Compass; Batali et al. 2020 matched sensory by PE). Hard density (farm ≥ 1 800 m) or a small bean grinds only **half a word** finer, as a fractional nudge that shows once it crosses a click; soft / large beans stay one word coarser. On filter methods the total finer shift is capped at **+1 word**; coarser shifts are unchanged.
+
 **Espresso is pressurized.** A 93 °C group is still reachable at altitude. Only the fill water on a moka is kettle-capped.
 
 Published recipe temperatures stay on the card: Kasuya / Chad **92 °C**, Medina **91 °C**, Wölfl **93 °C**, Peng **96 then 80 °C**, Rao **~97 °C**, Stanica **96 °C**. Hoffmann “just off boil” is 96 °C at sea level — at altitude that becomes local boil, not two finer clicks. The acid nudge never prints above **96 °C** (SCA ceiling). Rao is the one selectable exception because he published ~97.
@@ -291,19 +293,29 @@ Steps are in `buildSteps`. They scale bloom and pour weights with the dose.
 
 ---
 
+## 5b. Pour window, instant actions and motions (timer)
+
+Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/lib/brew.ts`). They are not part of a shared link or an imported recipe; those carry text only.
+
+- **Pour window.** When a recipe publishes when a pour must be done, that time is used (Hoffmann Ultimate V60: 60% by 1:15, 100% by 1:45; Wölfl-style "in 10 s" AeroPress pours; Wendelboe Kalita "done pouring by ~2:15"). Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (minimum 5 s), cut so at least 5 s are left before the next card. The timer shows "Pour to X g, finish by m:ss", a live scale target (linear from the previous reading to X g) and, after the window, "Wait" with a countdown to the next step.
+- **Instant actions** (lift the dripper, open or close the Switch valve, heat off, flip, set the Clever on the cup) are shown as one event row, not a card with a countdown.
+- **Technique motions** (swirl, N-S then E-W stir, spiral, centre pour, press, flip) show a small animation of the brewer; with reduced-motion enabled a static arrow diagram is shown.
+
+- **Scale sync (BOOKOO Themis, Decent, Acaia, DiFluid Microbalance, Felicita).** BOOKOO is built from the official spec; the other four are community-tested (protocols from open-source community notes and the Decent Scale API doc, not yet confirmed on hardware; reports welcome as GitHub issues; sources in `THIRD_PARTY_NOTICES.md`). With a scale connected over Web Bluetooth (Chrome/Edge, desktop or Android; BOOKOO service 0x0FFE), the pour window shows live grams against the linear target above. A Kaffe heuristic: on track is within max(8 g, 6% of that pour) of the target; beyond it the hint says pour faster or slow down, and at the target it says stop. "Start timer on first pour" starts the clock when more than 2 g land after a tare. All local; nothing is sent anywhere.
+
 ## 6. Extrapolation from the roast (honest, small)
 
 There is **no** published “Castillo + Light Sweet + L1.6 → this V60 pour.” Nudges are craft, signed the same way as the roast model, and shown in the Why copy.
 
 | Input | Nudge |
 |---|---|
-| Flavors `fruity` / `bright` / `juicy` / `floral` / `winey` | +1 °C wanted (then cap); one grind step finer **unless still blooming on paper**; pour-over −10 s |
+| Flavors `fruity` / `bright` / `juicy` / `floral` / `winey` | +1 °C wanted (then cap); **no grind shift** (finer would raise extraction and lower perceived acidity); pour-over −10 s |
 | Flavors `body` / `deepSweet` | −2 °C; one step coarser; +15 s |
 | Hard density or small seed | one step finer **unless still blooming on paper** |
 | Soft density or large seed | one step coarser |
 | Natural / honey / anaerobic | one step coarser on paper; does not stack on the gassy coarsen |
 | Rest, day 0–2 | still degassing; 3× bloom, 45–60 s; one step coarser if the bed domes |
-| Rest Light, day 3–10 | **still good, still blooming**. Defaults dump gas — see the matrix below. Paper / puck beds do **not** grind finer for altitude / acid / density while gassy. Altitude only grinds finer when the kettle is **under 92 °C**, not at 2 000 m. Net grind shift is capped at ±2 steps. Overriding to Bull / Du / turbo / short Clever adds a warning |
+| Rest Light, day 3–10 | **still good, still blooming**. Defaults dump gas — see the matrix below. Paper / puck beds do **not** grind finer for altitude / acid / density while gassy. Altitude only grinds finer when the kettle is **under 92 °C**, not at 2 000 m. Net grind shift is capped at −2 / +2 steps (filter methods: at most +1 finer). Overriding to Bull / Du / turbo / short Clever adds a warning |
 | Rest Light, day 11–21 | still good; bloom can shorten toward 2× |
 | Rest Light, day 22–35 | aging — faster drawdown, click finer if it races; freeze leftover |
 | Rest Light, day 36+ | fading. Medium / dark windows are shorter (good through ~16 / ~10) |
@@ -374,7 +386,7 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 - **Light** competition calibrates Light filter / espresso only. Medium is SCA + compulsory-coffee adjacent. **Dark is craft.**
 - WBrC 2024–25 winners used OREA / SOLO, not a V60. We keep a V60 card because people own one.
 - No water chemistry (ppm, Ca/Mg). Medina specified ~65 ppm; we do not.
-- Grind stays a five-step word. Kitchen can search a grinder (Honest Coffee Guide charts, ~210 mills; one-letter typos and squashed model codes still match) and we print **starting clicks**. Zero is burrs touching. Each HCG band is already that method — **medium sits near the middle of the V60 / steep / espresso window**, not the fine edge. Light V60 starts **medium**; juicy steps once to medium-fine. On pour-over / Switch / Clever / espresso / moka the click number also follows **dose vs this card** (full immersion does not — Liang). 1Zpresso / Timemore ESP read as rotation.number.tick. Not a lock — burr wear and bean density move the number. On espresso the picker lists only espresso-capable mills: filter-only models (Timemore C2 / C3 / C3S non-ESP, Baratza Encore, Fellow Ode, 1Zpresso ZP6 / JX, Hario Mini Mill…) are hidden even though HCG extrapolates an espresso band for them. Filter methods list every mill. Cera+ CGE01 has no HCG chart; its clicks are an estimate from the maker’s 20 µm step (HCG micron ranges ÷ 20).
+- Grind stays a five-step word. Kitchen can search a grinder (Honest Coffee Guide charts, ~210 mills; one-letter typos and squashed model codes still match) and we print **starting clicks**. Zero is burrs touching. Each HCG band is already that method — **medium sits near the middle of the V60 / steep / espresso window**, not the fine edge. Light V60 starts **medium**; acid flavors do not change it. On pour-over / Switch / Clever / espresso / moka the click number also follows **dose vs this card** (full immersion does not — Liang). 1Zpresso / Timemore ESP read as rotation.number.tick. **My grinder offset** (Kitchen, −3…+3, saved per grinder) shifts the clicks by half a grind word per step, positive = coarser, for a mill that always tastes too sour or too bitter. Not a lock — burr wear and bean density move the number. On espresso the picker lists only espresso-capable mills: filter-only models (Timemore C2 / C3 / C3S non-ESP, Baratza Encore, Fellow Ode, 1Zpresso ZP6 / JX, Hario Mini Mill…) are hidden even though HCG extrapolates an espresso band for them. Filter methods list every mill. Cera+ CGE01 has no HCG chart; its clicks are an estimate from the maker’s 20 µm step (HCG micron ranges ÷ 20).
 - After brew takes a **measured** Brix or TDS. We do not invent a TDS target.
 - Flavor / variety nudges are **not** a paper. They will be wrong for some lots.
 - Moka and espresso are different machines. Moka is not a cheap espresso.

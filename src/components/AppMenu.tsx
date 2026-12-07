@@ -7,6 +7,9 @@ import { openScience } from "../lib/science";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
 
+/** GitHub Sponsors (plain outbound link: no widget, no tracking). */
+const SPONSOR_URL = "https://github.com/sponsors/dpinedaj";
+
 export function AppMenu({
   roaster,
   onRoaster,
@@ -142,6 +145,20 @@ export function AppMenu({
             {t("menu.welcome")}
             <span className="text-muted" aria-hidden="true">→</span>
           </button>
+          <a
+            role="menuitem"
+            href={SPONSOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
+          >
+            <span className="min-w-0">
+              <span className="block text-[14px] text-white">{t("menu.sponsor")}</span>
+              <span className="block text-[12px] text-muted">{t("menu.sponsorBody")}</span>
+            </span>
+            <span className="text-muted" aria-hidden="true">↗</span>
+          </a>
           <div className="mt-1 border-t border-line px-3 pt-2.5 pb-1 text-[12px] text-muted">
             {t("menu.version", { v: __APP_VERSION__ })}
           </div>

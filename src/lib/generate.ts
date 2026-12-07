@@ -1,4 +1,5 @@
-import { expandCurve, formatClock, levelToTemp, mergePhasePins, rebuildFromAnchors, rorSeries, sampleAtTime, timeAtValue } from "./curve";
+import { expandCurve, formatClock, levelToTemp, lightDoseRef, rebuildFromAnchors, rorSeries, sampleAtTime, thermalDose, timeAtValue } from "./curve";
+import { synthesizeRoast, type SynthResult } from "./rorSynth";
 import {
   flavorById,
   originById,
@@ -131,6 +132,14 @@ export interface GeneratedRoast {
   zones: ZoneSet;
   totalTime: number;
   dtr: number;
+  /** Arrhenius-weighted seconds above 150 °C up to drop (Kaffe heuristic, see docs §4). */
+  thermalDose: number;
+  /** thermalDose / dose of KL's Nordic baseline at level 2.0 (the "lighter band" edge). */
+  doseRatio: number;
+  /** False when a Light curve still exceeds the 1.15× dose cap (e.g. a measured crack close to the drop, or body goals). */
+  doseCapMet: boolean;
+  /** True when the unmet cap comes from body / deep-sweet goals (Studio explains it). */
+  doseHeavyGoal: boolean;
   dryTime: number;
   mailTime: number;
   devTime: number;
@@ -997,12 +1006,24 @@ export const CHARGE_TEMP = 50;
  * ~60 s the curve is extrapolating past any published cup data.
  */
 export const MIN_DEVELOPMENT_S = 60;
+/**
+ * Light roasts are designed by development RoR, not DTR: a light drop sits only a few °C
+ * above crack, so a DTR floor would stall the RoR at 2–3 °C/min (baked development).
+ * Floor: average development RoR ≥ max(5, 0.55 · RoR at crack) °C/min, min 30 s.
+ */
+export const MIN_LIGHT_DEVELOPMENT_S = 36;
+export const LIGHT_DEV_ROR_FLOOR = 5;
+/** Light dose cap: Kaffe heuristic (docs §4). */
+export const LIGHT_DOSE_CAP = 1.15;
 export const YELLOW_TEMP = 150;
 /** Official Nordic last minute is ~1 °C/min. Cooling is klog roast_end, not this tail. */
 const DROP_TAIL_S = 60;
 const DROP_TAIL_C = 2;
 /** Hernández / Schwartzberg-style reference: mid-altitude washed Arabica, Nano 7 fluid bed. */
 const ROR_DRY_REF = 40;
+/** Average 50→150 °C slope the Nano can sustain; the Nordic baseline averages ~46 and peaks near 59 °C/min (previous clamp 85). Above this the declining design RoR needs an unrealistic peak. Kaffe heuristic. */
+const DRY_SLOPE_MAX = 60;
+const DRY_OVER_MAIL_C = 26;
 const ROR_MAIL_REF = 12;
 const ROR_DEV_REF = 7;
 const FC_TEMP_REF = 203.5;
@@ -1131,7 +1152,7 @@ export function durationPlan(
     (intent.brew === "espresso" ? -0.1 : 0) +
     (isRtd(intent) ? 0.06 : 0);
 
-  const drySlope = clamp(ROR_DRY_REF * beanK * kDry, 28, 85);
+  const drySlope = clamp(ROR_DRY_REF * beanK * kDry, 28, DRY_SLOPE_MAX);
   const mailSlope = clamp(ROR_MAIL_REF * beanK ** 0.5 * kMail, 7, 28);
   const devSlope = clamp(ROR_DEV_REF * kDev, 4, 14);
 
@@ -1141,8 +1162,12 @@ export function durationPlan(
 
   let dry = ((YELLOW_TEMP - CHARGE_TEMP) / drySlope) * 60 + adj.dryingS * 0.35;
   let maillard = ((fcTemp - YELLOW_TEMP) / mailSlope) * 60 + adj.midS * 0.35;
-  dry = clamp(dry, 85, 230);
   maillard = clamp(maillard, 100, 340);
+  // Smooth RoR: the declining design RoR falls by ~0.037 × (A1 − A2) °C/min per 2 s between peak and
+  // yellow, so dehydration may not outrun the Maillard average by more than ~26 °C/min (Kaffe heuristic).
+  const mailAvg = ((fcTemp - YELLOW_TEMP) / maillard) * 60;
+  dry = Math.max(dry, ((YELLOW_TEMP - CHARGE_TEMP) / (mailAvg + DRY_OVER_MAIL_C)) * 60);
+  dry = clamp(dry, 85, 230);
 
   const drop = Math.max(fcTemp + MEASURED_FC_BELOW_DROP_C, dropTemp);
   let development = ((drop - fcTemp) / devSlope) * 60 + adj.developmentS * 0.35;
@@ -1158,12 +1183,23 @@ export function durationPlan(
     0.15,
     0.27,
   );
-  const dtrDev = (targetDtr * preTotal) / (1 - targetDtr);
-  development = clamp(0.4 * development + 0.6 * dtrDev, MIN_DEVELOPMENT_S, 220);
+  const light = intent.roastStyle === "light";
+  let dtrDev = 0;
+  if (light) {
+    // Light: development by RoR (docs §4). Longest dev that still holds the RoR floor; volatile
+    // goals shorten it, heavy goals cannot lengthen it past the floor.
+    const rorFcEst = 0.6 * mailSlope;
+    const need = Math.max(LIGHT_DEV_ROR_FLOOR, Math.min(0.55 * rorFcEst, 10));
+    const maxDev = ((drop - fcTemp) / need) * 60;
+    development = clamp(maxDev + adj.developmentS * 0.35, MIN_LIGHT_DEVELOPMENT_S, Math.max(MIN_LIGHT_DEVELOPMENT_S, Math.min(220, maxDev)));
+  } else {
+    dtrDev = (targetDtr * preTotal) / (1 - targetDtr);
+    development = clamp(0.4 * development + 0.6 * dtrDev, MIN_DEVELOPMENT_S, 220);
+  }
 
   const startS = 7;
   const fcS = startS + dry + maillard;
-  const endS = clamp(Math.max(fcS + development, fcS / (1 - targetDtr)), 330, 780);
+  const endS = clamp(light ? fcS + development : Math.max(fcS + development, fcS / (1 - targetDtr)), 330, 780);
   return {
     family: pickRoastFamilyFromTotal(endS),
     startS,
@@ -1244,54 +1280,193 @@ export function decliningRorPins(
     .filter((p) => p.t >= t0 + 24 && p.t <= t1 - 24 && p.v > v0 + 1 && p.v < v1 - 0.8);
 }
 
-/** Stretch the Nordic baseline so yellow / FC / drop land on the duration plan. */
-export function fitAnchorsToPlan(anchors: Point[], plan: DurationPlan, fcTemp: number, dropTemp: number): Point[] {
-  if (anchors.length < 3) return anchors.map((p) => ({ ...p }));
-  const poly = expandCurve(rebuildFromAnchors(anchors));
-  const t0 = anchors[0].t;
-  let tDry = timeAtValue(poly, YELLOW_TEMP) ?? 90;
-  let tFc = timeAtValue(poly, fcTemp) ?? 320;
-  let tDrop = timeAtValue(poly, dropTemp) ?? anchors[anchors.length - 1].t;
-  tDry = Math.max(t0 + 20, tDry);
-  tFc = Math.max(tDry + 40, tFc);
-  tDrop = Math.max(tFc + 20, tDrop);
+export interface RoastBuild {
+  curve: CurveData;
+  rorFc: number;
+  rorDrop: number;
+  pinError: number;
+  feasible: boolean;
+  /** The plan actually built (the dry phase may have been lengthened to keep the RoR smooth). */
+  plan: DurationPlan;
+}
 
-  const mapT = (t: number): number => {
-    if (t <= tDry) {
-      const span = Math.max(1, tDry - t0);
-      return plan.startS + (plan.dryS - plan.startS) * ((t - t0) / span);
-    }
-    if (t <= tFc) {
-      const span = Math.max(1, tFc - tDry);
-      return plan.dryS + (plan.fcS - plan.dryS) * ((t - tDry) / span);
-    }
-    if (t <= tDrop) {
-      const span = Math.max(1, tDrop - tFc);
-      return plan.fcS + (plan.endS - plan.fcS) * ((t - tFc) / span);
-    }
-    return plan.endS + (t - tDrop) * (DROP_TAIL_S / Math.max(1, anchors[anchors.length - 1].t - tDrop));
+/** Largest 2 s change of the central-difference RoR (°C/min) between 45 s and 2 s before the drop. */
+function maxRorJump(poly: Point[], tDrop: number): number {
+  let prev: number | null = null;
+  let max = 0;
+  let i = 0;
+  const at = (t: number): number => {
+    while (i > 0 && poly[i].t > t) i--;
+    while (i + 1 < poly.length - 1 && poly[i + 1].t < t) i++;
+    const a = poly[i];
+    const b = poly[i + 1];
+    return b.t > a.t ? a.v + ((t - a.t) / (b.t - a.t)) * (b.v - a.v) : a.v;
   };
+  for (let t = 45; t <= tDrop - 2; t += 2) {
+    const r = ((at(t + 1) - at(t - 1)) / 2) * 60;
+    if (prev != null) max = Math.max(max, Math.abs(r - prev));
+    prev = r;
+  }
+  return max;
+}
 
-  const mapped = anchors.map((p) => ({ t: Math.max(1, mapT(p.t)), v: p.v }));
-  mapped[0] = { ...mapped[0], t: plan.startS };
-  mapped[mapped.length - 1] = { t: plan.endS + DROP_TAIL_S, v: dropTemp + DROP_TAIL_C };
-  // Warped Nordic lumps in Maillard dip then rise (log0039: 9.5 → 25 °C/min).
-  // Rebuild that span with a declining-RoR quadratic instead of a late corner pin.
-  const keepWarped = mapped.filter((p, i) => {
-    if (i === 0 || i === mapped.length - 1) return true;
-    return p.t <= plan.dryS + 12 || p.t >= plan.fcS - 8;
-  });
-  const mailSpanMin = (plan.fcS - plan.dryS) / 60;
-  const avgMail = (fcTemp - YELLOW_TEMP) / Math.max(0.5, mailSpanMin);
-  const rorFc = clamp(Math.min(5.2, avgMail * 0.38), 3.2, 6);
-  const mailPins = decliningRorPins(plan.dryS, YELLOW_TEMP, plan.fcS, fcTemp, rorFc, [0.34, 0.62]);
-  const pins: Point[] = [
-    { t: plan.dryS, v: YELLOW_TEMP },
-    ...mailPins,
-    { t: plan.fcS, v: fcTemp },
-    { t: plan.endS, v: dropTemp },
-  ];
-  return mergePhasePins(keepWarped, pins, 24);
+/** Studio-safe RoR smoothness: no 2 s RoR change above this (°C/min). */
+const MAX_ROR_JUMP = 0.9;
+
+/**
+ * RoR-first synthesis (roast model v2): one smooth declining design RoR whose integral
+ * hits yellow / first crack / drop at the plan times. Replaces the old piecewise time-warp
+ * of the Nordic baseline (that made a 46 → 21 °C/min spike at the yellow join). A very fast
+ * dehydration needs a peak the declining RoR cannot leave smoothly, so the dry phase (and the
+ * phases after it) is lengthened in 6 % steps until the 2 s RoR change stays under ~1 °C/min.
+ */
+export function buildRoastCurve(startV: number, plan0: DurationPlan, fcTemp: number, dropTemp: number): RoastBuild {
+  let plan = plan0;
+  let build: SynthResult | null = null;
+  for (let i = 0; i < 8; i++) {
+    const tDrop = Math.max(plan.endS, plan.fcS + 10);
+    build = synthesizeRoast({
+      t0: plan.startS,
+      v0: startV,
+      tYellow: plan.dryS,
+      tFc: plan.fcS,
+      tDrop,
+      yellowTemp: YELLOW_TEMP,
+      fcTemp,
+      dropTemp,
+      tailS: DROP_TAIL_S,
+      tailC: DROP_TAIL_C,
+    });
+    if (build.fallback || maxRorJump(expandCurve(build.curve), tDrop) <= MAX_ROR_JUMP) break;
+    const d = 0.06 * (plan.dryS - plan.startS);
+    plan = { ...plan, dryS: plan.dryS + d, fcS: plan.fcS + d, endS: plan.endS + d };
+  }
+  return { ...(build as SynthResult), plan };
+}
+
+/** Anchors of the synthesized curve (used where only anchors are compared, e.g. manual inference). */
+export function fitAnchorsToPlan(anchors: Point[], plan: DurationPlan, fcTemp: number, dropTemp: number): Point[] {
+  return buildRoastCurve(anchors[0]?.v ?? 48.8, plan, fcTemp, dropTemp).curve.anchors;
+}
+
+/** Maillard may be steepened by up to +50 % (steps of 12.5 %), inside the 7–28 °C/min clamp. */
+const MAX_MAIL_BOOST = 0.5;
+/** Last resort once development and drop are at their floors: keep steepening up to +100 % (still ≤ 28 °C/min). */
+const MAX_MAIL_BOOST_LAST = 1.0;
+/** Smallest drop − crack gap (°C): 36 s of development at the 5 °C/min RoR floor needs 3 °C. */
+const MIN_DROP_GAP_C = 3;
+/** Heavy flavors (body, deep sweet) at Light may sit above the 1.15× cap, up to this. */
+export const LIGHT_HEAVY_DOSE_CAP = 1.25;
+
+export interface LightCapState {
+  boost: number;
+  devScale: number;
+  level: number;
+}
+
+export interface LightBuild {
+  plan: DurationPlan;
+  dropTemp: number;
+  level: number;
+  build: RoastBuild;
+  poly: Point[];
+  dose: number;
+  state: LightCapState;
+}
+
+/**
+ * Light dose cap. Passes, in order: (i) steepen Maillard (+12.5 % steps, up to +50 %, slope
+ * clamp 7–28), (ii) shorten development to its minimum, (iii) lower the drop one level step at a
+ * time, never below first crack + 2.5 °C. Each pass rebuilds the curve (≤ 12 passes). A flavored
+ * plan is built from the *flavor-free* state (`seed`) so flavor shifts stay relative to the
+ * baseline: volatile goals come out shorter than none, heavy goals longer.
+ */
+function buildLightCapped(
+  startV: number,
+  plan0: DurationPlan,
+  fcTemp: number,
+  roastLevels: number[],
+  level0: number,
+  opts: { seed?: LightCapState; capX?: number; lockLevel?: boolean; follow?: boolean } = {},
+): LightBuild {
+  const ref = lightDoseRef();
+  const capX = opts.capX ?? LIGHT_DOSE_CAP;
+  const dev0 = plan0.endS - plan0.fcS;
+  const shape = (st: LightCapState, dropTemp: number): DurationPlan => {
+    const slope = clamp(plan0.mailSlope * (1 + st.boost), 7, 28);
+    const k = Math.max(1, slope / plan0.mailSlope);
+    const fcS = plan0.dryS + (plan0.fcS - plan0.dryS) / k;
+    const dev = Math.max(Math.min(dev0, MIN_LIGHT_DEVELOPMENT_S), dev0 * st.devScale);
+    return {
+      ...plan0,
+      fcS,
+      endS: fcS + dev,
+      mailSlope: Number(slope.toFixed(1)),
+      dtr: dev / (fcS + dev),
+      devSlope: Number((((dropTemp - fcTemp) / dev) * 60).toFixed(1)),
+    };
+  };
+  const make = (st: LightCapState): LightBuild => {
+    const dropTemp = levelToTemp(roastLevels, st.level) ?? 210;
+    let p = shape(st, dropTemp);
+    let build = buildRoastCurve(startV, p, fcTemp, dropTemp);
+    // Only shorten development while its RoR is under the floor: max(5, min(0.55 · RoR_FC, 10)).
+    p = build.plan;
+    const dev = p.endS - p.fcS;
+    const avg = ((dropTemp - fcTemp) / dev) * 60;
+    const need = Math.max(LIGHT_DEV_ROR_FLOOR, Math.min(0.55 * build.rorFc, 10));
+    if (avg < need - 0.05) {
+      const dev2 = Math.max(MIN_LIGHT_DEVELOPMENT_S, ((dropTemp - fcTemp) / need) * 60);
+      p = { ...p, endS: p.fcS + dev2, dtr: dev2 / (p.fcS + dev2) };
+      build = buildRoastCurve(startV, p, fcTemp, dropTemp);
+      p = build.plan;
+    }
+    const poly = expandCurve(build.curve);
+    const tDrop = timeAtValue(poly, dropTemp) ?? p.endS;
+    return { plan: p, dropTemp, level: st.level, build, poly, dose: thermalDose(poly, tDrop), state: st };
+  };
+  let st: LightCapState = opts.seed ? { ...opts.seed } : { boost: 0, devScale: 1, level: level0 };
+  // Never below first crack + 2.5 °C, whatever the seed says.
+  while (!opts.lockLevel && (levelToTemp(roastLevels, st.level) ?? 210) < fcTemp + MIN_DROP_GAP_C && st.level < roastLevels.length - 1) {
+    st.level = Math.round((st.level + 0.1) * 10) / 10;
+  }
+  let cur = make(st);
+  for (let pass = 1; pass <= 18 && ((!opts.follow && cur.dose > capX * ref) || !cur.build.feasible); pass++) {
+    const overCap = !opts.follow && cur.dose > capX * ref;
+    if (st.boost < MAX_MAIL_BOOST && plan0.mailSlope * (1 + st.boost) < 28) {
+      st = { ...st, boost: Math.min(MAX_MAIL_BOOST, st.boost + 0.125) };
+    } else if (!overCap) {
+      break;
+    } else if (st.devScale > MIN_LIGHT_DEVELOPMENT_S / Math.max(dev0, 1) + 1e-6 && dev0 > MIN_LIGHT_DEVELOPMENT_S) {
+      st = { ...st, devScale: MIN_LIGHT_DEVELOPMENT_S / dev0 };
+    } else {
+      const nextLvl = Math.round((st.level - 0.1) * 10) / 10;
+      const nextDrop = levelToTemp(roastLevels, nextLvl) ?? 0;
+      if (opts.lockLevel || nextLvl <= 0 || nextDrop < fcTemp + MIN_DROP_GAP_C) {
+        if (st.boost < MAX_MAIL_BOOST_LAST && plan0.mailSlope * (1 + st.boost) < 28) st = { ...st, boost: Math.min(MAX_MAIL_BOOST_LAST, st.boost + 0.125) };
+        else break;
+      } else st = { ...st, level: nextLvl };
+    }
+    cur = make(st);
+  }
+  if (opts.follow && cur.dose > capX * ref && plan0.mailSlope * (1 + st.boost) < 28) {
+    // Flavored plan above its (heavy-goal) cap: the smallest extra steepening that reaches it, found
+    // continuously so the result stays monotone in the flavor weight.
+    let lo = st.boost;
+    let hi = MAX_MAIL_BOOST_LAST;
+    let best = cur;
+    for (let i = 0; i < 7; i++) {
+      const mid = 0.5 * (lo + hi);
+      const trial = make({ ...st, boost: mid });
+      if (trial.dose > capX * ref) lo = mid;
+      else {
+        hi = mid;
+        best = trial;
+      }
+    }
+    if (best.dose <= capX * ref) cur = best;
+  }
+  return cur;
 }
 
 export function defaultIntent(): RoastIntent {
@@ -1334,6 +1509,14 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
   const resolved = resolveDropLevel(base.roastLevels, styleLevel);
   let level = resolved.level;
   let endTemp = resolved.dropTemp;
+  const measuredFc = intent.expectFc != null && Number.isFinite(intent.expectFc);
+  if (intent.roastStyle === "light" && intent.autoLevel && measuredFc && !(intent.manualAnchors && intent.manualAnchors.length >= 3)) {
+    // A measured crack close to the drop leaves no development: raise the level (drop °C) to FC + 2.5.
+    while (endTemp < requestedFc + MIN_DROP_GAP_C && level < base.roastLevels.length - 1) {
+      level = Math.round((level + 0.1) * 10) / 10;
+      endTemp = levelToTemp(base.roastLevels, level) ?? endTemp;
+    }
+  }
 
   /**
    * Moisture and density already set the drying / Maillard slopes through k_bean, so
@@ -1353,12 +1536,14 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     resolvedDensityGL,
     endTemp,
   );
-  const beanAnchors = fitAnchorsToPlan(
-    applyTempMorph(base.roast.anchors, beanAdj.fcTemp),
-    beanPlan,
-    beanPlan.fcTemp,
-    endTemp,
-  );
+  const startV = base.roast.anchors[0]?.v ?? 48.8;
+  const beanFc = clampFirstCrackTemp(beanPlan.fcTemp, endTemp, "estimate");
+  const isManual = Boolean(intent.manualAnchors && intent.manualAnchors.length >= 3);
+  const beanAnchors: Point[] = !isManual
+    ? []
+    : intent.roastStyle === "light"
+      ? buildLightCapped(startV, beanPlan, beanFc, base.roastLevels, level, { lockLevel: true }).build.curve.anchors
+      : fitAnchorsToPlan(applyTempMorph(base.roast.anchors, beanAdj.fcTemp), beanPlan, beanPlan.fcTemp, endTemp);
 
   const plan = durationPlan(
     intent.expectFc != null && Number.isFinite(intent.expectFc)
@@ -1376,21 +1561,66 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     intent.expectFc != null && Number.isFinite(intent.expectFc) ? "measured" : "estimate",
   );
 
+  let heavyGoal = false;
   let roastAnchors: Point[];
+  let roast: CurveData;
   if (intent.manualAnchors && intent.manualAnchors.length >= 3) {
     roastAnchors = intent.manualAnchors.map((p) => ({ t: p.t, v: p.v }));
     flavorAdj = inferAdjustmentFromAnchors(roastAnchors, beanAnchors, beanPlan.fcTemp);
     total = add(beanAdj, flavorAdj);
-    endTemp = roastAnchors[roastAnchors.length - 1]?.v ?? endTemp;
+    {
+      // The drop is the anchor before the ~2 °C tail (not the tail end): read it from there.
+      const n = roastAnchors.length;
+      const lastV = roastAnchors[n - 1]?.v ?? endTemp;
+      const prevV = roastAnchors[n - 2]?.v ?? lastV;
+      endTemp = n >= 4 && lastV - prevV >= 0 && lastV - prevV <= 3.5 ? prevV : lastV;
+    }
+    // Keep the generated Bézier spans the user did not touch; only spans next to a moved anchor
+    // are rebuilt (monotone cubic).
+    const auto = generateProfile({ ...intent, manualAnchors: undefined }).profile.roast;
+    const same = (p: Point, q: Point) => Math.abs(p.t - q.t) < 0.05 && Math.abs(p.v - q.v) < 0.05;
+    const rebuilt = rebuildFromAnchors(roastAnchors);
+    roast = {
+      anchors: rebuilt.anchors,
+      segments: rebuilt.segments.map((seg) => {
+        const j = auto.segments.findIndex((a) => same(a.start, seg.start) && same(a.end, seg.end));
+        return j >= 0 ? auto.segments[j] : seg;
+      }),
+    };
+  } else if (intent.roastStyle === "light") {
+    // Flavor-free baseline first (same bean, process, style, brew), then the flavored plan from the
+    // same steepening / development state, so flavor deltas stay relative to the baseline.
+    const flavorFree = intent.flavors.length === 0;
+    let seed: LightCapState | undefined;
+    let flavoredPlan = plan;
+    if (!flavorFree) {
+      const baseIntent = { ...intent, flavors: [], expectFc: measuredFc ? requestedFc : undefined };
+      const basePlan = durationPlan(baseIntent, variety, slopeOnly(beanAdj), resolvedDensityGL, endTemp);
+      const baseFc = measuredFc ? clampFirstCrackTemp(requestedFc, endTemp, "measured") : clampFirstCrackTemp(basePlan.fcTemp, endTemp, "estimate");
+      seed = buildLightCapped(startV, basePlan, baseFc, base.roastLevels, level, { lockLevel: !intent.autoLevel }).state;
+      // Flavors move development in seconds relative to the baseline, never past it (docs §8; light
+      // is designed by RoR, so heavy goals can only match the baseline, volatile ones shorten it).
+      const baseDev = basePlan.endS - basePlan.fcS;
+      const dev = clamp(baseDev + flavorAdj.developmentS * 0.35, Math.min(baseDev, MIN_LIGHT_DEVELOPMENT_S), baseDev);
+      flavoredPlan = { ...plan, endS: plan.fcS + dev, dtr: dev / (plan.fcS + dev) };
+    }
+    heavyGoal = flavorMass(intent, HEAVY_FLAVORS) > 0.05;
+    const capped = buildLightCapped(startV, flavoredPlan, firstCrackTemp, base.roastLevels, level, {
+      seed,
+      capX: heavyGoal ? LIGHT_HEAVY_DOSE_CAP : LIGHT_DOSE_CAP,
+      lockLevel: !intent.autoLevel,
+      follow: !flavorFree,
+    });
+    if (capped.dropTemp !== endTemp) {
+      endTemp = capped.dropTemp;
+      level = capped.level;
+    }
+    roast = capped.build.curve;
+    roastAnchors = roast.anchors;
   } else {
-    roastAnchors = fitAnchorsToPlan(
-      applyTempMorph(base.roast.anchors, total.fcTemp),
-      plan,
-      firstCrackTemp,
-      endTemp,
-    );
+    roast = buildRoastCurve(startV, plan, firstCrackTemp, endTemp).curve;
+    roastAnchors = roast.anchors;
   }
-  const roast = rebuildFromAnchors(roastAnchors);
   const roastPoly = expandCurve(roast);
   const densitySource = isAutoDensity(intent) ? "altitude" : "measured";
   const densityClass = classifyDensity(resolvedDensityGL);
@@ -1415,6 +1645,7 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     volatileWeight: flavorMass(intent, VOLATILE_FLAVORS),
     heavyWeight: flavorMass(intent, HEAVY_FLAVORS),
   });
+  const dose = thermalDose(roastPoly, totalTime);
   const dtr = totalTime > 0 ? Math.max(0.08, (totalTime - firstCrackTime) / totalTime) : 0.14;
   const phases = measurePhases(roastPoly, firstCrackTemp, endTemp);
   const preheatPower = Math.round(Math.max(700, Math.min(1400, 820 + total.preheatW)));
@@ -1465,6 +1696,10 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     firstCrackTime,
     totalTime,
     dtr,
+    thermalDose: dose,
+    doseRatio: dose / lightDoseRef(),
+    doseCapMet: intent.roastStyle !== "light" || dose <= LIGHT_DOSE_CAP * lightDoseRef() + 1e-6,
+    doseHeavyGoal: heavyGoal,
     dryTime: phases.dryTime,
     mailTime: phases.mailTime,
     devTime: phases.devTime,

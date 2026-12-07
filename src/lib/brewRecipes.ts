@@ -278,6 +278,24 @@ export function newRecipeId(): string {
 export const GRIND_OPTIONS: Grind[] = GRINDS;
 
 /** The steps with the one at `from` moved to `to`; out-of-range moves return the list unchanged. */
+const STEP_KINDS: readonly string[] = ["pour", "bloom", "wait", "swirl", "stir", "press", "flip", "open", "close", "remove", "serve"];
+const STEP_MOTIONS: readonly string[] = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip"];
+
+/** The optional timer fields of a stored step, kept only when they are valid (older saves have none). */
+function stepMeta(step: Record<string, unknown>): Partial<BrewStep> {
+  const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
+  const out: Partial<BrewStep> = {};
+  if (typeof step.kind === "string" && STEP_KINDS.includes(step.kind)) out.kind = step.kind as BrewStep["kind"];
+  if (typeof step.motion === "string" && STEP_MOTIONS.includes(step.motion)) out.motion = step.motion as BrewStep["motion"];
+  const pourEndS = num(step.pourEndS);
+  const toG = num(step.toG);
+  const fromG = num(step.fromG);
+  if (pourEndS != null) out.pourEndS = pourEndS;
+  if (toG != null) out.toG = toG;
+  if (fromG != null) out.fromG = fromG;
+  return out;
+}
+
 export function moveStep<T>(steps: T[], from: number, to: number): T[] {
   if (from === to || from < 0 || to < 0 || from >= steps.length || to >= steps.length) return steps;
   const next = [...steps];
@@ -307,6 +325,7 @@ export function normalizeRecipe(raw: unknown): UserBrewRecipe | null {
             at: typeof step.at === "string" ? step.at : "",
             title: step.title,
             detail: typeof step.detail === "string" ? step.detail : "",
+            ...stepMeta(step),
           };
         })
         .filter((s): s is BrewStep => s != null)

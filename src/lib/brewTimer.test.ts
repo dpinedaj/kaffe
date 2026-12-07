@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { recommendBrew, BREW_METHODS } from "./brew";
-import { buildTimeline, formatTimer, stepIndexAt, stepSeconds } from "./brewTimer";
+import { buildTimeline, formatTimer, stepIndexAt, stepPhase, stepSeconds } from "./brewTimer";
 import { tasteTips } from "./taste";
 
 describe("brew timer", () => {
@@ -45,5 +45,22 @@ describe("taste compass", () => {
     expect(tasteTips("balanced", "weak", r)[0].key).toBe("taste.tip.stronger");
     expect(tasteTips("balanced", "strong", r)[0].vars?.ratio).toBe("1:17.1");
     expect(tasteTips("balanced", "right", r)[0].key).toBe("taste.tip.keep");
+  });
+  it("splits a pour step into a pour window and a wait", () => {
+    const step = { at: "0:45", title: "Main pour", detail: "", kind: "pour" as const, fromG: 50, toG: 150, pourEndS: 75 };
+    const early = stepPhase(step, 105, 60);
+    expect(early.phase).toBe("pour");
+    expect(early.remainingS).toBe(15);
+    expect(early.expectedG).toBe(100);
+    expect(stepPhase(step, 105, 45).expectedG).toBe(50);
+    const wait = stepPhase(step, 105, 80);
+    expect(wait).toMatchObject({ phase: "wait", remainingS: 25, expectedG: 150 });
+  });
+
+  it("treats a flip, open or lift as an instant action and plain cards as other", () => {
+    expect(stepPhase({ at: "3:30", title: "Lift", detail: "", kind: "remove" }, 240, 215).phase).toBe("instant");
+    expect(stepPhase({ at: "1:00", title: "Mine", detail: "" }, 120, 70)).toMatchObject({ phase: "other", remainingS: 50 });
+    // A pour without a window (an old saved recipe) stays a plain card.
+    expect(stepPhase({ at: "0:00", title: "Pour", detail: "", kind: "pour", toG: 100 }, 60, 10).phase).toBe("other");
   });
 });
