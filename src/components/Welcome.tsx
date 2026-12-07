@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { LocaleSwitch, useI18n } from "../i18n/LocaleContext";
 import type { AppMode } from "../lib/appMode";
 import { ROASTERS, roasterName, type RoasterId } from "../lib/roasters";
+import { SPONSOR_URL } from "../lib/sponsor";
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -168,6 +169,12 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
           </>
         )}
         <p className="mt-6 text-center text-[12px] leading-relaxed text-muted">{t("welcome.footer")}</p>
+        <p className="mt-2 text-center text-[12px] leading-relaxed text-muted">
+          {t("sponsor.welcome")}{" "}
+          <a href={SPONSOR_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-white underline decoration-[#ea4aaa] underline-offset-2">
+            ♥ {t("sponsor.cta")}
+          </a>
+        </p>
       </div>
     </div>
   );

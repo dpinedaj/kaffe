@@ -6,9 +6,8 @@ import type { RoasterId } from "../lib/roasters";
 import { openScience } from "../lib/science";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
+import { SPONSOR_URL } from "../lib/sponsor";
 
-/** GitHub Sponsors (plain outbound link: no widget, no tracking). */
-const SPONSOR_URL = "https://github.com/sponsors/dpinedaj";
 
 export function AppMenu({
   roaster,

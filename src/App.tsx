@@ -27,6 +27,7 @@ import {
   type SavedProfile,
   upsertProfile,
 } from "./lib/storage";
+import { SPONSOR_URL } from "./lib/sponsor";
 
 const SciencePage = lazy(() => import("./pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
@@ -181,6 +182,17 @@ export default function App() {
             {import.meta.env.DEV && (
               <span className="hidden rounded-lg bg-card2 px-2 py-1 text-[11px] text-orange lg:inline">Local AI</span>
             )}
+            <a
+              href={SPONSOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t("sponsor.aria")}
+              title={t("sponsor.aria")}
+              className="flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[12px] font-medium text-white hover:bg-card2"
+            >
+              <span className="text-[#ea4aaa]" aria-hidden="true">♥</span>
+              <span className="hidden sm:inline">{t("sponsor.short")}</span>
+            </a>
             <div className={`md:block ${collapsed ? "hidden" : ""}`}>
               <InstallButton />
             </div>
