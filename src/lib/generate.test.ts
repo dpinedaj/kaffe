@@ -45,3 +45,11 @@ describe("Maillard slope cap", () => {
     expect(g.mailSlope).toBeLessThanOrEqual(20);
   });
 });
+
+describe("profile description", () => {
+  const g = generateProfile(defaultIntent());
+
+  it("states the DTR to dial in for firmware DTR mode", () => {
+    expect(g.profile.description).toMatch(/DTR \d+\.\d % \(for "Dial in using DTR"\)/);
+  });
+});
