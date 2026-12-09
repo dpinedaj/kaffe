@@ -1261,6 +1261,7 @@ export const en = {
   "live.statusWarm": "Listening · calibrating",
   "live.statusAlways": "Listening · armed · baseline {b}",
   "live.statusArmed": "Listening · armed at {t} · baseline {b}",
+  "live.statusStopped": "Listening · first crack marked, alerts off",
   "live.statusWaiting": "Listening · arms at {t}",
   "live.alertTitle": "First crack?",
   "live.alertMark": "Mark FC",

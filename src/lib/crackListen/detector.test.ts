@@ -146,3 +146,21 @@ describe("featuresFromSamples", () => {
     expect(frames[10].full).toBeGreaterThan(frames[10].rms * 3);
   });
 });
+
+describe("stop", () => {
+  it("never alerts after first crack is marked", () => {
+    const control = createCrackDetector({ armAt: null });
+    const d = createCrackDetector({ armAt: null });
+    d.stop();
+    for (let i = 0; i < 2000; i++) {
+      const t = i * 0.05;
+      const loud = i > 400 && i % 7 === 0;
+      const f = { t, rms: 0.01, peak: loud ? 0.2 : 0.025, full: loud ? 0.3 : 0.02 };
+      control.push(f);
+      d.push(f);
+    }
+    expect(control.state().alerted).toBe(true);
+    expect(d.state().stopped).toBe(true);
+    expect(d.state().alerted).toBe(false);
+  });
+});

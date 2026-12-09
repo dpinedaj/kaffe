@@ -78,6 +78,8 @@ export interface DetectorState {
   recentPops: number;
   /** An alert is open and waiting for dismiss(). */
   alerted: boolean;
+  /** stop() was called: no more alerts this roast. */
+  stopped: boolean;
 }
 
 export interface CrackDetector {
@@ -86,6 +88,8 @@ export interface CrackDetector {
   /** Close the open alert; no new alert for REARM_S. */
   dismiss(): void;
   setArmAt(armAt: number | null): void;
+  /** First crack is marked: never alert again (cooling-fan noise must not fire). */
+  stop(): void;
 }
 
 function median(values: number[]): number {
@@ -115,6 +119,7 @@ export function createCrackDetector(opts: DetectorOptions = {}): CrackDetector {
   let riseSince: number | null = null;
   let riseActive = false;
   let alerted = false;
+  let stopped = false;
   let rearmUntil = -Infinity;
   let t = 0;
   let baseline: number | null = null;
@@ -152,7 +157,7 @@ export function createCrackDetector(opts: DetectorOptions = {}): CrackDetector {
       const armed = armAt == null || f.t >= armAt;
       // Only pops heard after arming count, so noise before the window cannot fire an alert the instant it opens.
       const live = armAt == null ? pops.length : pops.filter((p) => p >= armAt!).length;
-      if (armed && !alerted && f.t >= rearmUntil && live >= clusterN) {
+      if (armed && !alerted && !stopped && f.t >= rearmUntil && live >= clusterN) {
         if (riseActive || live >= clusterN + 2) {
           alerted = true;
           events.push({ type: "alert", t: f.t, pops: live, rise: riseActive });
@@ -169,6 +174,7 @@ export function createCrackDetector(opts: DetectorOptions = {}): CrackDetector {
         riseActive,
         recentPops: pops.length,
         alerted,
+        stopped,
       };
     },
     dismiss() {
@@ -178,6 +184,10 @@ export function createCrackDetector(opts: DetectorOptions = {}): CrackDetector {
     },
     setArmAt(next) {
       armAt = next;
+    },
+    stop() {
+      stopped = true;
+      alerted = false;
     },
   };
 }

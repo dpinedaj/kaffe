@@ -1277,6 +1277,7 @@ export const es: Record<MessageKey, string> = {
   "live.statusWarm": "Escuchando · calibrando",
   "live.statusAlways": "Escuchando · activo · base {b}",
   "live.statusArmed": "Escuchando · activo desde {t} · base {b}",
+  "live.statusStopped": "Escuchando · primer crack marcado, alertas apagadas",
   "live.statusWaiting": "Escuchando · se activa en {t}",
   "live.alertTitle": "¿Primer crack?",
   "live.alertMark": "Marcar FC",

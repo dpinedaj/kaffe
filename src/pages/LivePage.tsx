@@ -224,7 +224,8 @@ export default function LivePage({
       r.fcMarkMs = nowMs;
       setStage("marked");
     }
-    if (source === "alert" || open) r.detector?.dismiss();
+    if (r.fcMarkMs != null) r.detector?.stop();
+    else if (source === "alert" || open) r.detector?.dismiss();
     setAlertAt(null);
     persist();
   }
@@ -516,7 +517,9 @@ function MicStrip({
   const bl = base ? 0.25 : 0;
   const status = !state
     ? t("live.statusWarm")
-    : state.armAt == null
+    : state.stopped
+      ? t("live.statusStopped")
+      : state.armAt == null
       ? t("live.statusAlways", { b: base ? base.toExponential(1) : "—" })
       : state.armed
         ? t("live.statusArmed", { t: formatClock(Math.max(0, state.armAt - clockOffset)), b: base ? base.toExponential(1) : "—" })
