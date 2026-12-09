@@ -588,6 +588,7 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
           {row(t("overlay.converged"), dev.converged != null ? formatClock(dev.converged) : t("overlay.never"))}
           {row(t("overlay.atEnd"), dev.atEnd != null ? `${dev.atEnd.toFixed(2)} °C` : "—")}
         </dl>
+        <p className="mt-2 text-[12px] text-muted">{t("overlay.atEndHint")}</p>
       </Card>
       <Card className="p-4 md:col-span-2">
         <h3 className="mb-2 text-[15px] font-semibold">{t("overlay.rorEvents")}</h3>

@@ -411,6 +411,7 @@ export const en = {
   "overlay.converged": "Inside band from",
   "overlay.never": "never inside band",
   "overlay.atEnd": "At end",
+  "overlay.atEndHint": "Nano usually ends +1…+4 °C over the curve (factory profiles too).",
   "overlay.item": "Item",
   "overlay.baseline": "baseline",
   "overlay.fanAxis": "Fan",

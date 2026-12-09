@@ -413,6 +413,7 @@ export const es: Record<MessageKey, string> = {
   "overlay.converged": "Dentro del margen desde",
   "overlay.never": "nunca dentro del margen",
   "overlay.atEnd": "Al final",
+  "overlay.atEndHint": "El Nano suele terminar +1…+4 °C sobre la curva (también con perfiles de fábrica).",
   "overlay.item": "Ítem",
   "overlay.baseline": "base",
   "overlay.fanAxis": "Fan",
