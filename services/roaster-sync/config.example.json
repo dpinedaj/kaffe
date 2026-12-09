@@ -1,0 +1,9 @@
+{
+  "roasterId": "kaffelogic-nano7",
+  "source": "kaffelogic-studio",
+  "syncFolder": "/path/to/your/Kaffelogic/sync/folder",
+  "serial": "YOUR-SERIAL",
+  "journalPath": "local/sync/journal.jsonl",
+  "snapshotPath": "local/sync/snapshot.json",
+  "live": { "enabled": false, "transport": "none", "pollMs": 1000 }
+}
