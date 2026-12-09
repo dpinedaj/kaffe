@@ -935,6 +935,13 @@ describe("klog + overlay", () => {
     expect(log.design.name).toContain("log0007");
   });
 
+  it("treats end reasons 0, 1 and 10 as normal and others as aborted", () => {
+    const withReason = (r: number) => parseKlog(SYNTH_KLOG.replace("!roast_end_reason:0", `!roast_end_reason:${r}`), "log0008.klog");
+    expect(withReason(1).aborted).toBe(false);
+    expect(withReason(10).aborted).toBe(false);
+    expect(withReason(7).aborted).toBe(true);
+  });
+
   it("computes phases and deviation", () => {
     const log = parseKlog(SYNTH_KLOG, "log0007.klog");
     const phases = computePhases(log, 150);

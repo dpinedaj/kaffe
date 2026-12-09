@@ -1025,6 +1025,12 @@ const ROR_DRY_REF = 40;
 const DRY_SLOPE_MAX = 60;
 const DRY_OVER_MAIL_C = 26;
 const ROR_MAIL_REF = 12;
+/**
+ * Upper bound (°C/min) of the designed Maillard slope. Kaffe heuristic from Nano 7 log tracking
+ * (120 g): average lag in the 150 °C to first-crack window stays within about 3 °C up to ~16-20 °C/min;
+ * at 26.5 °C/min the heater saturates (~90 % power), lag reaches 4-7 °C and the PID surges before crack.
+ */
+export const MAIL_SLOPE_MAX = 20;
 const ROR_DEV_REF = 7;
 const FC_TEMP_REF = 203.5;
 /** Probe gap so a *guessed* crack still leaves a development band (docs §3). Measured crack is lot knowledge and may sit closer. */
@@ -1153,7 +1159,7 @@ export function durationPlan(
     (isRtd(intent) ? 0.06 : 0);
 
   const drySlope = clamp(ROR_DRY_REF * beanK * kDry, 28, DRY_SLOPE_MAX);
-  const mailSlope = clamp(ROR_MAIL_REF * beanK ** 0.5 * kMail, 7, 28);
+  const mailSlope = clamp(ROR_MAIL_REF * beanK ** 0.5 * kMail, 7, MAIL_SLOPE_MAX);
   const devSlope = clamp(ROR_DEV_REF * kDev, 4, 14);
 
   const estimatedFc = estimateFirstCrackTemp(intent, adj, densityGL);
@@ -1162,7 +1168,8 @@ export function durationPlan(
 
   let dry = ((YELLOW_TEMP - CHARGE_TEMP) / drySlope) * 60 + adj.dryingS * 0.35;
   let maillard = ((fcTemp - YELLOW_TEMP) / mailSlope) * 60 + adj.midS * 0.35;
-  maillard = clamp(maillard, 100, 340);
+  // The mid-phase adjustment (adj.midS) may not push the effective slope past MAIL_SLOPE_MAX.
+  maillard = Math.max(clamp(maillard, 100, 340), ((fcTemp - YELLOW_TEMP) / MAIL_SLOPE_MAX) * 60);
   // Smooth RoR: the declining design RoR falls by ~0.037 × (A1 − A2) °C/min per 2 s between peak and
   // yellow, so dehydration may not outrun the Maillard average by more than ~26 °C/min (Kaffe heuristic).
   const mailAvg = ((fcTemp - YELLOW_TEMP) / maillard) * 60;
@@ -1349,9 +1356,9 @@ export function fitAnchorsToPlan(anchors: Point[], plan: DurationPlan, fcTemp: n
   return buildRoastCurve(anchors[0]?.v ?? 48.8, plan, fcTemp, dropTemp).curve.anchors;
 }
 
-/** Maillard may be steepened by up to +50 % (steps of 12.5 %), inside the 7–28 °C/min clamp. */
+/** Maillard may be steepened by up to +50 % (steps of 12.5 %), inside the 7–MAIL_SLOPE_MAX °C/min clamp. */
 const MAX_MAIL_BOOST = 0.5;
-/** Last resort once development and drop are at their floors: keep steepening up to +100 % (still ≤ 28 °C/min). */
+/** Last resort once development and drop are at their floors: keep steepening up to +100 % (still ≤ MAIL_SLOPE_MAX °C/min). */
 const MAX_MAIL_BOOST_LAST = 1.0;
 /** Smallest drop − crack gap (°C): 36 s of development at the 5 °C/min RoR floor needs 3 °C. */
 const MIN_DROP_GAP_C = 3;
@@ -1376,7 +1383,7 @@ export interface LightBuild {
 
 /**
  * Light dose cap. Passes, in order: (i) steepen Maillard (+12.5 % steps, up to +50 %, slope
- * clamp 7–28), (ii) shorten development to its minimum, (iii) lower the drop one level step at a
+ * clamp 7–MAIL_SLOPE_MAX), (ii) shorten development to its minimum, (iii) lower the drop one level step at a
  * time, never below first crack + 2.5 °C. Each pass rebuilds the curve (≤ 12 passes). A flavored
  * plan is built from the *flavor-free* state (`seed`) so flavor shifts stay relative to the
  * baseline: volatile goals come out shorter than none, heavy goals longer.
@@ -1393,9 +1400,9 @@ function buildLightCapped(
   const capX = opts.capX ?? LIGHT_DOSE_CAP;
   const dev0 = plan0.endS - plan0.fcS;
   const shape = (st: LightCapState, dropTemp: number): DurationPlan => {
-    const slope = clamp(plan0.mailSlope * (1 + st.boost), 7, 28);
+    const slope = clamp(plan0.mailSlope * (1 + st.boost), 7, MAIL_SLOPE_MAX);
     const k = Math.max(1, slope / plan0.mailSlope);
-    const fcS = plan0.dryS + (plan0.fcS - plan0.dryS) / k;
+    const fcS = Math.max(plan0.dryS + (plan0.fcS - plan0.dryS) / k, plan0.dryS + ((fcTemp - YELLOW_TEMP) / MAIL_SLOPE_MAX) * 60);
     const dev = Math.max(Math.min(dev0, MIN_LIGHT_DEVELOPMENT_S), dev0 * st.devScale);
     return {
       ...plan0,
@@ -1433,7 +1440,7 @@ function buildLightCapped(
   let cur = make(st);
   for (let pass = 1; pass <= 18 && ((!opts.follow && cur.dose > capX * ref) || !cur.build.feasible); pass++) {
     const overCap = !opts.follow && cur.dose > capX * ref;
-    if (st.boost < MAX_MAIL_BOOST && plan0.mailSlope * (1 + st.boost) < 28) {
+    if (st.boost < MAX_MAIL_BOOST && plan0.mailSlope * (1 + st.boost) < MAIL_SLOPE_MAX) {
       st = { ...st, boost: Math.min(MAX_MAIL_BOOST, st.boost + 0.125) };
     } else if (!overCap) {
       break;
@@ -1443,13 +1450,13 @@ function buildLightCapped(
       const nextLvl = Math.round((st.level - 0.1) * 10) / 10;
       const nextDrop = levelToTemp(roastLevels, nextLvl) ?? 0;
       if (opts.lockLevel || nextLvl <= 0 || nextDrop < fcTemp + MIN_DROP_GAP_C) {
-        if (st.boost < MAX_MAIL_BOOST_LAST && plan0.mailSlope * (1 + st.boost) < 28) st = { ...st, boost: Math.min(MAX_MAIL_BOOST_LAST, st.boost + 0.125) };
+        if (st.boost < MAX_MAIL_BOOST_LAST && plan0.mailSlope * (1 + st.boost) < MAIL_SLOPE_MAX) st = { ...st, boost: Math.min(MAX_MAIL_BOOST_LAST, st.boost + 0.125) };
         else break;
       } else st = { ...st, level: nextLvl };
     }
     cur = make(st);
   }
-  if (opts.follow && cur.dose > capX * ref && plan0.mailSlope * (1 + st.boost) < 28) {
+  if (opts.follow && cur.dose > capX * ref && plan0.mailSlope * (1 + st.boost) < MAIL_SLOPE_MAX) {
     // Flavored plan above its (heavy-goal) cap: the smallest extra steepening that reaches it, found
     // continuously so the result stays monotone in the flavor weight.
     let lo = st.boost;

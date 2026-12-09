@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shareFlavorBudget } from "./generate";
+import { MAIL_SLOPE_MAX, defaultIntent, generateProfile, shareFlavorBudget } from "./generate";
 
 describe("shareFlavorBudget", () => {
   it("leaves a single pick on its own 0–1 weight", () => {
@@ -24,5 +24,24 @@ describe("shareFlavorBudget", () => {
     ]);
     expect(out[0].weight).toBeCloseTo(0.7);
     expect(out[1].weight).toBeCloseTo(0.3);
+  });
+});
+
+describe("Maillard slope cap", () => {
+  it("never designs a Maillard slope above MAIL_SLOPE_MAX (Nano tracking limit)", () => {
+    const g = generateProfile({
+      ...defaultIntent(),
+      originId: "colombia-narino",
+      altitudeM: 2250,
+      varietyId: "pink-bourbon",
+      autoDensity: false,
+      densityGL: 780,
+      flavors: [
+        { id: "bright", weight: 0.5 },
+        { id: "floral", weight: 0.5 },
+      ],
+    });
+    expect(MAIL_SLOPE_MAX).toBe(20);
+    expect(g.mailSlope).toBeLessThanOrEqual(20);
   });
 });

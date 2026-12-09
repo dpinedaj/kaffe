@@ -53,7 +53,7 @@ $$
 $$
 
 $$
-\mathrm{RoR}_{\mathrm{mail}} = 12\cdot k_{\mathrm{bean}}^{0.5}\cdot k_{\mathrm{mail}} \in [7,28]
+\mathrm{RoR}_{\mathrm{mail}} = 12\cdot k_{\mathrm{bean}}^{0.5}\cdot k_{\mathrm{mail}} \in [7,20]
 $$
 
 $$
@@ -120,7 +120,7 @@ $$
 
 and shows `doseRatio` = D ÷ D_ref, where D_ref is the dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's official 1.5–2.0 lighter band; computed once from `BASELINE_KPRO`, `lightDoseRef()` in `src/lib/curve.ts`). This is a **Kaffe heuristic**: the Arrhenius form is the standard way to model roasting colour/browning kinetics (Hernández et al. 2008), but no verified coffee-colour $E_a$ is published, so only the **ratio** between two curves is used; it is robust for $E_a$ = 60–140 kJ/mol. Dose is not colour: Baggenstoss et al. (2008) reached the same colour with high-temperature-short-time and low-temperature-long-time roasts and got different chemistry, so a matched dose is a guard-rail, not a guarantee.
 
-**Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–28 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 28 °C/min). A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
+**Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–20 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 20 °C/min). The 20 °C/min ceiling is a Kaffe heuristic from Nano 7 log tracking (120 g): the heater lags the design by more than ~3 °C above ~16–20 °C/min and at 26.5 °C/min it lagged 4–7 °C at ~90 % heater power, then the PID surged before crack. A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
 
 ### Roast style vs Kaffelogic level
 
