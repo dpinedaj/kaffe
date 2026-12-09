@@ -356,6 +356,16 @@ const ROAST_EN: ScienceTab = {
       ],
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
     },
+    {
+      id: "ror-events",
+      title: "RoR events on a log",
+      body: [
+        "The Overlay flags three events on a logged roast, using a 15 s smoothed RoR. A **crash** (RoR falling within 30 s at least 8 °C/min faster than the design RoR does, to half its peak or less and at least 3 °C/min below the design, within about a minute either side of first crack; a drop the profile itself plans is not a crash) tends to flatten flavour; a **flick** (RoR rising at least 8 °C/min more than the design RoR within 30 s after crack) tends to give scorched or roasty notes (Rao). A **surge** (RoR at least 10 °C/min above the design for 10 s or more between yellow and crack) usually means the bean lagged a too-steep design curve and the controller caught up hard.",
+        "These thresholds are Kaffe heuristics, not published constants. If first crack was not marked, the crack time is estimated from the profile’s expected crack temperature.",
+        "The Nano 7 tends to finish **+1…+4 °C over the design curve** (29 logs: factory profiles median +2.8 °C, Kaffe about +2 °C); this is the controller and the post-crack exotherm, not a curve error, so Kaffe keeps the Nordic-style end of curve that its light dose cap compares against. Late drying (140–220 s) usually lags **−1.5…−7 °C** and recovers; heater power scales with mains voltage squared (115 V vs 122 V is about 11 % less). Users press first crack late, and with firmware DTR dial-in the roast ends on DTR from the press, so real development is longer than shown. In one logged roast crack began about 15 s (2 °C) before the press, so DTR from onset was about 14 % against 10 % reported. Kaffe does not detect onset automatically yet (log data alone gave false onsets). Press at the first pops you are confident about.",
+      ],
+      refs: ["rao-2014"],
+    },
   ],
   groups: [
     {
@@ -706,6 +716,16 @@ const ROAST_ES: ScienceTab = {
         "Kaffe sigue esa forma oficial actual — más aire durante el drying para sacar la humedad y mantener el lecho parejo, y menos en development para que el calentador termine — bajando de cerca de 14 700 a 13 200 RPM, sin caída tardía y sin desplome en el crack. El tamaño de la carga no cambia la forma; el firmware BOOST ajusta la velocidad del fan según la carga, alrededor de la referencia de **120 g**.",
       ],
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
+    },
+    {
+      id: "ror-events",
+      title: "Eventos de RoR en un log",
+      body: [
+        "El Overlay marca tres eventos en un tueste registrado, con el RoR suavizado a 15 s. Un **crash** (RoR que cae en 30 s al menos 8 °C/min más rápido que el RoR de diseño, hasta la mitad de su pico o menos y al menos 3 °C/min bajo el diseño, a un minuto del primer crack; una caída que el propio perfil planea no es un crash) tiende a aplanar el sabor; un **flick** (RoR que sube al menos 8 °C/min más que el RoR de diseño en 30 s tras el crack) tiende a dar notas quemadas o muy tostadas (Rao). Un **surge** (RoR al menos 10 °C/min sobre el diseño durante 10 s o más entre amarillo y crack) suele indicar que el grano se quedó atrás de una curva de diseño demasiado empinada y el controlador compensó de golpe.",
+        "Estos umbrales son heurísticas de Kaffe, no constantes publicadas. Si no se marcó el primer crack, el momento del crack se estima con la temperatura de crack esperada del perfil.",
+        "El Nano 7 suele terminar **+1…+4 °C sobre la curva de diseño** (29 logs: perfiles de fábrica mediana +2,8 °C, Kaffe cerca de +2 °C); es el controlador y la exotermia posterior al crack, no un error de curva, así que Kaffe mantiene el final de curva estilo nórdico con el que compara su tope de dosis en Light. El secado tardío (140–220 s) suele quedar **−1,5…−7 °C** y se recupera; la potencia del calentador escala con el voltaje de red al cuadrado (115 V frente a 122 V es cerca de 11 % menos). Se suele marcar el primer crack tarde, y con el DTR del firmware el tueste termina en el DTR desde la marca, así que el desarrollo real es mayor al mostrado. En un tueste registrado el crack empezó unos 15 s (2 °C) antes de la marca, así que el DTR desde el inicio fue cerca de 14 % frente al 10 % reportado. Kaffe aún no detecta el inicio automáticamente (solo con el log daba inicios falsos). Marca en los primeros estallidos de los que estés seguro.",
+      ],
+      refs: ["rao-2014"],
     },
   ],
   groups: [

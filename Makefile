@@ -10,7 +10,7 @@ PREVIEW_LOG  := $(RUN_DIR)/preview.log
 DEV_PORT     := 5173
 PREVIEW_PORT := 4173
 
-.PHONY: help install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch typecheck build check e2e clean
+.PHONY: help install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch sync-status sync-watch typecheck build check e2e clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -40,9 +40,9 @@ down: ## Stop background dev and preview servers
 			pid=$$(cat $$f); pkill -P $$pid 2>/dev/null; kill $$pid 2>/dev/null && echo "Stopped pid $$pid ($$f)"; rm -f $$f; \
 		fi; \
 	done
-	@# Fallback: anything still holding the ports
+	@# Fallback: whatever still listens on the ports (not clients such as a browser tab)
 	@for p in $(DEV_PORT) $(PREVIEW_PORT); do \
-		pids=$$(lsof -ti tcp:$$p 2>/dev/null); [ -n "$$pids" ] && kill $$pids && echo "Freed port $$p"; true; \
+		pids=$$(lsof -ti tcp:$$p -sTCP:LISTEN 2>/dev/null); [ -n "$$pids" ] && kill $$pids && echo "Freed port $$p"; true; \
 	done
 
 stop: down ## Alias for down
@@ -51,7 +51,7 @@ restart: down up ## Restart the background dev server
 
 status: ## Show what is running
 	@for p in $(DEV_PORT) $(PREVIEW_PORT); do \
-		if lsof -ti tcp:$$p >/dev/null 2>&1; then echo "port $$p: running → http://localhost:$$p"; else echo "port $$p: stopped"; fi; \
+		if lsof -ti tcp:$$p -sTCP:LISTEN >/dev/null 2>&1; then echo "port $$p: running → http://localhost:$$p"; else echo "port $$p: stopped"; fi; \
 	done
 
 logs: ## Follow the background dev server log
@@ -77,6 +77,12 @@ coverage: node_modules ## Unit tests with a coverage report (HTML in coverage/in
 
 roast-watch: ## Record files Kaffelogic Studio writes during a roast (Ctrl+C to stop) → .tools/studio-watch.log
 	node scripts/watch-studio.mjs
+
+sync-status: node_modules ## Roaster sync: summarize the Studio sync folder + changes since last run (read-only) → local/sync/
+	npx vite-node services/roaster-sync/cli.ts status
+
+sync-watch: node_modules ## Roaster sync: stream sync-folder changes to stdout + local/sync/journal.jsonl (Ctrl+C to stop)
+	npx vite-node services/roaster-sync/cli.ts watch
 
 typecheck: node_modules ## TypeScript check
 	npx tsc -b

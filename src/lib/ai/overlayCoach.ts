@@ -7,6 +7,7 @@ import {
   type ProcessId,
   type RoastStyleId,
 } from "../knowledge";
+import { detectRorEvents } from "../rorEvents";
 import type { DrinkPlan, FlavorPick, RoastIntent } from "../generate";
 import { computeDeviationSummary, computePhases, DIFF_FIELDS, summarizeOverlayTrack, type OverlayTrack } from "../overlay";
 
@@ -61,6 +62,7 @@ export function buildOverlayReviewContext(tracks: OverlayTrack[]): Record<string
               aborted: log.aborted,
               phases,
               deviation,
+              rorEvents: detectRorEvents(log),
             }
           : null,
       };

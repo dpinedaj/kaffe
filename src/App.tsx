@@ -188,7 +188,7 @@ export default function App() {
               rel="noopener noreferrer"
               aria-label={t("sponsor.aria")}
               title={t("sponsor.aria")}
-              className="flex items-center gap-1 rounded-lg border border-line px-2 py-1 text-[12px] font-medium text-white hover:bg-card2"
+              className="relative flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-1 text-[12px] after:absolute after:-inset-2 after:content-[''] font-medium text-white hover:bg-card2"
             >
               <span className="text-[#ea4aaa]" aria-hidden="true">♥</span>
               <span className="hidden sm:inline">{t("sponsor.short")}</span>
@@ -356,7 +356,7 @@ function SectionSwitch({ mode, onChange, full = false }: { mode: AppMode; onChan
   ];
   return (
     <div
-      className={`rounded-xl bg-card p-1 ${full ? "grid w-full grid-cols-2" : "flex shrink-0"}`}
+      className={`rounded-xl bg-card p-1 ${full ? "grid w-full grid-cols-2" : "flex min-w-0 max-w-full md:shrink-0"}`}
       role="tablist"
       aria-label={t("mode.label")}
     >
@@ -368,13 +368,13 @@ function SectionSwitch({ mode, onChange, full = false }: { mode: AppMode; onChan
           aria-selected={mode === id}
           title={label}
           onClick={() => mode !== id && onChange(id)}
-          className={`flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold ${
-            full ? "px-3 py-2 text-[14px]" : "px-2.5 py-1.5 text-[13px]"
+          className={`relative flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] ${
+            full ? "px-3 py-2 text-[14px]" : "px-2 py-1.5 text-[13px] min-[360px]:px-2.5"
           } ${mode === id ? "bg-card2 text-white" : "text-muted"}`}
         >
           <svg
             viewBox="0 0 24 24"
-            className={`h-4 w-4 ${mode === id ? "text-blue" : ""}`}
+            className={`hidden h-4 w-4 shrink-0 min-[360px]:block ${mode === id ? "text-blue" : ""}`}
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"

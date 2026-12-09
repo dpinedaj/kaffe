@@ -53,7 +53,7 @@ $$
 $$
 
 $$
-\mathrm{RoR}_{\mathrm{mail}} = 12\cdot k_{\mathrm{bean}}^{0.5}\cdot k_{\mathrm{mail}} \in [7,28]
+\mathrm{RoR}_{\mathrm{mail}} = 12\cdot k_{\mathrm{bean}}^{0.5}\cdot k_{\mathrm{mail}} \in [7,20]
 $$
 
 $$
@@ -120,7 +120,7 @@ $$
 
 and shows `doseRatio` = D ÷ D_ref, where D_ref is the dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's official 1.5–2.0 lighter band; computed once from `BASELINE_KPRO`, `lightDoseRef()` in `src/lib/curve.ts`). This is a **Kaffe heuristic**: the Arrhenius form is the standard way to model roasting colour/browning kinetics (Hernández et al. 2008), but no verified coffee-colour $E_a$ is published, so only the **ratio** between two curves is used; it is robust for $E_a$ = 60–140 kJ/mol. Dose is not colour: Baggenstoss et al. (2008) reached the same colour with high-temperature-short-time and low-temperature-long-time roasts and got different chemistry, so a matched dose is a guard-rail, not a guarantee.
 
-**Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–28 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 28 °C/min). A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
+**Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–20 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 20 °C/min). The 20 °C/min ceiling is a Kaffe heuristic from Nano 7 log tracking (120 g): the heater lags the design by more than ~3 °C above ~16–20 °C/min and at 26.5 °C/min it lagged 4–7 °C at ~90 % heater power, then the PID surged before crack. A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
 
 ### Roast style vs Kaffelogic level
 
@@ -175,7 +175,7 @@ The **BOOST kit** is hardware (chamber rings + variable batch size). A **boost z
 
 Chris Hilder: the Nano controls **rate of rise**, not temperature error. A boost is a constant **°C/min added to RoR-error** every PID cycle — like aiming up-current when sailing. Official Nordic Light uses a short **+3 °C/min into crack**; Kaffe Rest **does not copy that**. Nano logs showed the extra RoR raising crack temperature a couple of degrees. Rao: enter crack already decelerating — do not slam heat *at* crack. Community espresso sometimes uses **−6…−15** after crack. The *Kaffelogic Roaster’s Companion* says to **finish any negative boost before the onset of first crack** — crack itself absorbs heat, so a brake running through it can crash RoR. Kaffe’s **flick brake** therefore runs from ~45 s before crack to ~3 s before it, at −2…−6 °C/min. A crashing design RoR is a curve fault. Maillard is rebuilt as a **declining-RoR quadratic** (yellow → crack), not a late 30 s approach pin — that pin made the 24→7 °C/min cliff on log0039.
 
-`roast_min_desired_rate_of_rise` is the **floor** of what that controller may ask for while catching the profile. The Nordic baseline copies **−0.7**. Kaffelogic Studio warns when the Bézier itself never goes below ~0.8 °C/min: −0.7 then permits an unduly negative correction. Kaffe sets the field to about **design min RoR − 1**, clamped to **[−1, −0.2]** (so typical generated curves write **−0.2**). It is saved in the `.kpro`, not a separate machine pref.
+`roast_min_desired_rate_of_rise` is the **floor** of what that controller may ask for while catching the profile. The Nordic baseline copies **−0.7**. Kaffelogic Studio warns when the Bézier itself never goes below ~0.8 °C/min: −0.7 then permits an unduly negative correction. Kaffe sets the field to **design min RoR − 1**, Studio's own recommendation, clamped to **[−1, −0.1]** (so typical generated curves write **−0.1** and Studio shows no warning). It is saved in the `.kpro`, not a separate machine pref.
 
 Nano 7 has **three** slots. Rest (default) only enables a zone when the bean needs it:
 
@@ -318,6 +318,23 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate
 - **Moisture and density enter once.** They set the drying / Maillard slopes through $k_{\mathrm{bean}}$; their second-count offsets only move preheat and fan.
 - **Naturals and anaerobics.** Naturals carry more glucose and fructose (Knopp et al. 2006), so they brown faster at a given temperature; Kaffe’s gentler natural RoR follows the craft response (lower thermal load). There is no good kinetic data for anaerobic lots — treat their offsets as guesses.
 - **Power headroom is not checked.** Kaffelogic suggests keeping heater power under ~1 300 W; cold rooms, low mains, wet or dense lots and high fan can leave a steep design curve unreachable, and the roast then runs below it.
+
+### RoR events on a log (Kaffe heuristics)
+
+Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
+
+- **Surge**: between yellow (150 °C) and crack, RoR at least 10 °C/min above the design RoR for at least 10 s (usually the controller catching up after the bean lagged a too-steep design slope; lever: lower the yellow-to-crack slope, Kaffe caps it at 20 °C/min, or add early energy).
+- **Crash**: within 60 s before to 45 s after the crack reference, RoR falls within 30 s by at least 8 °C/min *more than the design RoR falls over the same interval* (a planned drop at crack is not a crash), ends at or below 50% of its peak (or 2 °C/min), and ends at least 3 °C/min below the design RoR. Lever: more energy into crack (small zone boost before it, no steep fan step-down).
+- **Flick**: after the crash (or crack), RoR rises at least 8 °C/min more than the design RoR rises, within 30 s, before roast end. Lever: lower power late, no late fan drops.
+
+### Tracking on the Nano 7 (log evidence)
+
+Evidence from 29 real Nano 7 logs (Kaffe's own analysis; heuristics, not published constants).
+
+- **End of roast runs above the design curve.** Kaffelogic factory profiles finish a median +2.8 °C over their design curve (range −0.8…+5.0 °C, 10 roasts); Kaffe profiles a median of about +2 °C (16 roasts), +2.6…+4.2 °C on the newest light plans. This is a machine / controller trait (post-crack exotherm; the heater cannot brake), not a Kaffe curve error. Kaffe deliberately keeps the Nordic-style end of curve: the light dose cap compares against Kaffelogic's Nordic design curve, and reshaping only ours would break that comparison (a 4 °C post-drop tail raised design dose 1–5 % and pushed a fruity light plan over the 1.15 cap). The Overlay shows a hint beside the "at end" deviation.
+- **Late-drying lag (140–220 s).** Factory profiles run −1.5…−7.4 °C under the design, Kaffe profiles −3.4…−7.3 °C; the roast recovers without a surge. Heater power scales with mains voltage squared (115 V vs 122 V is about 11 % less power); one roast at 115.6 V lagged −13.4 °C.
+- **Crack onset vs the FC press.** Users tend to press first crack late, waiting for a cluster. With firmware "Dial in using DTR" the roaster ends on DTR measured from the press, so development from the real onset is longer than shown (one log: onset ~309 s at 204.3 °C from an RoR rise with falling heater power and a matching rise in >2.5 kHz audio, press 323.7 s; DTR 14 % from onset vs 10.2 % reported). An RoR-plus-power onset detector was tried on 29 logs and rejected: smoothing hides the bump, and controller bumps in late Maillard gave false onsets up to 96 s before the press. Automatic onset needs audio together with RoR (roadmap), so the Overlay does not estimate it.
+- **Pressing advice.** Press at the first pops you are confident about (around the profile's `expect_fc`) rather than waiting for a cluster, so the DTR the roaster targets matches the plan.
 
 ## References
 

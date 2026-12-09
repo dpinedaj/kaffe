@@ -83,6 +83,13 @@ function lastEventValue(events: KlogEvent[], key: string): number | null {
   return null;
 }
 
+/**
+ * roast_end_reason values that are normal ends. Mapping inferred from real logs (not documented by
+ * Kaffelogic): 0 = ended normally, 1 = ended by level after first crack was marked, 10 = ended by
+ * profile time (roast_end_by_time_ratio) with no crack marked. Anything else counts as aborted.
+ */
+const NORMAL_END_REASONS: ReadonlySet<number> = new Set([0, 1, 10]);
+
 export function parseKlog(text: string, fileName: string): RoastLog {
   const header: Record<string, string> = {};
   const events: KlogEvent[] = [];
@@ -134,6 +141,6 @@ export function parseKlog(text: string, fileName: string): RoastLog {
     roastingLevel: parseFloat(header.roasting_level ?? "") || 0,
     roastLevels: parseRoastLevels(header.roast_levels),
     design: kproFromRaw(header, name, fileName),
-    aborted: endReason !== 0 || roastEnd < 60,
+    aborted: !NORMAL_END_REASONS.has(endReason) || roastEnd < 60,
   };
 }

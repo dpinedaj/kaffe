@@ -10,6 +10,7 @@ Static, local-first React 19 + Vite 7 + Tailwind 4 PWA. Deployed free on GitHub 
 ## Map
 - Roast model: `src/lib/generate.ts` (durationPlan, suggestedZones, fan), `src/lib/curve.ts`, `src/lib/kpro.ts`, `src/lib/knowledge.ts` (origins/varieties). Doc: `docs/ROAST-MODEL.md`.
 - Brew: `src/lib/brew.ts` (recommendBrew), `src/lib/brewRecipes.ts`, `src/lib/brewSteps.ts`, `src/lib/brewTimer.ts`, `src/lib/grinders*.ts`, UI `src/components/BrewTimer.tsx`, `src/pages/BrewPage.tsx`. Doc: `docs/BREW.md`.
+- Roaster sync (local dev only, read-only): `src/roasters/` (adapters, registry), `services/roaster-sync/` (Node watcher + CLI), `vite/roaster-sync.ts`. Doc: `docs/ROASTER-SYNC.md`.
 - i18n: every user string in `src/i18n/en.ts` AND `src/i18n/es.ts` (Latin American Spanish). Recipe copy: `src/i18n/recipeCopy.ts`.
 - In-app science page `src/science/content.ts` must stay in step with the two docs (EN + ES).
 - Dev-only overlay coach: `vite/overlay-coach.ts` (Vite dev-server middleware, `apply: "serve"`).

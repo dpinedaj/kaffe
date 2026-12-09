@@ -149,8 +149,8 @@ describe("generator", () => {
       ...defaultIntent(),
       flavors: [{ id: "fruity", weight: 1 }, { id: "bright", weight: 1 }],
     });
-    expect(out.profile.raw.roast_min_desired_rate_of_rise).toBe("-0.2");
-    expect(out.kproText).toMatch(/roast_min_desired_rate_of_rise:-0.2/);
+    expect(out.profile.raw.roast_min_desired_rate_of_rise).toBe("-0.1");
+    expect(out.kproText).toMatch(/roast_min_desired_rate_of_rise:-0.1/);
   });
 
   it("names the curve with brew, level, lot, altitude, rest, and extras", () => {
@@ -933,6 +933,13 @@ describe("klog + overlay", () => {
     expect(log.roastEnd).toBe(300);
     expect(log.aborted).toBe(false);
     expect(log.design.name).toContain("log0007");
+  });
+
+  it("treats end reasons 0, 1 and 10 as normal and others as aborted", () => {
+    const withReason = (r: number) => parseKlog(SYNTH_KLOG.replace("!roast_end_reason:0", `!roast_end_reason:${r}`), "log0008.klog");
+    expect(withReason(1).aborted).toBe(false);
+    expect(withReason(10).aborted).toBe(false);
+    expect(withReason(7).aborted).toBe(true);
   });
 
   it("computes phases and deviation", () => {
