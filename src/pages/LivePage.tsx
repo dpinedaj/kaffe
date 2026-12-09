@@ -56,12 +56,17 @@ export default function LivePage({
   library,
   preset,
   onOpenOverlay,
+  onAlert,
 }: {
   library: SavedProfile[];
   preset: LivePreset | null;
   onOpenOverlay: () => void;
+  /** An alert fired: bring the Live screen to the front (it may be hidden behind another tab). */
+  onAlert?: () => void;
 }) {
   const { t } = useI18n();
+  const onAlertRef = useRef(onAlert);
+  onAlertRef.current = onAlert;
   const [profileId, setProfileId] = useState<string>(preset ? STUDIO_ID : NONE_ID);
   const [stage, setStage] = useState<Stage>("idle");
   const [mic, setMic] = useState<MicState>("off");
@@ -170,6 +175,7 @@ export default function LivePage({
         else {
           r.session?.alerts.push({ t: ev.t, at: new Date().toISOString(), outcome: "open" });
           setAlertAt(ev.t);
+          onAlertRef.current?.();
           r.listener?.beep();
           vibrateAlert();
           persist();

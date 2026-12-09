@@ -48,6 +48,7 @@ export default function App() {
   const [savedId, setSavedId] = useState<string | undefined>();
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   const [overlaySeen, setOverlaySeen] = useState(false);
+  const [liveSeen, setLiveSeen] = useState(false);
   const [overlayTracks, setOverlayTracks] = useState<OverlayTrack[]>([]);
   const [overlayEditId, setOverlayEditId] = useState<string | null>(null);
   const [overlaySyncLevels, setOverlaySyncLevels] = useState(false);
@@ -128,6 +129,8 @@ export default function App() {
   const roast = mode === "roast";
   // Mount Overlay only once visited, then keep it hidden-mounted so its state survives tab switches.
   if (roast && roastRoute === "overlay" && !overlaySeen) setOverlaySeen(true);
+  // Live keeps listening while you look at another tab: mount once, then hide instead of unmounting.
+  if (roast && roastRoute === "live" && !liveSeen) setLiveSeen(true);
   const roaster = roasterById(roasterId);
   const sharedDialog = incoming && (
     <SharedRecipeDialog recipe={incoming.recipe} onAdd={addShared} onClose={() => setIncoming(null)} />
@@ -333,8 +336,15 @@ export default function App() {
             }}
           />
         )}
-        {roast && roastRoute === "live" && (
-          <LivePage library={library} preset={livePreset} onOpenOverlay={() => setRoastRoute("overlay")} />
+        {liveSeen && (
+          <div className={roast && roastRoute === "live" ? undefined : "hidden"}>
+            <LivePage
+              library={library}
+              preset={livePreset}
+              onOpenOverlay={() => setRoastRoute("overlay")}
+              onAlert={() => go("roast", "live")}
+            />
+          </div>
         )}
         <div className={roast ? "hidden" : undefined}>
           <BrewPage
