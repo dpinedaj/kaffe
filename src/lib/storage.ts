@@ -1,4 +1,4 @@
-import { defaultIntent, type RoastIntent } from "./generate";
+import { defaultIntent, type RoastIntent } from "./roastIntent";
 import { parseKpro, type KproProfile } from "./kpro";
 
 export interface SavedProfile {
