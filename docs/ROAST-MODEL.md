@@ -319,6 +319,14 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate
 - **Naturals and anaerobics.** Naturals carry more glucose and fructose (Knopp et al. 2006), so they brown faster at a given temperature; Kaffe’s gentler natural RoR follows the craft response (lower thermal load). There is no good kinetic data for anaerobic lots — treat their offsets as guesses.
 - **Power headroom is not checked.** Kaffelogic suggests keeping heater power under ~1 300 W; cold rooms, low mains, wet or dense lots and high fan can leave a steep design curve unreachable, and the roast then runs below it.
 
+### RoR events on a log (Kaffe heuristics)
+
+Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
+
+- **Surge**: between yellow (150 °C) and crack, RoR at least 10 °C/min above the design RoR for at least 10 s (usually the controller catching up after the bean lagged a too-steep design slope; lever: lower the yellow-to-crack slope, Kaffe caps it at 20 °C/min, or add early energy).
+- **Crash**: within 60 s before to 45 s after the crack reference, RoR falls within 30 s by at least 8 °C/min *more than the design RoR falls over the same interval* (a planned drop at crack is not a crash), ends at or below 50% of its peak (or 2 °C/min), and ends at least 3 °C/min below the design RoR. Lever: more energy into crack (small zone boost before it, no steep fan step-down).
+- **Flick**: after the crash (or crack), RoR rises at least 8 °C/min more than the design RoR rises, within 30 s, before roast end. Lever: lower power late, no late fan drops.
+
 ## References
 
 ### Heat, mass, Maillard

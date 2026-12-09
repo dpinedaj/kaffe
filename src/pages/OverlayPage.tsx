@@ -8,6 +8,7 @@ import { Card } from "../components/ui";
 import { expandCurve, formatClock, formatClockFine, rebuildFromAnchors, rorSeries, timeAtValue } from "../lib/curve";
 import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../lib/generate";
 import { isLocalAiUiEnabled } from "../lib/ai/overlayCoach";
+import { detectRorEvents } from "../lib/rorEvents";
 import { parseKlog, type RoastLog } from "../lib/klog";
 import { activeZones, encodeKpro, parseKpro, type KproProfile, type Point } from "../lib/kpro";
 import { newSavedId, type SavedProfile } from "../lib/storage";
@@ -532,11 +533,23 @@ function GroupRows({
   );
 }
 
+const ROR_EVENT_LABEL = {
+  surge: "overlay.ror.surge",
+  crash: "overlay.ror.crash",
+  flick: "overlay.ror.flick",
+} as const;
+const ROR_EVENT_TIP = {
+  surge: "overlay.rorTip.surge",
+  crash: "overlay.rorTip.crash",
+  flick: "overlay.rorTip.flick",
+} as const;
+
 function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: number) => void }) {
   const { t } = useI18n();
   const phases = computePhases(log);
   const dev = computeDeviationSummary(log);
   const align = defaultAlignTemp(log);
+  const rorEvents = useMemo(() => detectRorEvents(log), [log]);
   const row = (label: string, value: string) => (
     <div className="flex justify-between">
       <dt className="text-muted">{label}</dt>
@@ -575,6 +588,27 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
           {row(t("overlay.converged"), dev.converged != null ? formatClock(dev.converged) : t("overlay.never"))}
           {row(t("overlay.atEnd"), dev.atEnd != null ? `${dev.atEnd.toFixed(2)} °C` : "—")}
         </dl>
+      </Card>
+      <Card className="p-4 md:col-span-2">
+        <h3 className="mb-2 text-[15px] font-semibold">{t("overlay.rorEvents")}</h3>
+        {rorEvents.length === 0 ? (
+          <p className="text-[13px] text-muted">{t("overlay.rorNone")}</p>
+        ) : (
+          <ul className="space-y-3 text-[13px]">
+            {rorEvents.map((e) => (
+              <li key={e.kind}>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="font-semibold">
+                    {t(ROR_EVENT_LABEL[e.kind])} {formatClock(e.tStart)}–{formatClock(e.tEnd)}
+                    {e.kind !== "surge" && e.fcSource === "expected" ? ` ${t("overlay.rorEstCrack")}` : ""}
+                  </span>
+                  <span>{`${e.kind === "crash" ? "−" : "+"}${e.magnitude.toFixed(1)} °C/min`}</span>
+                </div>
+                <p className="mt-0.5 text-muted">{t(ROR_EVENT_TIP[e.kind])}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
     </div>
   );
