@@ -14,6 +14,7 @@ export default function LibraryPage({
   onPatch,
   onDelete,
   onBrew,
+  onRoastNow,
 }: {
   items: SavedProfile[];
   onOpen: (item: SavedProfile, mode: "edit" | "base") => void;
@@ -22,6 +23,7 @@ export default function LibraryPage({
   onPatch: (id: string, partial: Pick<SavedProfile, "roastedOn" | "notes">) => void;
   onDelete: (id: string) => void;
   onBrew: (item: SavedProfile) => void;
+  onRoastNow: (item: SavedProfile) => void;
 }) {
   const { t, locale } = useI18n();
   const sorted = [...items].sort((a, b) => Number(b.favorite) - Number(a.favorite));
@@ -58,6 +60,13 @@ export default function LibraryPage({
                   onClick={() => onBrew(item)}
                 >
                   {t("library.brewRecipe")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg bg-orange px-3 py-2 font-medium text-black"
+                  onClick={() => onRoastNow(item)}
+                >
+                  {t("library.roastNow")}
                 </button>
                 <button
                   type="button"

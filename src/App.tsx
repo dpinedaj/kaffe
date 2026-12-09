@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 import { useCollapseOnScroll } from "./lib/useCollapseOnScroll";
 import BrewPage from "./pages/BrewPage";
 import LibraryPage from "./pages/LibraryPage";
+import LivePage, { type LivePreset } from "./pages/LivePage";
 import OverlayPage from "./pages/OverlayPage";
 import Studio from "./pages/Studio";
 import type { BrewAttach, BrewMethod } from "./lib/brew";
@@ -31,7 +32,7 @@ import { KOFI_URL } from "./lib/sponsor";
 
 const SciencePage = lazy(() => import("./pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
-type RoastRoute = "studio" | "overlay" | "library";
+type RoastRoute = "studio" | "overlay" | "library" | "live";
 type StudioTab = "parameters" | "flavor" | "curve";
 export type BrewSource = "bag" | "profile";
 
@@ -44,6 +45,7 @@ export default function App() {
   const [intent, setIntent] = useState<RoastIntent>(defaultIntent);
   const [library, setLibrary] = useState<SavedProfile[]>([]);
   const [savedId, setSavedId] = useState<string | undefined>();
+  const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   const [overlayTracks, setOverlayTracks] = useState<OverlayTrack[]>([]);
   const [overlayEditId, setOverlayEditId] = useState<string | null>(null);
   const [overlaySyncLevels, setOverlaySyncLevels] = useState(false);
@@ -231,6 +233,9 @@ export default function App() {
               <NavButton active={roastRoute === "library"} onClick={() => setRoastRoute("library")}>
                 {t("nav.library")}
               </NavButton>
+              <NavButton active={roastRoute === "live"} onClick={() => setRoastRoute("live")}>
+                {t("nav.live")}
+              </NavButton>
             </nav>
             <label className="flex items-center gap-2 text-[13px] text-muted">
               {t("roaster.label")}
@@ -257,6 +262,12 @@ export default function App() {
             setTab={setStudioTab}
             onSave={saveCurrent}
             onBrew={() => brewRoast({ kind: "generate" })}
+            onRoastNow={() => {
+              const g = generateProfile(intent);
+              setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText });
+              setRoastRoute("live");
+              window.scrollTo({ top: 0 });
+            }}
             roaster={roaster}
             roasterSelect={<RoasterSelect value={roasterId} onChange={pickRoaster} className="max-w-[220px] text-right" />}
           />
@@ -306,7 +317,15 @@ export default function App() {
             }}
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
+            onRoastNow={(item) => {
+              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText });
+              setRoastRoute("live");
+              window.scrollTo({ top: 0 });
+            }}
           />
+        )}
+        {roast && roastRoute === "live" && (
+          <LivePage library={library} preset={livePreset} onOpenOverlay={() => setRoastRoute("overlay")} />
         )}
         <div className={roast ? "hidden" : undefined}>
           <BrewPage
@@ -335,6 +354,10 @@ export default function App() {
             <TabIcon label={t("nav.library")} active={roastRoute === "library"} onClick={() => setRoastRoute("library")}>
               <rect x="6" y="4" width="12" height="16" rx="1.5" />
               <path d="M9 9h6M9 13h6" />
+            </TabIcon>
+            <TabIcon label={t("nav.live")} active={roastRoute === "live"} onClick={() => setRoastRoute("live")}>
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 7.5V12l3 2" />
             </TabIcon>
           </div>
         </nav>
