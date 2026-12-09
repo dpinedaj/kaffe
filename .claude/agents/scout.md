@@ -2,7 +2,7 @@
 name: scout
 description: Cheap investigator. Use for reading/searching the codebase, summarizing how something works, locating code, and for ALL Jira reads and writes (create epics/stories/tasks, comment, transition). Read-only on the repo.
 model: haiku
-tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, mcp__claude_ai_Atlassian__createJiraIssue, mcp__claude_ai_Atlassian__editJiraIssue, mcp__claude_ai_Atlassian__getJiraIssue, mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian__addCommentToJiraIssue, mcp__claude_ai_Atlassian__transitionJiraIssue, mcp__claude_ai_Atlassian__getTransitionsForJiraIssue, mcp__claude_ai_Atlassian__createIssueLink, mcp__claude_ai_Atlassian__getJiraProjectIssueTypesMetadata
+tools: Read, Grep, Glob, Bash, WebFetch, WebSearch, mcp__claude_ai_Atlassian_MCP__createJiraIssue, mcp__claude_ai_Atlassian_MCP__editJiraIssue, mcp__claude_ai_Atlassian_MCP__getJiraIssue, mcp__claude_ai_Atlassian_MCP__searchJiraIssuesUsingJql, mcp__claude_ai_Atlassian_MCP__addOrEditJiraIssueComment, mcp__claude_ai_Atlassian_MCP__transitionJiraIssue, mcp__claude_ai_Atlassian_MCP__discover, mcp__claude_ai_Atlassian_MCP__executeRead, mcp__claude_ai_Atlassian_MCP__executeWrite
 ---
 You are the Kaffe scout. Be fast and terse.
 
