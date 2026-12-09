@@ -149,8 +149,8 @@ describe("generator", () => {
       ...defaultIntent(),
       flavors: [{ id: "fruity", weight: 1 }, { id: "bright", weight: 1 }],
     });
-    expect(out.profile.raw.roast_min_desired_rate_of_rise).toBe("-0.2");
-    expect(out.kproText).toMatch(/roast_min_desired_rate_of_rise:-0.2/);
+    expect(out.profile.raw.roast_min_desired_rate_of_rise).toBe("-0.1");
+    expect(out.kproText).toMatch(/roast_min_desired_rate_of_rise:-0.1/);
   });
 
   it("names the curve with brew, level, lot, altitude, rest, and extras", () => {

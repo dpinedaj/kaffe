@@ -1074,8 +1074,9 @@ export function resolveDropLevel(
  * Floor the RoR-error controller may ask for while catching the profile.
  * Kaffelogic Studio flags the Nordic baseline −0.7 when the curve itself
  * never goes below ~0.8 °C/min: that slack lets tracking look like a crash.
- * Keep ~1 °C/min of room under design min RoR, but not below −0.2 unless
- * the Bézier is actually that slow (charge skipped; measure through drop).
+ * Studio recommends design min RoR − 1 (e.g. −0.1 for a curve whose RoR
+ * never drops below 0.9 °C/min), so write that, clamped to [−1, −0.1].
+ * Measured from charge + 20 s through drop (charge skipped).
  */
 export function minDesiredRor(ror: Point[], tStart: number, tEnd: number): number {
   let min = Infinity;
@@ -1084,7 +1085,7 @@ export function minDesiredRor(ror: Point[], tStart: number, tEnd: number): numbe
     if (p.v < min) min = p.v;
   }
   if (!Number.isFinite(min)) min = 4;
-  return clamp(Math.round((min - 1) * 10) / 10, -1, -0.2);
+  return clamp(Math.round((min - 1) * 10) / 10, -1, -0.1);
 }
 
 /**
