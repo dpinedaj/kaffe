@@ -1,3 +1,4 @@
+import { makeFrameMaker } from "./frameMaker";
 /**
  * First-crack listening: a pure, incremental detector over 50 ms audio frame features.
  * No DOM, no audio APIs: the browser adapter (audio.ts) produces frames, this decides.
@@ -192,42 +193,9 @@ export function createCrackDetector(opts: DetectorOptions = {}): CrackDetector {
   };
 }
 
-/** Second-order high-pass biquad (RBJ cookbook), in place over a copy. */
-function highPass(samples: Float32Array, sampleRate: number, hz: number, q: number): Float32Array {
-  const w0 = (2 * Math.PI * hz) / sampleRate;
-  const alpha = Math.sin(w0) / (2 * q);
-  const cos = Math.cos(w0);
-  const a0 = 1 + alpha;
-  const b0 = (1 + cos) / 2 / a0;
-  const b1 = -(1 + cos) / a0;
-  const b2 = b0;
-  const a1 = (-2 * cos) / a0;
-  const a2 = (1 - alpha) / a0;
-  const out = new Float32Array(samples.length);
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const x = samples[i];
-    const y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-    out[i] = y;
-    x2 = x1; x1 = x; y2 = y1; y1 = y;
-  }
-  return out;
-}
-
 /** Offline feature extraction: 2.5 kHz high-pass (Q 0.707) then 50 ms frames. For tests and tuning. */
 export function featuresFromSamples(samples: Float32Array, sampleRate: number): Frame[] {
-  const hp = highPass(samples, sampleRate, HIGHPASS_HZ, Math.SQRT1_2);
-  const n = Math.round(sampleRate * FRAME_S);
   const frames: Frame[] = [];
-  for (let start = 0; start + n <= samples.length; start += n) {
-    let sumHp = 0, sumFull = 0, peak = 0;
-    for (let i = start; i < start + n; i++) {
-      sumHp += hp[i] * hp[i];
-      sumFull += samples[i] * samples[i];
-      const a = Math.abs(hp[i]);
-      if (a > peak) peak = a;
-    }
-    frames.push({ t: (start + n) / sampleRate, rms: Math.sqrt(sumHp / n), peak, full: Math.sqrt(sumFull / n) });
-  }
+  makeFrameMaker(sampleRate, HIGHPASS_HZ, FRAME_S)(samples, (t, rms, peak, full) => frames.push({ t, rms, peak, full }));
   return frames;
 }

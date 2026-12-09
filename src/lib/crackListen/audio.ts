@@ -1,8 +1,9 @@
 /**
- * Browser adapter for first-crack listening: microphone -> high-pass + broadband analysers ->
- * one Frame every 50 ms. Audio never leaves the device and is never recorded.
+ * Browser adapter for first-crack listening: microphone -> AudioWorklet (high-pass + 50 ms frames,
+ * every sample, on the audio thread so a hidden or covered tab is not throttled) -> onFrame. Audio never leaves the device and is never recorded.
  */
 import { FRAME_S, HIGHPASS_HZ, type Frame } from "./detector";
+import { frameWorkletSource } from "./frameMaker";
 
 export type ListenErrorCode = "denied" | "nomic" | "unsupported" | "other";
 
@@ -23,22 +24,10 @@ export interface AudioListener {
   beep(): void;
 }
 
-function stats(buf: Float32Array): { rms: number; peak: number } {
-  let sum = 0;
-  let peak = 0;
-  for (let i = 0; i < buf.length; i++) {
-    const v = buf[i];
-    sum += v * v;
-    const a = Math.abs(v);
-    if (a > peak) peak = a;
-  }
-  return { rms: Math.sqrt(sum / buf.length), peak };
-}
-
 export function createAudioListener(onFrame: (f: Frame) => void): AudioListener {
   let stream: MediaStream | null = null;
   let ctx: AudioContext | null = null;
-  let timer: ReturnType<typeof setInterval> | null = null;
+  let node: AudioWorkletNode | null = null;
   let t0 = 0;
 
   return {
@@ -56,31 +45,29 @@ export function createAudioListener(onFrame: (f: Frame) => void): AudioListener 
       }
       ctx = new AudioContext();
       if (ctx.state === "suspended") await ctx.resume();
+      if (!ctx.audioWorklet) throw new ListenError("unsupported", "AudioWorklet unavailable");
+      const url = URL.createObjectURL(new Blob([frameWorkletSource(HIGHPASS_HZ, FRAME_S)], { type: "text/javascript" }));
+      try {
+        await ctx.audioWorklet.addModule(url);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       const src = ctx.createMediaStreamSource(stream);
-      const hp = ctx.createBiquadFilter();
-      hp.type = "highpass";
-      hp.frequency.value = HIGHPASS_HZ;
-      hp.Q.value = Math.SQRT1_2;
-      const hpAn = ctx.createAnalyser();
-      hpAn.fftSize = 2048;
-      const fullAn = ctx.createAnalyser();
-      fullAn.fftSize = 2048;
-      src.connect(hp);
-      hp.connect(hpAn);
-      src.connect(fullAn);
-      const a = new Float32Array(hpAn.fftSize);
-      const b = new Float32Array(fullAn.fftSize);
+      node = new AudioWorkletNode(ctx, "kaffe-frames", { numberOfInputs: 1, numberOfOutputs: 1 });
+      node.port.onmessage = (e: MessageEvent<[number, number, number, number]>) => {
+        const [t, rms, peak, full] = e.data;
+        onFrame({ t, rms, peak, full });
+      };
+      // Silent sink: keeps the node pulled by the graph in every browser.
+      const mute = ctx.createGain();
+      mute.gain.value = 0;
+      src.connect(node).connect(mute).connect(ctx.destination);
       t0 = performance.now();
-      timer = setInterval(() => {
-        hpAn.getFloatTimeDomainData(a);
-        fullAn.getFloatTimeDomainData(b);
-        const h = stats(a);
-        onFrame({ t: (performance.now() - t0) / 1000, rms: h.rms, peak: h.peak, full: stats(b).rms });
-      }, FRAME_S * 1000);
     },
     stop() {
-      if (timer) clearInterval(timer);
-      timer = null;
+      if (node) node.port.onmessage = null;
+      node?.disconnect();
+      node = null;
       stream?.getTracks().forEach((tr) => tr.stop());
       stream = null;
       void ctx?.close();
