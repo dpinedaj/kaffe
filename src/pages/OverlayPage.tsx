@@ -9,6 +9,7 @@ import { expandCurve, formatClock, formatClockFine, rebuildFromAnchors, rorSerie
 import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../lib/generate";
 import { isLocalAiUiEnabled } from "../lib/ai/overlayCoach";
 import { detectRorEvents } from "../lib/rorEvents";
+import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastTimes } from "../lib/crackListen/session";
 import { parseKlog, type RoastLog } from "../lib/klog";
 import { activeZones, encodeKpro, parseKpro, type KproProfile, type Point } from "../lib/kpro";
 import { newSavedId, type SavedProfile } from "../lib/storage";
@@ -550,6 +551,10 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
   const dev = computeDeviationSummary(log);
   const align = defaultAlignTemp(log);
   const rorEvents = useMemo(() => detectRorEvents(log), [log]);
+  const listening = useMemo(() => {
+    const s = matchSessionToLog(loadSessions(), klogRoastDateCandidates(log.header.roast_date), log.roastEnd);
+    return s ? sessionRoastTimes(s) : null;
+  }, [log]);
   const row = (label: string, value: string) => (
     <div className="flex justify-between">
       <dt className="text-muted">{label}</dt>
@@ -590,6 +595,18 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
         </dl>
         <p className="mt-2 text-[12px] text-muted">{t("overlay.atEndHint")}</p>
       </Card>
+      {listening && (
+        <Card className="p-4 md:col-span-2">
+          <h3 className="mb-1 text-[15px] font-semibold">{t("overlay.listening")}</h3>
+          <p className="text-[13px] text-muted">
+            {t("overlay.listeningLine", {
+              a: listening.alertS != null ? formatClock(listening.alertS) : "—",
+              m: listening.markS != null ? formatClock(listening.markS) : "—",
+              r: log.firstCrack != null ? formatClock(log.firstCrack) : "—",
+            })}
+          </p>
+        </Card>
+      )}
       <Card className="p-4 md:col-span-2">
         <h3 className="mb-2 text-[15px] font-semibold">{t("overlay.rorEvents")}</h3>
         {rorEvents.length === 0 ? (

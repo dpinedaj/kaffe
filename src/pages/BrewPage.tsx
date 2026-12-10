@@ -60,7 +60,7 @@ import {
   varietyLabel,
 } from "../i18n/labels";
 import type { MessageKey } from "../i18n/en";
-import { curveName, type RoastIntent } from "../lib/generate";
+import { curveName, type RoastIntent } from "../lib/roastIntent";
 import { parseKpro } from "../lib/kpro";
 import {
   FLAVORS,

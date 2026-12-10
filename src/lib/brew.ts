@@ -4,7 +4,7 @@ import {
   resolveDensityGL,
   type DrinkPlan,
   type RoastIntent,
-} from "./generate";
+} from "./roastIntent";
 import type { MessageKey } from "../i18n/en";
 import { translate, type Locale } from "../i18n/translate";
 import { techField } from "../i18n/recipeCopy";

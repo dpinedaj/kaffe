@@ -357,6 +357,15 @@ const ROAST_EN: ScienceTab = {
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
     },
     {
+      id: "live-roast",
+      title: "Live roast and first-crack listening",
+      body: [
+        "The Live screen shows a roast clock against the profile’s plan: drying until yellow (**150 °C**), Maillard until the expected crack, then development, with live DTR against the designed target. It has no live temperature; the curve is the plan, not a measurement.",
+        "Optionally the microphone listens for first crack. The signal is high-passed at **2.5 kHz** and a crack is a short pop well above the noise baseline (peak ≥ 5× the 30 s median level); an alert needs **3 pops in 10 s** together with a sustained rise in that band (≥ 3 dB for 4 s), or 5 pops, and only from about 90 s before the expected crack. Every threshold is a Kaffe heuristic, not a published constant. Audio is analysed on the device and never stored or sent. Kaffe does not control the roaster: you press first crack on the roaster, and with firmware DTR dial-in that press sets development.",
+      ],
+      refs: ["rao-2014"],
+    },
+    {
       id: "ror-events",
       title: "RoR events on a log",
       body: [
@@ -716,6 +725,15 @@ const ROAST_ES: ScienceTab = {
         "Kaffe sigue esa forma oficial actual — más aire durante el drying para sacar la humedad y mantener el lecho parejo, y menos en development para que el calentador termine — bajando de cerca de 14 700 a 13 200 RPM, sin caída tardía y sin desplome en el crack. El tamaño de la carga no cambia la forma; el firmware BOOST ajusta la velocidad del fan según la carga, alrededor de la referencia de **120 g**.",
       ],
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
+    },
+    {
+      id: "live-roast",
+      title: "Tueste en vivo y escucha del primer crack",
+      body: [
+        "La pantalla En vivo muestra el reloj del tueste frente al plan del perfil: secado hasta el amarillo (**150 °C**), Maillard hasta el crack esperado y luego desarrollo, con el DTR en vivo frente al objetivo de diseño. No hay temperatura en vivo; la curva es el plan, no una medición.",
+        "Opcionalmente el micrófono escucha el primer crack. La señal pasa por un filtro pasa-altos a **2,5 kHz** y un crack es un chasquido corto muy por encima del ruido de base (pico ≥ 5× el nivel mediano de 30 s); una alerta requiere **3 chasquidos en 10 s** junto con un aumento sostenido en esa banda (≥ 3 dB durante 4 s), o 5 chasquidos, y solo desde unos 90 s antes del crack esperado. Todos los umbrales son heurísticas de Kaffe, no constantes publicadas. El audio se analiza en el dispositivo y nunca se guarda ni se envía. Kaffe no controla la tostadora: tú marcas el primer crack en la tostadora, y con el DTR del firmware esa marca fija el desarrollo.",
+      ],
+      refs: ["rao-2014"],
     },
     {
       id: "ror-events",

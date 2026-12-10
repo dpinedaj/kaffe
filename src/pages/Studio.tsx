@@ -83,6 +83,7 @@ export default function Studio({
   setTab,
   onSave,
   onBrew,
+  onRoastNow,
   roaster,
   roasterSelect,
 }: {
@@ -95,6 +96,7 @@ export default function Studio({
   setTab: (tab: StudioTab) => void;
   onSave: () => void;
   onBrew: () => void;
+  onRoastNow: () => void;
 }) {
   const { t, locale } = useI18n();
   const zoneRole = (role: ZoneRole) => t(`boost.role.${role}` as MessageKey);
@@ -219,6 +221,13 @@ export default function Studio({
             className="rounded-xl bg-card2 px-2 py-2.5 text-[13px] font-semibold text-white"
           >
             {t("nav.brew")} →
+          </button>
+          <button
+            type="button"
+            onClick={onRoastNow}
+            className="col-span-3 min-h-11 rounded-xl bg-orange px-2 py-2.5 text-[13px] font-semibold text-black"
+          >
+            {t("studio.roastNow")}
           </button>
         </div>
 
@@ -935,6 +944,13 @@ export default function Studio({
             className="rounded-xl bg-card2 px-4 py-3 text-[15px] font-semibold text-white"
           >
             {t("studio.brewThis")}
+          </button>
+          <button
+            type="button"
+            onClick={onRoastNow}
+            className="rounded-xl bg-orange px-4 py-3 text-[15px] font-semibold text-black"
+          >
+            {t("studio.roastNow")}
           </button>
         </div>
       </div>
