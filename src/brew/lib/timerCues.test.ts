@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -67,5 +67,34 @@ describe("timer cues", () => {
 
   it("is a no-op without speech synthesis", () => {
     expect(() => speak("Wait", "en")).not.toThrow();
+  });
+});
+
+describe("speechText", () => {
+  it("reads + and · as words and pauses", () => {
+    expect(speechText("Romper + retirar espuma", "es")).toBe("Romper y retirar espuma");
+    expect(speechText("Break + skim", "en")).toBe("Break and skim");
+    expect(speechText("Llenar · flujo bajo", "es")).toBe("Llenar, flujo bajo");
+  });
+});
+
+describe("numberWords", () => {
+  it("spells Spanish numbers", () => {
+    const es = (n: number) => numberWords(n, "es");
+    expect([0, 1, 15, 16, 21, 22, 30, 45, 99, 100, 101, 150, 200, 251, 500, 999].map(es)).toEqual([
+      "cero", "uno", "quince", "dieciséis", "veintiuno", "veintidós", "treinta", "cuarenta y cinco", "noventa y nueve",
+      "cien", "ciento uno", "ciento cincuenta", "doscientos", "doscientos cincuenta y uno", "quinientos", "novecientos noventa y nueve",
+    ]);
+    expect([1000, 1500, 2001, 21000].map(es)).toEqual(["mil", "mil quinientos", "dos mil uno", "veintiún mil"]);
+  });
+  it("spells English numbers", () => {
+    const en = (n: number) => numberWords(n, "en");
+    expect([0, 13, 45, 100, 150, 251, 1500].map(en)).toEqual([
+      "zero", "thirteen", "forty-five", "one hundred", "one hundred fifty", "two hundred fifty-one", "one thousand five hundred",
+    ]);
+  });
+  it("is used for spoken cues", () => {
+    expect(speechText("Vierte hasta 150 gramos", "es")).toBe("Vierte hasta ciento cincuenta gramos");
+    expect(speechText("Pour to 251 grams", "en")).toBe("Pour to two hundred fifty-one grams");
   });
 });

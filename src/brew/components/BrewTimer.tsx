@@ -224,7 +224,9 @@ export function BrewTimer({
     if (done) reset();
     startedAt.current = performance.now();
     setRunning(true);
-    if (!aboutPinned.current) setAboutOpen(false);
+    // Brewing: fold the options and notes away so the steps and the clock have the screen.
+    aboutPinned.current = false;
+    setAboutOpen(false);
   }
 
   // "Start timer on first pour": arm once the scale reads ~empty (after a tare), fire when water lands.
@@ -342,44 +344,40 @@ export function BrewTimer({
             <h3 className="truncate text-[15px] font-semibold leading-tight text-white">{title}</h3>
             <p className="truncate text-[12px] leading-tight text-muted">{subtitle}</p>
           </div>
-          {about && (
-            <IconButton
-              label={aboutOpen ? t("timer.aboutHide") : t("timer.aboutShow")}
-              active={aboutOpen}
-              expanded={aboutOpen}
-              onClick={() => {
-                aboutPinned.current = true;
-                setAboutOpen((v) => !v);
-              }}
-            >
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 11v5M12 8h.01" />
-            </IconButton>
-          )}
           <ScaleButton variant="icon" />
           <IconButton label={sound ? t("timer.soundOn") : t("timer.soundOff")} active={sound} pressed={sound} onClick={toggleSound}>
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             {sound ? <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
           </IconButton>
-        </div>
-        <div className="mx-auto mt-1.5 flex w-full max-w-md flex-wrap gap-1.5" role="group" aria-label={t("timer.options")}>
-          <OptionPill label={t("timer.voice")} on={voice} onClick={() => { if (voice) cancelSpeech(); flip(voice, setVoice, VOICE_KEY); }} />
-          <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
-          <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
-        </div>
-        {voice && <VoicePicker />}
-        {about && (
-          <div
-            className={`mx-auto grid w-full max-w-md transition-[grid-template-rows,opacity] duration-200 ease-out ${
-              aboutOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            }`}
-            aria-hidden={!aboutOpen}
+          <IconButton
+            label={aboutOpen ? t("timer.panelHide") : t("timer.panelShow")}
+            active={aboutOpen}
+            expanded={aboutOpen}
+            onClick={() => {
+              aboutPinned.current = true;
+              setAboutOpen((v) => !v);
+            }}
           >
-            <p className="overflow-hidden px-1 text-[12px] leading-snug text-label">
-              <span className="block pt-2">{about}</span>
-            </p>
+            {aboutOpen ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}
+          </IconButton>
+        </div>
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+            aboutOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          }`}
+          aria-hidden={!aboutOpen}
+          inert={!aboutOpen}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="mx-auto mt-1.5 flex w-full max-w-md flex-wrap gap-1.5" role="group" aria-label={t("timer.options")}>
+              <OptionPill label={t("timer.voice")} on={voice} onClick={() => { if (voice) cancelSpeech(); flip(voice, setVoice, VOICE_KEY); }} />
+              <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
+              <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
+            </div>
+            {voice && <VoicePicker />}
+            {about && <p className="mx-auto w-full max-w-md px-1 pt-2 text-[12px] leading-snug text-label">{about}</p>}
           </div>
-        )}
+        </div>
       </div>
 
       <div

@@ -145,20 +145,71 @@ function currentVoices(): SpeechSynthesisVoice[] {
   return cachedVoices;
 }
 
+const ES_UNITS = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidós", "veintitrés", "veinticuatro", "veinticinco", "veintiséis", "veintisiete", "veintiocho", "veintinueve"];
+const ES_TENS = ["", "", "", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa"];
+const ES_HUNDREDS = ["", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos"];
+const EN_UNITS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+
+function esBelow1000(n: number): string {
+  if (n === 100) return "cien";
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  const rest = r === 0 ? "" : r < 30 ? ES_UNITS[r] : `${ES_TENS[Math.floor(r / 10)]}${r % 10 ? ` y ${ES_UNITS[r % 10]}` : ""}`;
+  return [ES_HUNDREDS[h], rest].filter(Boolean).join(" ");
+}
+
+function enBelow1000(n: number): string {
+  const h = Math.floor(n / 100);
+  const r = n % 100;
+  const rest = r === 0 ? "" : r < 20 ? EN_UNITS[r] : `${EN_TENS[Math.floor(r / 10)]}${r % 10 ? `-${EN_UNITS[r % 10]}` : ""}`;
+  return [h ? `${EN_UNITS[h]} hundred` : "", rest].filter(Boolean).join(" ");
+}
+
+/**
+ * A whole number (0–999 999) in words, so the speech engine never reads digits in another language
+ * ("150" → "ciento cincuenta", not "one hundred fifty", when the browser falls back to an English engine).
+ */
+export function numberWords(n: number, locale: "en" | "es"): string {
+  if (!Number.isInteger(n) || n < 0 || n > 999_999) return String(n);
+  if (n === 0) return locale === "es" ? "cero" : "zero";
+  const th = Math.floor(n / 1000);
+  const r = n % 1000;
+  const below = locale === "es" ? esBelow1000 : enBelow1000;
+  const thousands = th === 0 ? "" : locale === "es" ? (th === 1 ? "mil" : `${below(th).replace(/veintiuno$/, "veintiún").replace(/uno$/, "un")} mil`) : `${below(th)} thousand`;
+  return [thousands, r ? below(r) : ""].filter(Boolean).join(" ");
+}
+
+/** Cue text as it should be heard: numbers in words of the app language; "+" and "·" are read aloud literally by most voices. */
+export function speechText(text: string, locale: "en" | "es"): string {
+  return text
+    .replace(/\s*\+\s*/g, locale === "es" ? " y " : " and ")
+    .replace(/\s*·\s*/g, ", ")
+    .replace(/\d+/g, (d) => numberWords(Number(d), locale))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Speak one cue. No-op when the browser has no speech synthesis. Replaces anything still being spoken. */
 export function speak(text: string, locale: "en" | "es"): void {
   if (!synthOf() || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
     const synth = window.speechSynthesis;
-    const u = new SpeechSynthesisUtterance(text);
+    const u = new SpeechSynthesisUtterance(speechText(text, locale));
     u.lang = speechLang(locale);
     const voice = pickVoice(locale, currentVoices(), loadVoicePrefs()[locale]);
     if (voice) {
       u.voice = voice as unknown as SpeechSynthesisVoice;
       u.lang = voice.lang;
     }
-    synth.cancel();
-    synth.speak(u);
+    // Chrome can drop the chosen voice (and fall back to the system default, often English) when speak()
+    // follows cancel() in the same tick; only cancel when something is actually queued, and speak on the next tick.
+    if (synth.speaking || synth.pending) {
+      synth.cancel();
+      setTimeout(() => synth.speak(u), 60);
+    } else {
+      synth.speak(u);
+    }
   } catch {
     /* speech is a nicety; never break the timer */
   }
