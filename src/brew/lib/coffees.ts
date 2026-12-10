@@ -1,6 +1,6 @@
 import { FLAVORS, ORIGINS, VARIETIES, type FlavorId, type ProcessId, type RoastStyleId } from "../../shared/lib/knowledge";
 import type { TasteEntry } from "../../shared/lib/tasteLog";
-import type { BrewBag, BrewMethod } from "./brewCatalogue";
+import type { BrewBag, BrewMethod, TechniqueMode } from "./brewCatalogue";
 
 /** What the cook last used with a coffee, restored when it is picked (the user can change it). */
 export interface CoffeeLast {
@@ -21,6 +21,8 @@ export interface Coffee {
   createdAt: string;
   archived?: boolean;
   last?: CoffeeLast;
+  /** This coffee's own Tuned / Everyday choice; when unset the global preference applies. */
+  techniqueMode?: TechniqueMode;
 }
 
 const KEY = "kaffe.coffees.v1";
@@ -69,6 +71,7 @@ export function normalizeCoffee(raw: unknown): Coffee | null {
     createdAt: typeof c.createdAt === "string" ? c.createdAt : new Date(0).toISOString(),
   };
   if (c.archived) out.archived = true;
+  if (c.techniqueMode === "tuned" || c.techniqueMode === "everyday") out.techniqueMode = c.techniqueMode;
   const l = c.last;
   if (l && typeof l === "object" && typeof l.method === "string") {
     out.last = { method: l.method };

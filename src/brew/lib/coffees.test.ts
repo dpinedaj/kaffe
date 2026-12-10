@@ -5,6 +5,7 @@ import {
   lastTasteFor,
   lotOf,
   mergeCoffees,
+  normalizeCoffee,
   removeCoffee,
   setCoffeeArchived,
   upsertCoffee,
@@ -119,6 +120,17 @@ describe("export / import pack", () => {
     expect(loadCoffees()).toHaveLength(1);
     expect(loadJournal()).toHaveLength(1);
     expect(importPackExtras(text)).toEqual({ coffees: 0, journal: 0 });
+  });
+  it("keeps a coffee's Everyday / Tuned choice through the pack file and drops junk", () => {
+    upsertCoffee(coffee("a", { techniqueMode: "everyday" }));
+    upsertCoffee(coffee("b"));
+    const text = serializePack([], packExtras());
+    (globalThis as { localStorage: Storage }).localStorage.clear();
+    importPackExtras(text);
+    const byId = Object.fromEntries(loadCoffees().map((c) => [c.id, c]));
+    expect(byId.a.techniqueMode).toBe("everyday");
+    expect(byId.b.techniqueMode).toBeUndefined();
+    expect(normalizeCoffee({ ...coffee("z"), techniqueMode: "nope" })?.techniqueMode).toBeUndefined();
   });
 });
 

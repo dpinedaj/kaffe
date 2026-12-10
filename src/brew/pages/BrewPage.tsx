@@ -39,13 +39,16 @@ import {
   snapshotFromIntent,
   snapshotFromKpro,
   techniquesFor,
+  type TechniqueMode,
   type BrewAttach,
   type BrewBag,
   type BrewMethod,
   type BrewRoastSnapshot,
   type WaterId,
 } from "../lib/brewCatalogue";
-import { attachKeyOf, doseForCup, drinkG, recommendBrew } from "../lib/brewRecommend";
+import { attachKeyOf, doseForCup, drinkG, everydayTechniqueId, recommendBrew } from "../lib/brewRecommend";
+import { loadBrewStyle, saveBrewStyle } from "../../shared/lib/brewStyle";
+import { everydaySkips, techniqueDifficulty, type Difficulty } from "../lib/techniqueDifficulty";
 import {
   blankRecipe,
   cloneFromCard,
@@ -157,6 +160,7 @@ export default function BrewPage({
   const [cupTarget, setCupTarget] = useState<number | undefined>();
   const [ratio, setRatio] = useState<number | undefined>();
   const [technique, setTechnique] = useState<string | undefined>();
+  const [techMode, setTechMode] = useState<TechniqueMode>(() => loadBrewStyle());
   const roastTab = source;
   const setRoastTab = setSource;
   const [timerOpen, setTimerOpen] = useState(false);
@@ -223,8 +227,9 @@ export default function BrewPage({
         process: usingBag ? bag.process : snap?.process,
         flavors: usingBag ? bagFields.flavors : snap?.flavors,
         technique,
+        techniqueMode: techMode,
       }).ratioN,
-    [method, usingBag, bag, snap, looseStyle, days, kitchenM, technique],
+    [method, usingBag, bag, snap, looseStyle, days, kitchenM, technique, techMode],
   );
   const dose = cupTarget != null ? doseForCup(method, cupTarget, ratio ?? cardRatio) : doseTyped;
   const brewInput = {
@@ -245,9 +250,35 @@ export default function BrewPage({
     water,
   } as const;
   const recipe = useMemo(
-    () => recommendBrew({ ...brewInput, technique }),
-    [method, style, snap, days, kitchenM, dose, ratio, technique, usingBag, bag, locale, water, cupTarget],
+    () => recommendBrew({ ...brewInput, technique, techniqueMode: techMode }),
+    [method, style, snap, days, kitchenM, dose, ratio, technique, techMode, usingBag, bag, locale, water, cupTarget],
   );
+  // Difficulty badge per technique, and what Everyday leaves out of the tuned pick for this coffee.
+  const difficulty = useMemo(() => {
+    const out: Record<string, Difficulty> = {};
+    for (const x of techniquesFor(method, locale)) {
+      out[x.id] = techniqueDifficulty(recommendBrew({ ...brewInput, technique: x.id, techniqueMode: "tuned" }).steps);
+    }
+    return out;
+  }, [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget]);
+  const tunedCard = useMemo(
+    () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "tuned" }),
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+  );
+  const everydayCard = useMemo(
+    () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "everyday" }),
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+  );
+  const tunedDiffers = tunedCard.technique != null && tunedCard.technique !== everydayCard.technique;
+  const skipKinds = tunedDiffers ? everydaySkips(tunedCard.steps, everydayCard.steps) : [];
+  const skipsLine = skipKinds.length
+    ? t("brew.style.skips", {
+        things: new Intl.ListFormat(locale === "es" ? "es" : "en", { style: "long", type: "conjunction" }).format(
+          skipKinds.map((k) => t(`brew.skip.${k}` as MessageKey)),
+        ),
+        name: techniquesFor(method, locale).find((x) => x.id === tunedCard.technique)?.name ?? "",
+      })
+    : undefined;
   const restShown = restLabelFor(
     locale,
     usingBag ? "rest" : (snap?.drinkPlan ?? "rest"),
@@ -445,6 +476,19 @@ export default function BrewPage({
     setSheet(blankRecipe(method));
   }
 
+  /** Tuned / Everyday switch: a saved coffee keeps its own choice, otherwise it is the global preference. */
+  function chooseStyle(next: TechniqueMode) {
+    setTechMode(next);
+    setTechnique(undefined);
+    setMineId(undefined);
+    if (activeCoffee && usingBag) {
+      const last = activeCoffee.last ? { ...activeCoffee.last, technique: undefined } : undefined;
+      setCoffees(upsertCoffee({ ...activeCoffee, techniqueMode: next, last }, coffees));
+    } else {
+      saveBrewStyle(next);
+    }
+  }
+
   function openCreateSheet(techniqueId: string) {
     const card = techniqueId !== recipe.technique
       ? recommendBrew({ ...brewInput, technique: techniqueId })
@@ -514,11 +558,13 @@ export default function BrewPage({
     setRatio(undefined);
     setMineId(undefined);
     setTechnique(undefined);
+    const mode = c.techniqueMode ?? loadBrewStyle();
+    setTechMode(mode);
     const l = c.last;
     if (!l) return;
     setMethod(l.method);
     if (l.mineId && mineItems.some((r) => r.id === l.mineId && r.method === l.method)) setMineId(l.mineId);
-    else if (l.technique) setTechnique(l.technique);
+    else if (l.technique && mode === "tuned") setTechnique(l.technique);
     setGrinderId(l.grinderId);
     saveKitchenGrinder(l.grinderId);
     const off = l.grinderOffset ?? loadGrinderOffset(l.grinderId);
@@ -1093,11 +1139,21 @@ export default function BrewPage({
                       onClick={() => {
                         setMineId(undefined);
                         setTechnique(m.id);
+                        setTechMode(m.id === everydayTechniqueId(method) ? "everyday" : "tuned");
                       }}
                       className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[14px] font-semibold">{m.name}</span>
+                        {difficulty[m.id] && (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                              on ? "bg-white/20 text-white" : "bg-card2 text-muted"
+                            }`}
+                          >
+                            {t(`brew.difficulty.${difficulty[m.id]}` as MessageKey)}
+                          </span>
+                        )}
                         {suggested && (
                           <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
@@ -1308,6 +1364,41 @@ export default function BrewPage({
 
       <section>
         <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.startingCard")}</h3>
+        {!mine && techniques.length > 0 && (
+          <div className="mb-2">
+            <div role="radiogroup" aria-label={t("brew.style.label")} className="flex rounded-lg bg-card2 p-0.5">
+              {(
+                [
+                  ["tuned", t("brew.style.tuned")],
+                  ["everyday", t("brew.style.everyday")],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={(shown.everyday ? "everyday" : "tuned") === id}
+                  className={`flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${
+                    (shown.everyday ? "everyday" : "tuned") === id ? "bg-blue text-white" : "text-muted"
+                  }`}
+                  onClick={() => chooseStyle(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 px-1 text-[12px] leading-relaxed text-muted">
+              {!tunedDiffers
+                ? t("brew.style.same")
+                : skipsLine ?? t("brew.style.numbers")}
+              {difficulty[shown.technique ?? ""] && (
+                <span className="ml-1.5 rounded-full bg-card2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-label">
+                  {t(`brew.difficulty.${difficulty[shown.technique ?? ""]}` as MessageKey)}
+                </span>
+              )}
+            </p>
+          </div>
+        )}
         <Card>
           <Field
             label={t("common.ratio")}
@@ -1417,6 +1508,15 @@ export default function BrewPage({
         grind={shown.grind}
         setting={grindSetting}
         ratioN={shown.ratioN}
+        tunedHint={
+          shown.everyday && tunedDiffers && !mine
+            ? { name: techniques.find((x) => x.id === tunedCard.technique)?.name ?? "" }
+            : undefined
+        }
+        onTryTuned={() => {
+          chooseStyle("tuned");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
         onSaved={(taste) => {
           setTastes(loadTastes());
           const entry = journalEntry();

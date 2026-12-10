@@ -3,6 +3,7 @@ import { LocaleSwitch, useI18n } from "../../i18n/LocaleContext";
 import type { AppMode } from "../lib/appMode";
 import { ROASTERS, roasterName, type RoasterId } from "../lib/roasters";
 import { KOFI_URL, SPONSOR_URL } from "../lib/sponsor";
+import { saveBrewStyle, type TechniqueMode } from "../lib/brewStyle";
 
 function Glyph({ children }: { children: ReactNode }) {
   return (
@@ -71,8 +72,14 @@ function Choice({
 
 export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterId) => void }) {
   const { t } = useI18n();
-  const [step, setStep] = useState<"mode" | "roaster">("mode");
+  const [step, setStep] = useState<"mode" | "roaster" | "style">("mode");
   const [roaster, setRoaster] = useState<RoasterId>(ROASTERS[0].id);
+  const [pending, setPending] = useState<{ mode: AppMode; roaster?: RoasterId }>({ mode: "brew" });
+
+  function chooseStyle(style: TechniqueMode) {
+    saveBrewStyle(style);
+    onDone(pending.mode, pending.roaster);
+  }
 
   return (
     <div className="flex min-h-dvh flex-col bg-ink px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
@@ -95,7 +102,10 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
                 title={t("welcome.brew.title")}
                 body={t("welcome.brew.body")}
                 points={[t("welcome.brew.p1"), t("welcome.brew.p2"), t("welcome.brew.p3")]}
-                onClick={() => onDone("brew")}
+                onClick={() => {
+                  setPending({ mode: "brew" });
+                  setStep("style");
+                }}
               />
               <Choice
                 icon={<BeanGlyph />}
@@ -104,6 +114,32 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
                 points={[t("welcome.roast.p1"), t("welcome.roast.p2"), t("welcome.roast.p3")]}
                 onClick={() => setStep("roaster")}
               />
+            </div>
+          </>
+        ) : step === "style" ? (
+          <>
+            <button type="button" className="mb-4 self-start text-[14px] font-medium text-blue" onClick={() => setStep("mode")}>
+              ← {t("welcome.back")}
+            </button>
+            <h1 className="text-[28px] font-semibold leading-tight text-white">{t("welcome.style.title")}</h1>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{t("welcome.style.subtitle")}</p>
+            <div className="mt-6 space-y-3">
+              {(
+                [
+                  ["everyday", "welcome.style.easy.title", "welcome.style.easy.body"],
+                  ["tuned", "welcome.style.tuned.title", "welcome.style.tuned.body"],
+                ] as const
+              ).map(([id, title, body]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => chooseStyle(id)}
+                  className="block w-full rounded-3xl bg-card p-5 text-left ring-1 ring-line transition hover:ring-blue focus-visible:ring-2 focus-visible:ring-blue"
+                >
+                  <span className="block text-[18px] font-semibold text-white">{t(title)}</span>
+                  <span className="mt-1 block text-[14px] leading-relaxed text-label">{t(body)}</span>
+                </button>
+              ))}
             </div>
           </>
         ) : (
@@ -161,7 +197,10 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
             </div>
             <button
               type="button"
-              onClick={() => onDone("roast", roaster)}
+              onClick={() => {
+                setPending({ mode: "roast", roaster });
+                setStep("style");
+              }}
               className="mt-6 w-full rounded-2xl bg-blue px-4 py-4 text-[17px] font-semibold text-white"
             >
               {t("welcome.roaster.start")}
