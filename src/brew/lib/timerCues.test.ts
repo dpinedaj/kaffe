@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, speak, speechLang } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -32,6 +32,37 @@ describe("timer cues", () => {
     expect(pickVoice("es", [{ lang: "es-ES" }])).toEqual({ lang: "es-ES" });
     expect(pickVoice("en", voices)).toEqual({ lang: "en-US" });
     expect(pickVoice("en", [{ lang: "fr-FR" }])).toBeUndefined();
+  });
+
+  it("ranks Latin American voices before Spain, quality first, novelty excluded", () => {
+    const voices = [
+      { lang: "es-ES", name: "Monica" },
+      { lang: "es-MX", name: "Eddy", voiceURI: "eddy" },
+      { lang: "es-MX", name: "Paulina", voiceURI: "paulina" },
+      { lang: "es-MX", name: "Paulina (Enhanced)", voiceURI: "paulina-e" },
+      { lang: "es_US", name: "Google español de Estados Unidos", voiceURI: "g-us" },
+      { lang: "es-419", name: "Flo", voiceURI: "flo" },
+      { lang: "en-US", name: "Samantha" },
+    ];
+    expect(rankVoices("es", voices).map((v) => v.name)).toEqual([
+      "Paulina (Enhanced)",
+      "Paulina",
+      "Google español de Estados Unidos",
+      "Monica",
+    ]);
+    expect(rankVoices("en", voices).map((v) => v.name)).toEqual(["Samantha"]);
+    expect(rankVoices("en", [{ lang: "en-GB", name: "Daniel" }, { lang: "en-US", name: "Alex" }]).map((v) => v.name)).toEqual(["Alex", "Daniel"]);
+  });
+
+  it("honours a saved voice when installed, else falls back to the best", () => {
+    const voices = [
+      { lang: "es-MX", name: "Paulina", voiceURI: "paulina" },
+      { lang: "es-ES", name: "Monica", voiceURI: "monica" },
+    ];
+    expect(pickVoice("es", voices, "monica")?.name).toBe("Monica");
+    expect(pickVoice("es", voices, "gone")?.name).toBe("Paulina");
+    expect(pickVoice("es", [{ lang: "es-MX", name: "Eddy" }])).toBeUndefined();
+    expect(pickVoice("es", [{ lang: "fr-FR", name: "Thomas" }], "x")).toBeUndefined();
   });
 
   it("is a no-op without speech synthesis", () => {

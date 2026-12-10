@@ -64,7 +64,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="text-[15px] text-white">{t("scale.label")}</div>
-          <div className="mt-0.5 truncate text-[12px] leading-snug text-muted">
+          <div className="mt-0.5 break-words text-[12px] leading-snug text-muted">
             {s.supported ? statusText || t("scale.hint") : t("scale.unsupportedShort")}
             {connected && s.brand && !s.brand.confirmed && (
               <span className="ml-1.5 rounded-full bg-card2 px-1.5 py-0.5 align-middle text-[10px] text-label" data-testid="scale-community-tag">

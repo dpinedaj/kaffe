@@ -327,13 +327,22 @@ export function resolveGrindSetting(
   const extraT = doseGrindT(method, dose?.coffeeG, dose?.cardDoseG) + (dose?.nudgeT ?? 0) +
     (dose?.offsetSteps ?? 0) * OFFSET_STEP_T;
   const at = settingAt(range.lo, range.hi, grind, grinder.minSafe, extraT);
+  return { grinder, band: bandId, lo: range.lo, hi: range.hi, at, label: labelFor(grinder, range.lo, range.hi, at) };
+}
+
+function labelFor(grinder: Grinder, lo: number, hi: number, at: number): string {
   const mid = formatSetting(at, grinder.kind, grinder);
-  const lo = formatSetting(range.lo, grinder.kind, grinder);
-  const hi = formatSetting(range.hi, grinder.kind, grinder);
+  const loS = formatSetting(lo, grinder.kind, grinder);
+  const hiS = formatSetting(hi, grinder.kind, grinder);
   const noun = grinder.kind === "clicks" ? "clicks" : "";
   const core = noun ? `${mid} ${noun}` : mid;
-  const label = lo === hi ? core : `${core} · ${lo}–${hi}`;
-  return { grinder, band: bandId, lo: range.lo, hi: range.hi, at, label };
+  return loS === hiS ? core : `${core} · ${loS}–${hiS}`;
+}
+
+/** The same band with the dial moved to an exact (snapped) value, e.g. one taken from a past cup. */
+export function withSettingAt(setting: GrindSetting, value: number): GrindSetting {
+  const at = snapSetting(value, setting.grinder.kind);
+  return { ...setting, at, label: labelFor(setting.grinder, setting.lo, setting.hi, at) };
 }
 
 /** One named grind (fine … coarse) is about this much of a method band. */
@@ -350,22 +359,38 @@ export interface GrindStep {
   clicks: boolean;
 }
 
+/** Round a dial value to the grinder's own notch, so it never carries float noise. */
+export function snapSetting(value: number, kind: SettingKind): number {
+  const notch = notchFor(kind);
+  return Math.round(value / notch) * notch;
+}
+
+/**
+ * Numeric form of one step finer / coarser (`dir` 1 = finer), starting from `setting.at`.
+ * At least one notch, never past the band or the burr-safe stop.
+ */
+export function stepGrindValue(setting: GrindSetting, dir: -1 | 1): { from: number; to: number } | undefined {
+  const { grinder, lo, hi } = setting;
+  const notch = notchFor(grinder.kind);
+  const from = snapSetting(setting.at, grinder.kind);
+  let to = snapSetting(from - dir * GRIND_STEP_T * (hi - lo), grinder.kind);
+  if (to === from) to = from - dir * notch;
+  to = Math.min(hi, Math.max(lo, grinder.minSafe ?? lo, to));
+  if (Math.abs(to - from) < notch / 2) return undefined;
+  return { from, to };
+}
+
 /**
  * Where "one step finer / coarser" lands on the kitchen grinder (`dir` 1 = finer).
  * At least one notch, never past the band or the burr-safe stop.
  */
 export function stepGrindSetting(setting: GrindSetting, dir: -1 | 1): GrindStep | undefined {
-  const { grinder, lo, hi } = setting;
-  const notch = notchFor(grinder.kind);
-  const snap = (v: number) => Math.round(v / notch) * notch;
-  const from = snap(setting.at);
-  let to = snap(from - dir * GRIND_STEP_T * (hi - lo));
-  if (to === from) to = from - dir * notch;
-  to = Math.min(hi, Math.max(lo, grinder.minSafe ?? lo, to));
-  if (Math.abs(to - from) < notch / 2) return undefined;
+  const step = stepGrindValue(setting, dir);
+  if (!step) return undefined;
+  const { grinder } = setting;
   return {
-    from: formatSetting(from, grinder.kind, grinder),
-    to: formatSetting(to, grinder.kind, grinder),
+    from: formatSetting(step.from, grinder.kind, grinder),
+    to: formatSetting(step.to, grinder.kind, grinder),
     clicks: grinder.kind === "clicks",
   };
 }

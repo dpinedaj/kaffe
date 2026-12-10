@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { clockTick, FAN_RPM_MAX, FAN_RPM_MIN, FAN_TICKS, ROR_TICKS, TEMP_TICKS, timeTicks } from "../lib/chart";
 import { useRef } from "react";
+import { useI18n } from "../../i18n/LocaleContext";
 import { expandCurve, rorSeries, sampleAtTime } from "../lib/curve";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { KLOG_COL } from "../lib/klog";
@@ -32,6 +33,7 @@ export function PreviewChart({
   fcTime?: number;
   endTime?: number;
 }) {
+  const { t } = useI18n();
   const rorMap = new Map(ror.map((p) => [Math.round(p.t), p.v]));
   const fanMap = new Map(fan.map((p) => [Math.round(p.t), p.v]));
   const data = roast.map((p) => ({
@@ -58,7 +60,7 @@ export function PreviewChart({
             tick={{ fontSize: 10 }}
             height={36}
             padding={{ left: 8, right: 12 }}
-            label={{ value: "Time", position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
           />
           <YAxis
             yAxisId="temp"
@@ -131,6 +133,7 @@ export function PreviewChart({
 }
 
 export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]; right?: OverlayRightAxis }) {
+  const { t } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   const plotW = Math.max(160, useElementWidth(boxRef, 600) - 100);
   const step = 2;
@@ -198,7 +201,7 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
             tick={{ fontSize: 10 }}
             height={36}
             padding={{ left: 8, right: 12 }}
-            label={{ value: "Time", position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
           />
           <YAxis
             yAxisId="temp"

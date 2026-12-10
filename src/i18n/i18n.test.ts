@@ -18,7 +18,7 @@ describe("i18n", () => {
 
   it("interpolates and leaves technical words in Spanish copy", () => {
     expect(interpolate("Day {days} · RTD window", { days: 2 })).toBe("Day 2 · RTD window");
-    expect(translate("es", "rest.bloomingGood", { days: 8 })).toMatch(/blooming/);
+    expect(translate("es", "rest.bloomingGood", { days: 8 })).toMatch(/desgasificando/);
     expect(translate("es", "studio.maillard")).toBe("Maillard");
     expect(translate("es", "nav.brew")).toBe("Brew");
     expect(translate("es", "process.honey")).toBe("Honey");

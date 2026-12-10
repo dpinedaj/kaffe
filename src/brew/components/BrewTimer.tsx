@@ -11,7 +11,7 @@ import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
 import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
 import { formatRate, pourRate } from "../lib/pourRate";
-import { cancelSpeech, cueHaptic, cueText, speak, type TimerCue } from "../lib/timerCues";
+import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, rankVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -367,6 +367,7 @@ export function BrewTimer({
           <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
           <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
         </div>
+        {voice && <VoicePicker />}
         {about && (
           <div
             className={`mx-auto grid w-full max-w-md transition-[grid-template-rows,opacity] duration-200 ease-out ${
@@ -755,6 +756,76 @@ function IconButton({
         {children}
       </svg>
     </button>
+  );
+}
+
+/** Compact voice chooser shown while spoken cues are on: ranked voices for the app language, a Test button, and an install hint when no Latin American Spanish voice exists. */
+function VoicePicker() {
+  const { t, locale } = useI18n();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [saved, setSaved] = useState(() => loadVoicePrefs()[locale] ?? "");
+  useEffect(() => {
+    let live = true;
+    void voicesReady().then((v) => live && setVoices(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => setSaved(loadVoicePrefs()[locale] ?? ""), [locale]);
+  const ranked = useMemo(() => rankVoices(locale, voices), [locale, voices]);
+  const regions = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" });
+    } catch {
+      return null;
+    }
+  }, [locale]);
+  const label = (v: SpeechSynthesisVoice) => {
+    const tag = v.lang.replace("_", "-");
+    const region = tag.split("-")[1];
+    let place = tag;
+    try {
+      place = (region ? regions?.of(region.toUpperCase()) : undefined) || tag;
+    } catch {
+      /* unknown region code */
+    }
+    return `${v.name} — ${place}`;
+  };
+  const id = (v: SpeechSynthesisVoice) => v.voiceURI || v.name;
+  const value = ranked.some((v) => id(v) === saved) ? saved : "";
+  if (ranked.length === 0 && locale !== "es") return null;
+  return (
+    <div className="mx-auto mt-1.5 w-full max-w-md">
+      {ranked.length > 0 && (
+        <div className="flex items-center gap-1.5">
+          <select
+            aria-label={t("timer.voicePick")}
+            className="min-w-0 flex-1 rounded-lg bg-card2 px-2 py-1 text-[12px] text-label"
+            value={value}
+            onChange={(e) => {
+              const uri = e.target.value || undefined;
+              saveVoicePref(locale, uri);
+              setSaved(uri ?? "");
+            }}
+          >
+            <option value="">{locale === "es" ? t("timer.voiceAutoEs") : t("timer.voiceAuto")}</option>
+            {ranked.map((v) => (
+              <option key={id(v)} value={id(v)}>
+                {label(v)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="shrink-0 rounded-full bg-card2 px-3 py-1 text-[12px] font-semibold text-label"
+            onClick={() => speak(t("cue.pour", { g: 150 }), locale)}
+          >
+            {t("timer.voiceTest")}
+          </button>
+        </div>
+      )}
+      {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
+    </div>
   );
 }
 

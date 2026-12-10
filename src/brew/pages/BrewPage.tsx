@@ -17,9 +17,10 @@ import {
   upsertCoffee,
   type Coffee,
 } from "../lib/coffees";
-import { loadJournal, recordBrew, recordTaste, removeJournalForLot, type JournalEntry } from "../lib/journal";
+import { biasedSetting, closestOffset, coffeeCalibration, nextDial, sameBand } from "../lib/dialIn";
+import { journalForLot, loadJournal, recordBrew, recordTaste, removeJournalForLot, type JournalEntry } from "../lib/journal";
 import { importPackExtras, packExtras } from "../lib/brewPack";
-import { tasteTips } from "../lib/taste";
+import { ratioFactor, tasteTips } from "../lib/taste";
 import { loadTastes, type TasteEntry } from "../../shared/lib/tasteLog";
 import { Card, DraftNumber, Field, Pill, Row, Select, Toggle } from "../../shared/components/ui";
 import {
@@ -103,6 +104,8 @@ import {
   formatSetting,
   resolveGrindSetting,
   saveKitchenGrinder,
+  withSettingAt,
+  snapSetting,
 } from "../lib/grinders";
 import { withGrindSetting } from "../lib/brewSteps";
 import { daysSinceRoast, roastDateFor, type SavedProfile } from "../../shared/lib/storage";
@@ -158,11 +161,14 @@ export default function BrewPage({
   const [looseStyle, setLooseStyle] = useState<RoastStyleId>(snap?.roastStyle ?? "light");
   const [doseTyped, setDoseTyped] = useState<number | undefined>();
   const [cupTarget, setCupTarget] = useState<number | undefined>();
-  const [ratio, setRatio] = useState<number | undefined>();
+  const [ratioTyped, setRatio] = useState<number | undefined>();
   const [technique, setTechnique] = useState<string | undefined>();
   const [techMode, setTechMode] = useState<TechniqueMode>(() => loadBrewStyle());
   const roastTab = source;
   const setRoastTab = setSource;
+  const [grindOffKey, setGrindOffKey] = useState<string>();
+  const [ratioOffKey, setRatioOffKey] = useState<string>();
+  const [pendingSetting, setPendingSetting] = useState<number>();
   const [timerOpen, setTimerOpen] = useState(false);
   const [allTechniques, setAllTechniques] = useState(false);
   const tasteRef = useRef<HTMLElement>(null);
@@ -231,6 +237,21 @@ export default function BrewPage({
       }).ratioN,
     [method, usingBag, bag, snap, looseStyle, days, kitchenM, technique, techMode],
   );
+  // The latest tasted brew of the active coffee drives the card's grind and ratio until the user undoes it.
+  const dialRows = useMemo(
+    () => (activeCoffee && usingBag ? journalForLot(lotOf(activeCoffee.id), journal) : []),
+    [activeCoffee, usingBag, journal],
+  );
+  const dialNext = useMemo(() => nextDial(dialRows), [dialRows]);
+  const dialKey = dialNext ? `${dialNext.from.lot}|${dialNext.from.at}` : undefined;
+  // This coffee's calibration against Kaffe's model carries over to any recipe within the same grind band.
+  const calib = useMemo(() => coffeeCalibration(dialRows, grinderId), [dialRows, grinderId]);
+  const calibHere = calib && sameBand(calib, method) ? calib : undefined;
+  const autoRatio =
+    calibHere?.strength && ratioOffKey !== dialKey
+      ? Math.round(cardRatio * ratioFactor(calibHere.strength, method) * 10) / 10
+      : undefined;
+  const ratio = ratioTyped ?? autoRatio;
   const dose = cupTarget != null ? doseForCup(method, cupTarget, ratio ?? cardRatio) : doseTyped;
   const brewInput = {
     method,
@@ -394,17 +415,31 @@ export default function BrewPage({
   }
 
   function patchOffset(delta: number) {
+    setGrindOffKey(dialKey);
     const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, grinderOffset + delta));
     setGrinderOffset(next);
     saveGrinderOffset(grinderId, next);
   }
 
-  const grindSetting = resolveGrindSetting(grinderId, method, shown.grind, {
-    coffeeG: shown.coffeeG,
-    cardDoseG: shown.cardDoseG,
-    nudgeT: shown.grindNudgeT,
-    offsetSteps: grinderOffset,
-  });
+  const grindAt = (offsetSteps: number) =>
+    resolveGrindSetting(grinderId, method, shown.grind, {
+      coffeeG: shown.coffeeG,
+      cardDoseG: shown.cardDoseG,
+      nudgeT: shown.grindNudgeT,
+      offsetSteps,
+    });
+  const baseGrind = grindAt(grinderOffset);
+  const autoBias = calibHere?.grindBias != null && baseGrind && grindOffKey !== dialKey ? calibHere.grindBias : undefined;
+  const grindSetting = autoBias != null && baseGrind ? withSettingAt(baseGrind, biasedSetting(baseGrind, autoBias)) : baseGrind;
+  // "Brew this again" picks the grinder offset whose setting lands nearest the old brew's.
+  useEffect(() => {
+    if (pendingSetting == null) return;
+    const off = closestOffset(pendingSetting, (o) => grindAt(o)?.at);
+    setGrinderOffset(off);
+    saveGrinderOffset(grinderId, off);
+    setPendingSetting(undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSetting]);
   const grindShown = grindNoteWithSetting(shown.grindNote, grindSetting);
   const settingValue = grindSetting
     ? formatSetting(grindSetting.at, grindSetting.grinder.kind, grindSetting.grinder)
@@ -572,6 +607,43 @@ export default function BrewPage({
     saveGrinderOffset(l.grinderId, off);
   }
 
+  /**
+   * Open a coffee's recipe from the dial-in panel. `entry` supplies method, recipe, dose and grinder.
+   * `suggestion` lets the grind and ratio follow the next-brew suggestion; `again` reproduces the entry as brewed.
+   */
+  function applyDial(c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) {
+    setCoffeeId(c.id);
+    setBag(c.bag);
+    saveBrewBag(c.bag);
+    setEditingCoffee(false);
+    setTechMode(c.techniqueMode ?? loadBrewStyle());
+    setMethod(entry.method);
+    setMineId(undefined);
+    setTechnique(undefined);
+    if (entry.mineId && mineItems.some((r) => r.id === entry.mineId && r.method === entry.method)) setMineId(entry.mineId);
+    else if (entry.technique) {
+      setTechMode("tuned");
+      setTechnique(entry.technique);
+    }
+    setDose(entry.doseG);
+    setGrinderId(entry.grinderId);
+    saveKitchenGrinder(entry.grinderId);
+    const next = nextDial(journalForLot(lotOf(c.id), journal));
+    if (mode.suggestion && next) {
+      setRatio(next.ratio.to);
+      setGrindOffKey(undefined);
+      setRatioOffKey(undefined);
+    } else {
+      setRatio(Math.round(entry.ratio * 10) / 10);
+      const key = next ? `${next.from.lot}|${next.from.at}` : undefined;
+      setGrindOffKey(key);
+      setRatioOffKey(key);
+      if (entry.setting != null) setPendingSetting(entry.setting);
+    }
+    setRoastTab("bag");
+    window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50);
+  }
+
   function editCoffee(c: Coffee) {
     pickCoffee(c);
     setEditingCoffee(true);
@@ -625,10 +697,16 @@ export default function BrewPage({
       waterG: water,
       ratio: shown.coffeeG > 0 ? water / shown.coffeeG : shown.ratioN,
       grind: shown.grind,
-      setting: grindSetting?.at,
+      modelAt: baseGrind?.at,
+      goals: usingBag && bag.flavors?.length ? bag.flavors : undefined,
+      setting: grindSetting ? snapSetting(grindSetting.at, grindSetting.grinder.kind) : undefined,
       settingLabel: grindSetting?.label,
       grinderId: grindSetting ? grinderId : undefined,
       grinderName: grindSetting?.grinder.name,
+      technique: mine ? undefined : shown.technique,
+      mineId: mine?.id,
+      kettleC: shown.kettleC,
+      timeS: shown.timeS,
     };
   }
 
@@ -819,6 +897,7 @@ export default function BrewPage({
             activeId={coffeeId}
             journal={journal}
             onPick={pickCoffee}
+            onApply={applyDial}
             onEdit={editCoffee}
             onArchive={toggleArchive}
             onDelete={deleteCoffee}
@@ -1000,6 +1079,7 @@ export default function BrewPage({
                 strength: t(`taste.strength.${lastCup.strength}` as MessageKey),
               })}
               {lastCup.stars ? ` · ${"★".repeat(lastCup.stars)}` : ""}
+              {lastCup.flavors?.length ? ` · ${lastCup.flavors.map((f) => t(`flavor.${f}` as MessageKey)).join(", ")}` : ""}
               {lastCup.note ? ` · ${lastCup.note}` : ""}
             </p>
             <div className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.next")}</div>
@@ -1333,8 +1413,14 @@ export default function BrewPage({
               value={mine ? shown.ratioN : (ratio ?? recipe.ratioN)}
               disabled={Boolean(mine)}
               step={method === "espresso" ? 0.1 : 0.5}
-              onChange={setRatio}
-              onEmpty={() => setRatio(undefined)}
+              onChange={(v) => {
+                setRatioOffKey(dialKey);
+                setRatio(v);
+              }}
+              onEmpty={() => {
+                setRatioOffKey(dialKey);
+                setRatio(undefined);
+              }}
               className="w-20 bg-transparent text-right text-[15px] text-white outline-none disabled:text-muted"
             />
           </Row>
@@ -1420,6 +1506,32 @@ export default function BrewPage({
           <Field label={t("common.water")} value={`${shown.kettleC.toFixed(1)} °C · ${shown.kettleNote}`} />
           <Field label={t("common.time")} value={shown.timeLabel} />
           <Field label={t("common.grind")} value={grindShown} />
+          {(autoBias != null || autoRatio != null) && (
+            <div className="space-y-0.5 px-4 pb-2.5 text-[12px] leading-relaxed text-blue">
+              {autoBias != null && grindSetting && (
+                <p>
+                  {t("brew.dial.grind", {
+                    to: grindSetting.label.split(" · ")[0],
+                    bias: autoBias > 0 ? `+${autoBias}` : String(autoBias),
+                  })}{" "}
+                  <button type="button" className="font-semibold underline" onClick={() => setGrindOffKey(dialKey)}>
+                    {t("brew.dial.undo")}
+                  </button>
+                </p>
+              )}
+              {autoRatio != null && calibHere?.strength && (
+                <p>
+                  {t("brew.dial.ratio", {
+                    to: autoRatio,
+                    strength: t(`taste.strength.${calibHere.strength}` as MessageKey),
+                  })}{" "}
+                  <button type="button" className="font-semibold underline" onClick={() => setRatioOffKey(dialKey)}>
+                    {t("brew.dial.undo")}
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
           <Field label={t("common.rest")} value={restShown.restLabel} />
           {mine?.flavor && <Field label={t("common.flavor")} value={mine.flavor} />}
           {mine?.mechanic && <Field label={t("common.how")} value={mine.mechanic} />}
@@ -1522,7 +1634,7 @@ export default function BrewPage({
           const entry = journalEntry();
           if (entry) {
             setJournal(
-              recordTaste(entry.lot, { balance: taste.balance, strength: taste.strength, stars: taste.stars }, entry, new Date(), journal),
+              recordTaste(entry.lot, { balance: taste.balance, strength: taste.strength, stars: taste.stars, note: taste.note, flavors: taste.flavors }, entry, new Date(), journal),
             );
           }
           rememberLast();
@@ -1600,7 +1712,7 @@ export default function BrewPage({
       </Card>
 
       <p className="px-1 text-[11px] leading-relaxed text-muted">
-        {shown.sources.join(" · ")} · <WhyLink target={{ topic: "brew", section: "competition" }} />
+        {t("brew.sourcesLabel")} {shown.sources.join(" · ")} · <WhyLink target={{ topic: "brew", section: "competition" }} />
       </p>
 
       {sheet && (

@@ -1256,6 +1256,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   phin: [
     {
       id: "coava",
+      everyday: true,
       name: "Coava phin",
       mechanic: "30 g at 0:00, to 100 g at 0:45, gravity press on the bed, first drip 2:00–2:30, done 5:00–6:00",
       flavor: "Strong / sweet",

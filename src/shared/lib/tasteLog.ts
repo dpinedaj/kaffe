@@ -1,4 +1,5 @@
 import type { BrewMethod } from "./brewMethod";
+import type { FlavorId } from "./knowledge";
 
 /**
  * Two-axis cup check after Barista Hustle’s Coffee Compass (Perger): sour ↔ bitter is
@@ -18,6 +19,8 @@ export interface TasteEntry {
   strength: TasteStrength;
   stars?: number;
   note?: string;
+  /** What the cup tasted like (max 3), from the shared flavour list. */
+  flavors?: FlavorId[];
 }
 
 const KEY = "kaffe.taste.v1";
