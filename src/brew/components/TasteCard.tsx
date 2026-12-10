@@ -9,7 +9,7 @@ import {
   STRENGTHS,
   tasteTips,
 } from "../lib/taste";
-import { loadTastes, saveTaste, tastesForLot, type TasteBalance, type TasteStrength } from "../../shared/lib/tasteLog";
+import { loadTastes, saveTaste, tastesForLot, type TasteBalance, type TasteEntry, type TasteStrength } from "../../shared/lib/tasteLog";
 import { Card } from "../../shared/components/ui";
 
 function Segmented<T extends string>({
@@ -52,8 +52,10 @@ export const TasteCard = forwardRef<
     /** Kitchen grinder setting for `grind`, so a grind tip can name the setting to go to. */
     setting?: GrindSetting;
     ratioN: number;
+    /** Called after a cup is saved, with the saved entry. */
+    onSaved?: (entry: TasteEntry) => void;
   }
->(function TasteCard({ lot, lotLabel, method, technique, grind, setting, ratioN }, ref) {
+>(function TasteCard({ lot, lotLabel, method, technique, grind, setting, ratioN, onSaved }, ref) {
   const { t, locale } = useI18n();
   const [balance, setBalance] = useState<TasteBalance | undefined>();
   const [strength, setStrength] = useState<TasteStrength | undefined>();
@@ -67,20 +69,20 @@ export const TasteCard = forwardRef<
 
   function save() {
     if (!ready) return;
-    setItems(
-      saveTaste({
-        at: new Date().toISOString(),
-        lot,
-        lotLabel,
-        method,
-        technique,
-        balance,
-        strength,
-        stars,
-        note: note.trim() || undefined,
-      }),
-    );
+    const entry: TasteEntry = {
+      at: new Date().toISOString(),
+      lot,
+      lotLabel,
+      method,
+      technique,
+      balance,
+      strength,
+      stars,
+      note: note.trim() || undefined,
+    };
+    setItems(saveTaste(entry));
     setSaved(true);
+    onSaved?.(entry);
   }
 
   function reset() {
