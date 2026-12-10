@@ -18,7 +18,7 @@ import {
   type Coffee,
 } from "../lib/coffees";
 import { biasedSetting, closestOffset, coffeeCalibration, nextDial, sameBand } from "../lib/dialIn";
-import { journalForLot, loadJournal, recordBrew, recordTaste, removeJournalForLot, type JournalEntry } from "../lib/journal";
+import { journalForLot, loadJournal, recordBrew, recordTaste, removeJournalForLot, withTasteNotes, type JournalEntry } from "../lib/journal";
 import { importPackExtras, packExtras } from "../lib/brewPack";
 import { ratioFactor, tasteTips } from "../lib/taste";
 import { loadTastes, type TasteEntry } from "../../shared/lib/tasteLog";
@@ -172,6 +172,7 @@ export default function BrewPage({
   const [timerOpen, setTimerOpen] = useState(false);
   const [allTechniques, setAllTechniques] = useState(false);
   const tasteRef = useRef<HTMLElement>(null);
+  const recipeRef = useRef<HTMLElement>(null);
   const brewerRowRef = useRef<HTMLDivElement>(null);
   const [bag, setBag] = useState<BrewBag>(() => loadBrewBag());
   const [coffees, setCoffees] = useState<Coffee[]>(() => loadCoffees());
@@ -651,8 +652,9 @@ export default function BrewPage({
       setRatioOffKey(key);
       if (entry.setting != null) setPendingSetting(entry.setting);
     }
-    setRoastTab("bag");
-    window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 50);
+    // Stay on My coffees (the saved coffee stays in use) and bring the updated recipe into view.
+    setRoastTab("coffees");
+    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   }
 
   function editCoffee(c: Coffee) {
@@ -906,7 +908,7 @@ export default function BrewPage({
           <MyCoffees
             coffees={coffees}
             activeId={coffeeId}
-            journal={journal}
+            journal={withTasteNotes(journal, tastes)}
             onPick={pickCoffee}
             onApply={applyDial}
             onGoals={setCoffeeGoals}
@@ -1460,7 +1462,7 @@ export default function BrewPage({
         </p>
       </section>
 
-      <section>
+      <section ref={recipeRef} className="scroll-mt-28">
         <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.startingCard")}</h3>
         {!mine && techniques.length > 0 && (
           <div className="mb-2">

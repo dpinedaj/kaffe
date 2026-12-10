@@ -1,5 +1,5 @@
 import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
-import type { TasteBalance, TasteStrength } from "../../shared/lib/tasteLog";
+import type { TasteBalance, TasteEntry, TasteStrength } from "../../shared/lib/tasteLog";
 import type { BrewMethod, Grind } from "./brewCatalogue";
 import { snapSetting, grinderById } from "./grinders";
 
@@ -211,4 +211,29 @@ export function dialSeries(entriesNewestFirst: JournalEntry[]): { points: DialPo
     balance: e.taste?.balance,
   }));
   return { points, grindUnit: useSetting ? "setting" : "step" };
+}
+
+/**
+ * Brews logged before notes were kept in the journal: fill a tasted brew's missing note, stars and flavours from
+ * the taste log entry for the same lot and verdict, saved at the brew's time or within the taste window after it.
+ */
+export function withTasteNotes(entries: JournalEntry[], tastes: readonly TasteEntry[]): JournalEntry[] {
+  const used = new Set<TasteEntry>();
+  return entries.map((e) => {
+    const tt = e.taste;
+    if (!tt || (tt.note && tt.flavors?.length && tt.stars != null)) return e;
+    const at = Date.parse(e.at);
+    const hit = tastes.find((x) => {
+      if (used.has(x) || x.lot !== e.lot || x.balance !== tt.balance || x.strength !== tt.strength) return false;
+      const d = Date.parse(x.at) - at;
+      return d >= -60_000 && d <= TASTE_WINDOW_MS;
+    });
+    if (!hit) return e;
+    used.add(hit);
+    const taste: JournalTaste = { ...tt };
+    if (!taste.note && hit.note) taste.note = hit.note;
+    if (taste.stars == null && hit.stars != null) taste.stars = hit.stars;
+    if (!taste.flavors?.length && hit.flavors?.length) taste.flavors = hit.flavors;
+    return { ...e, taste };
+  });
 }
