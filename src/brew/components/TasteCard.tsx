@@ -11,6 +11,34 @@ import {
 } from "../lib/taste";
 import { loadTastes, saveTaste, tastesForLot, type TasteBalance, type TasteEntry, type TasteStrength } from "../../shared/lib/tasteLog";
 import { Card } from "../../shared/components/ui";
+import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
+
+const MAX_TASTED_FLAVORS = 3;
+
+/** Multi-select flavour chips (max 3), shared by the taste card and the dial-in lists. */
+function FlavorChips({ value, onToggle }: { value: FlavorId[]; onToggle: (id: FlavorId) => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("taste.flavors")}>
+      {FLAVORS.map((f) => {
+        const on = value.includes(f.id);
+        const full = !on && value.length >= MAX_TASTED_FLAVORS;
+        return (
+          <button
+            key={f.id}
+            type="button"
+            aria-pressed={on}
+            disabled={full}
+            className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${on ? "bg-blue text-white" : "bg-card2 text-label"} ${full ? "opacity-40" : ""}`}
+            onClick={() => onToggle(f.id)}
+          >
+            {f.icon} {t(`flavor.${f.id}` as MessageKey)}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function Segmented<T extends string>({
   options,
@@ -64,6 +92,7 @@ export const TasteCard = forwardRef<
   const [strength, setStrength] = useState<TasteStrength | undefined>();
   const [stars, setStars] = useState<number | undefined>();
   const [note, setNote] = useState("");
+  const [flavors, setFlavors] = useState<FlavorId[]>([]);
   const [items, setItems] = useState(() => loadTastes());
   const [saved, setSaved] = useState(false);
   const history = useMemo(() => tastesForLot(lot, items).slice(0, 3), [lot, items]);
@@ -82,6 +111,7 @@ export const TasteCard = forwardRef<
       strength,
       stars,
       note: note.trim() || undefined,
+      flavors: flavors.length ? flavors : undefined,
     };
     setItems(saveTaste(entry));
     setSaved(true);
@@ -93,6 +123,7 @@ export const TasteCard = forwardRef<
     setStrength(undefined);
     setStars(undefined);
     setNote("");
+    setFlavors([]);
     setSaved(false);
   }
 
@@ -143,6 +174,19 @@ export const TasteCard = forwardRef<
         )}
 
         {ready && (
+          <div className="space-y-1.5">
+            <div className="text-[13px] text-muted">{t("taste.flavors")}</div>
+            <FlavorChips
+              value={flavors}
+              onToggle={(id) => {
+                setFlavors(flavors.includes(id) ? flavors.filter((x) => x !== id) : [...flavors, id].slice(0, MAX_TASTED_FLAVORS));
+                setSaved(false);
+              }}
+            />
+          </div>
+        )}
+
+        {ready && (
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="flex gap-1" role="radiogroup" aria-label={t("taste.stars")}>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -186,6 +230,7 @@ export const TasteCard = forwardRef<
                 {new Date(h.at).toLocaleDateString(locale === "es" ? "es" : "en")} ·{" "}
                 {t(`taste.balance.${h.balance}` as MessageKey)} · {t(`taste.strength.${h.strength}` as MessageKey)}
                 {h.stars ? ` · ${"★".repeat(h.stars)}` : ""}
+                {h.flavors?.length ? ` · ${h.flavors.map((f) => t(`flavor.${f}` as MessageKey)).join(", ")}` : ""}
                 {h.note ? ` · ${h.note}` : ""}
               </p>
             ))}

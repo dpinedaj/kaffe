@@ -1,5 +1,10 @@
-import type { TasteBalance, TasteStrength } from "../../shared/lib/tasteLog";
+import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
+import type { TasteBalance, TasteEntry, TasteStrength } from "../../shared/lib/tasteLog";
 import type { BrewMethod, Grind } from "./brewCatalogue";
+import { snapSetting, grinderById } from "./grinders";
+
+export const NOTE_MAX = 280;
+const FLAVOR_IDS = new Set<string>(FLAVORS.map((f) => f.id));
 
 /** Brews kept per coffee. Older ones fall off. */
 export const JOURNAL_PER_COFFEE = 20;
@@ -11,6 +16,9 @@ export interface JournalTaste {
   balance: TasteBalance;
   strength: TasteStrength;
   stars?: number;
+  /** Cup note, trimmed, at most NOTE_MAX characters. */
+  note?: string;
+  flavors?: FlavorId[];
 }
 
 export interface JournalEntry {
@@ -32,6 +40,15 @@ export interface JournalEntry {
   grinderId?: string;
   grinderName?: string;
   taste?: JournalTaste;
+  /** Recipe snapshot, to reopen this brew. */
+  technique?: string;
+  mineId?: string;
+  kettleC?: number;
+  timeS?: number;
+  /** The dial position Kaffe's model proposed for this brew (before any dial-in override). */
+  modelAt?: number;
+  /** The bag's flavour goals when it was brewed. */
+  goals?: FlavorId[];
 }
 
 const GRIND_LIST: Grind[] = ["coarse", "medium-coarse", "medium", "medium-fine", "fine"];
@@ -56,7 +73,10 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
     ratio: e.ratio as number,
     grind: e.grind as Grind,
   };
-  if (typeof e.setting === "number" && Number.isFinite(e.setting)) out.setting = e.setting;
+  if (typeof e.setting === "number" && Number.isFinite(e.setting)) {
+    const kind = typeof e.grinderId === "string" ? grinderById(e.grinderId)?.kind : undefined;
+    out.setting = kind ? snapSetting(e.setting, kind) : Math.round(e.setting * 100) / 100;
+  }
   if (typeof e.settingLabel === "string") out.settingLabel = e.settingLabel;
   if (typeof e.grinderId === "string") out.grinderId = e.grinderId;
   if (typeof e.grinderName === "string") out.grinderName = e.grinderName;
@@ -64,7 +84,21 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
   if (t && BALANCES.includes(t.balance) && STRENGTHS.includes(t.strength)) {
     out.taste = { balance: t.balance, strength: t.strength };
     if (typeof t.stars === "number") out.taste.stars = t.stars;
+    if (typeof t.note === "string" && t.note.trim()) out.taste.note = t.note.trim().slice(0, NOTE_MAX);
+    if (Array.isArray(t.flavors)) {
+      const fl = t.flavors.filter((f): f is FlavorId => typeof f === "string" && FLAVOR_IDS.has(f)).slice(0, 3);
+      if (fl.length) out.taste.flavors = fl;
+    }
   }
+  if (typeof e.technique === "string" && e.technique) out.technique = e.technique;
+  if (typeof e.mineId === "string" && e.mineId) out.mineId = e.mineId;
+  if (typeof e.kettleC === "number" && Number.isFinite(e.kettleC)) out.kettleC = e.kettleC;
+  if (typeof e.modelAt === "number" && Number.isFinite(e.modelAt)) out.modelAt = Math.round(e.modelAt * 100) / 100;
+  if (Array.isArray(e.goals)) {
+    const g = e.goals.filter((f): f is FlavorId => typeof f === "string" && FLAVOR_IDS.has(f));
+    if (g.length) out.goals = g;
+  }
+  if (typeof e.timeS === "number" && Number.isFinite(e.timeS)) out.timeS = e.timeS;
   return out;
 }
 
@@ -151,19 +185,55 @@ export interface DialPoint {
   at: string;
   grind: number;
   ratio: number;
+  entry: JournalEntry;
   balance?: TasteBalance;
 }
+
+/** The entry's dial value snapped to its grinder's notch (old entries stored float noise). */
+export function snapped(e: JournalEntry): number {
+  const kind = grinderById(e.grinderId)?.kind;
+  const v = e.setting as number;
+  return kind ? snapSetting(v, kind) : Math.round(v * 100) / 100;
+}
+
+export const GRIND_STEP_ORDER = GRIND_LIST;
 
 export function dialSeries(entriesNewestFirst: JournalEntry[]): { points: DialPoint[]; grindUnit: "setting" | "step" } {
   const asc = entriesNewestFirst.slice().reverse();
   const grinders = new Set(asc.map((e) => e.grinderId));
   const useSetting = asc.length > 0 && asc.every((e) => e.setting != null) && grinders.size === 1;
-  const points = asc.map((e, i) => ({
+  const points: DialPoint[] = asc.map((e, i) => ({
     n: i + 1,
     at: e.at,
-    grind: useSetting ? (e.setting as number) : 5 - GRIND_LIST.indexOf(e.grind),
+    entry: e,
+    grind: useSetting ? snapped(e) : 5 - GRIND_LIST.indexOf(e.grind),
     ratio: Math.round(e.ratio * 10) / 10,
     balance: e.taste?.balance,
   }));
   return { points, grindUnit: useSetting ? "setting" : "step" };
+}
+
+/**
+ * Brews logged before notes were kept in the journal: fill a tasted brew's missing note, stars and flavours from
+ * the taste log entry for the same lot and verdict, saved at the brew's time or within the taste window after it.
+ */
+export function withTasteNotes(entries: JournalEntry[], tastes: readonly TasteEntry[]): JournalEntry[] {
+  const used = new Set<TasteEntry>();
+  return entries.map((e) => {
+    const tt = e.taste;
+    if (!tt || (tt.note && tt.flavors?.length && tt.stars != null)) return e;
+    const at = Date.parse(e.at);
+    const hit = tastes.find((x) => {
+      if (used.has(x) || x.lot !== e.lot || x.balance !== tt.balance || x.strength !== tt.strength) return false;
+      const d = Date.parse(x.at) - at;
+      return d >= -60_000 && d <= TASTE_WINDOW_MS;
+    });
+    if (!hit) return e;
+    used.add(hit);
+    const taste: JournalTaste = { ...tt };
+    if (!taste.note && hit.note) taste.note = hit.note;
+    if (taste.stars == null && hit.stars != null) taste.stars = hit.stars;
+    if (!taste.flavors?.length && hit.flavors?.length) taste.flavors = hit.flavors;
+    return { ...e, taste };
+  });
 }

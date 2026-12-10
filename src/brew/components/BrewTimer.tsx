@@ -11,7 +11,7 @@ import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
 import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
 import { formatRate, pourRate } from "../lib/pourRate";
-import { cancelSpeech, cueHaptic, cueText, speak, type TimerCue } from "../lib/timerCues";
+import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -224,7 +224,9 @@ export function BrewTimer({
     if (done) reset();
     startedAt.current = performance.now();
     setRunning(true);
-    if (!aboutPinned.current) setAboutOpen(false);
+    // Brewing: fold the options and notes away so the steps and the clock have the screen.
+    aboutPinned.current = false;
+    setAboutOpen(false);
   }
 
   // "Start timer on first pour": arm once the scale reads ~empty (after a tare), fire when water lands.
@@ -342,43 +344,40 @@ export function BrewTimer({
             <h3 className="truncate text-[15px] font-semibold leading-tight text-white">{title}</h3>
             <p className="truncate text-[12px] leading-tight text-muted">{subtitle}</p>
           </div>
-          {about && (
-            <IconButton
-              label={aboutOpen ? t("timer.aboutHide") : t("timer.aboutShow")}
-              active={aboutOpen}
-              expanded={aboutOpen}
-              onClick={() => {
-                aboutPinned.current = true;
-                setAboutOpen((v) => !v);
-              }}
-            >
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M12 11v5M12 8h.01" />
-            </IconButton>
-          )}
           <ScaleButton variant="icon" />
           <IconButton label={sound ? t("timer.soundOn") : t("timer.soundOff")} active={sound} pressed={sound} onClick={toggleSound}>
             <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
             {sound ? <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
           </IconButton>
-        </div>
-        <div className="mx-auto mt-1.5 flex w-full max-w-md flex-wrap gap-1.5" role="group" aria-label={t("timer.options")}>
-          <OptionPill label={t("timer.voice")} on={voice} onClick={() => { if (voice) cancelSpeech(); flip(voice, setVoice, VOICE_KEY); }} />
-          <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
-          <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
-        </div>
-        {about && (
-          <div
-            className={`mx-auto grid w-full max-w-md transition-[grid-template-rows,opacity] duration-200 ease-out ${
-              aboutOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-            }`}
-            aria-hidden={!aboutOpen}
+          <IconButton
+            label={aboutOpen ? t("timer.panelHide") : t("timer.panelShow")}
+            active={aboutOpen}
+            expanded={aboutOpen}
+            onClick={() => {
+              aboutPinned.current = true;
+              setAboutOpen((v) => !v);
+            }}
           >
-            <p className="overflow-hidden px-1 text-[12px] leading-snug text-label">
-              <span className="block pt-2">{about}</span>
-            </p>
+            {aboutOpen ? <path d="M6 15l6-6 6 6" /> : <path d="M6 9l6 6 6-6" />}
+          </IconButton>
+        </div>
+        <div
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+            aboutOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          }`}
+          aria-hidden={!aboutOpen}
+          inert={!aboutOpen}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="mx-auto mt-1.5 flex w-full max-w-md flex-wrap gap-1.5" role="group" aria-label={t("timer.options")}>
+              <OptionPill label={t("timer.voice")} on={voice} onClick={() => { if (voice) cancelSpeech(); flip(voice, setVoice, VOICE_KEY); }} />
+              <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
+              <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
+            </div>
+            {voice && <VoicePicker />}
+            {about && <p className="mx-auto w-full max-w-md px-1 pt-2 text-[12px] leading-snug text-label">{about}</p>}
           </div>
-        )}
+        </div>
       </div>
 
       <div
@@ -755,6 +754,186 @@ function IconButton({
         {children}
       </svg>
     </button>
+  );
+}
+
+/** Compact voice chooser shown while spoken cues are on: ranked voices for the app language, a Test button, and an install hint when no Latin American Spanish voice exists. */
+const ADD_VOICES = "__add";
+
+function VoicePicker() {
+  const { t, locale } = useI18n();
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [saved, setSaved] = useState(() => loadVoicePrefs()[locale] ?? "");
+  const [added, setAdded] = useState(() => loadAddedVoices(locale));
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void voicesReady().then((v) => live && setVoices(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    setSaved(loadVoicePrefs()[locale] ?? "");
+    setAdded(loadAddedVoices(locale));
+  }, [locale]);
+  const ranked = useMemo(() => rankVoices(locale, voices), [locale, voices]);
+  const suggested = useMemo(() => suggestedVoices(ranked), [ranked]);
+  const regions = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([locale], { type: "region" });
+    } catch {
+      return null;
+    }
+  }, [locale]);
+  const label = (v: SpeechSynthesisVoice) => {
+    const tag = v.lang.replace("_", "-");
+    const region = tag.split("-")[1];
+    let place = tag;
+    try {
+      place = (region ? regions?.of(region.toUpperCase()) : undefined) || tag;
+    } catch {
+      /* unknown region code */
+    }
+    // Apple names repeat the language: "Reed (Spanish (Mexico))" → "Reed — México"; skip the region when the name has it.
+    const name = v.name.replace(/\s*\(.*\)\s*$/, "").trim() || v.name;
+    return name.toLowerCase().includes(place.toLowerCase()) ? name : `${name} — ${place}`;
+  };
+  const id = (v: SpeechSynthesisVoice) => v.voiceURI || v.name;
+  const listed = pickerVoices(ranked, added);
+  // No "automatic" entry: the first suggested voice is simply the selected default until the user picks another.
+  const value = listed.some((v) => id(v) === saved) ? saved : listed[0] ? id(listed[0]) : "";
+  const others = ranked.filter((v) => !suggested.includes(v));
+  const sample = t("cue.pour", { g: 150 });
+  if (ranked.length === 0 && locale !== "es") return null;
+  return (
+    <div className="mx-auto mt-1.5 w-full max-w-md">
+      {ranked.length > 0 && (
+        <div className="flex items-center gap-1.5">
+          <select
+            aria-label={t("timer.voicePick")}
+            className="min-w-0 flex-1 rounded-lg bg-card2 px-2 py-1 text-[12px] text-label"
+            value={value}
+            onChange={(e) => {
+              if (e.target.value === ADD_VOICES) {
+                setAdding(true);
+                return;
+              }
+              saveVoicePref(locale, e.target.value);
+              setSaved(e.target.value);
+            }}
+          >
+            {listed.map((v) => (
+              <option key={id(v)} value={id(v)}>
+                {label(v)}
+              </option>
+            ))}
+            {others.length > 0 && <option value={ADD_VOICES}>{t("timer.voiceAdd")}</option>}
+          </select>
+          <button
+            type="button"
+            className="shrink-0 rounded-full bg-card2 px-3 py-1 text-[12px] font-semibold text-label"
+            onClick={() => speak(sample, locale)}
+          >
+            {t("timer.voiceTest")}
+          </button>
+        </div>
+      )}
+      {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
+      {adding &&
+        createPortal(
+          <AddVoicesSheet
+            voices={others}
+            initial={added}
+            label={label}
+            id={id}
+            onPreview={(v) => speak(sample, locale, id(v))}
+            onDone={(next) => {
+              saveAddedVoices(locale, next);
+              setAdded(next);
+              // The voice in use was removed from the list: back to the first suggested voice.
+              if (saved && !suggested.some((v) => id(v) === saved) && !next.includes(saved)) {
+                saveVoicePref(locale, undefined);
+                setSaved("");
+              }
+              setAdding(false);
+            }}
+          />,
+          document.body,
+        )}
+    </div>
+  );
+}
+
+/** Checklist of the other voices on this device: tick one, a few or all to add them to the picker. */
+function AddVoicesSheet({
+  voices,
+  initial,
+  label,
+  id,
+  onPreview,
+  onDone,
+}: {
+  voices: SpeechSynthesisVoice[];
+  initial: string[];
+  label: (v: SpeechSynthesisVoice) => string;
+  id: (v: SpeechSynthesisVoice) => string;
+  onPreview: (v: SpeechSynthesisVoice) => void;
+  onDone: (added: string[]) => void;
+}) {
+  const { t } = useI18n();
+  const [picked, setPicked] = useState(() => new Set(initial.filter((u) => voices.some((v) => id(v) === u))));
+  const all = picked.size === voices.length;
+  const toggle = (u: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(u)) n.delete(u);
+      else n.add(u);
+      return n;
+    });
+  const done = () => onDone(voices.map(id).filter((u) => picked.has(u)));
+  return (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center text-left sm:items-center" role="dialog" aria-modal="true" aria-label={t("timer.voiceAddTitle")}>
+      <button type="button" className="absolute inset-0 bg-black/60" aria-label={t("common.close")} onClick={done} />
+      <div className="relative z-10 flex max-h-[80vh] w-full max-w-md flex-col rounded-t-3xl bg-card pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
+        <div className="flex items-start gap-3 px-5 pt-5 pb-2">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[17px] font-semibold text-white">{t("timer.voiceAddTitle")}</h3>
+            <p className="mt-0.5 text-[12px] leading-snug text-muted">{t("timer.voiceAddHelp")}</p>
+          </div>
+          <button type="button" className="text-[15px] font-semibold text-blue" onClick={done}>
+            {t("coffees.done")}
+          </button>
+        </div>
+        <div className="px-5 pb-1">
+          <button
+            type="button"
+            className="text-[12px] font-semibold text-blue"
+            onClick={() => setPicked(all ? new Set() : new Set(voices.map(id)))}
+          >
+            {all ? t("timer.voiceNone") : t("timer.voiceAll")}
+          </button>
+        </div>
+        <ul className="min-h-0 flex-1 overflow-y-auto px-3">
+          {voices.map((v) => (
+            <li key={id(v)} className="flex items-center gap-2 rounded-xl px-2 py-1.5">
+              <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[14px] text-white">
+                <input type="checkbox" className="h-4 w-4 shrink-0 accent-blue" checked={picked.has(id(v))} onChange={() => toggle(id(v))} />
+                <span className="truncate">{label(v)}</span>
+              </label>
+              <button
+                type="button"
+                className="shrink-0 rounded-full bg-card2 px-2.5 py-1 text-[12px] font-semibold text-label"
+                aria-label={`${t("timer.voiceTest")}: ${v.name}`}
+                onClick={() => onPreview(v)}
+              >
+                ▶
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

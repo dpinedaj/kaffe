@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { Card, DraftNumber, Row } from "../../shared/components/ui";
@@ -11,7 +12,8 @@ import {
 } from "../lib/waterRecipe";
 
 const g2 = (n: number) => n.toFixed(2);
-const input = "w-24 bg-transparent text-right text-[15px] text-white outline-none";
+const input =
+  "w-24 bg-transparent text-right text-[15px] text-white outline-none";
 
 /** Water recipe sheet: distilled water plus Epsom salt, baking soda (and optional calcium chloride), or two bottles. */
 export default function WaterTool({ onClose }: { onClose: () => void }) {
@@ -56,21 +58,40 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
     [gh, kh, volumeL, caShare, source, hardG, bufG],
   );
 
-  const tab = (on: boolean) => `flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${on ? "bg-blue text-white" : "text-muted"}`;
+  const tab = (on: boolean) =>
+    `flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${on ? "bg-blue text-white" : "text-muted"}`;
   const big = "text-[22px] font-semibold tabular-nums text-white";
 
-  return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("water.title")}>
-      <button type="button" aria-label={t("water.close")} className="absolute inset-0 bg-black/70" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-3xl bg-ink p-4 sm:rounded-3xl">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("water.title")}
+    >
+      <button
+        type="button"
+        aria-label={t("water.close")}
+        className="absolute inset-0 bg-black/70"
+        onClick={onClose}
+      />
+      <div className="relative max-h-[92vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-3xl bg-ink p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
         <div className="flex items-center justify-between">
           <h3 className="text-[18px] font-semibold">{t("water.title")}</h3>
-          <button type="button" className="rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-blue" onClick={onClose}>
+          <button
+            type="button"
+            className="rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-blue"
+            onClick={onClose}
+          >
             {t("water.close")}
           </button>
         </div>
-        <p className="text-[13px] leading-relaxed text-muted">{t("water.intro")}</p>
-        <p className="rounded-xl bg-card px-3 py-2 text-[12px] leading-relaxed text-orange">{t("water.warn")}</p>
+        <p className="text-[13px] leading-relaxed text-muted">
+          {t("water.intro")}
+        </p>
+        <p className="rounded-xl bg-card px-3 py-2 text-[12px] leading-relaxed text-orange">
+          {t("water.warn")}
+        </p>
 
         <Card>
           <Row label={t("water.preset")}>
@@ -88,32 +109,61 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             </select>
           </Row>
           <Row label={t("water.gh")} inline>
-            <DraftNumber value={gh} onChange={(n) => (setPreset("custom"), setGh(Math.max(0, n)))} className={input} />
+            <DraftNumber
+              value={gh}
+              onChange={(n) => (setPreset("custom"), setGh(Math.max(0, n)))}
+              className={input}
+            />
           </Row>
           <Row label={t("water.kh")} inline>
-            <DraftNumber value={kh} onChange={(n) => (setPreset("custom"), setKh(Math.max(0, n)))} className={input} />
+            <DraftNumber
+              value={kh}
+              onChange={(n) => (setPreset("custom"), setKh(Math.max(0, n)))}
+              className={input}
+            />
           </Row>
           <Row label={t("water.caShare")} inline>
             <span className="flex items-center gap-1">
               <DraftNumber
                 value={Math.round(caShare * 100)}
-                onChange={(n) => (setPreset("custom"), setCaShare(Math.min(100, Math.max(0, n)) / 100))}
+                onChange={(n) => (
+                  setPreset("custom"),
+                  setCaShare(Math.min(100, Math.max(0, n)) / 100)
+                )}
                 className="w-16 bg-transparent text-right text-[15px] text-white outline-none"
               />
               <span className="text-muted">%</span>
             </span>
           </Row>
           <Row label={t("water.volume")} last inline>
-            <DraftNumber value={volumeL} onChange={(n) => setVolumeL(Math.max(0, n))} className={input} />
+            <DraftNumber
+              value={volumeL}
+              onChange={(n) => setVolumeL(Math.max(0, n))}
+              className={input}
+            />
           </Row>
         </Card>
-        <p className="px-1 text-[11px] leading-relaxed text-muted">{t("water.caShareHelp")}</p>
+        <p className="px-1 text-[11px] leading-relaxed text-muted">
+          {t("water.caShareHelp")}
+        </p>
 
-        <div className="flex rounded-lg bg-card2 p-0.5" role="tablist" aria-label={t("water.source")}>
-          <button type="button" className={tab(source === "salts")} onClick={() => setSource("salts")}>
+        <div
+          className="flex rounded-lg bg-card2 p-0.5"
+          role="tablist"
+          aria-label={t("water.source")}
+        >
+          <button
+            type="button"
+            className={tab(source === "salts")}
+            onClick={() => setSource("salts")}
+          >
             {t("water.salts")}
           </button>
-          <button type="button" className={tab(source === "bottles")} onClick={() => setSource("bottles")}>
+          <button
+            type="button"
+            className={tab(source === "bottles")}
+            onClick={() => setSource("bottles")}
+          >
             {t("water.bottles")}
           </button>
         </div>
@@ -123,7 +173,11 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             <Row label={t("water.epsom")} inline>
               <span className={big}>{g2(r.epsomG)} g</span>
             </Row>
-            <Row label={t("water.bicarb")} inline last={r.cacl2G === 0 && caShare === 0}>
+            <Row
+              label={t("water.bicarb")}
+              inline
+              last={r.cacl2G === 0 && caShare === 0}
+            >
               <span className={big}>{g2(r.bicarbG)} g</span>
             </Row>
             {(caShare > 0 || r.cacl2G > 0) && (
@@ -144,10 +198,18 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             </Card>
             <Card>
               <Row label={`${t("water.hardnessBottle")} (g/kg)`} inline>
-                <DraftNumber value={hardG} onChange={(n) => setHardG(Math.max(1, n))} className={input} />
+                <DraftNumber
+                  value={hardG}
+                  onChange={(n) => setHardG(Math.max(1, n))}
+                  className={input}
+                />
               </Row>
               <Row label={`${t("water.bufferBottle")} (g/kg)`} inline last>
-                <DraftNumber value={bufG} onChange={(n) => setBufG(Math.max(1, n))} className={input} />
+                <DraftNumber
+                  value={bufG}
+                  onChange={(n) => setBufG(Math.max(1, n))}
+                  className={input}
+                />
               </Row>
             </Card>
             <p className="px-1 text-[11px] leading-relaxed text-muted">
@@ -165,8 +227,11 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             cl: r.chlorideMgL.toFixed(1),
           })}
         </p>
-        <p className="px-1 text-[11px] leading-relaxed text-muted">{t("water.sources")}</p>
+        <p className="px-1 text-[11px] leading-relaxed text-muted">
+          {t("water.sources")}
+        </p>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

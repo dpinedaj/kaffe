@@ -4,41 +4,170 @@ import { grindLabel, originLabel, varietyLabel } from "../../i18n/labels";
 import type { MessageKey } from "../../i18n/en";
 import { Card } from "../../shared/components/ui";
 import { daysSinceRoast } from "../../shared/lib/storage";
-import { originById, varietyById } from "../../shared/lib/knowledge";
-import { METHOD_NAME } from "../lib/brewCatalogue";
+import { FLAVORS, flavorById, originById, varietyById, type FlavorId } from "../../shared/lib/knowledge";
+import { nextDial, sweetSpot } from "../lib/dialIn";
+import { resolveGrindSetting } from "../lib/grinders";
+import { TasteSummary, useBrewHeadline } from "./DialInParts";
 import { lotOf, type Coffee } from "../lib/coffees";
 import { dialSeries, journalForLot, type JournalEntry } from "../lib/journal";
 
 // Recharts only loads when a coffee's dial-in is opened.
 const DialInChart = lazy(() => import("./DialInChart"));
 
-function Detail({ coffee, journal }: { coffee: Coffee; journal: JournalEntry[] }) {
-  const { t, locale } = useI18n();
-  const rows = journalForLot(lotOf(coffee.id), journal);
-  if (!rows.length) return <p className="px-4 pb-3 text-[12px] leading-relaxed text-muted">{t("journal.empty")}</p>;
-  const { points, grindUnit } = dialSeries(rows);
+/** The coffee's flavour goals ("I want"), editable in place: changing them re-picks the recipe for the next cup. */
+function Goals({ coffee, tasted, onGoals }: { coffee: Coffee; tasted: Set<FlavorId>; onGoals: (c: Coffee, flavors: FlavorId[]) => void }) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const aim = coffee.bag.flavors ?? [];
+  const chip = "rounded-full px-2.5 py-1 text-[12px] font-medium";
+  function toggle(id: FlavorId) {
+    const next = aim.includes(id) ? aim.filter((f) => f !== id) : [...aim, id].slice(-2);
+    onGoals(coffee, next);
+  }
   return (
-    <div className="space-y-2 px-4 pb-3">
+    <div>
+      <div className="mb-1 flex items-center gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.aiming")}</span>
+        <span className="text-[11px] text-muted">{aim.length}/2</span>
+        <button type="button" className="ml-auto text-[12px] font-semibold text-blue" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+          {editing ? t("coffees.done") : t("journal.goalsEdit")}
+        </button>
+      </div>
+      {editing ? (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            {FLAVORS.map((f) => {
+              const on = aim.includes(f.id);
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(f.id)}
+                  className={`${chip} ${on ? "bg-blue text-white" : "bg-card2 text-label"}`}
+                >
+                  {f.icon} {t(`flavor.${f.id}` as MessageKey)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("journal.goalsHelp")}</p>
+        </>
+      ) : aim.length ? (
+        <div className="flex flex-wrap gap-1.5">
+          {aim.map((f) => (
+            <span key={f} className={`${chip} ${tasted.has(f) ? "bg-green/25 text-green" : "bg-card2 text-label"}`}>
+              {flavorById(f).icon} {t(`flavor.${f}` as MessageKey)}
+              {tasted.has(f) ? " ✓" : ""}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[12px] text-muted">{t("journal.goalsNone")}</p>
+      )}
+    </div>
+  );
+}
+
+function Detail({
+  coffee,
+  journal,
+  onApply,
+  onGoals,
+}: {
+  coffee: Coffee;
+  journal: JournalEntry[];
+  onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
+}) {
+  const { t } = useI18n();
+  const headline = useBrewHeadline();
+  const rows = journalForLot(lotOf(coffee.id), journal);
+  if (!rows.length)
+    return (
+      <div className="space-y-2 px-4 pb-3">
+        <Goals coffee={coffee} tasted={new Set<FlavorId>()} onGoals={onGoals} />
+        <p className="text-[12px] leading-relaxed text-muted">{t("journal.empty")}</p>
+      </div>
+    );
+  const { points, grindUnit } = dialSeries(rows);
+  const next = nextDial(rows);
+  const sweet = sweetSpot(rows);
+  const latest = rows[0];
+  const bandSetting = resolveGrindSetting(latest.grinderId, latest.method, latest.grind);
+  const band = bandSetting ? { lo: bandSetting.lo, hi: bandSetting.hi } : undefined;
+  const aim = coffee.bag.flavors ?? [];
+  const tasted = new Set(rows.flatMap((e) => e.taste?.flavors ?? []));
+  const chip = "rounded-full px-2 py-0.5 text-[11px] font-medium";
+  const pill = "rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-blue";
+
+  const sentence = () => {
+    if (!next) return "";
+    const g = next.grind;
+    const grind =
+      g.kind === "setting"
+        ? g.direction === "same"
+          ? t(g.clicks ? "journal.sg.keepClicks" : "journal.sg.keep", { to: g.toLabel })
+          : t(g.clicks ? "journal.sg.goClicks" : "journal.sg.go", { to: g.toLabel, from: g.fromLabel })
+        : g.direction === "same"
+          ? t("journal.sg.keepWord", { grind: grindLabel(g.toGrind, t) })
+          : t(g.direction === "finer" ? "journal.sg.finer" : "journal.sg.coarser", { grind: grindLabel(g.toGrind, t) });
+    const bracket = next.basis === "bracket" ? t("journal.sg.bracket") : "";
+    return `${grind}${bracket}, ${t("journal.sg.ratio", { ratio: next.ratio.to })}`;
+  };
+
+  return (
+    <div className="space-y-3 px-4 pb-3">
+      <div className="rounded-xl bg-card2 p-3">
+        <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.next")}</div>
+        {next ? (
+          <>
+            <p className="mt-1 text-[13px] leading-relaxed text-white">{sentence()}</p>
+            <button type="button" className={`mt-2 ${pill} bg-card`} onClick={() => onApply(coffee, next.from, { suggestion: true })}>
+              {t("journal.use")}
+            </button>
+          </>
+        ) : (
+          <p className="mt-1 text-[12px] leading-relaxed text-muted">{t("journal.nextNone")}</p>
+        )}
+      </div>
+
+      <Goals coffee={coffee} tasted={tasted} onGoals={onGoals} />
+
       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">
         {t("journal.title")} · {t("journal.brews", { n: rows.length })}
       </div>
       {points.length > 1 && (
-        <Suspense fallback={<div className="h-[200px]" />}>
-          <DialInChart points={points} grindUnit={grindUnit} />
+        <Suspense fallback={<div className="h-[220px]" />}>
+          <DialInChart points={points} grindUnit={grindUnit} next={next} band={band} sweet={sweet} />
         </Suspense>
       )}
       <p className="text-[11px] leading-relaxed text-muted">{t("journal.chartHelp")}</p>
-      <ul className="space-y-1">
+      <ul className="space-y-2">
         {rows.map((e) => (
-          <li key={e.at} className="text-[12px] leading-relaxed text-label">
-            {t("journal.row", {
-              date: new Date(e.at).toLocaleDateString(locale === "es" ? "es" : "en"),
-              method: METHOD_NAME[e.method] ?? e.method,
-              dose: e.doseG,
-              water: e.waterG,
-              grind: e.settingLabel ?? grindLabel(e.grind, t),
-            })}
-            {e.taste ? ` · ${t(`taste.balance.${e.taste.balance}` as MessageKey)}` : ""}
+          <li key={e.at} className="rounded-xl bg-card2/60 p-2.5 text-[12px] leading-relaxed text-label">
+            <div>{headline(e)}</div>
+            <div className="text-muted">
+              <TasteSummary entry={e} withFlavors={false} />
+            </div>
+            {e.taste?.flavors?.length ? (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {e.taste.flavors.map((f) => (
+                  <span key={f} className={`${chip} ${aim.includes(f) ? "bg-green/25 text-green" : "bg-card text-label"}`}>
+                    {t(`flavor.${f}` as MessageKey)}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+            {e.goals?.length ? (
+              <div className="mt-1 text-muted">
+                {t("journal.goals", { goals: e.goals.map((f) => t(`flavor.${f}` as MessageKey)).join(", ") })}
+              </div>
+            ) : null}
+            {e.taste?.note && <div className="mt-1 italic text-muted">“{e.taste.note}”</div>}
+            <button type="button" className="mt-1.5 text-[12px] font-semibold text-blue" onClick={() => onApply(coffee, e, { suggestion: false })}>
+              {t("journal.again")}
+            </button>
           </li>
         ))}
       </ul>
@@ -53,6 +182,8 @@ function Item({
   journal,
   onToggle,
   onPick,
+  onApply,
+  onGoals,
   onEdit,
   onArchive,
   onDelete,
@@ -63,6 +194,8 @@ function Item({
   journal: JournalEntry[];
   onToggle: () => void;
   onPick: () => void;
+  onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -104,7 +237,7 @@ function Item({
               {t("coffees.delete")}
             </button>
           </div>
-          <Detail coffee={coffee} journal={journal} />
+          <Detail coffee={coffee} journal={journal} onApply={onApply} onGoals={onGoals} />
         </>
       )}
     </div>
@@ -117,6 +250,8 @@ export function MyCoffees({
   activeId,
   journal,
   onPick,
+  onApply,
+  onGoals,
   onEdit,
   onArchive,
   onDelete,
@@ -125,6 +260,8 @@ export function MyCoffees({
   activeId?: string;
   journal: JournalEntry[];
   onPick: (c: Coffee) => void;
+  onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: (c: Coffee) => void;
   onArchive: (c: Coffee) => void;
   onDelete: (c: Coffee) => void;
@@ -146,6 +283,8 @@ export function MyCoffees({
         setOpen(c.id);
         onPick(c);
       }}
+      onApply={onApply}
+      onGoals={onGoals}
       onEdit={() => onEdit(c)}
       onArchive={() => onArchive(c)}
       onDelete={() => onDelete(c)}

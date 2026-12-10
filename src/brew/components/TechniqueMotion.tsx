@@ -3,7 +3,7 @@ import type { BrewMethod, StepMotion } from "../lib/brewCatalogue";
 import { shape } from "./BrewIcon";
 
 /**
- * A small ghost of the brewer with the hand motion of the current step animated on top
+ * A small ghost of the brewer (side view; pour and stir patterns from above) with the hand motion of the current step animated on top
  * (CSS keyframes in index.css). Under `prefers-reduced-motion` the same SVG shows a static arrow diagram.
  */
 export function TechniqueMotion({ motion, method, withTip = true }: { motion: StepMotion; method: BrewMethod; withTip?: boolean }) {
@@ -11,10 +11,13 @@ export function TechniqueMotion({ motion, method, withTip = true }: { motion: St
   const label = t(`motion.${motion}`);
   return (
     <div className="mt-2 flex items-center gap-3 rounded-xl bg-card2/60 p-2">
-      <svg viewBox="0 0 48 48" className="h-[72px] w-[72px] shrink-0 text-white" role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <Live motion={motion} method={method} dirs={{ n: t("motion.dirN"), s: t("motion.dirS"), e: t("motion.dirE"), w: t("motion.dirW") }} />
-        <Static motion={motion} method={method} />
-      </svg>
+      <div className="flex shrink-0 flex-col items-center">
+        <svg viewBox="0 0 48 48" className="h-[72px] w-[72px] text-white" role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <Live motion={motion} method={method} dirs={{ n: t("motion.dirN"), s: t("motion.dirS"), e: t("motion.dirE"), w: t("motion.dirW") }} />
+          <Static motion={motion} method={method} />
+        </svg>
+        {(motion === "spiral" || motion === "stir-ns-ew") && <span className="text-[10px] leading-none text-muted">{t("motion.fromAbove")}</span>}
+      </div>
       <div className="min-w-0 text-[13px] leading-snug text-label">
         <div className="font-medium text-white">{label}</div>
         {withTip && <p>{t(`motion.tip.${motion}`)}</p>}
@@ -27,6 +30,18 @@ function Ghost({ method, className = "" }: { method: BrewMethod; className?: str
   return (
     <g className={className} stroke="currentColor" strokeWidth="1.6" opacity="0.4">
       {shape(method)}
+    </g>
+  );
+}
+
+/** Pour and stir patterns are seen from above: the brewer's rim, the coffee bed and the centre. */
+function TopView({ trail = false }: { trail?: boolean }) {
+  return (
+    <g stroke="currentColor" fill="none">
+      <circle cx="24" cy="24" r="16" strokeWidth="1.6" opacity="0.4" />
+      <circle cx="24" cy="24" r="12.5" strokeWidth="1" strokeDasharray="2 2" opacity="0.3" />
+      <circle cx="24" cy="24" r="1" fill="currentColor" stroke="none" opacity="0.4" />
+      {trail && <path d="M24 24c2-2 4 0 3 3s-6 3-7-1 4-8 9-6 6 10 0 13" stroke="#0a84ff" strokeWidth="1" opacity="0.25" />}
     </g>
   );
 }
@@ -45,17 +60,18 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
           </g>
         </>
       )}
-      {(motion === "stir-ns-ew" || motion === "spiral" || motion === "center") && <Ghost method={method} />}
+      {motion === "center" && <Ghost method={method} />}
+      {(motion === "stir-ns-ew" || motion === "spiral") && <TopView trail={motion === "spiral"} />}
       {motion === "stir-ns-ew" && (
         <>
           <g fontSize="5" fill="currentColor" stroke="none" textAnchor="middle" opacity="0.8">
-            <text x="24" y="6">{dirs.n}</text>
-            <text x="24" y="46">{dirs.s}</text>
-            <text x="5" y="26">{dirs.w}</text>
-            <text x="43" y="26">{dirs.e}</text>
+            <text x="24" y="5.5">{dirs.n}</text>
+            <text x="24" y="46.5">{dirs.s}</text>
+            <text x="3.5" y="25.8">{dirs.w}</text>
+            <text x="44.5" y="25.8">{dirs.e}</text>
           </g>
           <g className="kaffe-stir">
-            <circle cx="24" cy="25" r="2.6" {...dot} />
+            <circle cx="24" cy="24" r="2.6" {...dot} />
           </g>
         </>
       )}
@@ -78,9 +94,9 @@ function Static({ motion, method }: { motion: StepMotion; method: BrewMethod }) 
   const arrow = { stroke: "#0a84ff", strokeWidth: 1.8 } as const;
   return (
     <g className="kaffe-static">
-      <Ghost method={method} />
+      {motion === "spiral" || motion === "stir-ns-ew" ? <TopView /> : <Ghost method={method} />}
       {motion === "swirl" && <path {...arrow} d="M34 14a12 12 0 1 0 4 10M38 24l-3-4M38 24l4-3" />}
-      {motion === "stir-ns-ew" && <path {...arrow} d="M24 8v32M20 12l4-4 4 4M20 36l4 4 4-4M8 24h32M12 20l-4 4 4 4M36 20l4 4-4 4" />}
+      {motion === "stir-ns-ew" && <path {...arrow} d="M24 12v24M20 16l4-4 4 4M20 32l4 4 4-4M12 24h24M16 20l-4 4 4 4M32 20l4 4-4 4" />}
       {motion === "spiral" && <path {...arrow} d="M24 24c2-2 4 0 3 3s-6 3-7-1 4-8 9-6 6 10 0 13" />}
       {motion === "center" && <path {...arrow} d="M24 6v16M20 18l4 4 4-4" />}
       {motion === "press" && <path {...arrow} d="M24 4v14M20 14l4 4 4-4" />}
