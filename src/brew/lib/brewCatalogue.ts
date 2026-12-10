@@ -8,6 +8,7 @@ import {
 } from "../../shared/lib/roastIntent";
 import { type Locale } from "../../i18n/translate";
 import { techField } from "../../i18n/recipeCopy";
+import type { TechniqueMode } from "../../shared/lib/brewStyle";
 import {
   FLAVORS,
   ORIGINS,
@@ -72,6 +73,11 @@ export interface BrewQuery {
   switchMode?: SwitchMode;
   /** Championship / shop script. When omitted, `suggestedTechniqueId` picks one. */
   technique?: string;
+  /**
+   * "everyday" picks the method's simple daily technique (when `technique` is not set) and keeps the coffee's own
+   * dose, ratio, temperature and grind instead of the technique's. Default "tuned".
+   */
+  techniqueMode?: TechniqueMode;
   /** UI language for helper / why copy. Card numbers stay the same. */
   locale?: Locale;
   /** Brew destination the roast was designed for (Generate / .kpro). Not set for This bag. */
@@ -155,6 +161,10 @@ export interface BrewRecipe {
   suggestedSwitchMode?: SwitchMode;
   technique?: string;
   suggestedTechnique?: string;
+  /** True when the card was built in Everyday mode. */
+  everyday?: boolean;
+  /** The technique Tuned mode would suggest for this coffee (Everyday cards link back to it). */
+  tunedTechnique?: string;
   /** SproFiler / Gaggiuino profile to load, when the script is one. */
   gaggiuino?: string;
   /** Step inputs beyond the numbers above, so a shared card rebuilds the same steps. */
@@ -600,6 +610,11 @@ export interface BrewTechnique {
   gaggiuino?: string;
   /** Short competition or document credit. */
   origin?: string;
+  /**
+   * The method's simple daily technique (bloom + one or two pours, one temperature, no bypass / valve tricks).
+   * Exactly one per method. Everyday mode ignores the numeric fields above and keeps the coffee's own numbers.
+   */
+  everyday?: true;
   /** Added by a community pack (community/recipes/). Its steps are the contributor's, not built from the numbers. */
   community?: boolean;
   contributor?: string;
@@ -608,10 +623,13 @@ export interface BrewTechnique {
   steps?: BrewStep[];
 }
 
+export type { TechniqueMode };
+
 const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   switch: [
     {
       id: "steep",
+      everyday: true,
       name: "Steep + release",
       mechanic: "Closed the whole steep, open to drain",
       flavor: "Body / chocolate",
@@ -753,10 +771,20 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
       grind: "medium-coarse",
       lockTemp: true,
     },
+    {
+      id: "classic",
+      everyday: true,
+      name: "Standard upright",
+      mechanic: "Upright, pour, stir 10 s at 0:40, press at 1:00",
+      flavor: "Easy / balanced",
+      blurb: "The common upright AeroPress routine: pour, one short stir, steep about a minute, press. One temperature, no flip. Kaffe heuristic.",
+      timeS: 90,
+    },
   ],
   v60: [
     {
       id: "hoffmann",
+      everyday: true,
       name: "Hoffmann Ultimate",
       mechanic: "Bloom, 60% pour, stir N–S / E–W",
       flavor: "Balanced / daily",
@@ -865,6 +893,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   kalita: [
     {
       id: "wave",
+      everyday: true,
       name: "Café pulses",
       mechanic: "Centre pulses, keep a flat bed",
       flavor: "Even / daily",
@@ -927,6 +956,15 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
       doseG: 16,
       brewRatio: 15,
     },
+    {
+      id: "daily",
+      everyday: true,
+      name: "Bloom + two pours",
+      mechanic: "Bloom, pour to 60%, pour to the end",
+      flavor: "Easy / daily",
+      blurb: "Plain pour-over routine in the Hoffmann style: a bloom, two pours, one temperature, no stir. Kaffe heuristic.",
+      timeS: 160,
+    },
   ],
   orea: [
     {
@@ -950,6 +988,15 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
       doseG: 14,
       brewRatio: 14.3,
       lockTemp: true,
+    },
+    {
+      id: "daily",
+      everyday: true,
+      name: "Bloom + two pours",
+      mechanic: "Bloom, pour to 60%, pour to the end",
+      flavor: "Easy / daily",
+      blurb: "Plain pour-over routine in the Hoffmann style: a bloom, two pours, one temperature, no stir. Kaffe heuristic.",
+      timeS: 160,
     },
   ],
   frenchpress: [
@@ -975,6 +1022,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
     },
     {
       id: "classic",
+      everyday: true,
       name: "Classic 4:00",
       mechanic: "Break, plunge, pour — no long settle",
       flavor: "Body / Dark",
@@ -985,6 +1033,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   coldbrew: [
     {
       id: "rtd",
+      everyday: true,
       name: "Fridge ready",
       mechanic: "~1:13, 12–16 h in the fridge",
       flavor: "Smooth / daily",
@@ -1015,6 +1064,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   clever: [
     {
       id: "steep",
+      everyday: true,
       name: "Steep then drain",
       mechanic: "On the counter ~2:00, then on the cup",
       flavor: "Body / even",
@@ -1118,6 +1168,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
     },
     {
       id: "stock",
+      everyday: true,
       name: "Stock 9 bar",
       mechanic: "Pump-on 9 bar, you stop the shot",
       flavor: "Classic / café",
@@ -1157,6 +1208,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   chemex: [
     {
       id: "hoffmann",
+      everyday: true,
       name: "Hoffmann Chemex",
       mechanic: "Bloom, 60% pour, stir and shake — 30 g : 500 g, ~4:10",
       flavor: "Clean / paper",
@@ -1178,6 +1230,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   siphon: [
     {
       id: "sprudge",
+      everyday: true,
       name: "Sprudge siphon",
       mechanic: "Water up, grounds in, stir 0:00 and 0:30, heat off at 2:00, draw down",
       flavor: "Balanced / clean",
@@ -1217,6 +1270,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   batch: [
     {
       id: "sca",
+      everyday: true,
       name: "SCA Golden Cup",
       mechanic: "55 g/L, 92–96 °C at the grounds, 4–8 min contact, 2.5–5 cm bed",
       flavor: "Reference / balanced",
@@ -1248,6 +1302,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   moka: [
     {
       id: "hoffmann",
+      everyday: true,
       name: "Hoffmann moka",
       mechanic: "Hot fill to the valve, no tamp, off at first blonde",
       flavor: "Body / chocolate",
@@ -1257,6 +1312,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
   cupping: [
     {
       id: "sca",
+      everyday: true,
       name: "SCA cupping",
       mechanic: "8.25 g / 150 g, 93 °C, 4 min, break and skim",
       flavor: "Reference / even",
@@ -1289,6 +1345,7 @@ const RECIPE_ORIGIN: Partial<Record<BrewMethod, Record<string, string>>> = {
     merikanto: "WAC 2021 · Tuomas Merikanto",
     wendelien: "WAC 2019 · Wendelien van Bunnik",
     tay: "WAC 2023 · Tay Wipvasutt",
+    classic: "Kaffe heuristic · standard upright",
     little: "WAC 2022 · Jibbi Little",
   },
   v60: {
@@ -1312,10 +1369,12 @@ const RECIPE_ORIGIN: Partial<Record<BrewMethod, Record<string, string>>> = {
   origami: {
     medina: "WBrC 2023 · Carlos Medina",
     du: "WBrC 2019 · Jia-Ning Du",
+    daily: "Kaffe heuristic · everyday pour",
   },
   orea: {
     wolfl: "WBrC 2024 · Martin Wölfl",
     hsu: "WBrC 2022 · Shih Yuan Hsu",
+    daily: "Kaffe heuristic · everyday pour",
   },
   frenchpress: {
     hoffmann: "Hoffmann · Ultimate French Press",

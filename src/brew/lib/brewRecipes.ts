@@ -211,8 +211,9 @@ export function serializeRecipe(recipe: UserBrewRecipe): string {
   return JSON.stringify({ kind: USER_RECIPE_KIND, version: USER_RECIPE_VERSION, recipe }, null, 2);
 }
 
-export function serializePack(recipes: UserBrewRecipe[]): string {
-  return JSON.stringify({ kind: USER_RECIPE_PACK, version: USER_RECIPE_VERSION, recipes }, null, 2);
+/** `extras` rides in the same file: My coffees and the brew journal. */
+export function serializePack(recipes: UserBrewRecipe[], extras: { coffees?: unknown[]; journal?: unknown[] } = {}): string {
+  return JSON.stringify({ kind: USER_RECIPE_PACK, version: USER_RECIPE_VERSION, recipes, ...extras }, null, 2);
 }
 
 export function parseRecipeFile(text: string): UserBrewRecipe[] {
@@ -226,7 +227,8 @@ export function parseRecipeFile(text: string): UserBrewRecipe[] {
   const obj = raw as Record<string, unknown>;
   if (obj.kind === USER_RECIPE_PACK && Array.isArray(obj.recipes)) {
     const out = obj.recipes.map(normalizeRecipe).filter((r): r is UserBrewRecipe => r != null);
-    if (!out.length) throw new Error("No recipes in that pack.");
+    const hasExtras = Array.isArray(obj.coffees) || Array.isArray(obj.journal);
+    if (!out.length && !hasExtras) throw new Error("No recipes in that pack.");
     return out;
   }
   const one = obj.kind === USER_RECIPE_KIND ? obj.recipe : raw;

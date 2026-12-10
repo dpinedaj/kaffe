@@ -86,6 +86,36 @@ Implementation: `src/brew/lib/brewRecipes.ts`, sheet `src/brew/components/BrewRe
 
 ---
 
+## 2c. My coffees and the brew journal (this device)
+
+- The Brew "Your coffee" selector reads **My coffees / This bag / Profile**. Save a configured bag under **This bag** with a name; it gets a stable lot id (`coffee:<id>`), so taste cups attach to that coffee.
+- **My coffees** lists saved coffees (name, origin, variety, days since roast). **Use** loads the bag and brings back the method, recipe (My recipe or technique) and kitchen grinder last used with it; you can change any of them. **Edit** opens the bag form for that coffee (changes save to it). **Archive** is manual only; archived coffees sit in a collapsed list. **Delete** also removes its journal; cup notes stay.
+- Picking a coffee with tasted cups shows the **last cup** (date, method, sour / balanced / bitter, strength, stars, note) and the same next-cup tips as the taste card (`tasteTips`), computed on the current card. No tastes, no notice.
+- **Journal:** when the timer finishes, or a cup is saved, an entry is stored for the active coffee: date, lot, method, recipe, dose, water, ratio, grind word, grinder and setting, and the taste summary. A cup saved within 3 h of a finished brew joins that entry; otherwise it records a new one. The newest **20 per coffee** are kept. The coffee detail draws grind and ratio over the brews as a small chart, each dot coloured sour / balanced / bitter. The grind axis is the grinder dial when every brew used the same grinder with a setting; otherwise a 1 (fine) to 5 (coarse) step.
+- Storage: `kaffe.coffees.v1`, `kaffe.journal.v1` (`localStorage`). **Export all** adds `coffees` and `journal` to the `kaffe.brew-recipe-pack` file; **Import** merges them by id (journal by lot and time).
+
+Implementation: `src/brew/lib/coffees.ts`, `journal.ts`, `brewPack.ts`; UI `src/brew/components/MyCoffees.tsx`, `DialInChart.tsx`.
+
+---
+
+## 2d. Water recipe calculator
+
+A sheet opened from the Brew page header. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
+
+Maths (`src/brew/lib/waterRecipe.ts`): molar masses CaCO₃ 100.09, MgSO₄·7H₂O 246.47, NaHCO₃ 84.01, CaCl₂·2H₂O 147.01 g/mol. GH = mmol/L (Mg + Ca) × 100.09. KH = 0.5 × mmol/L HCO₃⁻ × 100.09 (CaCO₃ neutralises two H⁺, bicarbonate one). The two-bottle mode divides the salt mass by the bottle strength (default 100 g Epsom and 40 g baking soda per kg of solution — a **Kaffe heuristic**, editable; not a published recipe).
+
+Presets, each checked against the primary source:
+
+| Preset | GH | KH | Source |
+|---|---|---|---|
+| SCA standard (2009) | 68 (calcium hardness, so dosed as CaCl₂) | 40 | SCAA, *Water for Brewing Specialty Coffee*, v. 21 Nov 2009 (TDS 150, range 75–250; calcium hardness 68, range 17–85; alkalinity 40; pH 7.0, 6.5–7.5; sodium 10). [PDF](https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf) |
+| Rao / Perger | 90 | 42 | Scott Rao, [Lotus water drops](https://www.scottrao.com/blog/lotus-water-drops) |
+| Hedrick Light & Bright | 60 | 25 | same Rao page |
+
+Not preset, on purpose: Barista Hustle's recipes and "Pretty Good Water", and Hendon's ideal zone. Barista Hustle's pages were not readable (HTTP 402) and secondary sources disagree on their GH / KH, so no number is shown. Hendon, Colonna-Dashwood and Colonna-Dashwood (2014), *The role of dissolved cations in coffee extraction*, J. Agric. Food Chem. 62(21), 4947–4950, [doi:10.1021/jf501687c](https://doi.org/10.1021/jf501687c), reports that the water's ions (not only TDS) change extraction, with magnesium-rich water extracting more; it gives no recipe. The same authors' book *Water for Coffee* was not checked, and its GH / KH units are disputed. Any of these can be typed in as **Custom**.
+
+---
+
 ## 3. Competition cluster (Light only)
 
 WBrC / WBC / WAC recipes are written for **one coffee, one roast, one room**. Kaffe uses them to **calibrate the Light row**, not to clone a stage routine.
@@ -270,6 +300,39 @@ One cited skeleton each — Hoffmann Chemex, Hoffmann moka, SCA cupping. The car
 
 ---
 
+## 4d. Everyday vs tuned
+
+Competition scripts are the wrong default for a daily cup, so every method with techniques has exactly one **Everyday** technique (`everyday: true` in `brewCatalogue.ts`) and the recipe card switches between it and the **Tuned** pick (`suggestedTechniqueId(..., mode)`).
+
+- **Tuned** is the logic in §4c, unchanged.
+- **Everyday** keeps the coffee-specific numbers from `recommendBrew`: dose, cup ratio, grind, and a single kettle temperature (with the usual acid / heavy nudges and the altitude cap). The daily technique contributes its steps and its time only; any dose, ratio, grind or temperature profile it might carry is ignored. An explicitly picked technique always wins over the mode.
+- A saved coffee stores its own choice (`Coffee.techniqueMode`, included in the export / import pack); otherwise the global `kaffe.brewStyle` preference applies. Unset means Tuned, so existing users see no change. The first-run welcome asks "How do you like to brew?" and sets the global value.
+- After a sour, bitter or weak cup on Everyday, when the tuned technique is a different one, the taste card offers to switch back.
+
+| Method | Everyday technique | Source |
+|---|---|---|
+| V60 | Hoffmann Ultimate (bloom, 60%, finish, stir) | Hoffmann, Ultimate V60 |
+| Hario Switch | Steep + release (daily driver) | Hoffmann, Switch |
+| Kalita | Café pulses | Café / common practice (existing card) |
+| Chemex | Hoffmann Chemex | Hoffmann, Chemex |
+| Clever | Steep then drain | Hoffmann / Clever hybrid (existing card) |
+| French press | Classic 4:00 | Community (existing card) |
+| Cold brew | Fridge ready | Hoffmann, fridge steep |
+| Espresso | Stock 9 bar | SproFiler stock profile |
+| Siphon | Sprudge siphon | Sprudge siphon guide |
+| Batch brew | SCA Golden Cup | SCA Golden Cup |
+| Moka | Hoffmann moka | Hoffmann, moka |
+| Cupping | SCA cupping | SCA protocol (a reference cup, not a drink) |
+| AeroPress | Standard upright (pour, 10 s stir, press at 1:00) | **Kaffe heuristic** — the common upright routine; no single primary source |
+| Origami | Bloom + two pours | **Kaffe heuristic**, Hoffmann-style pattern (bloom 2x dose, pour to 60%, finish) |
+| OREA | Bloom + two pours | **Kaffe heuristic**, same as Origami |
+
+### Difficulty badge
+
+`techniqueDifficulty(steps)` (`src/brew/lib/techniqueDifficulty.ts`) reads the built steps. **Kaffe heuristic** — there is no published scale. Points: one per bloom/pour beyond two, one per separate swirl / stir card, one per valve action (open, close, flip), two for a bypass (a pour after the press or valve opens), two for a second kettle temperature (measured from the temperatures named in the setup and action cards). **Easy** is up to 2 points, **Medium** up to 5, **Advanced** more. `everydaySkips` compares the tuned and Everyday steps to say what Everyday leaves out (second temperature, bypass, valve moves, extra swirls / stirs, extra pours).
+
+---
+
 ## 5. Cards in `recommendBrew`
 
 Wanted temperatures are sea-level. Open-kettle methods are then capped (§2). Doses are a single-cup (or Chemex/FP carafe) starting point.
@@ -405,6 +468,12 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 3. Frost, S.C., Ristenpart, W.D. & Guinard, J.-X. (2020). Effects of brew strength, brew yield, and roast on the sensory quality of drip brew coffee. *Journal of Food Science*. TDS/PE dominate; roast still moves attributes. [https://doi.org/10.1111/1750-3841.15326](https://doi.org/10.1111/1750-3841.15326)
 4. Liang, J., Chan, K.C. & Ristenpart, W.D. (2021). An equilibrium desorption model for the strength and extraction yield of full immersion brewed coffee. *Scientific Reports*, 11, 6904. Equilibrium PE ~21%; $K$ insensitive to roast, grind, and 80–99 °C; ratio sets TDS. [https://doi.org/10.1038/s41598-021-85787-1](https://doi.org/10.1038/s41598-021-85787-1) · [SCA write-up](https://sca.coffee/sca-news/25/issue-17/how-strong-is-the-coffee-youre-cupping-new-model-captures-the-equilibrium-extraction-nature-of-full-immersion-brewing-992ht)
 5. Specialty Coffee Association. Cupping protocol: 8.25 g / 150 mL, 93 °C, 4 min, break and skim. [SCA cupping standards](https://sca.coffee/research/coffee-standards)
+
+### Water
+
+- SCAA (2009). *Water for Brewing Specialty Coffee*, standard v. 21 Nov 2009. [PDF](https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf)
+- Rao, S. Lotus water drops: Rao / Perger 90 GH / 42 KH; Hedrick Light & Bright 60 / 25. [https://www.scottrao.com/blog/lotus-water-drops](https://www.scottrao.com/blog/lotus-water-drops)
+- Hendon, C.H., Colonna-Dashwood, L. & Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. *J. Agric. Food Chem.* 62(21), 4947–4950. [https://doi.org/10.1021/jf501687c](https://doi.org/10.1021/jf501687c)
 
 ### Altitude
 

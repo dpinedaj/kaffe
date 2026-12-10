@@ -37,7 +37,7 @@ const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => 
 
 type RoastRoute = "studio" | "overlay" | "library" | "live";
 type StudioTab = "parameters" | "flavor" | "curve";
-export type BrewSource = "bag" | "profile";
+export type BrewSource = "coffees" | "bag" | "profile";
 
 export default function App() {
   const { t, locale } = useI18n();

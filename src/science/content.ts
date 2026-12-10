@@ -10,6 +10,9 @@ export interface ScienceTab { intro: string; sections: ScienceSection[]; groups:
 const REF_URL: Record<string, string> = {
   // Brew
   "sca-golden-cup": "https://sca.coffee/certified-home-brewer",
+  "scaa-water-2009": "https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf",
+  "rao-water": "https://www.scottrao.com/blog/lotus-water-drops",
+  "hendon-2014": "https://doi.org/10.1021/jf501687c",
   "batali-2020": "https://doi.org/10.1038/s41598-020-73341-4",
   "frost-2020": "https://doi.org/10.1111/1750-3841.15326",
   "liang-2021": "https://doi.org/10.1038/s41598-021-85787-1",
@@ -124,6 +127,16 @@ const BREW_EN: ScienceTab = {
       refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
     },
     {
+      id: "everyday",
+      title: "Everyday vs tuned",
+      body: [
+        "Competition scripts can be a lot for a Tuesday morning. Every brewer has one simple **Everyday** routine — a bloom and a pour or two, one temperature, no bypass, valve moves or timed swirls — and the card header switches between it and the recipe **tuned** for your coffee. Everyday only changes the routine: the dose, ratio, temperature and grind still come from your coffee, roast, rest days and altitude.",
+        "Each recipe also gets an **Easy / Medium / Advanced** badge, counted from its steps (pours beyond two, swirls and stirs, valve moves, a bypass, a second temperature). Those thresholds are a Kaffe heuristic, not a published scale. Where a daily routine has no published recipe (AeroPress, Origami, OREA) it is a Kaffe heuristic too, in the Hoffmann style.",
+        "If a cup on Everyday tastes sour, bitter or flat and the tuned recipe differs, Kaffe suggests trying it. Everyday is the default only if you pick **Quick & easy** on first run; existing users stay on Tuned.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
+    },
+    {
       id: "grind",
       title: "Grind words and grinder clicks",
       body: [
@@ -174,6 +187,16 @@ const BREW_EN: ScienceTab = {
       refs: ["frost-2020", "liang-2021", "sca-golden-cup"],
     },
     {
+      id: "water",
+      title: "Brewing water you can make",
+      body: [
+        "Water is most of the cup, and its minerals matter. **GH** (general hardness, mostly magnesium and calcium) and **KH** (alkalinity, mostly bicarbonate) are both counted in mg/L as CaCO₃. Hendon, Colonna-Dashwood and Colonna-Dashwood (2014) found that the ions in the water, not just the total dissolved solids, change how much of the coffee ends up in the cup, with magnesium-rich water extracting more. Their paper gives no recipe, so Kaffe does not turn it into a preset.",
+        "The Water tool turns a target into grams. Epsom salt (MgSO₄·7H₂O, 246.47 g/mol) adds hardness; baking soda (NaHCO₃, 84.01 g/mol) adds alkalinity; calcium chloride (CaCl₂·2H₂O, 147.01 g/mol) is the optional calcium. One mmol/L of Mg²⁺ or Ca²⁺ is **100.09 mg/L** of GH; bicarbonate counts **half** a mole of CaCO₃ per mole, so 1 mmol/L of NaHCO₃ is about **50 mg/L** of KH. Dose into **distilled** water: tap water already holds minerals, and the grams would add to them.",
+        "Targets: the **SCAA standard (2009)** asks for **68 mg/L** calcium hardness (17–85) and **40 mg/L** alkalinity, with **150 mg/L** TDS (75–250), pH 7.0 and sodium near 10 mg/L. It names calcium hardness, so its preset is made with calcium chloride. **Rao / Perger** is **90 GH / 42 KH** and **Hedrick’s Light & Bright** is **60 / 25**, both as listed on Scott Rao’s site. The two-bottle option uses bottle strengths that are a Kaffe heuristic, not a published recipe. Check the result with a GH / KH drop test.",
+      ],
+      refs: ["scaa-water-2009", "rao-water", "hendon-2014"],
+    },
+    {
       id: "your-coffee",
       title: "What the bag changes",
       body: [
@@ -184,6 +207,14 @@ const BREW_EN: ScienceTab = {
     },
   ],
   groups: [
+    {
+      title: "Brewing water",
+      refs: [
+        ref("scaa-water-2009", "Specialty Coffee Association of America (2009). Water for Brewing Specialty Coffee, standard v. 21 Nov 2009 — TDS 150 mg/L (75–250), calcium hardness 68 mg/L (17–85), alkalinity 40 mg/L, pH 7.0 (6.5–7.5), sodium 10 mg/L."),
+        ref("rao-water", "Rao, S. Lotus water drops (blog) — the Rao / Perger recipe at 90 GH / 42 KH and Lance Hedrick’s Light & Bright at 60 GH / 25 KH."),
+        ref("hendon-2014", "Hendon, C.H., Colonna-Dashwood, L. & Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. Journal of Agricultural and Food Chemistry 62(21), 4947–4950."),
+      ],
+    },
     {
       title: "Research: extraction, temperature, cupping",
       refs: [
@@ -520,6 +551,16 @@ const BREW_ES: ScienceTab = {
       refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
     },
     {
+      id: "everyday",
+      title: "Diaria vs afinada",
+      body: [
+        "Los guiones de competencia pueden ser demasiado para un martes por la mañana. Cada método tiene una rutina **Diaria** simple — un bloom y uno o dos vertidos, una sola temperatura, sin agua de dilución, movimientos de válvula ni giros cronometrados — y el encabezado de la receta cambia entre ella y la receta **afinada** para tu café. La diaria solo cambia la rutina: la dosis, la proporción, la temperatura y la molienda siguen saliendo de tu café, tu tueste, los días de reposo y la altitud.",
+        "Cada receta también lleva una insignia **Fácil / Intermedia / Avanzada**, contada a partir de sus pasos (vertidos más allá de dos, giros y revueltas, movimientos de válvula, agua de dilución, una segunda temperatura). Esos umbrales son una heurística de Kaffe, no una escala publicada. Donde una rutina diaria no tiene receta publicada (AeroPress, Origami, OREA) también es una heurística de Kaffe, al estilo Hoffmann.",
+        "Si una taza con la diaria sale ácida, amarga o plana y la receta afinada es distinta, Kaffe sugiere probarla. La diaria es la opción por defecto solo si eliges **Rápido y fácil** en el primer uso; quien ya usaba Kaffe sigue con la afinada.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
+    },
+    {
       id: "grind",
       title: "Palabras de molienda y clicks de molino",
       body: [
@@ -570,6 +611,16 @@ const BREW_ES: ScienceTab = {
       refs: ["frost-2020", "liang-2021", "sca-golden-cup"],
     },
     {
+      id: "water",
+      title: "Agua para preparar que puedes hacer",
+      body: [
+        "El agua es casi toda la taza y sus minerales importan. **GH** (dureza general, sobre todo magnesio y calcio) y **KH** (alcalinidad, sobre todo bicarbonato) se cuentan en mg/L como CaCO₃. Hendon, Colonna-Dashwood y Colonna-Dashwood (2014) encontraron que los iones del agua, y no solo los sólidos disueltos totales, cambian cuánto del café llega a la taza, y que el agua rica en magnesio extrae más. Su artículo no da una receta, así que Kaffe no lo convierte en un preset.",
+        "La herramienta de agua convierte un objetivo en gramos. La sal de Epsom (MgSO₄·7H₂O, 246,47 g/mol) aporta dureza; el bicarbonato (NaHCO₃, 84,01 g/mol) aporta alcalinidad; el cloruro de calcio (CaCl₂·2H₂O, 147,01 g/mol) es el calcio opcional. 1 mmol/L de Mg²⁺ o Ca²⁺ son **100,09 mg/L** de GH; el bicarbonato cuenta **medio** mol de CaCO₃ por mol, así que 1 mmol/L de NaHCO₃ son unos **50 mg/L** de KH. Dosifica en agua **destilada**: la de la llave ya trae minerales y los gramos se sumarían.",
+        "Objetivos: el **estándar SCAA (2009)** pide **68 mg/L** de dureza de calcio (17–85) y **40 mg/L** de alcalinidad, con **150 mg/L** de TDS (75–250), pH 7,0 y sodio cerca de 10 mg/L. Nombra la dureza de calcio, por eso su preset se hace con cloruro de calcio. **Rao / Perger** es **90 GH / 42 KH** y **Light & Bright de Hedrick** es **60 / 25**, ambos según el sitio de Scott Rao. La opción de dos botellas usa concentraciones que son una heurística de Kaffe, no una receta publicada. Verifica el resultado con un kit de gotas de GH / KH.",
+      ],
+      refs: ["scaa-water-2009", "rao-water", "hendon-2014"],
+    },
+    {
       id: "your-coffee",
       title: "Lo que cambia la bolsa",
       body: [
@@ -580,6 +631,14 @@ const BREW_ES: ScienceTab = {
     },
   ],
   groups: [
+    {
+      title: "Agua para preparar",
+      refs: [
+        ref("scaa-water-2009", "Specialty Coffee Association of America (2009). Water for Brewing Specialty Coffee, estándar v. 21 nov 2009 — TDS 150 mg/L (75–250), dureza de calcio 68 mg/L (17–85), alcalinidad 40 mg/L, pH 7,0 (6,5–7,5), sodio 10 mg/L."),
+        ref("rao-water", "Rao, S. Lotus water drops (blog) — la receta Rao / Perger a 90 GH / 42 KH y Light & Bright de Lance Hedrick a 60 GH / 25 KH."),
+        ref("hendon-2014", "Hendon, C.H., Colonna-Dashwood, L. y Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. Journal of Agricultural and Food Chemistry 62(21), 4947–4950."),
+      ],
+    },
     {
       title: "Investigación: extracción, temperatura, cupping",
       refs: [

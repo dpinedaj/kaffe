@@ -21,6 +21,7 @@ import {
   techniquesFor,
 } from "./brewCatalogue";
 import type {
+  TechniqueMode,
   BrewAttach,
   BrewQuery,
   BrewRecipe,
@@ -43,6 +44,11 @@ export function suggestedSwitchMode(
   return suggestedTechniqueId("switch", style, flavors, process, gassy) as SwitchMode;
 }
 
+/** The method's simple daily technique (exactly one per method that has techniques). */
+export function everydayTechniqueId(method: BrewMethod): string | undefined {
+  return techniquesFor(method).find((x) => x.everyday)?.id;
+}
+
 /**
  * Championship / shop script for a method. Flavor words only move the pick
  * when a published recipe actually claims that cup.
@@ -53,8 +59,10 @@ export function suggestedTechniqueId(
   flavors: FlavorId[] = [],
   process?: ProcessId,
   gassy?: boolean,
+  mode: TechniqueMode = "tuned",
 ): string | undefined {
   if (techniquesFor(method).length === 0) return undefined;
+  if (mode === "everyday") return everydayTechniqueId(method);
   const acid = flavors.some((id) => ACID.includes(id));
   const fruit = flavors.some((id) => id === "fruity" || id === "bright" || id === "juicy");
   const heavy = flavors.some((id) => HEAVY.includes(id));
@@ -139,18 +147,29 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
   const openKettle = query.method !== "espresso" && query.method !== "coldbrew";
   const userDose = query.coffeeG != null && Number.isFinite(query.coffeeG);
   const userRatio = query.ratio != null && Number.isFinite(query.ratio);
-  const suggestedTech = suggestedTechniqueId(
-    query.method,
-    query.roastStyle,
-    flavors,
-    query.process,
-    gassy,
-  );
+  const everydayMode = query.techniqueMode === "everyday";
+  const tunedTech = suggestedTechniqueId(query.method, query.roastStyle, flavors, query.process, gassy);
+  const suggestedTech = everydayMode ? everydayTechniqueId(query.method) : tunedTech;
   const techniqueId =
     query.technique ??
     (query.method === "switch" ? query.switchMode : undefined) ??
     suggestedTech;
-  const tech = techniquesFor(query.method, locale).find((t) => t.id === techniqueId);
+  const found = techniquesFor(query.method, locale).find((t) => t.id === techniqueId);
+  // Everyday keeps the coffee's own numbers: the daily technique contributes its steps and time, not a dose / ratio / temperature / grind.
+  const tech =
+    found && everydayMode && found.everyday
+      ? {
+          ...found,
+          wantedC: undefined,
+          startC: undefined,
+          finishC: undefined,
+          doseG: undefined,
+          brewRatio: undefined,
+          bypassRatio: undefined,
+          grind: undefined,
+          lockTemp: undefined,
+        }
+      : found;
   const suggestedMode = suggestedSwitchMode(query.roastStyle, flavors, query.process, gassy);
   const switchMode = query.method === "switch" ? ((techniqueId as SwitchMode | undefined) ?? suggestedMode) : undefined;
 
@@ -414,6 +433,8 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     suggestedSwitchMode: query.method === "switch" ? suggestedMode : undefined,
     technique: tech?.id,
     suggestedTechnique: suggestedTech,
+    everyday: everydayMode && !!tech?.everyday ? true : undefined,
+    tunedTechnique: tunedTech,
     gaggiuino: tech?.gaggiuino,
     origin: recipeOrigin(query.method, tech?.id),
     grindNudgeT: protocol ? undefined : grindNudgeT || undefined,

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { BrewIcon } from "../components/BrewIcon";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
 import ExtractCard from "../components/ExtractCard";
@@ -6,9 +6,25 @@ import { BrewTimer } from "../components/BrewTimer";
 import { ScaleButton } from "../components/ScalePanels";
 import { loadScaleAutoStart, saveScaleAutoStart } from "../lib/scale/prefs";
 import { TasteCard } from "../components/TasteCard";
+import { MyCoffees } from "../components/MyCoffees";
+import {
+  lastTasteFor,
+  loadCoffees,
+  lotOf,
+  newCoffeeId,
+  removeCoffee,
+  setCoffeeArchived,
+  upsertCoffee,
+  type Coffee,
+} from "../lib/coffees";
+import { loadJournal, recordBrew, recordTaste, removeJournalForLot, type JournalEntry } from "../lib/journal";
+import { importPackExtras, packExtras } from "../lib/brewPack";
+import { tasteTips } from "../lib/taste";
+import { loadTastes, type TasteEntry } from "../../shared/lib/tasteLog";
 import { Card, DraftNumber, Field, Pill, Row, Select, Toggle } from "../../shared/components/ui";
 import {
   BREW_METHODS,
+  METHOD_NAME,
   bagBrewFields,
   defaultDays,
   defaultMethod,
@@ -23,13 +39,16 @@ import {
   snapshotFromIntent,
   snapshotFromKpro,
   techniquesFor,
+  type TechniqueMode,
   type BrewAttach,
   type BrewBag,
   type BrewMethod,
   type BrewRoastSnapshot,
   type WaterId,
 } from "../lib/brewCatalogue";
-import { attachKeyOf, doseForCup, drinkG, recommendBrew } from "../lib/brewRecommend";
+import { attachKeyOf, doseForCup, drinkG, everydayTechniqueId, recommendBrew } from "../lib/brewRecommend";
+import { loadBrewStyle, saveBrewStyle } from "../../shared/lib/brewStyle";
+import { everydaySkips, techniqueDifficulty, type Difficulty } from "../lib/techniqueDifficulty";
 import {
   blankRecipe,
   cloneFromCard,
@@ -50,6 +69,7 @@ import {
   defText,
   flavorLabel,
   grindLabel,
+  grindTipLabel,
   originLabel,
   processLabel,
   restLabelFor,
@@ -90,6 +110,9 @@ import { RoastDateField } from "../components/RoastDateField";
 import { cardLink, recipeLink, recipeSummary } from "../lib/shareRecipe";
 import { WhyLink } from "../../shared/components/WhyLink";
 
+// The water sheet is rarely opened; keep it out of the first load.
+const WaterTool = lazy(() => import("../components/WaterTool"));
+
 export default function BrewPage({
   attach,
   setAttach,
@@ -100,8 +123,8 @@ export default function BrewPage({
   openMine,
 }: {
   /** Which coffee the card is for: the bag you bought (default) or one of your roast profiles. */
-  source: "bag" | "profile";
-  setSource: (next: "bag" | "profile") => void;
+  source: "coffees" | "bag" | "profile";
+  setSource: (next: "coffees" | "bag" | "profile") => void;
   attach: BrewAttach;
   setAttach: (next: BrewAttach) => void;
   studioIntent: RoastIntent;
@@ -137,6 +160,7 @@ export default function BrewPage({
   const [cupTarget, setCupTarget] = useState<number | undefined>();
   const [ratio, setRatio] = useState<number | undefined>();
   const [technique, setTechnique] = useState<string | undefined>();
+  const [techMode, setTechMode] = useState<TechniqueMode>(() => loadBrewStyle());
   const roastTab = source;
   const setRoastTab = setSource;
   const [timerOpen, setTimerOpen] = useState(false);
@@ -144,6 +168,15 @@ export default function BrewPage({
   const tasteRef = useRef<HTMLElement>(null);
   const brewerRowRef = useRef<HTMLDivElement>(null);
   const [bag, setBag] = useState<BrewBag>(() => loadBrewBag());
+  const [coffees, setCoffees] = useState<Coffee[]>(() => loadCoffees());
+  const [coffeeId, setCoffeeId] = useState<string | undefined>();
+  const [editingCoffee, setEditingCoffee] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [journal, setJournal] = useState<JournalEntry[]>(() => loadJournal());
+  const [tastes, setTastes] = useState<TasteEntry[]>(() => loadTastes());
+  const [waterOpen, setWaterOpen] = useState(false);
+  const [packNote, setPackNote] = useState<string | null>(null);
+  const activeCoffee = coffees.find((c) => c.id === coffeeId);
 
   const attachKey = attachKeyOf(attach);
   useEffect(() => {
@@ -162,16 +195,20 @@ export default function BrewPage({
     setCupTarget(undefined);
   }
 
-  const usingBag = roastTab === "bag";
+  const usingBag = roastTab !== "profile";
   // A bag's roast date is saved, so its rest days count up on their own from one day to the next.
   const bagDays = daysSinceRoast(bag.roastedOn);
   const days = usingBag && bagDays != null ? Math.min(60, bagDays) : daysTyped;
   function setDays(next: number) {
     setDaysTyped(next);
     if (!usingBag) return;
-    const nextBag = { ...bag, roastedOn: roastDateFor(next) };
-    setBag(nextBag);
-    saveBrewBag(nextBag);
+    commitBag({ ...bag, roastedOn: roastDateFor(next) });
+  }
+  /** Keep the bag and, when a saved coffee is in use, that coffee in step. */
+  function commitBag(next: BrewBag) {
+    setBag(next);
+    saveBrewBag(next);
+    if (activeCoffee) setCoffees(upsertCoffee({ ...activeCoffee, bag: next }, coffees));
   }
   const style = usingBag ? bag.roastStyle : (snap?.roastStyle ?? looseStyle);
   const bagFields = bagBrewFields(bag);
@@ -190,8 +227,9 @@ export default function BrewPage({
         process: usingBag ? bag.process : snap?.process,
         flavors: usingBag ? bagFields.flavors : snap?.flavors,
         technique,
+        techniqueMode: techMode,
       }).ratioN,
-    [method, usingBag, bag, snap, looseStyle, days, kitchenM, technique],
+    [method, usingBag, bag, snap, looseStyle, days, kitchenM, technique, techMode],
   );
   const dose = cupTarget != null ? doseForCup(method, cupTarget, ratio ?? cardRatio) : doseTyped;
   const brewInput = {
@@ -212,9 +250,35 @@ export default function BrewPage({
     water,
   } as const;
   const recipe = useMemo(
-    () => recommendBrew({ ...brewInput, technique }),
-    [method, style, snap, days, kitchenM, dose, ratio, technique, usingBag, bag, locale, water, cupTarget],
+    () => recommendBrew({ ...brewInput, technique, techniqueMode: techMode }),
+    [method, style, snap, days, kitchenM, dose, ratio, technique, techMode, usingBag, bag, locale, water, cupTarget],
   );
+  // Difficulty badge per technique, and what Everyday leaves out of the tuned pick for this coffee.
+  const difficulty = useMemo(() => {
+    const out: Record<string, Difficulty> = {};
+    for (const x of techniquesFor(method, locale)) {
+      out[x.id] = techniqueDifficulty(recommendBrew({ ...brewInput, technique: x.id, techniqueMode: "tuned" }).steps);
+    }
+    return out;
+  }, [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget]);
+  const tunedCard = useMemo(
+    () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "tuned" }),
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+  );
+  const everydayCard = useMemo(
+    () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "everyday" }),
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+  );
+  const tunedDiffers = tunedCard.technique != null && tunedCard.technique !== everydayCard.technique;
+  const skipKinds = tunedDiffers ? everydaySkips(tunedCard.steps, everydayCard.steps) : [];
+  const skipsLine = skipKinds.length
+    ? t("brew.style.skips", {
+        things: new Intl.ListFormat(locale === "es" ? "es" : "en", { style: "long", type: "conjunction" }).format(
+          skipKinds.map((k) => t(`brew.skip.${k}` as MessageKey)),
+        ),
+        name: techniquesFor(method, locale).find((x) => x.id === tunedCard.technique)?.name ?? "",
+      })
+    : undefined;
   const restShown = restLabelFor(
     locale,
     usingBag ? "rest" : (snap?.drinkPlan ?? "rest"),
@@ -223,8 +287,8 @@ export default function BrewPage({
     method,
   );
   const mine = mineItems.find((r) => r.id === mineId && r.method === method);
-  const lotKey = usingBag ? `bag:${bag.originId ?? "-"}:${bag.varietyId ?? "-"}:${bag.roastStyle}` : attachKeyOf(attach);
-  const lotLabel = usingBag ? bagFields.varietyName ?? t("brew.thisBag") : snap?.label;
+  const lotKey = activeCoffee && usingBag ? lotOf(activeCoffee.id) : usingBag ? `bag:${bag.originId ?? "-"}:${bag.varietyId ?? "-"}:${bag.roastStyle}` : attachKeyOf(attach);
+  const lotLabel = activeCoffee && usingBag ? activeCoffee.name : usingBag ? bagFields.varietyName ?? t("brew.thisBag") : snap?.label;
   const shown = mine ? viewUserRecipe(mine, kitchenM, locale) : recipe;
   const otherWarnings = shown.warnings.filter(
     (w) =>
@@ -372,7 +436,16 @@ export default function BrewPage({
 
   async function importRecipeFile(file: File) {
     try {
-      const added = importRecipes(await file.text());
+      const text = await file.text();
+      const extras = importPackExtras(text);
+      if (extras.coffees || extras.journal) {
+        setCoffees(loadCoffees());
+        setJournal(loadJournal());
+        setPackNote(t("coffees.imported", { coffees: extras.coffees, journal: extras.journal }));
+      } else {
+        setPackNote(null);
+      }
+      const added = importRecipes(text);
       const next = loadMine();
       setMineItems(next);
       const match = added.find((r) => r.method === method) ?? added[0];
@@ -403,6 +476,19 @@ export default function BrewPage({
     setSheet(blankRecipe(method));
   }
 
+  /** Tuned / Everyday switch: a saved coffee keeps its own choice, otherwise it is the global preference. */
+  function chooseStyle(next: TechniqueMode) {
+    setTechMode(next);
+    setTechnique(undefined);
+    setMineId(undefined);
+    if (activeCoffee && usingBag) {
+      const last = activeCoffee.last ? { ...activeCoffee.last, technique: undefined } : undefined;
+      setCoffees(upsertCoffee({ ...activeCoffee, techniqueMode: next, last }, coffees));
+    } else {
+      saveBrewStyle(next);
+    }
+  }
+
   function openCreateSheet(techniqueId: string) {
     const card = techniqueId !== recipe.technique
       ? recommendBrew({ ...brewInput, technique: techniqueId })
@@ -423,9 +509,7 @@ export default function BrewPage({
   }
 
   function patchBag(partial: Partial<BrewBag>) {
-    const next = { ...bag, ...partial };
-    setBag(next);
-    saveBrewBag(next);
+    commitBag({ ...bag, ...partial });
     setTechnique(undefined);
   }
 
@@ -466,6 +550,98 @@ export default function BrewPage({
   }
 
   const selectValue = attach.kind === "library" ? attach.id : attach.kind;
+  function pickCoffee(c: Coffee) {
+    setCoffeeId(c.id);
+    setBag(c.bag);
+    saveBrewBag(c.bag);
+    setDose(undefined);
+    setRatio(undefined);
+    setMineId(undefined);
+    setTechnique(undefined);
+    const mode = c.techniqueMode ?? loadBrewStyle();
+    setTechMode(mode);
+    const l = c.last;
+    if (!l) return;
+    setMethod(l.method);
+    if (l.mineId && mineItems.some((r) => r.id === l.mineId && r.method === l.method)) setMineId(l.mineId);
+    else if (l.technique && mode === "tuned") setTechnique(l.technique);
+    setGrinderId(l.grinderId);
+    saveKitchenGrinder(l.grinderId);
+    const off = l.grinderOffset ?? loadGrinderOffset(l.grinderId);
+    setGrinderOffset(off);
+    saveGrinderOffset(l.grinderId, off);
+  }
+
+  function editCoffee(c: Coffee) {
+    pickCoffee(c);
+    setEditingCoffee(true);
+    setRoastTab("bag");
+  }
+
+  function toggleArchive(c: Coffee) {
+    setCoffees(setCoffeeArchived(c.id, !c.archived, coffees));
+    if (c.id === coffeeId && !c.archived) setCoffeeId(undefined);
+  }
+
+  function deleteCoffee(c: Coffee) {
+    if (!window.confirm(t("coffees.confirmDelete"))) return;
+    setCoffees(removeCoffee(c.id, coffees));
+    setJournal(removeJournalForLot(lotOf(c.id), journal));
+    if (c.id === coffeeId) setCoffeeId(undefined);
+  }
+
+  function lastUsed(): Coffee["last"] {
+    return {
+      method,
+      mineId: mine?.id,
+      technique: mine ? undefined : shown.technique,
+      grinderId,
+      grinderOffset: grinderId ? grinderOffset : undefined,
+    };
+  }
+
+  function saveAsCoffee() {
+    const name =
+      newName.trim() ||
+      (bag.originId ? originLabel(bag.originId, t, originById(bag.originId).name) : bagFields.varietyName) ||
+      t("brew.thisBag");
+    const c: Coffee = { id: newCoffeeId(), name, bag, createdAt: new Date().toISOString(), last: lastUsed() };
+    setCoffees(upsertCoffee(c, coffees));
+    setCoffeeId(c.id);
+    setNewName("");
+    setRoastTab("coffees");
+  }
+
+  /** The brew on the card as a journal entry, when a saved coffee is in use. */
+  function journalEntry(): JournalEntry | undefined {
+    if (!activeCoffee || !usingBag) return undefined;
+    const water = shown.waterG + (shown.bypassG ?? 0);
+    return {
+      at: new Date().toISOString(),
+      lot: lotOf(activeCoffee.id),
+      method,
+      recipe: brewTitle,
+      doseG: shown.coffeeG,
+      waterG: water,
+      ratio: shown.coffeeG > 0 ? water / shown.coffeeG : shown.ratioN,
+      grind: shown.grind,
+      setting: grindSetting?.at,
+      settingLabel: grindSetting?.label,
+      grinderId: grindSetting ? grinderId : undefined,
+      grinderName: grindSetting?.grinder.name,
+    };
+  }
+
+  /** A brew finished or a cup was tasted: remember what was used with this coffee. */
+  function rememberLast() {
+    if (activeCoffee && usingBag) setCoffees(upsertCoffee({ ...activeCoffee, last: lastUsed() }, coffees));
+  }
+
+  const lastCup = activeCoffee && usingBag && !editingCoffee ? lastTasteFor(lotOf(activeCoffee.id), tastes) : undefined;
+  const lastTips = lastCup
+    ? tasteTips(lastCup.balance, lastCup.strength, { grind: shown.grind, ratioN: shown.ratioN, method, setting: grindSetting })
+    : [];
+
   const brewTitle = `${methodInfo?.name ?? method}${
     shown.technique ? ` · ${techniques.find((x) => x.id === shown.technique)?.name ?? ""}` : ""
   }`;
@@ -475,6 +651,13 @@ export default function BrewPage({
       <div>
         <div className="flex items-center gap-2">
           <h2 className="text-[22px] font-semibold">{t("brew.title")}</h2>
+          <button
+            type="button"
+            className="ml-auto rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-blue"
+            onClick={() => setWaterOpen(true)}
+          >
+            {t("water.open")}
+          </button>
         </div>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">{t("brew.intro")}</p>
       </div>
@@ -523,6 +706,7 @@ export default function BrewPage({
         <div className="mb-2 flex rounded-lg bg-card2 p-0.5">
           {(
             [
+              ["coffees", t("coffees.tab")],
               ["bag", t("brew.thisBag")],
               ["profile", t("brew.profile")],
             ] as const
@@ -536,6 +720,9 @@ export default function BrewPage({
               onClick={() => {
                 setRoastTab(id);
                 setTechnique(undefined);
+                setEditingCoffee(false);
+                // "This bag" is a loose bag again, not the saved coffee.
+                if (id === "bag") setCoffeeId(undefined);
               }}
             >
               {label}
@@ -626,8 +813,44 @@ export default function BrewPage({
             </label>
             {importError && <p className="mt-2 px-1 text-[12px] text-red">{importError}</p>}
           </>
+        ) : roastTab === "coffees" ? (
+          <MyCoffees
+            coffees={coffees}
+            activeId={coffeeId}
+            journal={journal}
+            onPick={pickCoffee}
+            onEdit={editCoffee}
+            onArchive={toggleArchive}
+            onDelete={deleteCoffee}
+          />
         ) : (
           <>
+            {activeCoffee && editingCoffee && (
+              <Card className="mb-2 p-4">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                  {t("coffees.editing", { name: activeCoffee.name })}
+                </div>
+                <div className="flex gap-2">
+                  <input
+                    value={activeCoffee.name}
+                    onChange={(e) => setCoffees(upsertCoffee({ ...activeCoffee, name: e.target.value }, coffees))}
+                    placeholder={t("coffees.namePh")}
+                    aria-label={t("coffees.name")}
+                    className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
+                  />
+                  <button
+                    type="button"
+                    className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white"
+                    onClick={() => {
+                      setEditingCoffee(false);
+                      setRoastTab("coffees");
+                    }}
+                  >
+                    {t("coffees.done")}
+                  </button>
+                </div>
+              </Card>
+            )}
             <Card>
               <Row label={t("brew.roast")}>
                 <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
@@ -747,7 +970,45 @@ export default function BrewPage({
               </div>
             </div>
             <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">{t("brew.bagHelp")}</p>
+            {!activeCoffee && (
+              <Card className="mt-2 p-4">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.saveAs")}</div>
+                <div className="flex gap-2">
+                  <input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder={t("coffees.namePh")}
+                    aria-label={t("coffees.name")}
+                    className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
+                  />
+                  <button type="button" className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white" onClick={saveAsCoffee}>
+                    {t("coffees.save")}
+                  </button>
+                </div>
+              </Card>
+            )}
           </>
+        )}
+        {lastCup && (
+          <Card className="mt-2 space-y-1 p-4">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.lastCup")}</div>
+            <p className="text-[13px] leading-relaxed text-white">
+              {t("coffees.lastCupLine", {
+                date: new Date(lastCup.at).toLocaleDateString(locale === "es" ? "es" : "en"),
+                method: METHOD_NAME[lastCup.method] ?? lastCup.method,
+                balance: t(`taste.balance.${lastCup.balance}` as MessageKey),
+                strength: t(`taste.strength.${lastCup.strength}` as MessageKey),
+              })}
+              {lastCup.stars ? ` · ${"★".repeat(lastCup.stars)}` : ""}
+              {lastCup.note ? ` · ${lastCup.note}` : ""}
+            </p>
+            <div className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.next")}</div>
+            {lastTips.map((tip) => (
+              <p key={tip.key} className="text-[13px] leading-relaxed text-white">
+                {t(tip.key, tip.vars?.grind ? { ...tip.vars, grind: grindTipLabel(tip.vars, t) } : tip.vars)}
+              </p>
+            ))}
+          </Card>
         )}
         <Card className="mt-2">
           <Row label={t("brew.days")} last inline>
@@ -828,11 +1089,11 @@ export default function BrewPage({
               {t("common.export")}
             </button>
           )}
-          {mineItems.length > 0 && (
+          {(mineItems.length > 0 || coffees.length > 0 || journal.length > 0) && (
             <button
               type="button"
               className="rounded-lg bg-card px-3 py-2 text-[13px] font-medium text-blue"
-              onClick={() => downloadText("kaffe-brew-recipes.json", serializePack(mineItems))}
+              onClick={() => downloadText("kaffe-brew-recipes.json", serializePack(mineItems, packExtras()))}
             >
               {t("brew.exportAll")}
             </button>
@@ -851,6 +1112,7 @@ export default function BrewPage({
         />
         <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">{t("brew.mineHelp")}</p>
         {recipeError && <p className="mt-2 px-1 text-[12px] text-red">{recipeError}</p>}
+        {packNote && <p className="mt-2 px-1 text-[12px] text-green">{packNote}</p>}
       </section>
 
       {techniques.length > 0 && (
@@ -877,11 +1139,21 @@ export default function BrewPage({
                       onClick={() => {
                         setMineId(undefined);
                         setTechnique(m.id);
+                        setTechMode(m.id === everydayTechniqueId(method) ? "everyday" : "tuned");
                       }}
                       className="min-w-0 flex-1 text-left"
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-[14px] font-semibold">{m.name}</span>
+                        {difficulty[m.id] && (
+                          <span
+                            className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                              on ? "bg-white/20 text-white" : "bg-card2 text-muted"
+                            }`}
+                          >
+                            {t(`brew.difficulty.${difficulty[m.id]}` as MessageKey)}
+                          </span>
+                        )}
                         {suggested && (
                           <span
                             className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
@@ -1092,6 +1364,41 @@ export default function BrewPage({
 
       <section>
         <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.startingCard")}</h3>
+        {!mine && techniques.length > 0 && (
+          <div className="mb-2">
+            <div role="radiogroup" aria-label={t("brew.style.label")} className="flex rounded-lg bg-card2 p-0.5">
+              {(
+                [
+                  ["tuned", t("brew.style.tuned")],
+                  ["everyday", t("brew.style.everyday")],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={(shown.everyday ? "everyday" : "tuned") === id}
+                  className={`flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${
+                    (shown.everyday ? "everyday" : "tuned") === id ? "bg-blue text-white" : "text-muted"
+                  }`}
+                  onClick={() => chooseStyle(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 px-1 text-[12px] leading-relaxed text-muted">
+              {!tunedDiffers
+                ? t("brew.style.same")
+                : skipsLine ?? t("brew.style.numbers")}
+              {difficulty[shown.technique ?? ""] && (
+                <span className="ml-1.5 rounded-full bg-card2 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-label">
+                  {t(`brew.difficulty.${difficulty[shown.technique ?? ""]}` as MessageKey)}
+                </span>
+              )}
+            </p>
+          </div>
+        )}
         <Card>
           <Field
             label={t("common.ratio")}
@@ -1201,7 +1508,32 @@ export default function BrewPage({
         grind={shown.grind}
         setting={grindSetting}
         ratioN={shown.ratioN}
+        tunedHint={
+          shown.everyday && tunedDiffers && !mine
+            ? { name: techniques.find((x) => x.id === tunedCard.technique)?.name ?? "" }
+            : undefined
+        }
+        onTryTuned={() => {
+          chooseStyle("tuned");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+        onSaved={(taste) => {
+          setTastes(loadTastes());
+          const entry = journalEntry();
+          if (entry) {
+            setJournal(
+              recordTaste(entry.lot, { balance: taste.balance, strength: taste.strength, stars: taste.stars }, entry, new Date(), journal),
+            );
+          }
+          rememberLast();
+        }}
       />
+
+      {waterOpen && (
+        <Suspense fallback={null}>
+          <WaterTool onClose={() => setWaterOpen(false)} />
+        </Suspense>
+      )}
 
       {timerOpen && (
         <BrewTimer
@@ -1216,6 +1548,9 @@ export default function BrewPage({
           doseG={shown.coffeeG}
           onClose={() => setTimerOpen(false)}
           onDone={() => {
+            const entry = journalEntry();
+            if (entry) setJournal(recordBrew(entry, journal));
+            rememberLast();
             setTimerOpen(false);
             window.setTimeout(() => tasteRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
           }}
