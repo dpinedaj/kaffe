@@ -50,7 +50,7 @@ export interface CommunityGrinder extends Grinder {
 
 const METHODS: Record<BrewMethod, true> = {
   v60: true, kalita: true, origami: true, chemex: true, switch: true, clever: true, aeropress: true,
-  frenchpress: true, orea: true, coldbrew: true, moka: true, espresso: true, cupping: true, siphon: true, batch: true,
+  frenchpress: true, orea: true, coldbrew: true, moka: true, espresso: true, cupping: true, siphon: true, batch: true, phin: true,
 };
 const GRINDS: Record<Grind, true> = { coarse: true, "medium-coarse": true, medium: true, "medium-fine": true, fine: true };
 const BANDS: Record<GrindBandId, true> = {

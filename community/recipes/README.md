@@ -42,7 +42,7 @@ JSON has no comments, so the notes are below the template. Copy it, drop the not
 | --- | --- |
 | `pack`, `version` | Always `"kaffe.community-recipe"` and `1`. |
 | `id` | Same as the file name. |
-| `method` | `v60`, `kalita`, `origami`, `chemex`, `switch`, `clever`, `aeropress`, `frenchpress`, `orea`, `coldbrew`, `moka`, `espresso`, `cupping`, `siphon` or `batch`. |
+| `method` | `v60`, `kalita`, `origami`, `chemex`, `switch`, `clever`, `aeropress`, `frenchpress`, `orea`, `coldbrew`, `moka`, `espresso`, `cupping`, `siphon`, `batch` or `phin`. |
 | `contributor` | Your GitHub username. Shown on the card and on the recipe page. |
 | `source` | `https://` link, required. |
 | `credit` | Optional. Defaults to `Community · @username`. |
