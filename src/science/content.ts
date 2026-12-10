@@ -67,6 +67,7 @@ const REF_URL: Record<string, string> = {
   "kl-ref-load": "https://kaffelogic.atlassian.net/wiki/spaces/RWK/pages/11698443/Reference+load+size",
   "kl-fan-community": "https://community.kaffelogic.com/viewtopic.php?t=196",
   "kl-profiles-census": "https://kl-profiles.com/",
+  "sca-cva": "https://sca.coffee/value-assessment",
 };
 
 function ref(id: string, text: string): ScienceRef {
@@ -375,8 +376,23 @@ const ROAST_EN: ScienceTab = {
       ],
       refs: ["rao-2014"],
     },
+    {
+      id: "colour-cupping",
+      title: "Colour and cupping logs",
+      body: [
+        "Library keeps roast colour readings (Agtron, ground or whole bean) and cupping forms per roast. Ground and whole-bean Agtron are different scales (whole bean reads higher), so Kaffe stores them apart. The readings do not change the roast model yet; they are collected, with profile, level and measured crack and drop, so colour can be calibrated later.",
+        "The cupping form follows the SCA Coffee Value Assessment: a descriptive form (intensity 0–15 per attribute plus descriptors) and an affective form (9-point liking per attribute). Kaffe could not verify SCA’s affective score formula from an SCA document, so it shows the raw ratings and their sum and does not compute a score; use SCA’s calculator for that. The descriptor list is a Kaffe simplification of the SCA flavor wheel.",
+      ],
+      refs: ["sca-cva"],
+    },
   ],
   groups: [
+    {
+      title: "Colour and cupping",
+      refs: [
+        ref("sca-cva", "Specialty Coffee Association. The Coffee Value Assessment (CVA), 2024 — descriptive, affective, physical and extrinsic assessments; affective score calculator at sca.coffee/cuppingscore."),
+      ],
+    },
     {
       title: "Heat, mass, Maillard",
       refs: [
@@ -745,8 +761,23 @@ const ROAST_ES: ScienceTab = {
       ],
       refs: ["rao-2014"],
     },
+    {
+      id: "colour-cupping",
+      title: "Registros de color y cata",
+      body: [
+        "La Biblioteca guarda por tueste lecturas de color (Agtron, molido o grano entero) y formularios de cata. El Agtron molido y el de grano entero son escalas distintas (el entero marca más alto), así que Kaffe las guarda por separado. Las lecturas aún no cambian el modelo de tueste; se reúnen, junto con perfil, nivel y crack y descarga medidos, para calibrar el color más adelante.",
+        "El formulario de cata sigue el Coffee Value Assessment de SCA: uno descriptivo (intensidad 0–15 por atributo y descriptores) y uno afectivo (agrado de 9 puntos por atributo). Kaffe no pudo verificar la fórmula del puntaje afectivo de SCA en un documento de SCA, así que muestra las calificaciones y su suma y no calcula un puntaje; para eso usa la calculadora de SCA. La lista de descriptores es una simplificación de Kaffe de la rueda de sabores de SCA.",
+      ],
+      refs: ["sca-cva"],
+    },
   ],
   groups: [
+    {
+      title: "Color y cata",
+      refs: [
+        ref("sca-cva", "Specialty Coffee Association. The Coffee Value Assessment (CVA), 2024 — evaluaciones descriptiva, afectiva, física y extrínseca; calculadora del puntaje afectivo en sca.coffee/cuppingscore."),
+      ],
+    },
     {
       title: "Calor, masa, Maillard",
       refs: [
