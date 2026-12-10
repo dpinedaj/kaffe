@@ -4,7 +4,7 @@ import BrewPage from "./brew/pages/BrewPage";
 import type { LivePreset } from "./roast/pages/LivePage";
 import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
 import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
-import type { OverlayTrack } from "./roast/lib/overlay";
+import { PALETTE, trackFromLog, trackFromProfile, type OverlayTrack } from "./roast/lib/overlay";
 import { LocaleSwitch, LocaleToggle, useI18n } from "./i18n/LocaleContext";
 import { InstallButton } from "./shared/components/InstallButton";
 import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
@@ -24,6 +24,7 @@ import {
   saveLibrary,
   type SavedProfile,
   upsertProfile,
+  withRoastRecord,
 } from "./shared/lib/storage";
 import { KOFI_URL } from "./shared/lib/sponsor";
 import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
@@ -160,9 +161,10 @@ export default function App() {
     const item = savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId);
     const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
     const prior = library.find((p) => p.id === item.id);
-    // Re-saving a roast replaces its entry: keep the colour readings and lot link it already has.
+    // Re-saving a roast replaces its entry: keep the colour readings, live roast records and lot link it already has.
     if (prior?.colors) item.colors = prior.colors;
     if (prior?.measured) item.measured = prior.measured;
+    if (prior?.roasts) item.roasts = prior.roasts;
     if (prior?.lotId) item.lotId = prior.lotId;
     if (prior?.batchG !== undefined) item.batchG = prior.batchG;
     if (lot && prior?.batchG === undefined) {
@@ -372,7 +374,7 @@ export default function App() {
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
             onRoastNow={(item) => {
-              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText });
+              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id });
               setRoastRoute("live");
               window.scrollTo({ top: 0 });
             }}
@@ -384,6 +386,18 @@ export default function App() {
               library={library}
               preset={livePreset}
               onOpenOverlay={() => setRoastRoute("overlay")}
+              onCompare={(plan, log) => {
+                setOverlayTracks([
+                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
+                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
+                ]);
+                setRoastRoute("overlay");
+                window.scrollTo({ top: 0 });
+              }}
+              onRecordRoast={(id, rec) => {
+                const item = library.find((p) => p.id === id);
+                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+              }}
               onAlert={() => go("roast", "live")}
             />
           </div>

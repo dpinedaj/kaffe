@@ -26,8 +26,8 @@ If absent, the Kaffelogic Studio config is auto-detected (macOS only; other plat
 
 Files read: `roast-profiles/*.kpro`, `roast-logs-archive/*.klog`, `.operational_status.json` (JSON of string values, numbers are converted). `.sync_base` is opaque and ignored.
 
-## Live tracking (future hook, not implemented)
-`live: { enabled, transport, device?, pollMs }` and the `LiveSample` / `LiveTransport` types (`none | klog-tail | serial | wifi`) are reserved for realtime roast tracking. Nothing produces samples yet; `transport` must stay `"none"`.
+## Live tracking
+`live: { enabled, transport, device?, pollMs }` and the `LiveSample` / `LiveTransport` types (`none | replay | klog-tail | serial | wifi`) are reserved for realtime roast tracking. Only `replay` (a saved log fed as a stream, used by the Live screen's dev mode and tests) exists; see [LIVE-ROAST.md](LIVE-ROAST.md). There is no roaster transport: Studio holds the roaster's serial port exclusively and Kaffe does not open it. `transport` in the sync config must stay `"none"`.
 
 ## Adding a roaster
 1. Add a `RoasterInfo` to `src/shared/lib/roasters.ts`.

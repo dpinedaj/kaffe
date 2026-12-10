@@ -329,6 +329,15 @@ Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 
 - **Crash**: within 60 s before to 45 s after the crack reference, RoR falls within 30 s by at least 8 °C/min *more than the design RoR falls over the same interval* (a planned drop at crack is not a crash), ends at or below 50% of its peak (or 2 °C/min), and ends at least 3 °C/min below the design RoR. Lever: more energy into crack (small zone boost before it, no steep fan step-down).
 - **Flick**: after the crash (or crack), RoR rises at least 8 °C/min more than the design RoR rises, within 30 s, before roast end. Lever: lower power late, no late fan drops.
 
+### Live monitor and run-screen heuristics
+
+Used by the Live screen (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListen/plan.ts`). All are Kaffe heuristics, not published constants; details in [LIVE-ROAST.md](LIVE-ROAST.md).
+
+- **Live RoR**: trailing 15 s least-squares slope of the mean probe, in °C/min (the Overlay's 15 s width, trailing).
+- **Drift alert**: mean temp beyond the Overlay's ±3 °C band for 10 s (after 30 s of roast); clears at ±2 °C (1 °C hysteresis) so it does not repeat.
+- **First-crack prediction**: (`expect_fc` - temp) / mean(current RoR, design RoR at crack).
+- **Short development warning**: planned end less than 60 s after (expected or marked) crack. Evidence: one 43 s / 14 % roast against 78 to 98 s / about 20 % in logs that tasted as designed.
+
 ### Tracking on the Nano 7 (log evidence)
 
 Evidence from 29 real Nano 7 logs (Kaffe's own analysis; heuristics, not published constants).

@@ -21,6 +21,37 @@ export interface SavedProfile {
   /** Green-coffee lot this roast was made from, and the batch weight taken from it (g). */
   lotId?: string;
   batchG?: number;
+  /** Roasts run from the Live screen with this profile (newest last, capped). */
+  roasts?: RoastRecord[];
+}
+
+/** What the Live screen stored about one roast: your first-crack mark (mic alert or button), not audio. */
+export interface RoastRecord {
+  /** Live session id; the same roast is updated when its log is imported. */
+  id: string;
+  /** ISO time of Start. */
+  at: string;
+  /** First crack as you marked it, roast seconds. */
+  fcS?: number;
+  fcSource?: "mic" | "manual";
+  /** Colour change as you marked it, roast seconds. */
+  ccS?: number;
+  /** Roast time at Done, seconds. */
+  endS?: number;
+  /** Development time ratio at Done (from your mark). */
+  dtr?: number;
+  /** Imported log: file name and its own marked first crack. */
+  logName?: string;
+  logFcS?: number;
+}
+
+export const MAX_ROAST_RECORDS = 20;
+
+/** Add or replace a roast record (by id) on a library item, keeping the newest MAX_ROAST_RECORDS. */
+export function withRoastRecord(item: SavedProfile, rec: RoastRecord): SavedProfile {
+  const rest = (item.roasts ?? []).filter((r) => r.id !== rec.id);
+  const prev = (item.roasts ?? []).find((r) => r.id === rec.id);
+  return { ...item, roasts: [...rest, { ...prev, ...rec }].slice(-MAX_ROAST_RECORDS) };
 }
 
 /**
