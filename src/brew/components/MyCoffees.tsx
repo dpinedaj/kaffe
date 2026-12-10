@@ -4,7 +4,7 @@ import { grindLabel, originLabel, varietyLabel } from "../../i18n/labels";
 import type { MessageKey } from "../../i18n/en";
 import { Card } from "../../shared/components/ui";
 import { daysSinceRoast } from "../../shared/lib/storage";
-import { flavorById, originById, varietyById } from "../../shared/lib/knowledge";
+import { FLAVORS, flavorById, originById, varietyById, type FlavorId } from "../../shared/lib/knowledge";
 import { nextDial, sweetSpot } from "../lib/dialIn";
 import { resolveGrindSetting } from "../lib/grinders";
 import { TasteSummary, useBrewHeadline } from "./DialInParts";
@@ -14,19 +14,82 @@ import { dialSeries, journalForLot, type JournalEntry } from "../lib/journal";
 // Recharts only loads when a coffee's dial-in is opened.
 const DialInChart = lazy(() => import("./DialInChart"));
 
+/** The coffee's flavour goals ("I want"), editable in place: changing them re-picks the recipe for the next cup. */
+function Goals({ coffee, tasted, onGoals }: { coffee: Coffee; tasted: Set<FlavorId>; onGoals: (c: Coffee, flavors: FlavorId[]) => void }) {
+  const { t } = useI18n();
+  const [editing, setEditing] = useState(false);
+  const aim = coffee.bag.flavors ?? [];
+  const chip = "rounded-full px-2.5 py-1 text-[12px] font-medium";
+  function toggle(id: FlavorId) {
+    const next = aim.includes(id) ? aim.filter((f) => f !== id) : [...aim, id].slice(-2);
+    onGoals(coffee, next);
+  }
+  return (
+    <div>
+      <div className="mb-1 flex items-center gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.aiming")}</span>
+        <span className="text-[11px] text-muted">{aim.length}/2</span>
+        <button type="button" className="ml-auto text-[12px] font-semibold text-blue" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+          {editing ? t("coffees.done") : t("journal.goalsEdit")}
+        </button>
+      </div>
+      {editing ? (
+        <>
+          <div className="flex flex-wrap gap-1.5">
+            {FLAVORS.map((f) => {
+              const on = aim.includes(f.id);
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(f.id)}
+                  className={`${chip} ${on ? "bg-blue text-white" : "bg-card2 text-label"}`}
+                >
+                  {f.icon} {t(`flavor.${f.id}` as MessageKey)}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("journal.goalsHelp")}</p>
+        </>
+      ) : aim.length ? (
+        <div className="flex flex-wrap gap-1.5">
+          {aim.map((f) => (
+            <span key={f} className={`${chip} ${tasted.has(f) ? "bg-green/25 text-green" : "bg-card2 text-label"}`}>
+              {flavorById(f).icon} {t(`flavor.${f}` as MessageKey)}
+              {tasted.has(f) ? " ✓" : ""}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p className="text-[12px] text-muted">{t("journal.goalsNone")}</p>
+      )}
+    </div>
+  );
+}
+
 function Detail({
   coffee,
   journal,
   onApply,
+  onGoals,
 }: {
   coffee: Coffee;
   journal: JournalEntry[];
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
 }) {
   const { t } = useI18n();
   const headline = useBrewHeadline();
   const rows = journalForLot(lotOf(coffee.id), journal);
-  if (!rows.length) return <p className="px-4 pb-3 text-[12px] leading-relaxed text-muted">{t("journal.empty")}</p>;
+  if (!rows.length)
+    return (
+      <div className="space-y-2 px-4 pb-3">
+        <Goals coffee={coffee} tasted={new Set<FlavorId>()} onGoals={onGoals} />
+        <p className="text-[12px] leading-relaxed text-muted">{t("journal.empty")}</p>
+      </div>
+    );
   const { points, grindUnit } = dialSeries(rows);
   const next = nextDial(rows);
   const sweet = sweetSpot(rows);
@@ -69,19 +132,7 @@ function Detail({
         )}
       </div>
 
-      {aim.length > 0 && (
-        <div>
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.aiming")}</div>
-          <div className="flex flex-wrap gap-1.5">
-            {aim.map((f) => (
-              <span key={f} className={`${chip} ${tasted.has(f) ? "bg-green/25 text-green" : "bg-card2 text-label"}`}>
-                {flavorById(f).icon} {t(`flavor.${f}` as MessageKey)}
-                {tasted.has(f) ? " ✓" : ""}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <Goals coffee={coffee} tasted={tasted} onGoals={onGoals} />
 
       <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">
         {t("journal.title")} · {t("journal.brews", { n: rows.length })}
@@ -132,6 +183,7 @@ function Item({
   onToggle,
   onPick,
   onApply,
+  onGoals,
   onEdit,
   onArchive,
   onDelete,
@@ -143,6 +195,7 @@ function Item({
   onToggle: () => void;
   onPick: () => void;
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: () => void;
   onArchive: () => void;
   onDelete: () => void;
@@ -184,7 +237,7 @@ function Item({
               {t("coffees.delete")}
             </button>
           </div>
-          <Detail coffee={coffee} journal={journal} onApply={onApply} />
+          <Detail coffee={coffee} journal={journal} onApply={onApply} onGoals={onGoals} />
         </>
       )}
     </div>
@@ -198,6 +251,7 @@ export function MyCoffees({
   journal,
   onPick,
   onApply,
+  onGoals,
   onEdit,
   onArchive,
   onDelete,
@@ -207,6 +261,7 @@ export function MyCoffees({
   journal: JournalEntry[];
   onPick: (c: Coffee) => void;
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
+  onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: (c: Coffee) => void;
   onArchive: (c: Coffee) => void;
   onDelete: (c: Coffee) => void;
@@ -229,6 +284,7 @@ export function MyCoffees({
         onPick(c);
       }}
       onApply={onApply}
+      onGoals={onGoals}
       onEdit={() => onEdit(c)}
       onArchive={() => onArchive(c)}
       onDelete={() => onDelete(c)}

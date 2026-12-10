@@ -548,6 +548,17 @@ export default function BrewPage({
     setTechnique(undefined);
   }
 
+  /** Flavour goals edited from My coffees: saved on the coffee, and the card re-picks its recipe when it is the one in use. */
+  function setCoffeeGoals(c: Coffee, flavors: FlavorId[]) {
+    const next = { ...c, bag: { ...c.bag, flavors } };
+    setCoffees(upsertCoffee(next, coffees));
+    if (c.id === coffeeId) {
+      setBag(next.bag);
+      saveBrewBag(next.bag);
+      setTechnique(undefined);
+    }
+  }
+
   function toggleBagFlavor(id: FlavorId) {
     const has = bag.flavors.includes(id);
     const flavors = has ? bag.flavors.filter((f) => f !== id) : [...bag.flavors, id].slice(-2);
@@ -898,6 +909,7 @@ export default function BrewPage({
             journal={journal}
             onPick={pickCoffee}
             onApply={applyDial}
+            onGoals={setCoffeeGoals}
             onEdit={editCoffee}
             onArchive={toggleArchive}
             onDelete={deleteCoffee}
