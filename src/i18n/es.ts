@@ -792,8 +792,6 @@ export const es: Record<MessageKey, string> = {
   "timer.voiceOff": "Avisos de voz desactivados",
   "timer.voice": "Voz",
   "timer.voicePick": "Voz para los avisos hablados",
-  "timer.voiceAuto": "Automática (mejor voz disponible)",
-  "timer.voiceAutoEs": "Automática (mejor voz latinoamericana)",
   "timer.voiceTest": "Probar",
   "timer.voiceHintEs": "No hay voz en español latinoamericano. iPhone o Mac: Ajustes › Accesibilidad › Contenido hablado › Voces › Español (México). Android: Servicios de voz de Google › Español (Estados Unidos).",
   "timer.large": "Letra grande",

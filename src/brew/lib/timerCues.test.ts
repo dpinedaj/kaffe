@@ -40,14 +40,14 @@ describe("timer cues", () => {
       { lang: "es-MX", name: "Eddy", voiceURI: "eddy" },
       { lang: "es-MX", name: "Paulina", voiceURI: "paulina" },
       { lang: "es-MX", name: "Paulina (Enhanced)", voiceURI: "paulina-e" },
-      { lang: "es_US", name: "Google español de Estados Unidos", voiceURI: "g-us" },
+      { lang: "es_US", name: "Juan", voiceURI: "juan-us" },
       { lang: "es-419", name: "Flo", voiceURI: "flo" },
       { lang: "en-US", name: "Samantha" },
     ];
     expect(rankVoices("es", voices).map((v) => v.name)).toEqual([
       "Paulina (Enhanced)",
       "Paulina",
-      "Google español de Estados Unidos",
+      "Juan",
       "Monica",
     ]);
     expect(rankVoices("en", voices).map((v) => v.name)).toEqual(["Samantha"]);
@@ -96,5 +96,17 @@ describe("numberWords", () => {
   it("is used for spoken cues", () => {
     expect(speechText("Vierte hasta 150 gramos", "es")).toBe("Vierte hasta ciento cincuenta gramos");
     expect(speechText("Pour to 251 grams", "en")).toBe("Pour to two hundred fifty-one grams");
+  });
+});
+
+describe("Spanish voices", () => {
+  const v = (name: string, lang: string) => ({ name, lang, voiceURI: name });
+  it("offers only Google voices when the browser has them, Latin American first", () => {
+    const list = [v("Paulina", "es-MX"), v("Google español", "es-ES"), v("Mónica", "es-ES"), v("Google español de Estados Unidos", "es-US"), v("Samantha", "en-US")];
+    expect(rankVoices("es", list).map((x) => x.name)).toEqual(["Google español de Estados Unidos", "Google español"]);
+    expect(pickVoice("es", list, "Paulina")?.name).toBe("Google español de Estados Unidos");
+  });
+  it("keeps the full ranking where there is no Google voice (Safari, iOS)", () => {
+    expect(rankVoices("es", [v("Mónica", "es-ES"), v("Paulina", "es-MX")]).map((x) => x.name)).toEqual(["Paulina", "Mónica"]);
   });
 });

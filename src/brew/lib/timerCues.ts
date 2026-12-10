@@ -57,9 +57,9 @@ function tier(locale: "en" | "es", v: VoiceLike): number {
   return l === "es-es" ? LATAM.length + 1 : LATAM.length;
 }
 
-/** Usable voices for the app language, best first: region tier, then quality names, then installed order. Novelty voices are dropped. */
+/** Usable voices for the app language, best first (Spanish: only Google voices when the browser has them): region tier, then quality names, then installed order. Novelty voices are dropped. */
 export function rankVoices<V extends VoiceLike>(locale: "en" | "es", voices: readonly V[]): V[] {
-  return voices
+  const ranked = voices
     .map((v, order) => ({ v, order }))
     .filter(({ v }) => normLang(v).startsWith(locale) && !NOVELTY.test(baseName(v)))
     .sort((a, b) => {
@@ -69,6 +69,13 @@ export function rankVoices<V extends VoiceLike>(locale: "en" | "es", voices: rea
       return q || a.order - b.order;
     })
     .map(({ v }) => v);
+  // Spanish: Google's voices (Chrome desktop / Android) read Spanish text, numbers included, reliably; when the
+  // browser has any, offer only those (es-US first). Safari / iOS have none, so the full ranking stays there.
+  if (locale === "es") {
+    const google = ranked.filter((v) => /^google\b/i.test(baseName(v)));
+    if (google.length) return google;
+  }
+  return ranked;
 }
 
 /** The saved voice when still installed, else the best ranked voice. */

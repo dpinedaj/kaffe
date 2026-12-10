@@ -790,7 +790,8 @@ function VoicePicker() {
     return `${v.name} — ${place}`;
   };
   const id = (v: SpeechSynthesisVoice) => v.voiceURI || v.name;
-  const value = ranked.some((v) => id(v) === saved) ? saved : "";
+  // No "automatic" entry: the best voice is simply the selected default until the user picks another.
+  const value = ranked.some((v) => id(v) === saved) ? saved : ranked[0] ? id(ranked[0]) : "";
   if (ranked.length === 0 && locale !== "es") return null;
   return (
     <div className="mx-auto mt-1.5 w-full max-w-md">
@@ -801,12 +802,10 @@ function VoicePicker() {
             className="min-w-0 flex-1 rounded-lg bg-card2 px-2 py-1 text-[12px] text-label"
             value={value}
             onChange={(e) => {
-              const uri = e.target.value || undefined;
-              saveVoicePref(locale, uri);
-              setSaved(uri ?? "");
+              saveVoicePref(locale, e.target.value);
+              setSaved(e.target.value);
             }}
           >
-            <option value="">{locale === "es" ? t("timer.voiceAutoEs") : t("timer.voiceAuto")}</option>
             {ranked.map((v) => (
               <option key={id(v)} value={id(v)}>
                 {label(v)}
