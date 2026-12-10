@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultIntent, generateProfile, type RoastIntent } from "./generate";
+import { defaultIntent, generateProfile, MIN_DEVELOPMENT_S, minDevForStyle, type RoastIntent } from "./generate";
 import { expandCurve, levelToTemp, lightDoseRef, thermalDose, timeAtValue, valueAtTime } from "./curve";
 import { parseKpro } from "../../shared/lib/kpro";
 import { VARIETIES } from "../../shared/lib/knowledge";
@@ -70,6 +70,22 @@ describe("roast model v2 (RoR-first synthesis)", () => {
         expect(devRor, `${name} dev RoR`).toBeGreaterThanOrEqual(5 - 0.05);
         expect(g.doseRatio, `${name} dose`).toBeLessThanOrEqual(1.15);
         expect(g.devTime).toBeGreaterThanOrEqual(29.5);
+      }
+      if (intent.roastStyle !== "light") {
+        // KAF-17: medium/dark hold the dev RoR floor on the finished curve, unless the drop sits
+        // under 5 °C above crack even at the minimum development.
+        const devRor = ((dropTemp - g.firstCrackTemp) / g.devTime) * 60;
+        const unreachable = dropTemp - g.firstCrackTemp < (5 * MIN_DEVELOPMENT_S) / 60 + 0.05;
+        if (!unreachable) expect(devRor, `${name} dev RoR`).toBeGreaterThanOrEqual(5 - 0.05);
+        expect(g.devTime, `${name} dev time`).toBeGreaterThanOrEqual(MIN_DEVELOPMENT_S - 0.5);
+        // The drop rises (level follows) so the style minimum (75 s medium, 90 s dark) fits the floor;
+        // medium stops at 213.8 °C and then reports devShortened instead.
+        if (intent.roastStyle === "medium") expect(dropTemp, `${name} medium drop cap`).toBeLessThanOrEqual(213.8 + 0.5);
+        expect(Number(g.profile.raw.recommended_level)).toBeLessThanOrEqual(5.9);
+        if (!g.devShortened) expect(g.devTime, `${name} style min dev`).toBeGreaterThanOrEqual(minDevForStyle(intent.roastStyle) - 0.5);
+        // DTR stays under the 27 % ceiling; below the 15 % floor only because the RoR floor binds.
+        expect(g.dtr, `${name} DTR`).toBeLessThanOrEqual(0.27 + 1e-6);
+        if (g.dtr < 0.15 - 1e-6) expect(devRor >= 5 - 0.05 || unreachable, `${name} low DTR`).toBe(true);
       }
       expect(g.thermalDose).toBeGreaterThan(0);
       expect(g.doseRatio).toBeCloseTo(g.thermalDose / lightDoseRef(), 6);

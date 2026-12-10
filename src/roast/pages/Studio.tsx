@@ -779,7 +779,11 @@ export default function Studio({
                 const preview = generateProfile(next);
                 next.flavors = inferFlavorsFromAdjustment(preview.breakdown.flavor);
                 const dropTemp = sampleAtTime(preview.roastPoly, preview.totalTime) ?? anchors[anchors.length - 1]?.v ?? 212;
-                next.roastStyle = inferStyleFromCurve(preview.dtr, dropTemp);
+                // The drop the style itself produced (medium/dark may raise it, KAF-17) is not a style
+                // change: only re-infer when the user moved the drop away from it.
+                const auto = generateProfile({ ...intent, manualAnchors: undefined });
+                const autoDrop = sampleAtTime(auto.roastPoly, auto.totalTime) ?? dropTemp;
+                if (Math.abs(dropTemp - autoDrop) >= 0.6) next.roastStyle = inferStyleFromCurve(preview.dtr, dropTemp, preview.devTime);
                 setIntent(next);
               }}
             />
@@ -850,6 +854,9 @@ export default function Studio({
               <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
                 {generated.doseHeavyGoal ? t("studio.doseWarnHeavy") : t("studio.doseWarn")}
               </p>
+            )}
+            {generated.devShortened && (
+              <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">{t("studio.devShortened")}</p>
             )}
             <Field
               label={t("studio.dehydration")}

@@ -9,7 +9,7 @@ Static, local-first React 19 + Vite 7 + Tailwind 4 PWA. Deployed free on GitHub 
 
 ## Map
 - Code layout: `src/brew/`, `src/roast/`, `src/shared/` (each with `lib/`, `components/`, `pages/`, `hooks/`). Brew never imports roast; shared imports neither (enforced by `src/boundary.test.ts`). `src/App.tsx`, `src/i18n/`, `src/science/` are the shell. React hooks live in `<area>/hooks/`. A file used by both brew and roast goes in `src/shared/`.
-- Roast model: `src/roast/lib/generate.ts` (durationPlan, suggestedZones, fan), `src/roast/lib/curve.ts`, `src/shared/lib/kpro.ts`, `src/shared/lib/knowledge.ts` (origins/varieties). Doc: `docs/ROAST-MODEL.md`.
+- Roast model: `src/roast/lib/generate/` (`plan.ts` durationPlan, `zones.ts` suggestedZones, `fan.ts`, `adjust.ts`, `build.ts`, `profile.ts` generateProfile; `index.ts` is the public API), `src/roast/lib/curve.ts`, `src/shared/lib/kpro.ts`, `src/shared/lib/knowledge.ts` (origins/varieties). Doc: `docs/ROAST-MODEL.md`.
 - Brew: `src/brew/lib/brewRecommend.ts` (recommendBrew), `src/brew/lib/brewCatalogue.ts` (methods, techniques, types), `src/brew/lib/brewRecipes.ts`, `src/brew/lib/brewSteps.ts`, `src/brew/lib/brewTimer.ts`, `src/brew/lib/grinders*.ts`, UI `src/brew/components/BrewTimer.tsx`, `src/brew/pages/BrewPage.tsx`. Doc: `docs/BREW.md`.
 - Live roast + first-crack listening: `src/roast/lib/crackListen/` (detector, session, plan, audio), `src/roast/pages/LivePage.tsx`. Doc: `docs/LIVE-ROAST.md`.
 - Roaster sync (local dev only, read-only): `src/roast/roasters/` (adapters; roaster registry in `src/shared/lib/roasters.ts`), `services/roaster-sync/` (Node watcher + CLI), `vite/roaster-sync.ts`. Doc: `docs/ROASTER-SYNC.md`.
