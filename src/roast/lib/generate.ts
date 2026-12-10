@@ -122,6 +122,8 @@ export interface GeneratedRoast {
   doseCapMet: boolean;
   /** True when the unmet cap comes from body / deep-sweet goals (Studio explains it). */
   doseHeavyGoal: boolean;
+  /** True when a medium/dark plan could not keep its style minimum development at the RoR floor (Studio explains it). */
+  devShortened: boolean;
   dryTime: number;
   mailTime: number;
   devTime: number;
@@ -798,8 +800,11 @@ export function buildOfficialFanAnchors(input: FanCurveInput): Point[] {
 }
 
 /** `endTemp` is drop °C (recommended level), not the last Bézier handle past drop. */
-export function inferStyleFromCurve(dtr: number, endTemp: number): RoastStyleId {
-  if (endTemp < 211.4 || (dtr < 0.185 && endTemp < 213)) return "light";
+export function inferStyleFromCurve(dtr: number, endTemp: number, devS?: number): RoastStyleId {
+  // Medium may realise a DTR under 18.5 % where the dev RoR floor binds (KAF-17) but keeps its
+  // style minimum development, while a light plan near the medium drop develops far less.
+  const longDev = devS != null && devS >= MIN_DEV_MEDIUM_S - 0.5;
+  if (endTemp < 211.4 || (dtr < 0.185 && endTemp < 213 && !longDev)) return "light";
   if (endTemp > 213.8 || dtr > 0.232) return "dark";
   return "medium";
 }
@@ -855,9 +860,24 @@ export const MIN_DEVELOPMENT_S = 60;
  * Light roasts are designed by development RoR, not DTR: a light drop sits only a few °C
  * above crack, so a DTR floor would stall the RoR at 2–3 °C/min (baked development).
  * Floor: average development RoR ≥ max(5, 0.55 · RoR at crack) °C/min, min 30 s.
+ * Medium and dark use the same floor as a ceiling on the DTR stretch (docs §4): DTR sets
+ * development only while the RoR stays above it.
  */
 export const MIN_LIGHT_DEVELOPMENT_S = 36;
-export const LIGHT_DEV_ROR_FLOOR = 5;
+export const DEV_ROR_FLOOR = 5;
+/**
+ * Per-style minimum development for medium and dark (Kaffe heuristic, docs §4): a "dark" plan with
+ * the 60 s absolute minimum is not dark. If the drop sits too near crack to hold both this and the
+ * RoR floor, the drop is raised, not development cut.
+ */
+export const MIN_DEV_MEDIUM_S = 75;
+export const MIN_DEV_DARK_S = 90;
+/** Kaffelogic levels run 0.1–5.9; the medium raise stops at the medium/dark classifier edge. */
+export const MAX_AUTO_LEVEL = 5.9;
+export const MEDIUM_DROP_CAP_C = 213.8;
+export function minDevForStyle(style: RoastStyleId): number {
+  return style === "dark" ? MIN_DEV_DARK_S : style === "medium" ? MIN_DEV_MEDIUM_S : MIN_DEVELOPMENT_S;
+}
 /** Light dose cap: Kaffe heuristic (docs §4). */
 export const LIGHT_DOSE_CAP = 1.15;
 export const YELLOW_TEMP = 150;
@@ -961,6 +981,8 @@ export function durationPlan(
   adj: Adjustment,
   densityGL: number,
   dropTemp: number,
+  /** Medium/dark flavored plan: the flavor-free development (s) and the flavor shift on it (docs §8). */
+  devRef?: { devS: number; flavorDevS: number },
 ): DurationPlan {
   const volatile = flavorMass(intent, VOLATILE_FLAVORS) + (variety.flavorLean.some((id) => VOLATILE_FLAVORS.includes(id)) ? 0.3 : 0);
   const heavy =
@@ -1038,21 +1060,31 @@ export function durationPlan(
   );
   const light = intent.roastStyle === "light";
   let dtrDev = 0;
+  // Longest development that still holds the RoR floor, every style (docs §4).
+  const rorFcEst = 0.6 * mailSlope;
+  const need = Math.max(DEV_ROR_FLOOR, Math.min(0.55 * rorFcEst, 10));
+  const maxDev = ((drop - fcTemp) / need) * 60;
   if (light) {
-    // Light: development by RoR (docs §4). Longest dev that still holds the RoR floor; volatile
-    // goals shorten it, heavy goals cannot lengthen it past the floor.
-    const rorFcEst = 0.6 * mailSlope;
-    const need = Math.max(LIGHT_DEV_ROR_FLOOR, Math.min(0.55 * rorFcEst, 10));
-    const maxDev = ((drop - fcTemp) / need) * 60;
+    // Light: development by RoR (docs §4); volatile goals shorten it, heavy goals cannot lengthen
+    // it past the floor.
     development = clamp(maxDev + adj.developmentS * 0.35, MIN_LIGHT_DEVELOPMENT_S, Math.max(MIN_LIGHT_DEVELOPMENT_S, Math.min(220, maxDev)));
   } else {
     dtrDev = (targetDtr * preTotal) / (1 - targetDtr);
-    development = clamp(0.4 * development + 0.6 * dtrDev, MIN_DEVELOPMENT_S, 220);
+    // DTR blend, held between the style minimum and the RoR-floor cap. When the drop is too near
+    // crack for both (a locked level), the shorter development wins, never under 60 s.
+    const hi = Math.min(220, Math.max(MIN_DEVELOPMENT_S, maxDev));
+    const lo = Math.min(minDevForStyle(intent.roastStyle), hi);
+    development = clamp(devRef ? devRef.devS + devRef.flavorDevS : 0.4 * development + 0.6 * dtrDev, lo, hi);
   }
 
   const startS = 7;
   const fcS = startS + dry + maillard;
-  const endS = clamp(light ? fcS + development : Math.max(fcS + development, fcS / (1 - targetDtr)), 330, 780);
+  // Non-light: the DTR stretch (fcS / (1 − DTR)) applies only while development stays within the floor.
+  const endS = clamp(
+    light || devRef ? fcS + development : Math.max(fcS + development, Math.min(fcS / (1 - targetDtr), fcS + maxDev)),
+    330,
+    780,
+  );
   return {
     family: pickRoastFamilyFromTotal(endS),
     startS,
@@ -1267,7 +1299,7 @@ function buildLightCapped(
     p = build.plan;
     const dev = p.endS - p.fcS;
     const avg = ((dropTemp - fcTemp) / dev) * 60;
-    const need = Math.max(LIGHT_DEV_ROR_FLOOR, Math.min(0.55 * build.rorFc, 10));
+    const need = Math.max(DEV_ROR_FLOOR, Math.min(0.55 * build.rorFc, 10));
     if (avg < need - 0.05) {
       const dev2 = Math.max(MIN_LIGHT_DEVELOPMENT_S, ((dropTemp - fcTemp) / need) * 60);
       p = { ...p, endS: p.fcS + dev2, dtr: dev2 / (p.fcS + dev2) };
@@ -1353,6 +1385,34 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
       endTemp = levelToTemp(base.roastLevels, level) ?? endTemp;
     }
   }
+  const manualCurve = Boolean(intent.manualAnchors && intent.manualAnchors.length >= 3);
+  let baseEndTemp = endTemp; // drop of the flavor-free plan (differs from endTemp when heavy goals lift crack)
+  if (intent.roastStyle !== "light" && intent.autoLevel && !manualCurve) {
+    // Medium/dark: a drop too close to crack cannot hold both the style's minimum development and
+    // the RoR floor, so raise the drop (level follows) rather than cut development (KAF-17).
+    const needGap = (DEV_ROR_FLOOR * minDevForStyle(intent.roastStyle)) / 60;
+    const raise = (fc: number, gap: number) => {
+      let lv = level;
+      let t = endTemp;
+      while (t < fc + gap && lv < MAX_AUTO_LEVEL) {
+        const nl = Math.round((lv + 0.1) * 10) / 10;
+        const nt = levelToTemp(base.roastLevels, nl) ?? t;
+        if (intent.roastStyle === "medium" && nt > MEDIUM_DROP_CAP_C) break;
+        lv = nl;
+        t = nt;
+      }
+      return { lv, t };
+    };
+    // Heavy goals lift crack; keep the flavor-free plan's drop-to-crack gap so their development
+    // is never shorter than the baseline's (docs §8), as light does with its baseline.
+    const baseFc = measuredFc ? requestedFc : estimateFirstCrackTemp(intent, beanAdj, resolvedDensityGL);
+    const baseDrop = raise(baseFc, needGap);
+    const gap = requestedFc > baseFc + 0.01 ? Math.max(needGap, baseDrop.t - baseFc) : needGap;
+    baseEndTemp = baseDrop.t;
+    const r = raise(requestedFc, gap);
+    level = r.lv;
+    endTemp = r.t;
+  }
 
   /**
    * Moisture and density already set the drying / Maillard slopes through k_bean, so
@@ -1374,13 +1434,26 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
   );
   const startV = base.roast.anchors[0]?.v ?? 48.8;
   const beanFc = clampFirstCrackTemp(beanPlan.fcTemp, endTemp, "estimate");
-  const isManual = Boolean(intent.manualAnchors && intent.manualAnchors.length >= 3);
+  const isManual = manualCurve;
   const beanAnchors: Point[] = !isManual
     ? []
     : intent.roastStyle === "light"
       ? buildLightCapped(startV, beanPlan, beanFc, base.roastLevels, level, { lockLevel: true }).build.curve.anchors
       : fitAnchorsToPlan(applyTempMorph(base.roast.anchors, beanAdj.fcTemp), beanPlan, beanPlan.fcTemp, endTemp);
 
+  let devRef: { devS: number; flavorDevS: number } | undefined;
+  if (intent.roastStyle !== "light" && !manualCurve && intent.flavors.length > 0) {
+    // Flavors move development relative to the flavor-free plan (volatile shorter, heavy longer),
+    // inside the RoR floor and the style minimum, as light does (docs §8).
+    const basePlan = durationPlan(
+      { ...intent, flavors: [], expectFc: measuredFc ? requestedFc : undefined },
+      variety,
+      slopeOnly(beanAdj),
+      resolvedDensityGL,
+      baseEndTemp,
+    );
+    devRef = { devS: basePlan.endS - basePlan.fcS, flavorDevS: flavorAdj.developmentS * 0.35 };
+  }
   const plan = durationPlan(
     intent.expectFc != null && Number.isFinite(intent.expectFc)
       ? { ...intent, expectFc: requestedFc }
@@ -1389,6 +1462,7 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     slopeOnly(total),
     resolvedDensityGL,
     endTemp,
+    devRef,
   );
   const autoFirstCrackTemp = clampFirstCrackTemp(estimatedFc, endTemp, "estimate");
   let firstCrackTemp = clampFirstCrackTemp(
@@ -1537,6 +1611,7 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     doseRatio: dose / lightDoseRef(),
     doseCapMet: intent.roastStyle !== "light" || dose <= LIGHT_DOSE_CAP * lightDoseRef() + 1e-6,
     doseHeavyGoal: heavyGoal,
+    devShortened: intent.roastStyle !== "light" && !isManual && phases.devTime < minDevForStyle(intent.roastStyle) - 0.5,
     dryTime: phases.dryTime,
     mailTime: phases.mailTime,
     devTime: phases.devTime,

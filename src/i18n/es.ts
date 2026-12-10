@@ -294,6 +294,7 @@ export const es: Record<MessageKey, string> = {
   "studio.doseValue": "×{ratio} vs Nordic Light de KL",
   "studio.doseHint": "Tiempo sobre 150 °C ponderado por Arrhenius; la misma temperatura de salida en un tueste más largo = más oscuro. Heurística de Kaffe.",
   "studio.doseWarn": "La dosis térmica supera el tope Light para esta temperatura de crack y de salida.",
+  "studio.devShortened": "El first crack estimado de este lote es alto para un tueste medio — se acorta el development para mantener el RoR.",
   "studio.doseWarnHeavy": "Los objetivos de cuerpo/dulzor profundo empujan un tostado claro hacia medio",
   "studio.dehydration": "Deshidratación",
   "studio.maillard": "Maillard",

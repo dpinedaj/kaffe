@@ -292,6 +292,7 @@ export const en = {
   "studio.doseValue": "×{ratio} vs KL Nordic Light",
   "studio.doseHint": "Arrhenius-weighted time above 150 °C; same drop °C on a longer roast = darker. Kaffe heuristic.",
   "studio.doseWarn": "Heat dose is above the Light cap for this crack and drop temperature.",
+  "studio.devShortened": "This lot's estimated first crack is high for a medium roast — development is shortened to keep RoR up.",
   "studio.doseWarnHeavy": "Body/deep-sweet goals push a Light roast toward medium colour",
   "studio.dehydration": "Dehydration",
   "studio.maillard": "Maillard",
