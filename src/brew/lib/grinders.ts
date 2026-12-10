@@ -1,5 +1,6 @@
 import { bedResistsDose, type BrewMethod, type Grind } from "./brewCatalogue";
 import { GRINDER_CATALOG } from "./grinders.catalog";
+import { COMMUNITY_GRINDERS } from "./communityPacks";
 
 const KEY = "kaffe.grinder";
 
@@ -40,6 +41,8 @@ export interface Grinder {
   /** `rotation` only: how HCG writes turn and number, "1+3.5" or "1/30". */
   sep?: "+" | "/";
   aliases?: string[];
+  /** GitHub username, for grinders added through community/grinders/. */
+  contributor?: string;
   bands: Partial<Record<GrindBandId, GrindBand>>;
 }
 
@@ -74,7 +77,7 @@ const BRAND_ALIASES: Record<string, string[]> = {
 };
 
 /** Honest Coffee Guide starting settings. Zero / chirp is burrs touching unless noted. */
-export const GRINDERS: Grinder[] = GRINDER_CATALOG;
+export const GRINDERS: Grinder[] = [...GRINDER_CATALOG, ...COMMUNITY_GRINDERS];
 
 /**
  * Mills the maker sells for filter, not espresso. HCG still extrapolates an

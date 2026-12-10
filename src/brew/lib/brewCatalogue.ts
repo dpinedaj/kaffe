@@ -24,6 +24,7 @@ import {
 } from "../../shared/lib/knowledge";
 import type { KproProfile } from "../../shared/lib/kpro";
 import type { BrewMethod } from "../../shared/lib/brewMethod";
+import { communityTechniques } from "./communityPacks";
 export type { BrewMethod };
 
 
@@ -592,6 +593,12 @@ export interface BrewTechnique {
   gaggiuino?: string;
   /** Short competition or document credit. */
   origin?: string;
+  /** Added by a community pack (community/recipes/). Its steps are the contributor's, not built from the numbers. */
+  community?: boolean;
+  contributor?: string;
+  /** https link a community recipe comes from. */
+  sourceUrl?: string;
+  steps?: BrewStep[];
 }
 
 const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
@@ -1355,7 +1362,7 @@ const METHOD_ORIGIN: Partial<Record<BrewMethod, string>> = {
 };
 
 export function techniquesFor(method: BrewMethod, locale: Locale = "en"): BrewTechnique[] {
-  return (TECHNIQUES[method] ?? []).map((tech) => ({
+  return [...(TECHNIQUES[method] ?? []), ...communityTechniques(method)].map((tech) => ({
     ...tech,
     flavor: techField(locale, method, tech.id, "flavor") ?? tech.flavor,
     mechanic: techField(locale, method, tech.id, "mechanic") ?? tech.mechanic,

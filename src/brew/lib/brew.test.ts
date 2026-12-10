@@ -1269,7 +1269,7 @@ describe("withGrindSetting", () => {
     for (const locale of ["en", "es"] as const) {
       const clicks = locale === "en" ? "(22 clicks)" : "(22 clics)";
       for (const { id: method } of BREW_METHODS) {
-        const techs = techniquesFor(method, locale).map((t) => t.id);
+        const techs = techniquesFor(method, locale).filter((t) => !t.community).map((t) => t.id); // community steps are single-language
         for (const technique of techs.length ? techs : [undefined]) {
           const rec = recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, locale, technique });
           const prep = withGrindSetting(rec.steps, locale, rec.grind, { value: "22", clicks: true })[0];
@@ -1292,7 +1292,7 @@ describe("one card per pour", () => {
   it("never groups several pours in one step, and timed steps run in order", () => {
     for (const locale of ["en", "es"] as const) {
       for (const { id: method } of BREW_METHODS) {
-        const techs = techniquesFor(method, locale).map((t) => t.id);
+        const techs = techniquesFor(method, locale).filter((t) => !t.community).map((t) => t.id); // community steps are single-language
         for (const technique of techs.length ? techs : [undefined]) {
           const rec = recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, locale, technique });
           const label = `${locale} ${method}/${technique}`;

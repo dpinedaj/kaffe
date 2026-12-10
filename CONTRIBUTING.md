@@ -6,6 +6,8 @@ Thanks for helping! Bug reports, scale and roaster test results, recipes with so
 
 - **Own a Bluetooth scale?** Tell us in an issue whether connect, live weight and tare worked. See [docs/SCALES.md](docs/SCALES.md).
 - **Roast on a supported machine?** Share your profiles and logs in [community/](community/README.md).
+- **Have a recipe with a source, or a grinder Kaffe is missing?** Open an "Add a recipe" or "Add my grinder" issue, or add a JSON file to [community/recipes/](community/recipes/README.md) or [community/grinders/](community/grinders/README.md). Recipes need a source link. Each recipe also gets a shareable page on the site.
+- **Questions or ideas?** Use GitHub Discussions.
 - **Own another roaster?** Real profile and log files are the first step to supporting it. See [docs/ROASTERS.md](docs/ROASTERS.md).
 - **Found a wrong number?** Open an issue with the source (paper, SCA, manufacturer doc).
 

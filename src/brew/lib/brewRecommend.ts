@@ -418,7 +418,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     grindNudgeT: protocol ? undefined : grindNudgeT || undefined,
     gassy: ctx.gassy,
     natural: ctx.natural,
-    steps: buildBrewSteps(ctx),
+    steps: tech?.steps ?? buildBrewSteps(ctx),
     why,
     sources,
     warnings,
