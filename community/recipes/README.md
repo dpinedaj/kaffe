@@ -52,7 +52,7 @@ JSON has no comments, so the notes are below the template. Copy it, drop the not
 | `wantedC` | Water temperature in °C. |
 | `timeS` | Total brew time in seconds. |
 | `grind` | `coarse`, `medium-coarse`, `medium`, `medium-fine` or `fine`. |
-| `steps` | 1 to 40 steps with `at` (clock time), `title` and `detail`, and optionally `kind` (`pour`, `bloom`, `wait`, `swirl`, `stir`, `press`, `flip`, `open`, `close`, `remove`, `serve`). The first step must be `"at": "Prep"` (Kaffe writes your grinder's setting there) and the last must have `"kind": "serve"` or `"remove"`. Steps are shown as written, in your language; write them for the dose above. |
+| `steps` | 1 to 40 steps with `at` (clock time), `title` and `detail`, and optionally `kind` (`pour`, `bloom`, `wait`, `swirl`, `stir`, `press`, `flip`, `open`, `close`, `remove`, `serve`). The first step must be `"at": "Prep"` (Kaffe writes your grinder's setting there) and the last must have `"kind": "serve"` or `"remove"`. Steps are shown as written; write them in English or Spanish, for the dose above. |
 
 Only the fields above are allowed. Run `npm test`: it checks every file here against the schema (`src/brew/lib/communityPacks.ts`).
 
