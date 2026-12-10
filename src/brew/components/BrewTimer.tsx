@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
-import { INSTANT_KINDS, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
+import { BREW_METHODS, INSTANT_KINDS, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
 import { buildTimeline, formatTimer, stepIndexAt, stepPhase } from "../lib/brewTimer";
 import { TechniqueMotion } from "./TechniqueMotion";
 import { GlossText } from "./GlossText";
@@ -10,6 +10,8 @@ import { PourScale, PrepWeigh, ScaleButton, ScaleTareStrip, WaitScale } from "./
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
 import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
+import { formatRate, pourRate } from "../lib/pourRate";
+import { cancelSpeech, cueHaptic, cueText, speak, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -20,6 +22,38 @@ function loadSound(): boolean {
     return localStorage.getItem(SOUND_KEY) !== "off";
   } catch {
     return true;
+  }
+}
+
+const VOICE_KEY = "kaffe.timer.voice";
+const LARGE_KEY = "kaffe.timer.large";
+const CONTRAST_KEY = "kaffe.timer.contrast";
+
+function loadFlag(key: string): boolean | null {
+  try {
+    const v = localStorage.getItem(key);
+    return v === "on" ? true : v === "off" ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveFlag(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? "on" : "off");
+  } catch {
+    /* private mode */
+  }
+}
+
+/** High contrast follows the OS setting (prefers-contrast: more) until the user flips the manual toggle. */
+function loadContrast(): boolean {
+  const stored = loadFlag(CONTRAST_KEY);
+  if (stored != null) return stored;
+  try {
+    return window.matchMedia?.("(prefers-contrast: more)").matches ?? false;
+  } catch {
+    return false;
   }
 }
 
@@ -79,10 +113,17 @@ export function BrewTimer({
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [sound, setSound] = useState(loadSound);
+  const [voice, setVoice] = useState(() => loadFlag(VOICE_KEY) ?? false);
+  const [large, setLarge] = useState(() => loadFlag(LARGE_KEY) ?? false);
+  const [contrast, setContrast] = useState(loadContrast);
+  /** Latest cue text for the screen-reader live region (independent of the voice toggle). */
+  const [announce, setAnnounce] = useState("");
+  const family = BREW_METHODS.find((m) => m.id === method)?.family ?? "pour";
   const startedAt = useRef<number | null>(null);
   const banked = useRef(0);
   const audio = useRef<AudioContext | null>(null);
   const lastIdx = useRef(-1);
+  const lastPhase = useRef<string>("");
   const wake = useRef<WakeLock | null>(null);
   const cards = useRef<Record<string, HTMLLIElement | null>>({});
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
@@ -102,14 +143,33 @@ export function BrewTimer({
   }, [running]);
 
   const idx = stepIndexAt(timeline, elapsed);
+  const curTimed = idx >= 0 ? timeline.timed[idx] : undefined;
+  // Pour -> wait inside one step is a cue of its own; the value only changes once per step, not per frame.
+  const curPhase = curTimed ? stepPhase(curTimed.step, timeline.timed[idx + 1]?.s ?? timeline.totalS, elapsed).phase : "";
+  const voiceRef = useRef(voice);
+  voiceRef.current = voice;
+
+  /** One event: voice (if on), vibration and the screen-reader announcement all fire together. */
+  function fireCue(cue: TimerCue) {
+    const text = cueText(cue, (key, vars) => t(key, vars));
+    setAnnounce(text);
+    navigator.vibrate?.(cueHaptic(cue));
+    if (voiceRef.current) speak(text, locale);
+  }
+  const fireCueRef = useRef(fireCue);
+  fireCueRef.current = fireCue;
+
   useEffect(() => {
     if (!running) return;
     if (idx !== lastIdx.current && idx >= 0) {
       if (lastIdx.current !== -2 && sound) chime(audio.current);
-      navigator.vibrate?.(120);
+      fireCueRef.current({ type: "step", step: timeline.timed[idx].step });
+    } else if (idx >= 0 && idx === lastIdx.current && lastPhase.current === "pour" && curPhase === "wait") {
+      fireCueRef.current({ type: "wait" });
     }
     lastIdx.current = idx;
-  }, [idx, running, sound]);
+    lastPhase.current = curPhase;
+  }, [idx, curPhase, running, sound, timeline]);
 
   useEffect(() => {
     if (!running) return;
@@ -128,7 +188,7 @@ export function BrewTimer({
     banked.current = timeline.totalS;
     startedAt.current = null;
     if (sound) chime(audio.current, 2);
-    navigator.vibrate?.([120, 80, 120]);
+    fireCueRef.current({ type: "done" });
   }, [done, running, sound, timeline.totalS]);
 
   useEffect(() => {
@@ -151,6 +211,7 @@ export function BrewTimer({
       window.removeEventListener("keydown", onKey);
       void wake.current?.release().catch(() => {});
       void audio.current?.close().catch(() => {});
+      cancelSpeech();
     };
   }, [onClose]);
 
@@ -196,6 +257,8 @@ export function BrewTimer({
     banked.current = 0;
     startedAt.current = running ? performance.now() : null;
     lastIdx.current = -1;
+    lastPhase.current = "";
+    setAnnounce("");
     setToggled({});
     setElapsed(0);
   }
@@ -208,6 +271,11 @@ export function BrewTimer({
     } catch {
       /* private mode */
     }
+  }
+
+  function flip(on: boolean, set: (v: boolean) => void, key: string) {
+    set(!on);
+    saveFlag(key, !on);
   }
 
   const next = timeline.timed[idx + 1];
@@ -239,6 +307,7 @@ export function BrewTimer({
     banked.current = seconds;
     startedAt.current = running ? performance.now() : null;
     lastIdx.current = stepIndexAt(timeline, seconds);
+    lastPhase.current = "";
     setToggled({});
     setElapsed(seconds);
   }
@@ -254,7 +323,16 @@ export function BrewTimer({
   }, [upcomingKey]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex flex-col bg-black text-left">
+    <div
+      className="fixed inset-0 z-[70] flex flex-col bg-black text-left"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      data-contrast={contrast ? "high" : undefined}
+    >
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="timer-announce">
+        {announce}
+      </div>
       <div className="border-b border-line px-3 pt-[calc(env(safe-area-inset-top)+8px)] pb-2">
         <div className="mx-auto flex w-full max-w-md items-center gap-2">
           <IconButton label={t("common.close")} onClick={onClose}>
@@ -284,6 +362,11 @@ export function BrewTimer({
             {sound ? <path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}
           </IconButton>
         </div>
+        <div className="mx-auto mt-1.5 flex w-full max-w-md flex-wrap gap-1.5" role="group" aria-label={t("timer.options")}>
+          <OptionPill label={t("timer.voice")} on={voice} onClick={() => { if (voice) cancelSpeech(); flip(voice, setVoice, VOICE_KEY); }} />
+          <OptionPill label={t("timer.large")} on={large} onClick={() => flip(large, setLarge, LARGE_KEY)} />
+          <OptionPill label={t("timer.contrast")} on={contrast} onClick={() => flip(contrast, setContrast, CONTRAST_KEY)} />
+        </div>
         {about && (
           <div
             className={`mx-auto grid w-full max-w-md transition-[grid-template-rows,opacity] duration-200 ease-out ${
@@ -309,7 +392,7 @@ export function BrewTimer({
             {allOpen ? t("timer.collapseAll") : t("timer.expandAll")}
           </button>
         </div>
-        <ol className="mx-auto w-full max-w-md space-y-2">
+        <ol className="mx-auto w-full max-w-md space-y-2" aria-label={t("timer.steps")}>
           {timeline.prep.length > 0 && (
             <StepCard
               refFn={(el) => (cards.current.prep = el)}
@@ -351,6 +434,7 @@ export function BrewTimer({
             return (
               <StepCard
                 key={key}
+                large={large}
                 refFn={(el) => (cards.current[key] = el)}
                 state={state}
                 warn={warn}
@@ -367,9 +451,9 @@ export function BrewTimer({
                 }
               >
                 {phase && phase.phase !== "other" && phase.phase !== "instant" && (
-                  <PhaseBlock phase={phase} step={item.step} startS={item.s} elapsed={elapsed} scaleG={scaleG} />
+                  <PhaseBlock phase={phase} step={item.step} startS={item.s} elapsed={elapsed} scaleG={scaleG} flowGps={scale.flowGps} family={family} large={large} />
                 )}
-                <p className="text-[15px] leading-relaxed text-label"><GlossText text={item.step.detail} terms={gloss.timed[i]} /></p>
+                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}><GlossText text={item.step.detail} terms={gloss.timed[i]} /></p>
                 {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
                 {state !== "now" && !warn && (
                   <button
@@ -419,7 +503,14 @@ export function BrewTimer({
       <div className="border-t border-line bg-card/60 px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)] backdrop-blur">
         <div className="mx-auto w-full max-w-md">
           <ScaleTareStrip />
-          <div className="-mx-4 mt-2 h-1 bg-card2 sm:mx-0 sm:rounded-full">
+          <div
+            className="-mx-4 mt-2 h-1 bg-card2 sm:mx-0 sm:rounded-full"
+            role="progressbar"
+            aria-label={t("timer.progress")}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress * 100)}
+          >
             <div
               className={`h-full transition-[width] duration-200 sm:rounded-full ${warnLeft != null ? "bg-red" : "bg-blue"}`}
               style={{ width: `${progress * 100}%` }}
@@ -429,17 +520,19 @@ export function BrewTimer({
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <span
-                  className={`text-[36px] font-semibold tabular-nums leading-none ${
+                  role="timer"
+                  aria-label={t("timer.clock", { t: formatTimer(elapsed) })}
+                  className={`${large ? "text-[64px]" : "text-[36px]"} font-semibold tabular-nums leading-none ${
                     warnLeft != null ? "animate-pulse text-red" : "text-white"
                   }`}
                 >
                   {formatTimer(elapsed)}
                 </span>
-                <span className="text-[12px] tabular-nums text-muted">{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
+                <span className={`${large ? "text-[16px]" : "text-[12px]"} tabular-nums text-muted`}>{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
               </div>
               {!done && next && untilNext != null && (
                 <div
-                  className={`mt-1 truncate text-[12px] leading-tight tabular-nums ${
+                  className={`mt-1 truncate ${large ? "text-[16px]" : "text-[12px]"} leading-tight tabular-nums ${
                     warnLeft != null ? "font-semibold text-red" : "text-label"
                   }`}
                 >
@@ -464,6 +557,7 @@ export function BrewTimer({
               type="button"
               className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-blue pr-5 pl-4 text-[15px] font-semibold text-white"
               onClick={running ? pause : start}
+              aria-label={running ? t("timer.pause") : notStarted ? t("timer.start") : done ? t("timer.again") : t("timer.resume")}
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                 {running ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
@@ -485,20 +579,33 @@ function PhaseBlock({
   startS,
   elapsed,
   scaleG,
+  flowGps,
+  family,
+  large,
 }: {
   phase: ReturnType<typeof stepPhase>;
   step: BrewStep;
   startS: number;
   elapsed: number;
   scaleG: number | null;
+  flowGps: number;
+  family: Parameters<typeof pourRate>[1];
+  large: boolean;
 }) {
   const { t } = useI18n();
+  const rate = pourRate(step, family);
   if (phase.phase === "pour") {
     const endS = phase.pourEndS ?? startS;
     const frac = Math.min(1, Math.max(0, 1 - phase.remainingS / Math.max(1, endS - startS)));
     return (
-      <div className="mb-2 rounded-xl bg-blue/10 p-3" role="status">
-        <div className="text-[15px] font-semibold text-white">{t("timer.pourTo", { g: step.toG ?? 0, t: formatTimer(endS) })}</div>
+      <div className="mb-2 rounded-xl bg-blue/10 p-3">
+        <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-white`}>{t("timer.pourTo", { g: step.toG ?? 0, t: formatTimer(endS) })}</div>
+        {rate && (
+          <div className="mt-1 text-[13px] tabular-nums text-label" title={t("timer.rateHint")} data-testid="pour-rate">
+            {t("timer.rate", { r: formatRate(rate.mlPerS), s: rate.windowS })}
+            {scaleG != null && <span className="block">{t("timer.rateFlow", { f: (Math.round(flowGps * 10) / 10).toFixed(1), r: formatRate(rate.mlPerS) })}</span>}
+          </div>
+        )}
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card2">
           <div className="h-full bg-blue transition-[width] duration-200" style={{ width: `${frac * 100}%` }} />
         </div>
@@ -515,8 +622,8 @@ function PhaseBlock({
     );
   }
   return (
-    <div className="mb-2 rounded-xl bg-card2/70 p-3" role="status">
-      <div className="text-[15px] font-semibold text-white">{t("timer.wait")}</div>
+    <div className="mb-2 rounded-xl bg-card2/70 p-3">
+      <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-white`}>{t("timer.wait")}</div>
       <div className="mt-1 text-[14px] tabular-nums text-label">{t("timer.waitLeft", { t: formatTimer(phase.remainingS) })}</div>
       {scaleG != null && step.toG != null && <WaitScale grams={scaleG} toG={step.toG} />}
     </div>
@@ -552,6 +659,7 @@ function EventRow({
 }
 
 function StepCard({
+  large,
   state,
   warn,
   open,
@@ -562,6 +670,7 @@ function StepCard({
   refFn,
   children,
 }: {
+  large?: boolean;
   state: "done" | "now" | "next";
   warn?: boolean;
   open: boolean;
@@ -596,7 +705,7 @@ function StepCard({
           {state === "done" ? "✓" : state === "now" ? "●" : ""}
         </span>
         <span className="w-14 shrink-0 text-[12px] font-semibold tabular-nums text-blue">{at}</span>
-        <span className={`min-w-0 flex-1 truncate font-medium text-white ${state === "now" ? "text-[17px]" : "text-[15px]"}`}>
+        <span className={`min-w-0 flex-1 truncate font-medium text-white ${state === "now" ? (large ? "text-[22px]" : "text-[17px]") : "text-[15px]"}`}>
           {title}
         </span>
         {badge && (
@@ -645,6 +754,19 @@ function IconButton({
       <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}
       </svg>
+    </button>
+  );
+}
+
+function OptionPill({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`rounded-full px-3 py-1 text-[12px] font-semibold ${on ? "bg-blue text-white" : "bg-card2 text-label"}`}
+      aria-pressed={on}
+      onClick={onClick}
+    >
+      {label}
     </button>
   );
 }

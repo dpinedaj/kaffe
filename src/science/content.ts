@@ -134,6 +134,16 @@ const BREW_EN: ScienceTab = {
       refs: ["honest-coffee-guide", "liang-2021"],
     },
     {
+      id: "pour-timer",
+      title: "Pour windows, wait phases and pour speed",
+      body: [
+        "In the timer each pour has a **window**: how long you have to get the water in. When a recipe publishes the time (Hoffmann’s V60: 60% by 1:15, 100% by 1:45), Kaffe uses it. Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (never under 5 s), cut short so at least 5 s are left before the next step. After the window the card says **Wait** and counts down to the next step.",
+        "On pour steps the timer also shows a **target pour speed**: grams to pour divided by the window, rounded to **0.5 ml/s**, taking 1 g of water as 1 ml. This is also a Kaffe heuristic, not a published constant. It is hidden for immersion, cold brew, espresso, moka and cupping. With a Bluetooth scale connected you also see your live flow beside the target, and the “pour faster / slow down” hint uses a Kaffe tolerance of max(**8 g**, **6%** of the pour) around the expected scale line.",
+        "Voice cues, vibration and screen-reader announcements fire once per step change (“Pour to 150 grams”, “Wait”, “Done”); the timer also offers large type and a high-contrast mode that follows your system’s contrast setting.",
+      ],
+      refs: ["hoffmann-v60"],
+    },
+    {
       id: "rest",
       title: "Rest, ready-to-drink and degassing",
       body: [
@@ -518,6 +528,16 @@ const BREW_ES: ScienceTab = {
         "Los sabores brillantes, frutales o florales **no** muelen más fino: más fino sube la extracción, y más extracción baja la acidez percibida. Los granos duros o pequeños mueven solo media palabra de molienda, y en métodos de filtro el total hacia más fino se limita a una palabra. Si tu molino siempre sabe muy ácido o muy amargo, usa **Ajuste personal del molino** en Cocina (−3 a +3, media palabra por paso, positivo = más grueso); se guarda por molino. Los clicks son un punto de partida, no un candado — el desgaste de los burrs y la densidad del grano mueven el número.",
       ],
       refs: ["honest-coffee-guide", "liang-2021"],
+    },
+    {
+      id: "pour-timer",
+      title: "Ventanas de vertido, fases de espera y velocidad de vertido",
+      body: [
+        "En el temporizador cada vertido tiene una **ventana**: el tiempo que tienes para echar el agua. Cuando la receta publica la hora (V60 de Hoffmann: 60% a 1:15, 100% a 1:45), Kaffe la usa. Si no, la ventana son los gramos a verter a **5 g/s, una heurística de Kaffe para un hervidor de cuello de cisne** (nunca menos de 5 s), recortada para dejar al menos 5 s antes del siguiente paso. Al terminar la ventana la carta dice **Espera** y cuenta hacia atrás hasta el siguiente paso.",
+        "En los pasos de vertido el temporizador también muestra una **velocidad objetivo**: gramos a verter divididos entre la ventana, redondeados a **0,5 ml/s**, tomando 1 g de agua como 1 ml. Es otra heurística de Kaffe, no una constante publicada. Se oculta en inmersión, cold brew, espresso, moka y cupping. Con una báscula Bluetooth conectada ves además tu flujo en vivo junto al objetivo, y el aviso “vierte más rápido / más despacio” usa una tolerancia de Kaffe de max(**8 g**, **6%** del vertido) alrededor de la línea de báscula esperada.",
+        "Los avisos de voz, la vibración y los anuncios para lector de pantalla suenan una vez por cambio de paso (“Vierte hasta 150 gramos”, “Espera”, “Listo”); el temporizador también ofrece letra grande y un modo de alto contraste que sigue el ajuste de contraste de tu sistema.",
+      ],
+      refs: ["hoffmann-v60"],
     },
     {
       id: "rest",
