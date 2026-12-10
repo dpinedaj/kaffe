@@ -299,6 +299,39 @@ One cited skeleton each — Hoffmann Chemex, Hoffmann moka, SCA cupping. The car
 
 ---
 
+## 4d. Everyday vs tuned
+
+Competition scripts are the wrong default for a daily cup, so every method with techniques has exactly one **Everyday** technique (`everyday: true` in `brewCatalogue.ts`) and the recipe card switches between it and the **Tuned** pick (`suggestedTechniqueId(..., mode)`).
+
+- **Tuned** is the logic in §4c, unchanged.
+- **Everyday** keeps the coffee-specific numbers from `recommendBrew`: dose, cup ratio, grind, and a single kettle temperature (with the usual acid / heavy nudges and the altitude cap). The daily technique contributes its steps and its time only; any dose, ratio, grind or temperature profile it might carry is ignored. An explicitly picked technique always wins over the mode.
+- A saved coffee stores its own choice (`Coffee.techniqueMode`, included in the export / import pack); otherwise the global `kaffe.brewStyle` preference applies. Unset means Tuned, so existing users see no change. The first-run welcome asks "How do you like to brew?" and sets the global value.
+- After a sour, bitter or weak cup on Everyday, when the tuned technique is a different one, the taste card offers to switch back.
+
+| Method | Everyday technique | Source |
+|---|---|---|
+| V60 | Hoffmann Ultimate (bloom, 60%, finish, stir) | Hoffmann, Ultimate V60 |
+| Hario Switch | Steep + release (daily driver) | Hoffmann, Switch |
+| Kalita | Café pulses | Café / common practice (existing card) |
+| Chemex | Hoffmann Chemex | Hoffmann, Chemex |
+| Clever | Steep then drain | Hoffmann / Clever hybrid (existing card) |
+| French press | Classic 4:00 | Community (existing card) |
+| Cold brew | Fridge ready | Hoffmann, fridge steep |
+| Espresso | Stock 9 bar | SproFiler stock profile |
+| Siphon | Sprudge siphon | Sprudge siphon guide |
+| Batch brew | SCA Golden Cup | SCA Golden Cup |
+| Moka | Hoffmann moka | Hoffmann, moka |
+| Cupping | SCA cupping | SCA protocol (a reference cup, not a drink) |
+| AeroPress | Standard upright (pour, 10 s stir, press at 1:00) | **Kaffe heuristic** — the common upright routine; no single primary source |
+| Origami | Bloom + two pours | **Kaffe heuristic**, Hoffmann-style pattern (bloom 2x dose, pour to 60%, finish) |
+| OREA | Bloom + two pours | **Kaffe heuristic**, same as Origami |
+
+### Difficulty badge
+
+`techniqueDifficulty(steps)` (`src/brew/lib/techniqueDifficulty.ts`) reads the built steps. **Kaffe heuristic** — there is no published scale. Points: one per bloom/pour beyond two, one per separate swirl / stir card, one per valve action (open, close, flip), two for a bypass (a pour after the press or valve opens), two for a second kettle temperature (measured from the temperatures named in the setup and action cards). **Easy** is up to 2 points, **Medium** up to 5, **Advanced** more. `everydaySkips` compares the tuned and Everyday steps to say what Everyday leaves out (second temperature, bypass, valve moves, extra swirls / stirs, extra pours).
+
+---
+
 ## 5. Cards in `recommendBrew`
 
 Wanted temperatures are sea-level. Open-kettle methods are then capped (§2). Doses are a single-cup (or Chemex/FP carafe) starting point.

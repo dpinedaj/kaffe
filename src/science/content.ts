@@ -126,6 +126,16 @@ const BREW_EN: ScienceTab = {
       refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
     },
     {
+      id: "everyday",
+      title: "Everyday vs tuned",
+      body: [
+        "Competition scripts can be a lot for a Tuesday morning. Every brewer has one simple **Everyday** routine — a bloom and a pour or two, one temperature, no bypass, valve moves or timed swirls — and the card header switches between it and the recipe **tuned** for your coffee. Everyday only changes the routine: the dose, ratio, temperature and grind still come from your coffee, roast, rest days and altitude.",
+        "Each recipe also gets an **Easy / Medium / Advanced** badge, counted from its steps (pours beyond two, swirls and stirs, valve moves, a bypass, a second temperature). Those thresholds are a Kaffe heuristic, not a published scale. Where a daily routine has no published recipe (AeroPress, Origami, OREA) it is a Kaffe heuristic too, in the Hoffmann style.",
+        "If a cup on Everyday tastes sour, bitter or flat and the tuned recipe differs, Kaffe suggests trying it. Everyday is the default only if you pick **Quick & easy** on first run; existing users stay on Tuned.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
+    },
+    {
       id: "grind",
       title: "Grind words and grinder clicks",
       body: [
@@ -512,6 +522,16 @@ const BREW_ES: ScienceTab = {
         "Muchas recetas dicen “recién hervida” para tuestes Light. Es una instrucción a nivel del mar; en altura Kaffe la convierte en hervor fuerte.",
       ],
       refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+    },
+    {
+      id: "everyday",
+      title: "Diaria vs afinada",
+      body: [
+        "Los guiones de competencia pueden ser demasiado para un martes por la mañana. Cada método tiene una rutina **Diaria** simple — un bloom y uno o dos vertidos, una sola temperatura, sin agua de dilución, movimientos de válvula ni giros cronometrados — y el encabezado de la receta cambia entre ella y la receta **afinada** para tu café. La diaria solo cambia la rutina: la dosis, la proporción, la temperatura y la molienda siguen saliendo de tu café, tu tueste, los días de reposo y la altitud.",
+        "Cada receta también lleva una insignia **Fácil / Intermedia / Avanzada**, contada a partir de sus pasos (vertidos más allá de dos, giros y revueltas, movimientos de válvula, agua de dilución, una segunda temperatura). Esos umbrales son una heurística de Kaffe, no una escala publicada. Donde una rutina diaria no tiene receta publicada (AeroPress, Origami, OREA) también es una heurística de Kaffe, al estilo Hoffmann.",
+        "Si una taza con la diaria sale ácida, amarga o plana y la receta afinada es distinta, Kaffe sugiere probarla. La diaria es la opción por defecto solo si eliges **Rápido y fácil** en el primer uso; quien ya usaba Kaffe sigue con la afinada.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
     },
     {
       id: "grind",

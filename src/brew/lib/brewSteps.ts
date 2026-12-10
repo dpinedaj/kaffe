@@ -378,6 +378,17 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
 function aeroSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   const mode = ctx.technique ?? (ctx.bypassG ? "stanica" : "pop");
   const bypass = ctx.bypassG ?? 0;
+  if (mode === "classic") {
+    return [
+      prep(ctx, "step.aero.classic.prep"),
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.classic.pour.title"), detail: tx(ctx, "step.aero.classic.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "0:40", title: tx(ctx, "step.aero.classic.stir.title"), detail: tx(ctx, "step.aero.classic.stir.detail") }, "stir", "stir-ns-ew"),
+      act({ at: "1:00", title: tx(ctx, "step.aero.classic.press.title"), detail: tx(ctx, "step.aero.classic.press.detail", { t }) }, "press", "press"),
+      ...(bypass > 0
+        ? [pourStep({ at: t, title: tx(ctx, "step.aero.classic.dilute.title"), detail: tx(ctx, "step.aero.classic.dilute.detail", { bypass, total: ctx.waterG + bypass }) }, 0, bypass)]
+        : []),
+    ];
+  }
   if (mode === "pop") {
     return [
       prep(ctx, "step.aero.pop.prep", { bypass, cool: ctx.finishC ?? 50 }),
@@ -508,8 +519,22 @@ function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
   ];
 }
 
+/** Everyday bloom + two pours for a cone dripper (Origami, OREA). Kaffe heuristic after the Hoffmann pattern. */
+function dailyConeSteps(ctx: BrewStepCtx, brewer: string, temp: string, t: string, stall: string): BrewStep[] {
+  const w = ctx.waterG;
+  const bloom = Math.round(ctx.coffeeG * (ctx.gassy ? 3 : 2));
+  const pour60 = Math.round(w * 0.6);
+  return [
+    prep(ctx, "step.daily.prep", { brewer }),
+    bloomStep({ at: "0:00", title: tx(ctx, "step.daily.bloom.title"), detail: tx(ctx, "step.daily.bloom.detail", { bloom }) }, 0, bloom),
+    pourStep({ at: "0:45", title: tx(ctx, "step.daily.main.title"), detail: tx(ctx, "step.daily.main.detail", { pour60, temp }) }, bloom, pour60, { motion: "spiral" }),
+    pourStep({ at: "1:15", title: tx(ctx, "step.daily.finish.title"), detail: tx(ctx, "step.daily.finish.detail", { w, t, stall }) }, pour60, w),
+  ];
+}
+
 function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
+  if (ctx.technique === "daily") return dailyConeSteps(ctx, "Origami", temp, t, stall);
   if (ctx.technique === "du") {
     return [
       prep(ctx, "step.origami.du.prep"),
@@ -537,6 +562,7 @@ function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string):
 
 function oreaSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
+  if (ctx.technique === "daily") return dailyConeSteps(ctx, "OREA", temp, t, stall);
   if (ctx.technique === "hsu") {
     const pulse = Math.round(w / 4);
     const cool = ctx.startC ?? 70;
