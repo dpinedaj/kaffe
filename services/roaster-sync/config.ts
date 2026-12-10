@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { homedir, platform } from "node:os";
 import { join, resolve } from "node:path";
-import { parseStudioConfig } from "../../src/roasters/kaffelogic/studio";
-import type { LiveTransport } from "../../src/roasters/types";
+import { parseStudioConfig } from "../../src/roast/roasters/kaffelogic/studio";
+import type { LiveTransport } from "../../src/roast/roasters/types";
 
 export interface SyncConfig {
   roasterId: "kaffelogic-nano7";

@@ -1,16 +1,19 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
+import { buildInput, buildInstructions } from "../src/roast/lib/ai/coachPrompt";
 import {
-  DEFAULT_OPENAI_MODEL,
-  buildInput,
-  buildInstructions,
-  extractErrorMessage,
-  extractOutputText,
-} from "../src/lib/ai/openaiResponses";
+  MAX_BODY_BYTES,
+  checkChatRequest,
+  clampContext,
+  clampHistory,
+  isLocalRequest,
+  safeUpstreamError,
+} from "../src/shared/lib/ai/coachGuard";
+import { callProvider } from "../src/shared/lib/ai/providers";
+import { resolveAiConfig } from "../src/shared/lib/ai/providers/config";
 
 const STATUS_PATH = "/api/overlay-coach/status";
 const CHAT_PATH = "/api/overlay-coach";
-const OPENAI_URL = "https://api.openai.com/v1/responses";
 const TIMEOUT_MS = 60_000;
 
 export function overlayCoachPlugin(env: Record<string, string>): Plugin {
@@ -21,7 +24,8 @@ export function overlayCoachPlugin(env: Record<string, string>): Plugin {
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split("?")[0] ?? "";
         if (req.method === "GET" && url === STATUS_PATH) {
-          void writeJson(res, 200, statusPayload(env));
+          const local = allowRemote(env) || isLocalRequest(req.socket.remoteAddress, req.headers.host);
+          void writeJson(res, 200, local ? statusPayload(env) : { enabled: false, available: false });
           return;
         }
         if (req.method === "POST" && url === CHAT_PATH) {
@@ -34,14 +38,17 @@ export function overlayCoachPlugin(env: Record<string, string>): Plugin {
   };
 }
 
+function allowRemote(env: Record<string, string>): boolean {
+  return env.AI_COACH_ALLOW_REMOTE?.trim() === "1";
+}
+
 function statusPayload(env: Record<string, string>) {
-  const hasKey = Boolean(env.OPENAI_API_KEY?.trim());
+  const cfg = resolveAiConfig(env);
   return {
-    enabled: hasKey,
-    model: env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
-    reason: hasKey
-      ? null
-      : "Set OPENAI_API_KEY in .env (see .env.example) and restart npm run dev.",
+    enabled: cfg.problem === null,
+    provider: cfg.provider.id,
+    model: cfg.model,
+    reason: cfg.problem,
   };
 }
 
@@ -50,9 +57,15 @@ async function handleChat(
   res: ServerResponse,
   env: Record<string, string>,
 ) {
-  const key = env.OPENAI_API_KEY?.trim();
-  if (!key) {
-    await writeJson(res, 503, { error: statusPayload(env).reason });
+  const denied = checkChatRequest({
+    remoteAddress: req.socket.remoteAddress,
+    host: req.headers.host,
+    origin: req.headers.origin,
+    contentType: req.headers["content-type"],
+    allowRemote: allowRemote(env),
+  });
+  if (denied) {
+    await writeJson(res, denied.status, { error: denied.error });
     return;
   }
   let body: {
@@ -60,11 +73,22 @@ async function handleChat(
     context?: unknown;
     history?: unknown;
     intent?: unknown;
+    task?: unknown;
   };
   try {
     body = JSON.parse(await readBody(req)) as typeof body;
-  } catch {
+  } catch (err) {
+    if (err instanceof BodyTooLarge) {
+      await writeJson(res, 413, { error: "Request body too large." });
+      return;
+    }
     await writeJson(res, 400, { error: "Invalid JSON body." });
+    return;
+  }
+  const task = typeof body.task === "string" ? body.task : undefined;
+  const cfg = resolveAiConfig(env, task);
+  if (cfg.problem) {
+    await writeJson(res, 503, { error: cfg.problem });
     return;
   }
   const question = typeof body.question === "string" ? body.question.trim() : "";
@@ -73,41 +97,52 @@ async function handleChat(
     return;
   }
 
-  const model = env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const upstream = await fetch(OPENAI_URL, {
-      method: "POST",
-      signal: controller.signal,
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model,
+    const result = await callProvider(
+      cfg.provider,
+      { apiKey: cfg.apiKey, model: cfg.model, baseUrl: cfg.baseUrl },
+      {
         instructions: buildInstructions(),
-        input: buildInput(question, body.context, body.history, body.intent),
-        text: { format: { type: "json_object" } },
-      }),
-    });
-    const data: unknown = await upstream.json().catch(() => null);
-    if (!upstream.ok) {
-      await writeJson(res, 502, { error: extractErrorMessage(data, upstream.status) });
+        input: buildInput(
+          question.slice(0, 8_000),
+          clampContext(body.context),
+          clampHistory(body.history),
+          clampContext(body.intent),
+        ),
+        json: cfg.jsonMode,
+      },
+      { signal: controller.signal },
+    );
+    if (!result.ok) {
+      await writeJson(res, 502, {
+        error: safeUpstreamError(cfg.provider.label, result.status, result.error),
+      });
       return;
     }
-    await writeJson(res, 200, { text: extractOutputText(data) });
-  } catch (err) {
-    const aborted = err instanceof Error && err.name === "AbortError";
-    await writeJson(res, 502, {
-      error: aborted ? "OpenAI request timed out after 60 s." : "OpenAI request failed.",
-    });
+    await writeJson(res, 200, { text: result.text, provider: cfg.provider.id, model: cfg.model });
   } finally {
     clearTimeout(timer);
   }
 }
 
+class BodyTooLarge extends Error {}
+
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    req.on("data", (chunk: Buffer) => chunks.push(chunk));
+    let size = 0;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_BYTES) {
+        req.pause();
+        req.removeAllListeners("data");
+        reject(new BodyTooLarge());
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     req.on("error", reject);
   });

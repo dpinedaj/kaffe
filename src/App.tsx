@@ -1,21 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useCollapseOnScroll } from "./lib/useCollapseOnScroll";
-import BrewPage from "./pages/BrewPage";
-import type { LivePreset } from "./pages/LivePage";
-import type { BrewAttach, BrewMethod } from "./lib/brew";
-import { defaultIntent, type RoastIntent } from "./lib/roastIntent";
-import type { OverlayTrack } from "./lib/overlay";
+import { useCollapseOnScroll } from "./shared/hooks/useCollapseOnScroll";
+import BrewPage from "./brew/pages/BrewPage";
+import type { LivePreset } from "./roast/pages/LivePage";
+import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
+import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
+import { PALETTE, trackFromLog, trackFromProfile, type OverlayTrack } from "./roast/lib/overlay";
 import { LocaleSwitch, LocaleToggle, useI18n } from "./i18n/LocaleContext";
-import { InstallButton } from "./components/InstallButton";
-import { BeanGlyph, CupGlyph, Welcome } from "./components/Welcome";
-import { AppMenu } from "./components/AppMenu";
-import { RoasterSelect } from "./components/RoasterSelect";
-import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./lib/appMode";
-import { roasterById, type RoasterId } from "./lib/roasters";
-import { onOpenScience, type ScienceTarget } from "./lib/science";
-import { upsertMine, type UserBrewRecipe } from "./lib/brewRecipes";
-import { asReceived, decodeRecipe, sharedCodeFromHash } from "./lib/shareRecipe";
-import { SharedRecipeDialog } from "./components/SharedRecipeDialog";
+import { InstallButton } from "./shared/components/InstallButton";
+import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
+import { AppMenu } from "./shared/components/AppMenu";
+import { RoasterSelect } from "./shared/components/RoasterSelect";
+import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
+import { roasterById, type RoasterId } from "./shared/lib/roasters";
+import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
+import { upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
+import { asReceived, decodeRecipe, sharedCodeFromHash } from "./brew/lib/shareRecipe";
+import { SharedRecipeDialog } from "./brew/components/SharedRecipeDialog";
 import {
   intentFromSaved,
   loadLibrary,
@@ -24,18 +24,20 @@ import {
   saveLibrary,
   type SavedProfile,
   upsertProfile,
-} from "./lib/storage";
-import { KOFI_URL } from "./lib/sponsor";
+  withRoastRecord,
+} from "./shared/lib/storage";
+import { KOFI_URL } from "./shared/lib/sponsor";
+import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
 
-const Studio = lazy(() => import("./pages/Studio"));
-const OverlayPage = lazy(() => import("./pages/OverlayPage"));
-const LibraryPage = lazy(() => import("./pages/LibraryPage"));
-const LivePage = lazy(() => import("./pages/LivePage"));
-const SciencePage = lazy(() => import("./pages/SciencePage").then((m) => ({ default: m.SciencePage })));
+const Studio = lazy(() => import("./roast/pages/Studio"));
+const OverlayPage = lazy(() => import("./roast/pages/OverlayPage"));
+const LibraryPage = lazy(() => import("./roast/pages/LibraryPage"));
+const LivePage = lazy(() => import("./roast/pages/LivePage"));
+const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
 type RoastRoute = "studio" | "overlay" | "library" | "live";
 type StudioTab = "parameters" | "flavor" | "curve";
-export type BrewSource = "bag" | "profile";
+export type BrewSource = "coffees" | "bag" | "profile";
 
 export default function App() {
   const { t, locale } = useI18n();
@@ -46,6 +48,9 @@ export default function App() {
   const [intent, setIntent] = useState<RoastIntent>(defaultIntent);
   const [library, setLibrary] = useState<SavedProfile[]>([]);
   const [savedId, setSavedId] = useState<string | undefined>();
+  const [lots, setLots] = useState<GreenLot[]>(loadLots);
+  /** Green lot the roast being designed in Studio comes from (set by Library, "Generate"). */
+  const [lotId, setLotId] = useState<string | undefined>();
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   const [overlaySeen, setOverlaySeen] = useState(false);
   const [liveSeen, setLiveSeen] = useState(false);
@@ -151,11 +156,32 @@ export default function App() {
   }
 
   async function saveCurrent() {
-    const { generateProfile } = await import("./lib/generate");
+    const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
     const item = savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId);
+    const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
+    const prior = library.find((p) => p.id === item.id);
+    // Re-saving a roast replaces its entry: keep the colour readings, live roast records and lot link it already has.
+    if (prior?.colors) item.colors = prior.colors;
+    if (prior?.measured) item.measured = prior.measured;
+    if (prior?.roasts) item.roasts = prior.roasts;
+    if (prior?.lotId) item.lotId = prior.lotId;
+    if (prior?.batchG !== undefined) item.batchG = prior.batchG;
+    if (lot && prior?.batchG === undefined) {
+      item.lotId = lot.id;
+      // The user confirms the green weight used; cancelling leaves the lot untouched.
+      const answer = lot.leftG !== undefined ? window.prompt(t("green.deductPrompt", { name: lot.name }), "100") : null;
+      const g = answer == null ? 0 : Number(answer);
+      if (g > 0) {
+        item.batchG = g;
+        const next = deductBatch(lots, lot.id, g);
+        setLots(next);
+        saveLots(next);
+      }
+    }
     setLibrary(upsertProfile(item));
     setSavedId(item.id);
+    setLotId(undefined);
     setRoastRoute("library");
   }
 
@@ -272,7 +298,7 @@ export default function App() {
             onSave={saveCurrent}
             onBrew={() => brewRoast({ kind: "generate" })}
             onRoastNow={async () => {
-              const { generateProfile } = await import("./lib/generate");
+              const { generateProfile } = await import("./roast/lib/generate");
               const g = generateProfile(intent);
               setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText });
               setRoastRoute("live");
@@ -306,7 +332,25 @@ export default function App() {
         {roast && roastRoute === "library" && (
           <LibraryPage
             items={library}
+            lots={lots}
+            onLotsChange={(next) => {
+              setLots(next);
+              saveLots(next);
+            }}
+            onGenerateLot={(lot) => {
+              setIntent(intentFromLot(lot, intent));
+              setSavedId(undefined);
+              setLotId(lot.id);
+              setRoastRoute("studio");
+              setStudioTab("parameters");
+              window.scrollTo({ top: 0 });
+            }}
+            onLibraryChange={(next) => {
+              saveLibrary(next);
+              setLibrary(next);
+            }}
             onOpen={(item, openMode) => {
+              setLotId(undefined);
               setIntent(intentFromSaved(item));
               setSavedId(openMode === "edit" ? item.id : undefined);
               setRoastRoute("studio");
@@ -330,7 +374,7 @@ export default function App() {
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
             onRoastNow={(item) => {
-              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText });
+              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id });
               setRoastRoute("live");
               window.scrollTo({ top: 0 });
             }}
@@ -342,6 +386,18 @@ export default function App() {
               library={library}
               preset={livePreset}
               onOpenOverlay={() => setRoastRoute("overlay")}
+              onCompare={(plan, log) => {
+                setOverlayTracks([
+                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
+                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
+                ]);
+                setRoastRoute("overlay");
+                window.scrollTo({ top: 0 });
+              }}
+              onRecordRoast={(id, rec) => {
+                const item = library.find((p) => p.id === id);
+                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+              }}
               onAlert={() => go("roast", "live")}
             />
           </div>

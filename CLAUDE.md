@@ -8,13 +8,14 @@ Static, local-first React 19 + Vite 7 + Tailwind 4 PWA. Deployed free on GitHub 
 - Both test and typecheck must pass before any task is called done.
 
 ## Map
-- Roast model: `src/lib/generate.ts` (durationPlan, suggestedZones, fan), `src/lib/curve.ts`, `src/lib/kpro.ts`, `src/lib/knowledge.ts` (origins/varieties). Doc: `docs/ROAST-MODEL.md`.
-- Brew: `src/lib/brew.ts` (recommendBrew), `src/lib/brewRecipes.ts`, `src/lib/brewSteps.ts`, `src/lib/brewTimer.ts`, `src/lib/grinders*.ts`, UI `src/components/BrewTimer.tsx`, `src/pages/BrewPage.tsx`. Doc: `docs/BREW.md`.
-- Live roast + first-crack listening: `src/lib/crackListen/` (detector, session, plan, audio), `src/pages/LivePage.tsx`. Doc: `docs/LIVE-ROAST.md`.
-- Roaster sync (local dev only, read-only): `src/roasters/` (adapters, registry), `services/roaster-sync/` (Node watcher + CLI), `vite/roaster-sync.ts`. Doc: `docs/ROASTER-SYNC.md`.
+- Code layout: `src/brew/`, `src/roast/`, `src/shared/` (each with `lib/`, `components/`, `pages/`, `hooks/`). Brew never imports roast; shared imports neither (enforced by `src/boundary.test.ts`). `src/App.tsx`, `src/i18n/`, `src/science/` are the shell. React hooks live in `<area>/hooks/`. A file used by both brew and roast goes in `src/shared/`.
+- Roast model: `src/roast/lib/generate/` (`plan.ts` durationPlan, `zones.ts` suggestedZones, `fan.ts`, `adjust.ts`, `build.ts`, `profile.ts` generateProfile; `index.ts` is the public API), `src/roast/lib/curve.ts`, `src/shared/lib/kpro.ts`, `src/shared/lib/knowledge.ts` (origins/varieties). Doc: `docs/ROAST-MODEL.md`.
+- Brew: `src/brew/lib/brewRecommend.ts` (recommendBrew), `src/brew/lib/brewCatalogue.ts` (methods, techniques, types), `src/brew/lib/brewRecipes.ts`, `src/brew/lib/brewSteps.ts`, `src/brew/lib/brewTimer.ts`, `src/brew/lib/grinders*.ts`, UI `src/brew/components/BrewTimer.tsx`, `src/brew/pages/BrewPage.tsx`. Doc: `docs/BREW.md`.
+- Live roast + first-crack listening: `src/roast/lib/crackListen/` (detector, session, plan, audio), `src/roast/pages/LivePage.tsx`. Doc: `docs/LIVE-ROAST.md`.
+- Roaster sync (local dev only, read-only): `src/roast/roasters/` (adapters; roaster registry in `src/shared/lib/roasters.ts`), `services/roaster-sync/` (Node watcher + CLI), `vite/roaster-sync.ts`. Doc: `docs/ROASTER-SYNC.md`.
 - i18n: every user string in `src/i18n/en.ts` AND `src/i18n/es.ts` (Latin American Spanish). Recipe copy: `src/i18n/recipeCopy.ts`.
 - In-app science page `src/science/content.ts` must stay in step with the two docs (EN + ES).
-- Dev-only overlay coach: `vite/overlay-coach.ts` (Vite dev-server middleware, `apply: "serve"`).
+- Dev-only overlay coach: `vite/overlay-coach.ts` (Vite dev-server middleware, `apply: "serve"`). AI providers (OpenAI, Anthropic, Gemini, OpenAI-compatible incl. NVIDIA) + browser BYO key: `src/shared/lib/ai/`. Doc: `docs/AI-COACH.md`.
 
 ## Secrets
 - `.env` is gitignored. Never print, commit, log, or bundle `OPENAI_API_KEY`. Server-side env only (no `VITE_` prefix). `.env.example` holds placeholders only.

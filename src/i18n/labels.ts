@@ -1,8 +1,9 @@
 import type { MessageKey } from "./en";
 import type { Locale } from "./translate";
 import { translate } from "./translate";
-import type { FlavorId, ProcessId, RoastStyleId, BrewId, DensityClass, BeanSize } from "../lib/knowledge";
-import { restWindows, type BrewMethod, type Grind } from "../lib/brew";
+import type { FlavorId, ProcessId, RoastStyleId, BrewId, DensityClass, BeanSize } from "../shared/lib/knowledge";
+import { type BrewMethod, type Grind } from "../brew/lib/brewCatalogue";
+import { restWindows } from "../brew/lib/brewRecommend";
 
 type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 

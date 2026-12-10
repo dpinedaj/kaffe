@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname } from "node:path";
-import type { Snapshot } from "../../src/roasters/sync";
-import type { SyncEvent } from "../../src/roasters/types";
+import type { Snapshot } from "../../src/roast/roasters/sync";
+import type { SyncEvent } from "../../src/roast/roasters/types";
 
 export function appendEvents(path: string, events: SyncEvent[]): void {
   if (!events.length) return;
