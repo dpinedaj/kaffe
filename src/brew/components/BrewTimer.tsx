@@ -11,7 +11,7 @@ import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
 import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
 import { formatRate, pourRate } from "../lib/pourRate";
-import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, rankVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
+import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, rankVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -771,6 +771,8 @@ function VoicePicker() {
   }, []);
   useEffect(() => setSaved(loadVoicePrefs()[locale] ?? ""), [locale]);
   const ranked = useMemo(() => rankVoices(locale, voices), [locale, voices]);
+  const suggested = useMemo(() => suggestedVoices(ranked), [ranked]);
+  const [showAll, setShowAll] = useState(false);
   const regions = useMemo(() => {
     try {
       return new Intl.DisplayNames([locale], { type: "region" });
@@ -791,7 +793,10 @@ function VoicePicker() {
   };
   const id = (v: SpeechSynthesisVoice) => v.voiceURI || v.name;
   // No "automatic" entry: the best voice is simply the selected default until the user picks another.
-  const value = ranked.some((v) => id(v) === saved) ? saved : ranked[0] ? id(ranked[0]) : "";
+  const value = ranked.some((v) => id(v) === saved) ? saved : suggested[0] ? id(suggested[0]) : "";
+  // The short list, plus the user's own pick when it came from "more voices".
+  const shown = showAll ? ranked : ranked.filter((v) => suggested.includes(v) || id(v) === value);
+  const more = ranked.length - suggested.length;
   if (ranked.length === 0 && locale !== "es") return null;
   return (
     <div className="mx-auto mt-1.5 w-full max-w-md">
@@ -806,7 +811,7 @@ function VoicePicker() {
               setSaved(e.target.value);
             }}
           >
-            {ranked.map((v) => (
+            {shown.map((v) => (
               <option key={id(v)} value={id(v)}>
                 {label(v)}
               </option>
@@ -820,6 +825,11 @@ function VoicePicker() {
             {t("timer.voiceTest")}
           </button>
         </div>
+      )}
+      {more > 0 && (
+        <button type="button" className="mt-1 text-[11px] font-semibold text-blue" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+          {showAll ? t("timer.voiceFewer") : t("timer.voiceMore", { n: more })}
+        </button>
       )}
       {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
     </div>

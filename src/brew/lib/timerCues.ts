@@ -33,8 +33,10 @@ export function speechLang(locale: "en" | "es"): string {
   return locale === "es" ? "es-419" : "en-US";
 }
 
-/** macOS novelty / joke voices: they carry es-MX or en-US tags but are unusable for cues. */
-const NOVELTY = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy)\b/i;
+/** macOS sound-effect voices (Bubbles, Zarvox…): tagged en-US but unusable for cues. Real voices such as Eddy, Flo, Reed or Fred stay. */
+const NOVELTY = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+/** Apple's character voices (Eddy, Flo, Reed…): real and usable, but listed after a region's standard voice (Paulina, Samantha). */
+const CHARACTER = /^(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley)\b/i;
 const QUALITY = /premium|enhanced|natural|neural|siri|google/i;
 /** Latin American regions in preference order (es-419 first, Spain last). */
 const LATAM = ["419", "mx", "us", "co", "ar", "cl", "pe", "ve", "ec", "gt", "cr", "uy", "pa", "do", "bo", "py", "sv", "hn", "ni", "pr", "cu"];
@@ -57,7 +59,7 @@ function tier(locale: "en" | "es", v: VoiceLike): number {
   return l === "es-es" ? LATAM.length + 1 : LATAM.length;
 }
 
-/** Usable voices for the app language, best first (Spanish: only Google voices when the browser has them): region tier, then quality names, then installed order. Novelty voices are dropped. */
+/** Every usable device voice for the app language, best first: region tier, then quality names, then installed order. Novelty voices are dropped. */
 export function rankVoices<V extends VoiceLike>(locale: "en" | "es", voices: readonly V[]): V[] {
   const ranked = voices
     .map((v, order) => ({ v, order }))
@@ -66,26 +68,37 @@ export function rankVoices<V extends VoiceLike>(locale: "en" | "es", voices: rea
       const t = tier(locale, a.v) - tier(locale, b.v);
       if (t) return t;
       const q = Number(QUALITY.test(baseName(b.v))) - Number(QUALITY.test(baseName(a.v)));
-      return q || a.order - b.order;
+      if (q) return q;
+      const c = Number(CHARACTER.test(baseName(a.v))) - Number(CHARACTER.test(baseName(b.v)));
+      return c || a.order - b.order;
     })
     .map(({ v }) => v);
-  // Spanish: Google's voices (Chrome desktop / Android) read Spanish text, numbers included, reliably; when the
-  // browser has any, offer only those (es-US first). Safari / iOS have none, so the full ranking stays there.
-  if (locale === "es") {
-    const google = ranked.filter((v) => /^google\b/i.test(baseName(v)));
-    if (google.length) return google;
-  }
   return ranked;
 }
 
-/** The saved voice when still installed, else the best ranked voice. */
+/** Old MacinTalk voices: still listed under "more voices", but too robotic to suggest. */
+const ROBOTIC = /^(fred|junior|kathy|ralph)\b/i;
+
+/**
+ * The short list the picker shows first. Google's voices (Chrome desktop / Android) sound natural and read
+ * numbers in the right language, so when the device has any, only those. Elsewhere (Safari, iOS) the region's
+ * standard voices (Paulina, Mónica, Samantha…), without character or robotic ones. Never empty when `ranked` isn't.
+ */
+export function suggestedVoices<V extends VoiceLike>(ranked: readonly V[]): V[] {
+  const google = ranked.filter((v) => /^google\b/i.test(baseName(v)));
+  if (google.length) return google;
+  const standard = ranked.filter((v) => !CHARACTER.test(baseName(v)) && !ROBOTIC.test(baseName(v)));
+  return standard.length ? standard : ranked.slice();
+}
+
+/** The saved voice when still installed (any device voice the user picked), else the first suggested voice. */
 export function pickVoice<V extends VoiceLike>(locale: "en" | "es", voices: readonly V[], preferredURI?: string): V | undefined {
   const ranked = rankVoices(locale, voices);
   if (preferredURI) {
     const saved = ranked.find((v) => (v.voiceURI ?? v.name) === preferredURI);
     if (saved) return saved;
   }
-  return ranked[0];
+  return suggestedVoices(ranked)[0];
 }
 
 const VOICE_PREF_KEY = "kaffe.voice.v1";

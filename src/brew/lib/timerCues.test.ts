@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords, suggestedVoices } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -37,11 +37,11 @@ describe("timer cues", () => {
   it("ranks Latin American voices before Spain, quality first, novelty excluded", () => {
     const voices = [
       { lang: "es-ES", name: "Monica" },
-      { lang: "es-MX", name: "Eddy", voiceURI: "eddy" },
+      { lang: "es-MX", name: "Bubbles", voiceURI: "bubbles" },
       { lang: "es-MX", name: "Paulina", voiceURI: "paulina" },
       { lang: "es-MX", name: "Paulina (Enhanced)", voiceURI: "paulina-e" },
       { lang: "es_US", name: "Juan", voiceURI: "juan-us" },
-      { lang: "es-419", name: "Flo", voiceURI: "flo" },
+      { lang: "es-419", name: "Zarvox", voiceURI: "zarvox" },
       { lang: "en-US", name: "Samantha" },
     ];
     expect(rankVoices("es", voices).map((v) => v.name)).toEqual([
@@ -61,7 +61,7 @@ describe("timer cues", () => {
     ];
     expect(pickVoice("es", voices, "monica")?.name).toBe("Monica");
     expect(pickVoice("es", voices, "gone")?.name).toBe("Paulina");
-    expect(pickVoice("es", [{ lang: "es-MX", name: "Eddy" }])).toBeUndefined();
+    expect(pickVoice("es", [{ lang: "es-MX", name: "Zarvox" }])).toBeUndefined();
     expect(pickVoice("es", [{ lang: "fr-FR", name: "Thomas" }], "x")).toBeUndefined();
   });
 
@@ -103,10 +103,32 @@ describe("Spanish voices", () => {
   const v = (name: string, lang: string) => ({ name, lang, voiceURI: name });
   it("offers only Google voices when the browser has them, Latin American first", () => {
     const list = [v("Paulina", "es-MX"), v("Google español", "es-ES"), v("Mónica", "es-ES"), v("Google español de Estados Unidos", "es-US"), v("Samantha", "en-US")];
-    expect(rankVoices("es", list).map((x) => x.name)).toEqual(["Google español de Estados Unidos", "Google español"]);
-    expect(pickVoice("es", list, "Paulina")?.name).toBe("Google español de Estados Unidos");
+    expect(suggestedVoices(rankVoices("es", list)).map((x) => x.name)).toEqual(["Google español de Estados Unidos", "Google español"]);
+    expect(pickVoice("es", list)?.name).toBe("Google español de Estados Unidos");
+    // A device voice picked under "more voices" is still honoured.
+    expect(pickVoice("es", list, "Paulina")?.name).toBe("Paulina");
+    expect(rankVoices("es", list).map((x) => x.name)).toContain("Mónica");
   });
-  it("keeps the full ranking where there is no Google voice (Safari, iOS)", () => {
-    expect(rankVoices("es", [v("Mónica", "es-ES"), v("Paulina", "es-MX")]).map((x) => x.name)).toEqual(["Paulina", "Mónica"]);
+  it("suggests the standard voices where there is no Google voice (Safari, iOS)", () => {
+    const list = [v("Eddy (Spanish (Mexico))", "es-MX"), v("Mónica", "es-ES"), v("Paulina", "es-MX")];
+    expect(suggestedVoices(rankVoices("es", list)).map((x) => x.name)).toEqual(["Paulina", "Mónica"]);
+    expect(suggestedVoices(rankVoices("en", [v("Fred", "en-US"), v("Samantha", "en-US"), v("Google US English", "en-US")])).map((x) => x.name)).toEqual(["Google US English"]);
+    expect(suggestedVoices(rankVoices("en", [v("Fred", "en-US"), v("Samantha", "en-US")])).map((x) => x.name)).toEqual(["Samantha"]);
+  });
+});
+
+describe("English voices", () => {
+  it("keeps Apple's real voices (Eddy, Flo, Reed, Fred…) and drops only sound-effect ones", () => {
+    const names = ["Eddy (English (United States))", "Flo (English (United Kingdom))", "Reed (English (United States))", "Fred", "Samantha", "Rishi", "Bubbles", "Zarvox", "Bad News"];
+    const voices = names.map((name) => ({ name, lang: name.includes("United Kingdom") ? "en-GB" : name === "Rishi" ? "en-IN" : "en-US" }));
+    const kept = rankVoices("en", voices).map((v) => v.name);
+    expect(kept).toEqual(["Fred", "Samantha", "Eddy (English (United States))", "Reed (English (United States))", "Rishi", "Flo (English (United Kingdom))"]);
+  });
+});
+
+describe("character voices", () => {
+  it("come after the region's standard voice, so Paulina is the Spanish default without Google voices", () => {
+    const es = [{ name: "Eddy (Spanish (Mexico))", lang: "es-MX" }, { name: "Flo (Spanish (Mexico))", lang: "es-MX" }, { name: "Paulina", lang: "es-MX" }, { name: "Mónica", lang: "es-ES" }];
+    expect(rankVoices("es", es).map((v) => v.name)).toEqual(["Paulina", "Eddy (Spanish (Mexico))", "Flo (Spanish (Mexico))", "Mónica"]);
   });
 });

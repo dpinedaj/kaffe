@@ -791,6 +791,8 @@ export const en = {
   "timer.voice": "Voice",
   "timer.voicePick": "Voice for spoken cues",
   "timer.voiceTest": "Test",
+  "timer.voiceMore": "More voices on this device ({n})",
+  "timer.voiceFewer": "Fewer voices",
   "timer.voiceHintEs": "No Latin American Spanish voice found. iPhone or Mac: Settings › Accessibility › Spoken Content › Voices › Spanish (Mexico). Android: Google speech services › Spanish (United States).",
   "timer.large": "Large type",
   "timer.contrast": "High contrast",
