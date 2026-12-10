@@ -27,6 +27,7 @@ import {
   withRoastRecord,
 } from "./shared/lib/storage";
 import { KOFI_URL } from "./shared/lib/sponsor";
+import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
 
 const Studio = lazy(() => import("./roast/pages/Studio"));
 const OverlayPage = lazy(() => import("./roast/pages/OverlayPage"));
@@ -47,6 +48,9 @@ export default function App() {
   const [intent, setIntent] = useState<RoastIntent>(defaultIntent);
   const [library, setLibrary] = useState<SavedProfile[]>([]);
   const [savedId, setSavedId] = useState<string | undefined>();
+  const [lots, setLots] = useState<GreenLot[]>(loadLots);
+  /** Green lot the roast being designed in Studio comes from (set by Library, "Generate"). */
+  const [lotId, setLotId] = useState<string | undefined>();
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   const [overlaySeen, setOverlaySeen] = useState(false);
   const [liveSeen, setLiveSeen] = useState(false);
@@ -155,8 +159,29 @@ export default function App() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
     const item = savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId);
+    const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
+    const prior = library.find((p) => p.id === item.id);
+    // Re-saving a roast replaces its entry: keep the colour readings, live roast records and lot link it already has.
+    if (prior?.colors) item.colors = prior.colors;
+    if (prior?.measured) item.measured = prior.measured;
+    if (prior?.roasts) item.roasts = prior.roasts;
+    if (prior?.lotId) item.lotId = prior.lotId;
+    if (prior?.batchG !== undefined) item.batchG = prior.batchG;
+    if (lot && prior?.batchG === undefined) {
+      item.lotId = lot.id;
+      // The user confirms the green weight used; cancelling leaves the lot untouched.
+      const answer = lot.leftG !== undefined ? window.prompt(t("green.deductPrompt", { name: lot.name }), "100") : null;
+      const g = answer == null ? 0 : Number(answer);
+      if (g > 0) {
+        item.batchG = g;
+        const next = deductBatch(lots, lot.id, g);
+        setLots(next);
+        saveLots(next);
+      }
+    }
     setLibrary(upsertProfile(item));
     setSavedId(item.id);
+    setLotId(undefined);
     setRoastRoute("library");
   }
 
@@ -307,7 +332,25 @@ export default function App() {
         {roast && roastRoute === "library" && (
           <LibraryPage
             items={library}
+            lots={lots}
+            onLotsChange={(next) => {
+              setLots(next);
+              saveLots(next);
+            }}
+            onGenerateLot={(lot) => {
+              setIntent(intentFromLot(lot, intent));
+              setSavedId(undefined);
+              setLotId(lot.id);
+              setRoastRoute("studio");
+              setStudioTab("parameters");
+              window.scrollTo({ top: 0 });
+            }}
+            onLibraryChange={(next) => {
+              saveLibrary(next);
+              setLibrary(next);
+            }}
             onOpen={(item, openMode) => {
+              setLotId(undefined);
               setIntent(intentFromSaved(item));
               setSavedId(openMode === "edit" ? item.id : undefined);
               setRoastRoute("studio");

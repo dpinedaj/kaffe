@@ -14,4 +14,5 @@ export type BrewMethod =
   | "espresso"
   | "cupping"
   | "siphon"
+  | "phin"
   | "batch";

@@ -1,15 +1,15 @@
-import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { InteractiveCurve } from "../components/InteractiveCurve";
-import { OverlayCoach } from "../components/OverlayCoach";
 import { OverlayChart, type OverlayRightAxis } from "../components/RoastChart";
 import { OverlayTrackDetails } from "../components/OverlayTrackDetails";
 import { Card } from "../../shared/components/ui";
 import { expandCurve, formatClock, formatClockFine, rebuildFromAnchors, rorSeries, timeAtValue } from "../lib/curve";
 import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../lib/generate";
-import { isLocalAiUiEnabled } from "../lib/ai/overlayCoach";
+import { buildOverlayReviewContext } from "../lib/ai/overlayCoach";
 import { detectRorEvents } from "../lib/rorEvents";
 import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastTimes } from "../lib/crackListen/session";
+import { parseAlog } from "../lib/alog";
 import { parseKlog, type RoastLog } from "../lib/klog";
 import { activeZones, encodeKpro, parseKpro, type Point } from "../../shared/lib/kpro";
 import { newSavedId, type SavedProfile } from "../../shared/lib/storage";
@@ -28,6 +28,8 @@ import {
 async function readFile(file: File): Promise<string> {
   return file.text();
 }
+
+const AiPanel = lazy(() => import("../components/AiPanel").then((m) => ({ default: m.AiPanel })));
 
 export default function OverlayPage({
   library,
@@ -54,6 +56,8 @@ export default function OverlayPage({
 }) {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMounted, setAiMounted] = useState(false);
   const [rightAxis, setRightAxis] = useState<OverlayRightAxis>("ror");
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -65,7 +69,10 @@ export default function OverlayPage({
       const text = await readFile(file);
       const id = `${file.name}-${next.length}`;
       try {
-        if (/\.klog$/i.test(file.name)) {
+        if (/\.alog$/i.test(file.name)) {
+          const log = parseAlog(text, file.name);
+          next.push(trackFromLog(id, log, PALETTE[next.length % PALETTE.length]));
+        } else if (/\.klog$/i.test(file.name)) {
           const log = parseKlog(text, file.name);
           next.push(trackFromLog(id, log, PALETTE[next.length % PALETTE.length]));
         } else if (/\.kpro$/i.test(file.name)) {
@@ -172,7 +179,7 @@ export default function OverlayPage({
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card2 px-4 py-6 text-center sm:py-10">
           <input
             type="file"
-            accept=".kpro,.klog"
+            accept=".kpro,.klog,.alog"
             multiple
             className="hidden"
             onChange={(e) => {
@@ -189,6 +196,16 @@ export default function OverlayPage({
           </button>
           <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-[13px]" onClick={() => void loadExample("logs")}>
             {t("overlay.exampleLog")}
+          </button>
+          <button
+            type="button"
+            className="rounded-lg bg-card2 px-3 py-2 text-[13px]"
+            onClick={() => {
+              setAiMounted(true);
+              setAiOpen(true);
+            }}
+          >
+            {t("coach.open")}
           </button>
           {tracks.length > 0 && (
             <button
@@ -422,17 +439,22 @@ export default function OverlayPage({
         </>
       )}
 
-      {isLocalAiUiEnabled() && tracks.length > 0 && (
-        <OverlayCoach
-          tracks={tracks}
-          baseIntent={editLibraryItem?.intent ?? studioIntent}
-          onOpenInGenerate={(next) => onOpenInGenerate(next)}
-          onAddGeneratedTrack={(track) => {
-            setTracks((prev) => [...prev, track]);
-            setSelectedId(track.id);
-            if (track.kind === "profile") setEditId(track.id);
-          }}
-        />
+      {aiMounted && (
+        <Suspense fallback={null}>
+          <AiPanel
+            open={aiOpen}
+            onClose={() => setAiOpen(false)}
+            getContext={() => buildOverlayReviewContext(tracks)}
+            hasContext={tracks.length > 0}
+            baseIntent={editLibraryItem?.intent ?? studioIntent}
+            onOpenInGenerate={(next) => onOpenInGenerate(next)}
+            onAddGeneratedTrack={(track) => {
+              setTracks((prev) => [...prev, track]);
+              setSelectedId(track.id);
+              if (track.kind === "profile") setEditId(track.id);
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

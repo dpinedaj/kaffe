@@ -1,0 +1,53 @@
+name: Add my grinder
+description: Ask for a grinder to be added to Kaffe's grinder list.
+title: "Grinder: "
+labels: ["community-grinder"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grinders live in `community/grinders/` as one JSON file each. You can open a pull request yourself (see [community/grinders/README.md](https://github.com/dpinedaj/kaffe/blob/main/community/grinders/README.md)) or fill this in and we will turn it into a file.
+  - type: input
+    id: model
+    attributes:
+      label: Brand and model
+      placeholder: Acme Mill 2
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Grind chart or manual link
+      description: Where the setting ranges come from (maker's chart or manual, Honest Coffee Guide). Settings you worked out yourself are fine: say so below.
+      placeholder: https://
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: How the setting is read
+      options:
+        - Clicks from zero
+        - Numbered dial
+        - Rotation plus number
+        - Letters and numbers
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: bands
+    attributes:
+      label: Settings per brew method
+      description: The range (finer to coarser) that suits each method, e.g. "V60 11 to 18, espresso 5 to 10". Leave out methods you do not have a number for.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Where zero is, the finest setting that is safe, anything odd about the dial.
+  - type: input
+    id: contributor
+    attributes:
+      label: Credit
+      description: Your GitHub username.

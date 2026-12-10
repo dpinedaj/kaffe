@@ -416,8 +416,14 @@ describe("generator", () => {
         expect(out.dtr).toBeLessThan(0.16);
         expect(out.devTime).toBeGreaterThanOrEqual(29.5);
       } else {
-        expect(out.dtr).toBeGreaterThan(formula - 0.02);
+        // KAF-17: DTR is the target only while development holds the 5 °C/min RoR floor; where the
+        // floor binds (finished dev RoR < 5.5) the realised DTR is lower (medium ~12–16 %), never under 11 %.
         expect(out.dtr).toBeLessThan(formula + 0.025);
+        if (out.devSlope >= 5.5) expect(out.dtr).toBeGreaterThan(formula - 0.02);
+        else {
+          expect(out.dtr).toBeGreaterThan(0.11);
+          expect(out.devSlope).toBeGreaterThanOrEqual(5 - 0.05);
+        }
       }
       expect(timeAtValue(out.roastPoly, YELLOW_TEMP)).toBeCloseTo(out.roastPoly[0].t + out.dryTime, 0);
       expect(timeAtValue(out.roastPoly, out.firstCrackTemp)).toBeCloseTo(out.firstCrackTime, 0);
@@ -433,14 +439,30 @@ describe("generator", () => {
       const rorAfter = sampleAtTime(out.rorPoly, Math.min(last.t - 4, out.totalTime + 16)) ?? 99;
       expect(rorAfter).toBeLessThan(8);
       expect(rorAfter).toBeLessThanOrEqual(rorBefore + 0.5);
-      expect(inferStyleFromCurve(out.dtr, drop ?? 212)).toBe(roastStyle);
+      expect(inferStyleFromCurve(out.dtr, drop ?? 212, out.devTime)).toBe(roastStyle);
     }
     const at = (style: (typeof rows)[number]["roastStyle"], brew: (typeof rows)[number]["brew"]) =>
       rows.find((r) => r.roastStyle === style && r.brew === brew)!.out;
-    expect(at("medium", "espresso").dtr).toBeGreaterThan(at("medium", "filter").dtr + 0.012);
-    expect(at("dark", "espresso").dtr).toBeGreaterThan(at("dark", "filter").dtr + 0.012);
+    // Espresso adds development only where the RoR floor allows it (KAF-17): where either brew is
+    // floor-bound the DTR gap closes and only the order is kept.
+    for (const style of ["medium", "dark"] as const) {
+      const e = at(style, "espresso");
+      const f = at(style, "filter");
+      if (Math.min(e.devSlope, f.devSlope) >= 5.5) expect(e.dtr).toBeGreaterThan(f.dtr + 0.012);
+      else expect(e.dtr).toBeGreaterThan(f.dtr - 0.02);
+    }
     expect(at("medium", "filter").dtr).toBeGreaterThan(at("light", "filter").dtr + 0.015);
     expect(at("dark", "filter").dtr).toBeGreaterThan(at("medium", "filter").dtr + 0.015);
+  });
+
+  it("keeps a light plan light near the medium drop and medium plans medium (dev seconds)", () => {
+    // Measured-FC light plans can drop at 211.4–213 °C with DTR 11.5–15 %: short development.
+    expect(inferStyleFromCurve(0.115, 212, 40)).toBe("light");
+    expect(inferStyleFromCurve(0.15, 212.9, 55)).toBe("light");
+    expect(inferStyleFromCurve(0.14, 212.4, 76)).toBe("medium");
+    const light = generateProfile({ ...defaultIntent(), roastStyle: "light", expectFc: 208.5, flavors: [] });
+    const dropT = levelToTemp(light.profile.roastLevels, Number(light.profile.raw.recommended_level)) ?? 0;
+    expect(inferStyleFromCurve(light.dtr, dropT, light.devTime)).toBe("light");
   });
 
   it("writes a measured expect_fc without changing roast level", () => {

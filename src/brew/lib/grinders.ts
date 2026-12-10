@@ -1,5 +1,6 @@
 import { bedResistsDose, type BrewMethod, type Grind } from "./brewCatalogue";
 import { GRINDER_CATALOG } from "./grinders.catalog";
+import { COMMUNITY_GRINDERS } from "./communityPacks";
 
 const KEY = "kaffe.grinder";
 
@@ -40,6 +41,8 @@ export interface Grinder {
   /** `rotation` only: how HCG writes turn and number, "1+3.5" or "1/30". */
   sep?: "+" | "/";
   aliases?: string[];
+  /** GitHub username, for grinders added through community/grinders/. */
+  contributor?: string;
   bands: Partial<Record<GrindBandId, GrindBand>>;
 }
 
@@ -74,7 +77,7 @@ const BRAND_ALIASES: Record<string, string[]> = {
 };
 
 /** Honest Coffee Guide starting settings. Zero / chirp is burrs touching unless noted. */
-export const GRINDERS: Grinder[] = GRINDER_CATALOG;
+export const GRINDERS: Grinder[] = [...GRINDER_CATALOG, ...COMMUNITY_GRINDERS];
 
 /**
  * Mills the maker sells for filter, not espresso. HCG still extrapolates an
@@ -237,7 +240,8 @@ export function bandForMethod(method: BrewMethod): GrindBandId {
   if (method === "coldbrew") return "coldBrew";
   if (method === "cupping") return "cupping";
   if (method === "siphon") return "steep";
-  if (method === "batch") return "pourOver";
+  // Phin: medium grind, gravity drip through a metal plate. Closest band is pour-over.
+  if (method === "batch" || method === "phin") return "pourOver";
   if (method === "chemex") return "pourOver";
   if (method === "switch" || method === "clever") return "steep";
   return "v60";

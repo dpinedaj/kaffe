@@ -114,6 +114,7 @@ export function specTechnique(spec: CardSpec, locale: Locale): BrewTechnique | u
 /** The card's steps, exactly as recommendBrew wrote them, in `locale`. */
 export function cardSteps(spec: CardSpec, locale: Locale): BrewStep[] {
   const tech = specTechnique(spec, locale);
+  if (tech?.steps) return tech.steps;
   return buildBrewSteps({
     locale,
     method: spec.method,

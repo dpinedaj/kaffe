@@ -728,6 +728,19 @@ function siphonSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   ];
 }
 
+function phinSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
+  const w = ctx.waterG;
+  const bloom = Math.round(w * 0.3);
+  const cup = Math.max(0, Math.round(w - 2 * ctx.coffeeG));
+  return [
+    prep(ctx, "step.phin.prep", { temp }),
+    bloomStep({ at: "0:00", title: tx(ctx, "step.phin.bloom.title"), detail: tx(ctx, "step.phin.bloom.detail", { g: bloom }) }, 0, bloom),
+    pourStep({ at: "0:45", title: tx(ctx, "step.phin.pour.title"), detail: tx(ctx, "step.phin.pour.detail", { w }) }, bloom, w, { motion: "spiral" }),
+    { at: "2:00", title: tx(ctx, "step.phin.drip.title"), detail: tx(ctx, "step.phin.drip.detail") },
+    { at: t, title: tx(ctx, "step.phin.done.title"), detail: tx(ctx, "step.phin.done.detail", { t, cup }) },
+  ];
+}
+
 function batchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   const w = ctx.waterG;
   const gPerL = Math.round((ctx.coffeeG / w) * 1000);
@@ -772,6 +785,8 @@ function buildRawSteps(ctx: BrewStepCtx): BrewStep[] {
       return origamiSteps(ctx, temp, t, stall);
     case "siphon":
       return siphonSteps(ctx, temp, t);
+    case "phin":
+      return phinSteps(ctx, temp, t);
     case "batch":
       return batchSteps(ctx, temp, t);
     case "chemex":

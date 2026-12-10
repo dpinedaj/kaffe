@@ -159,12 +159,13 @@ Used where the academic paper does not name a dripper and the competition winner
 | V60 | Hoffmann *Ultimate V60 Technique* | 60 g/L idea; bloom ~2×; 60% of the water in by the 1:15 mark; stir N–S / E–W; finish ~3:30 |
 | Chemex | Hoffmann V60 adaptation | 30 g : 500 g (1:16.7), 95–100 °C, ~4:10; 3-ply to the spout; rinse hard |
 | Hario Switch | Four valve patterns — see §4b | 15 g : 250 g card; mode sets the clock and the open/close script |
-| French press | Hoffmann *Ultimate French Press* | 30 g : 500 g; medium (not boulders); break/skim at 4:00; settle; plunge **to the surface** |
+| French press | Hoffmann *Ultimate French Press* | 30 g : 500 g; medium (not boulders); break/skim at 4:00; settle ~5–8 min; plunge **to the surface** ([source](https://secure.lamose.com/blogs/recipes/james-hoffmanns-french-press-method-the-better-way), secondary). The classic card's skim at 3:30 before the 4:00 press is a **Kaffe heuristic** |
 | Clever | Same hybrid idea as Switch | Fill, steep ~2:00, set on the cup to drain |
 | Kalita Wave | Café / older WBrC flat-bottom | Centre pulses, flat bed, slightly longer than a V60 |
 | OREA | Wölfl WBrC 2024 + official V4 pulses | 17 g / 270 g, 93 °C, four pours, ~2:20, fast flat bed |
 | Cold brew | Hoffmann fridge steep; CCC concentrate | ~1:13, 12–16 h fridge, medium grind; no kettle |
-| Moka | Hoffmann moka | Hot fill to the valve, no tamp, medium heat, **off at first blonde** |
+| Moka | Hoffmann moka | Hot fill to the valve, no tamp, medium heat, **off at first blonde** (the ~1:15 time to blonde is a Kaffe heuristic) |
+| Phin | Coava | 16 g / 100 g, 202–205 °F (94–96 °C), 30 g at 0:00, to 100 g at 0:45, gravity press on the bed, offset lid, first drip 2:00–2:30 (lift the press gently if nothing by 2:30), done 5:00–6:00, ~68 g in the cup. Grind uses the pour-over band (Kaffe choice) | [Coava](https://coavacoffee.com/brew-methods/phin) |
 | Cupping | SCA protocol | 8.25 g / 150 g, 93 °C, 4 min, break and skim |
 
 Hoffmann often says “off boil” for Light. That is a **sea-level** instruction. At altitude it becomes “rolling boil.”
@@ -179,11 +180,11 @@ Chosen for wide adoption and a primary source with numbers. Recipes whose number
 |---|---|---|---|
 | V60 | Hoffmann *A Better 1-Cup V60* (2023) | 15 g / 250 g, freshly boiled, 50 g bloom + four 50 g pours by 2:00, ~3:00 | Hario USA |
 | Kalita / flat | April two pours (Patrik Rolf, WBrC 2019 2nd) | 13 g / 200 g, 94 °C, 2 × 100 g (30 g circles + 70 g centre) | April Coffee Roasters |
-| Kalita / pour-over | Tim Wendelboe | 65 g/L, ~60 g stirred bloom, to 200 g by 0:30, done ~3:00–3:30 | timwendelboe.no |
+| Kalita / pour-over | Tim Wendelboe | 65 g/L, ~60 g stirred bloom; from ~0:30 pour on to ~200 g, keep circling to the full weight (pouring 2–2.5 min), ~1 min drawdown, stir the brew; done ~3:00–3:30. His page is a generic pour-over guide (32.5 g / 500 g, no temperature given), not Wave-specific; the Wave mapping is Kaffe's | [timwendelboe.no](https://timwendelboe.no/pages/how-to-brew-pourover-and-filter-coffee) |
 | Chemex | Stumptown | 42 g / 700 g, ~96 °C, 150 g bloom → 450 → 700 g, ~4:00 | stumptowncoffee.com |
-| French press | Tim Wendelboe | 65–70 g/L boiling, 4–5 min, stir + skim, press, settle 1–5 min | timwendelboe.no |
-| Cold brew | Kyoto slow drip | 60 g to ~500 g ice + water, ~1 drop / 2 s, 5 h+, dilute | Hario / Coffee Circle |
-| Espresso | Rao allongé | 18 g → ~90 g, ~92 °C, 8–9 bar, 4–4.5 ml/s, no pre-infusion, 30–60 s, ~22–23% PE | Decent docs |
+| French press | Tim Wendelboe | 65–70 g/L boiling, 4–5 min, stir + skim, press, settle 1–5 min | [timwendelboe.no](https://www.timwendelboe.no/brewing-guides/french-press) |
+| Cold brew | Kyoto slow drip | 60 g to ~500 g ice + water (~2/3 ice), ~1 drop / 2 s, 5 h+, dilute. The 120 s load and the valve-open order in the steps are a **Kaffe heuristic**. Hario's own page says 1–3 h, so the 5 h+ comes from the retailer guide | [Coffee Circle](https://coffeecircle.com/en/e/step-by-step-iced-coffee-preparation-with-the-hario-water-dripper) |
+| Espresso | Rao allongé | 18 g → ~90 g, ~92 °C, 8–9 bar, 4–4.5 ml/s, no pre-infusion, 30–60 s, ~22–23% PE (the 2 ml/s figure belongs to Decent's Adaptive v2 profile, not the allongé) | [Decent docs](https://decentespresso.com/docs/all_about_rao_allong) |
 | Siphon | Sprudge | 35 g / 560 g (1:16), ~93 °C held, stir 0:00 / 0:30, off at 2:00, ~3:30 | Sprudge |
 | Siphon | Blue Bottle | 24 g / 300 g, 90 °C, grounds at 0:40, 70 s, 10 stirs, ~3:10 | Blue Bottle via Gota (secondary) |
 | Batch brew | SCA Golden Cup | 55 g/L ±10%, 92–96 °C at the grounds, 4–8 min, 2.5–5 cm bed | SCA certified brewer / Moccamaster |
@@ -247,7 +248,7 @@ Light Rest is still blooming through day 10. Championship no-bloom / turbo cards
 | Method | Still blooming (Light ≤10 d, Medium ≤6 d) | Degassed Light + juicy / floral |
 |---|---|---|
 | V60 | Hedrick (45 s + 45 s bloom when gassy) | 4:6 acid / Peng / Rao |
-| Switch | Super Hybrid (60 s closed bloom) | Fukahori (washed acid) or Bull (acid natural) |
+| Switch | Super Hybrid (40 s closed bloom; 60 s while still degassing is a Kaffe heuristic) | Fukahori (washed acid) or Bull (acid natural) |
 | Origami | Medina five pulses | Du (no bloom) |
 | Espresso | Blooming | Extractamundo turbo / Adaptive Light |
 | OREA | Hsu if the process clogs; else Wölfl | Hsu (natural / floral / winey) or Wölfl |
@@ -298,6 +299,8 @@ Steps are in `buildSteps`. They scale bloom and pour weights with the dose.
 Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/brew/lib/brewCatalogue.ts`). They are not part of a shared link or an imported recipe; those carry text only.
 
 - **Pour window.** When a recipe publishes when a pour must be done, that time is used (Hoffmann Ultimate V60: 60% by 1:15, 100% by 1:45; Wölfl-style "in 10 s" AeroPress pours; Wendelboe Kalita "done pouring by ~2:15"). Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (minimum 5 s), cut so at least 5 s are left before the next card. The timer shows "Pour to X g, finish by m:ss", a live scale target (linear from the previous reading to X g) and, after the window, "Wait" with a countdown to the next step.
+- **Pour rate indicator (Kaffe heuristic).** On pour and bloom steps of pour-over and hybrid methods the timer shows "Pour speed ≈ X ml/s · about N s for this pour": grams to pour divided by the pour window, rounded to **0.5 ml/s** (minimum 0.5). **1 g of brewing water is taken as 1 ml**, so the number is the same in g/s and ml/s; the default 5 g/s above is the same heuristic. It is shown to every user, scale or not, and hidden for immersion, cold brew, pressure (espresso, moka) and cupping, and on instant actions. With a scale connected the live flow (the scale's smoothed 1 s window) is shown beside the target; the on-pace / faster / slower verdict is the existing pour-coach hint (above), not a second cue.
+- **Timer cues and accessibility.** Once per step change (and once at pour-to-wait and at the end) the timer vibrates and updates a polite `aria-live` region ("Pour to 150 grams", "Wait", "Done"); the opt-in **Voice** toggle (default off, saved in the browser) also speaks the same text with the Web Speech API in the app language (`en-US`, `es-419` where a voice is installed; silent where speech is missing). **Large type** and **High contrast** toggles are saved too; high contrast starts on when the system asks for `prefers-contrast: more`.
 - **Instant actions** (lift the dripper, open or close the Switch valve, heat off, flip, set the Clever on the cup) are shown as one event row, not a card with a countdown.
 - **Technique motions** (swirl, N-S then E-W stir, spiral, centre pour, press, flip) show a small animation of the brewer; with reduced-motion enabled a static arrow diagram is shown.
 
@@ -412,7 +415,7 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 
 8. Medina, C. (2023). World Brewers Cup. Origami, ~16 g / 250 g, 91 °C, five 50 g pulses. Recap: [Slow Pour Supply](https://www.slowpoursupply.co/blogs/brew-recipes/recipe-recap-carlos-medina-s-representing-chile-world-brewers-cup-champion-recipe) · [Cup Timer](https://www.cup-timer.com/en/recipe/carlos-medina-wbrc-2023)
 9. Wölfl, M. (2024). World Brewers Cup. OREA V4, 17 g / 270 g, 93 °C, ~2:20. [Cup Timer](https://www.cup-timer.com/en/recipe/martin-wolfl-wbrc-2024) · [OREA V4 guides](https://www.orea.uk/guides-v4)
-10. Peng, G. (2025). World Brewers Cup. SOLO, 15 g / 210 g, 96 °C then 80 °C, 1:45. [Slow Pour Supply](https://www.slowpoursupply.co/blogs/journal/2025-world-brewers-cup-champion-george-pengs-solo-dripper-recipe)
+10. Peng, G. (2025). World Brewers Cup. SOLO, 15 g / 210 g, 96 °C then 80 °C, pours at 0:00 (30 g) / 0:30 (to 120 g) / 1:10 (to 210 g), drawdown to 1:45. All secondary write-ups, none Peng's own post: [Slow Pour Supply](https://www.slowpoursupply.co/blogs/journal/2025-world-brewers-cup-champion-george-pengs-solo-dripper-recipe) · [Sprudge](https://sprudge.com/how-to-brew-coffee-like-the-2025-world-brewers-cup-champion-338576.html) · [Honest Coffee Guide](https://honestcoffeeguide.com/brew-recipes/george-jinyang-peng-2025-wbc/)
 11. Stanica, G. (2024). World AeroPress Championship. Inverted, 18 g / 100 g at 96 °C, dilute. [WAC recipe](https://worldaeropresschampionship.com/pages/1st-george-stanica-romania-2024)
 12. Pop, N. (2025). World AeroPress Championship. Upright, 18 g / 100 g at 84 °C + 70 g bypass at 50 °C. [WAC recipe](https://worldaeropresschampionship.com/pages/1st-nemo-pop-australia-2025)
 12b. Merikanto, T. (2021). World AeroPress Championship. Inverted, 18 g / 200 g at **80 °C**, gentle agitation. [WAC / AeroPress](https://aeropress.com/blogs/blog/wac)
@@ -431,15 +434,16 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 
 14. Hoffmann, J. *The Ultimate V60 Technique*. Bloom, 60% pour, stir. [YouTube](https://www.youtube.com/watch?v=AI4ynXzkSQo)
 14b. Rao, S. V60: bloom spin, two pours, 20 g / 330 g, ~97 °C, 4:00–4:30. [Hario UK](https://www.hario.co.uk/blogs/hario-ambassadors/hario-v60-recipe-interview-with-hario-ambassador-scott-rao)
-14c. Hedrick, L. Double bloom then one fast centre pour (gassy lots). [YouTube](https://www.youtube.com/watch?v=PNFVCmxBjQQ)
+14c. Hedrick, L. *The Last V60 Recipe You'll Ever Need*: 15 g / 225 g, ~92–93 °C, 45 g bloom, +45 g at 0:30, +135 g fast centre pour at 1:00, drawdown 2:00–2:30. [YouTube](https://www.youtube.com/watch?v=PNFVCmxBjQQ) (numbers checked against secondary write-ups: [A Cup of Stories](https://acupofstories.com/brew/v60/hedrick), [Pourist](https://pourist.app/en/recipes/lance-hedrick-one-and-done)). The longer 45 s / 90 s waits on a gassy lot are a **Kaffe heuristic**, not Hedrick's.
 14d. Hoffmann, J. Japanese iced filter: 65 g/L, 60% hot / 40% ice in the server. [YouTube](https://www.youtube.com/watch?v=PApBycDrPo0)
 15. Hoffmann, J. Chemex as a V60 adaptation, 30 g / 500 g, ~4:10. Write-up: [timer.coffee](https://www.timer.coffee/recipes/chemex/james-hoffmann-chemex-recipe/)
 16. Hoffmann, J. Hario Switch daily driver, 15 g / 250 g, ~2:00 steep, open ~2:15. [YouTube](https://www.youtube.com/watch?v=QjIvN8mlK9Y)
-16b. Fukahori, E. Switch shop recipe (MAME): closed bloom, then open centre pour. Her WBrC 2018 routine was different — a GINA at 17 g / 220 g, 80 / 95 / 80 °C (the Clever card here). Recap: [European Coffee Trip](https://europeancoffeetrip.com/emi-fukahori-world-brewers-cup-2018-champion/)
-16c. Kasuya, T. Super Hybrid 2025: 20 g / 300 g, closed bloom, open mid pours, closed cool last 70–80 °C, open ~3:30. [YouTube / 4:6 Switch notes](https://www.youtube.com/results?search_query=tetsu+kasuya+super+hybrid+2025)
-16d. Wibawa, R. Double immersion on a Switch, 15 g / 220 g, 86 °C then 92 °C. WBrC 2024 3rd. Hario Asia / competitor recaps.
+16b. Fukahori, E. Switch shop recipe (MAME): closed bloom, then open centre pour, 14 g / 200 g at ~93 °C, pour ends ~1:10, total ~2:20 ([coffeenotes](https://www.coffeenotes.fyi/recipe/hario-switch-emi-fukahori), secondary). Her WBrC 2018 routine was different — a GINA at 17 g / 220 g, 80 / 95 / 80 °C (the Clever card here). Recap: [European Coffee Trip](https://europeancoffeetrip.com/emi-fukahori-world-brewers-cup-2018-champion/)
+16c. Kasuya, T. Super Hybrid 2025: 20 g / 300 g, ~40 s closed bloom, open mid pours, closed ~45 s cool (70–80 °C) last steep, open ~2:55, done ~3:30. [RoastAroma write-up](https://roastaroma.com/blog/tetsu-kasayas-evolved-hybrid-recipe-v2-super-hybrid-sneaky-recipe) (secondary; Kasuya's own video not checked). The 60 s closed bloom on a still-degassing lot is a Kaffe heuristic.
+16d. Wibawa, R. Double immersion on a Switch, 15 g / 220 g, 100 g at 86 °C (40 s closed), then 120 g at 92 °C. WBrC 2024 3rd. [Hario Europe interview](https://hario-europe.com/blogs/hario-community/interview-with-ryan-wibawa-switch-recipe)
 17. Hoffmann, J. *The Ultimate French Press Technique*, 30 g / 500 g, break crust, settle, plunge to the surface. [YouTube](https://www.youtube.com/watch?v=st571DYYTR8)
-18. Hoffmann, J. Moka: hot fill to the valve, no tamp, off at first blonde.
+18. Hoffmann, J. Moka: hot fill to the valve, no tamp, off at first blonde. Secondary: [Blue Bottle](https://blog.bluebottlecoffee.com/posts/bialetti-moka-pot), [Open Culture summary](https://www.openculture.com/2022/12/how-to-make-coffee-in-the-bialetti-moka-pot-the-ultimate-techique.html). The ~1:15 time to blonde is a **Kaffe heuristic** (hot-fill estimate); no source gives it. Primary video link not verified.
+18c. Coava. Phin brew guide: 16 g / 100 g, 202–205 °F, 30 g at 0:00 and to 100 g at 0:45, first drip 2:00–2:30, done 5:00–6:00. [Coava](https://coavacoffee.com/brew-methods/phin)
 18b. Hoffmann, J. Cold brew: ~75 g / 1 L, fridge ~12 h, finer than “boulders.” [Facebook/recipe notes](https://www.facebook.com/jameshoffmanncoffee/videos/everything-i-learned-about-cold-brew-coffeehere-is-the-recipe-if-youd-like-to-gi/2009932969795608/) · Counter Culture 1:8 concentrate. [CCC guide](https://counterculturecoffee.com/blogs/counter-culture-coffee/guide-to-cold-brew)
 
 ### Rest / RTD (roast side, used for drink day)

@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { translate } from "../../i18n/translate";
+import type { BrewStep } from "./brewCatalogue";
+import { cueHaptic, cueText, pickVoice, speak, speechLang } from "./timerCues";
+
+const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
+const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
+
+describe("timer cues", () => {
+  it("says pours as a scale target, other steps by title, plus wait and done", () => {
+    expect(cueText({ type: "step", step: step({ kind: "pour", toG: 150 }) }, say("en"))).toBe("Pour to 150 grams");
+    expect(cueText({ type: "step", step: step({ kind: "bloom", toG: 45 }) }, say("es"))).toBe("Vierte hasta 45 gramos");
+    expect(cueText({ type: "step", step: step({ kind: "open", title: "Open the valve" }) }, say("en"))).toBe("Open the valve");
+    expect(cueText({ type: "wait" }, say("en"))).toBe("Wait");
+    expect(cueText({ type: "wait" }, say("es"))).toBe("Espera");
+    expect(cueText({ type: "done" }, say("en"))).toBe("Done");
+  });
+
+  it("ties a vibration pattern to every cue", () => {
+    expect(cueHaptic({ type: "step", step: step({ kind: "pour", toG: 50 }) })).toBe(120);
+    expect(cueHaptic({ type: "step", step: step({ kind: "open" }) })).toBe(80);
+    expect(cueHaptic({ type: "wait" })).toBe(60);
+    expect(cueHaptic({ type: "done" })).toEqual([120, 80, 120]);
+  });
+
+  it("picks the best voice, preferring es-419 for Spanish", () => {
+    expect(speechLang("es")).toBe("es-419");
+    expect(speechLang("en")).toBe("en-US");
+    const voices = [{ lang: "es-ES" }, { lang: "es_MX" }, { lang: "es-419" }, { lang: "en-GB" }, { lang: "en-US" }];
+    expect(pickVoice("es", voices)).toEqual({ lang: "es-419" });
+    expect(pickVoice("es", [{ lang: "es-ES" }, { lang: "es_MX" }])).toEqual({ lang: "es_MX" });
+    expect(pickVoice("es", [{ lang: "es-ES" }])).toEqual({ lang: "es-ES" });
+    expect(pickVoice("en", voices)).toEqual({ lang: "en-US" });
+    expect(pickVoice("en", [{ lang: "fr-FR" }])).toBeUndefined();
+  });
+
+  it("is a no-op without speech synthesis", () => {
+    expect(() => speak("Wait", "en")).not.toThrow();
+  });
+});

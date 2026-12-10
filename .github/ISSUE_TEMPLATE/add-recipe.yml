@@ -1,0 +1,72 @@
+name: Add a recipe
+description: Suggest a brew recipe for Kaffe. A source link is required.
+title: "Recipe: "
+labels: ["community-recipe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Recipes live in `community/recipes/` as one JSON file each. You can open a pull request yourself (see [community/recipes/README.md](https://github.com/dpinedaj/kaffe/blob/main/community/recipes/README.md)) or fill this in and we will turn it into a file.
+  - type: input
+    id: source
+    attributes:
+      label: Source link
+      description: Where the recipe and its numbers come from (competition page, creator's video or article). Required; recipes without a source are not added.
+      placeholder: https://
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Recipe name
+    validations:
+      required: true
+  - type: dropdown
+    id: method
+    attributes:
+      label: Brew method
+      options:
+        - V60
+        - Kalita Wave
+        - Origami
+        - Chemex
+        - Hario Switch
+        - Clever
+        - AeroPress
+        - French press
+        - OREA
+        - Cold brew
+        - Moka pot
+        - Espresso
+        - Cupping
+        - Siphon
+        - Batch brew
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: Coffee dose (g), water (g) or ratio, water temperature, grind, total time.
+      placeholder: "15 g coffee, 250 g water, 93 C, medium grind, 2:30"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: Each step with its clock time, e.g. "0:00 bloom 30 g, 0:30 pour to 250 g".
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: Credit
+      description: Your GitHub username, shown on the recipe.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Licence
+      options:
+        - label: I have the right to share this and agree to the repository's MIT licence.
+          required: true
