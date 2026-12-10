@@ -15,7 +15,7 @@ Static, local-first React 19 + Vite 7 + Tailwind 4 PWA. Deployed free on GitHub 
 - Roaster sync (local dev only, read-only): `src/roast/roasters/` (adapters; roaster registry in `src/shared/lib/roasters.ts`), `services/roaster-sync/` (Node watcher + CLI), `vite/roaster-sync.ts`. Doc: `docs/ROASTER-SYNC.md`.
 - i18n: every user string in `src/i18n/en.ts` AND `src/i18n/es.ts` (Latin American Spanish). Recipe copy: `src/i18n/recipeCopy.ts`.
 - In-app science page `src/science/content.ts` must stay in step with the two docs (EN + ES).
-- Dev-only overlay coach: `vite/overlay-coach.ts` (Vite dev-server middleware, `apply: "serve"`).
+- Dev-only overlay coach: `vite/overlay-coach.ts` (Vite dev-server middleware, `apply: "serve"`). AI providers (OpenAI, Anthropic, Gemini, OpenAI-compatible incl. NVIDIA) + browser BYO key: `src/shared/lib/ai/`. Doc: `docs/AI-COACH.md`.
 
 ## Secrets
 - `.env` is gitignored. Never print, commit, log, or bundle `OPENAI_API_KEY`. Server-side env only (no `VITE_` prefix). `.env.example` holds placeholders only.

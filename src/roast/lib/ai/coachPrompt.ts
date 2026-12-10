@@ -1,6 +1,4 @@
-/** Pure helpers for the dev-only OpenAI Responses API overlay coach. */
-
-export const DEFAULT_OPENAI_MODEL = "gpt-5.4-mini";
+/** Provider-independent prompt for the overlay coach (the provider layer lives in src/shared/lib/ai/providers). */
 
 export function buildInstructions(): string {
   return [
@@ -37,27 +35,4 @@ export function buildInput(
     "",
     "Respond with the JSON object described in the instructions.",
   ].join("\n");
-}
-
-/** Text from a Responses API payload: `output_text`, else all output_text parts. */
-export function extractOutputText(data: unknown): string {
-  if (!data || typeof data !== "object") return "";
-  const d = data as { output_text?: unknown; output?: unknown };
-  if (typeof d.output_text === "string") return d.output_text;
-  if (!Array.isArray(d.output)) return "";
-  let out = "";
-  for (const item of d.output) {
-    const content = (item as { content?: unknown })?.content;
-    if (!Array.isArray(content)) continue;
-    for (const part of content) {
-      const p = part as { type?: unknown; text?: unknown };
-      if (p?.type === "output_text" && typeof p.text === "string") out += p.text;
-    }
-  }
-  return out;
-}
-
-export function extractErrorMessage(data: unknown, status: number): string {
-  const msg = (data as { error?: { message?: unknown } } | null)?.error?.message;
-  return typeof msg === "string" && msg ? msg : `OpenAI request failed (HTTP ${status}).`;
 }
