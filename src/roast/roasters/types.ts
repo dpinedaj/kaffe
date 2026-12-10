@@ -33,8 +33,8 @@ export interface SyncEvent {
 }
 
 /**
- * Reserved for realtime roast tracking (KAF-60). NOT implemented: nothing produces
- * LiveSample yet; see docs/ROASTER-SYNC.md.
+ * One realtime roast sample (KAF-60). Only the replay transport produces these today
+ * (src/roast/lib/liveMonitor); see docs/LIVE-ROAST.md.
  */
 export interface LiveSample {
   /** Seconds since roast start. */
@@ -46,5 +46,5 @@ export interface LiveSample {
   fanRPM?: number;
 }
 
-/** Future realtime transports. Only "none" exists today. */
-export type LiveTransport = "none" | "klog-tail" | "serial" | "wifi";
+/** Realtime transports. Only "replay" (a saved .klog fed as a stream: dev/demo and tests) is implemented. */
+export type LiveTransport = "none" | "replay" | "klog-tail" | "serial" | "wifi";

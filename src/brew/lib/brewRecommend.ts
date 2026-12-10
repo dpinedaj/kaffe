@@ -213,7 +213,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
   let cupRatio = userRatio ? clampRatio(query.ratio as number, query.method) : cardCup;
   if (!userRatio && deficitC > 0 && query.method !== "espresso") {
     const tighter = 1 - 0.023 * Math.min(deficitC, 4.5);
-    cupRatio = Math.max(query.method === "moka" ? 7 : 13, round1(cupRatio * tighter));
+    cupRatio = Math.max(query.method === "moka" ? 7 : query.method === "phin" ? 5.5 : 13, round1(cupRatio * tighter));
   }
 
   const cardDoseG = tech?.doseG ?? base.doseG;
@@ -411,7 +411,8 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     method: query.method,
     roastStyle: query.roastStyle,
     ratio: formatRatio(cupRatio),
-    ratioN: round1(cupRatio),
+    // Phin is 1:6.25 (100 g / 16 g); one decimal would turn 100 g into 101 g when a saved card is rebuilt.
+    ratioN: query.method === "phin" ? Math.round(cupRatio * 100) / 100 : round1(cupRatio),
     coffeeG,
     waterG,
     bypassG,
@@ -439,7 +440,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     grindNudgeT: protocol ? undefined : grindNudgeT || undefined,
     gassy: ctx.gassy,
     natural: ctx.natural,
-    steps: buildBrewSteps(ctx),
+    steps: tech?.steps ?? buildBrewSteps(ctx),
     why,
     sources,
     warnings,
@@ -492,6 +493,9 @@ function methodSources(method: BrewMethod, style: RoastStyleId, openKettle: bool
   if (method === "cupping") out.push("SCA cupping protocol — 8.25 g / 150 g, 93 °C, 4 min");
   if (method === "siphon") {
     out.push("Sprudge siphon guide — 35 g / 560 g, ~93 °C, ~3:30 · Blue Bottle café siphon (via Gota) 24 g / 300 g, 90 °C · HCG siphon 375–800 µm");
+  }
+  if (method === "phin") {
+    out.push("Coava phin — 16 g / 100 g, 202–205 °F, 30 g at 0:00, to 100 g at 0:45, first drip 2:00–2:30, done 5:00–6:00 (https://coavacoffee.com/brew-methods/phin)");
   }
   if (method === "batch") {
     out.push("SCA Golden Cup / certified brewer — 55 g/L, 92–96 °C, 4–8 min · Rao Batch Brew Basics · Wendelboe filter machine 65 g/L");
@@ -628,6 +632,7 @@ export function clampDose(n: number): number {
 export function clampRatio(n: number, method: BrewMethod): number {
   if (method === "espresso") return Math.max(1.5, Math.min(18, round1(n)));
   if (method === "moka") return Math.max(6, Math.min(14, round1(n)));
+  if (method === "phin") return Math.max(4, Math.min(10, Math.round(n * 100) / 100));
   if (method === "coldbrew") return Math.max(6, Math.min(18, round1(n)));
   if (method === "aeropress") return Math.max(7, Math.min(18, round1(n)));
   return Math.max(10, Math.min(22, round1(n)));

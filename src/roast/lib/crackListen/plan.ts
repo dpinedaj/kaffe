@@ -53,3 +53,20 @@ export function developmentNow(nowS: number, fcMarkS: number, targetDtr: number 
     endS: targetDtr != null && targetDtr < 1 ? fcMarkS / (1 - targetDtr) : null,
   };
 }
+
+/**
+ * Warn when the planned end leaves less development than this (s). Kaffe heuristic: log0046 ended 43 s
+ * after crack (14 %) against 78 to 98 s (about 20 %) in the logs that tasted as designed.
+ */
+export const MIN_DEVELOPMENT_S = 60;
+
+/**
+ * Seconds of development the plan leaves, if below MIN_DEVELOPMENT_S, else null. Before a first-crack
+ * mark it uses the planned crack; after a mark it uses the real mark against the planned end.
+ */
+export function shortDevelopmentS(plan: RoastPlan, fcMarkS: number | null): number | null {
+  const fc = fcMarkS ?? plan.fcS;
+  if (fc == null || plan.endS == null) return null;
+  const dev = plan.endS - fc;
+  return dev < MIN_DEVELOPMENT_S ? Math.max(0, dev) : null;
+}

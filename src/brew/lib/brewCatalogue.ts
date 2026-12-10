@@ -25,6 +25,7 @@ import {
 } from "../../shared/lib/knowledge";
 import type { KproProfile } from "../../shared/lib/kpro";
 import type { BrewMethod } from "../../shared/lib/brewMethod";
+import { communityTechniques } from "./communityPacks";
 export type { BrewMethod };
 
 
@@ -543,6 +544,12 @@ export const BASE: Record<BrewMethod, Record<RoastStyleId, MethodStyleBase>> = {
     medium: { ratio: 16, wantedC: 92, timeS: 200, grind: "medium", doseG: 24 },
     dark: { ratio: 16, wantedC: 90, timeS: 190, grind: "medium-coarse", doseG: 24 },
   },
+  /** Coava phin: 16 g / 100 g, 202–205 °F (94.4–96.1 °C), finish 5:00–6:00. One published recipe, so only the temperature steps by roast, inside Coava’s range. */
+  phin: {
+    light: { ratio: 6.25, wantedC: 96, timeS: 330, grind: "medium", doseG: 16 },
+    medium: { ratio: 6.25, wantedC: 95, timeS: 330, grind: "medium", doseG: 16 },
+    dark: { ratio: 6.25, wantedC: 94.5, timeS: 330, grind: "medium", doseG: 16 },
+  },
   /** SCA Golden Cup 55 g/L ±10%, 92–96 °C at the grounds, 4–8 min contact. */
   batch: {
     light: { ratio: 16.5, wantedC: 95, timeS: 330, grind: "medium", doseG: 30 },
@@ -565,6 +572,7 @@ export const BREW_METHODS: BrewMethodInfo[] = [
   { id: "moka", name: "Moka", family: "pressure", blurb: "Fill boiler with hot water to the valve, basket level, off at first blonde. Not espresso." },
   { id: "espresso", name: "Espresso", family: "pressure", blurb: "Gaggiuino / SproFiler scripts — blooming, turbo, adaptive, lever — suggested from roast and flavor. Not one 1:2 shot." },
   { id: "siphon", name: "Siphon", family: "immersion", blurb: "Vacuum brewer: water rises, steeps with the grounds, then draws down through the filter. Sprudge 1:16 at ~93 °C or Blue Bottle 24 g / 300 g at 90 °C." },
+  { id: "phin", name: "Phin", family: "pour", blurb: "Vietnamese phin. Coava: 16 g / 100 g at ~95 °C, gravity press on the bed, 30 g bloom then to 100 g at 0:45, ~68 g in the cup, 5:00–6:00. Strong and small, not a pour-over." },
   { id: "batch", name: "Batch brew", family: "pour", blurb: "Automatic drip (Moccamaster-type). SCA Golden Cup 55 g/L, 92–96 °C, 4–8 min contact. Rao and Wendelboe café settings." },
   { id: "cupping", name: "Cupping", family: "cupping", blurb: "SCA protocol 8.25 g / 150 g at 93 °C, 4 min, break and skim. The academic reference cup." },
 ];
@@ -607,6 +615,12 @@ export interface BrewTechnique {
    * Exactly one per method. Everyday mode ignores the numeric fields above and keeps the coffee's own numbers.
    */
   everyday?: true;
+  /** Added by a community pack (community/recipes/). Its steps are the contributor's, not built from the numbers. */
+  community?: boolean;
+  contributor?: string;
+  /** https link a community recipe comes from. */
+  sourceUrl?: string;
+  steps?: BrewStep[];
 }
 
 export type { TechniqueMode };
@@ -902,7 +916,7 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
     {
       id: "wendelboe",
       name: "Wendelboe filter",
-      mechanic: "~60 g stirred bloom, to 200 g by 0:30, circles to the end by ~2:15, stir the brew",
+      mechanic: "~60 g stirred bloom, from ~0:30 pour on to ~200 g and keep circling to the full weight (pouring takes 2–2.5 min), ~1 min drawdown, stir the brew",
       flavor: "Clean / sweet",
       blurb: "Tim Wendelboe (Oslo). 65 g/L, medium-fine, ~3:00–3:30 total. Over 3:30 → coarser; well under 2:00 → finer.",
       timeS: 195,
@@ -1239,6 +1253,20 @@ const TECHNIQUES: Partial<Record<BrewMethod, BrewTechnique[]>> = {
       lockTemp: true,
     },
   ],
+  phin: [
+    {
+      id: "coava",
+      name: "Coava phin",
+      mechanic: "30 g at 0:00, to 100 g at 0:45, gravity press on the bed, first drip 2:00–2:30, done 5:00–6:00",
+      flavor: "Strong / sweet",
+      blurb: "Coava brew guide. 16 g / 100 g at 202–205 °F (94–96 °C), medium grind, ~68 g in the cup. Offset the lid so it does not seal; if nothing drips by 2:30, lift the press gently.",
+      timeS: 330,
+      wantedC: 95,
+      doseG: 16,
+      brewRatio: 6.25,
+      grind: "medium",
+    },
+  ],
   batch: [
     {
       id: "sca",
@@ -1382,6 +1410,9 @@ const RECIPE_ORIGIN: Partial<Record<BrewMethod, Record<string, string>>> = {
     sprudge: "Sprudge · siphon guide",
     bluebottle: "Blue Bottle · café siphon",
   },
+  phin: {
+    coava: "Coava · phin",
+  },
   batch: {
     sca: "SCA Golden Cup · 55 g/L",
     rao: "Scott Rao · Batch Brew Basics",
@@ -1410,11 +1441,12 @@ const METHOD_ORIGIN: Partial<Record<BrewMethod, string>> = {
   espresso: "WBC Light cluster · 1:2–1:2.5",
   cupping: "SCA cupping protocol",
   siphon: "Sprudge · siphon guide",
+  phin: "Coava · phin",
   batch: "SCA Golden Cup · 55 g/L",
 };
 
 export function techniquesFor(method: BrewMethod, locale: Locale = "en"): BrewTechnique[] {
-  return (TECHNIQUES[method] ?? []).map((tech) => ({
+  return [...(TECHNIQUES[method] ?? []), ...communityTechniques(method)].map((tech) => ({
     ...tech,
     flavor: techField(locale, method, tech.id, "flavor") ?? tech.flavor,
     mechanic: techField(locale, method, tech.id, "mechanic") ?? tech.mechanic,

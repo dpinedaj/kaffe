@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { techniquesFor } from "./brewCatalogue";
 import { recommendBrew } from "./brewRecommend";
 import {
   USER_RECIPE_KIND,
@@ -193,5 +194,55 @@ describe("moveStep", () => {
     expect(moveStep(steps, 0, -1)).toBe(steps);
     expect(moveStep(steps, 1, 2)).toBe(steps);
     expect(moveStep(steps, 1, 1)).toBe(steps);
+  });
+});
+
+describe("phin (Coava)", () => {
+  const card = recommendBrew({ method: "phin", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, locale: "en" });
+
+  it("encodes the published recipe: 16 g / 100 g, 94-96 C, 5:30 finish", () => {
+    expect(card.coffeeG).toBe(16);
+    expect(card.waterG).toBe(100);
+    expect(card.wantedC).toBeGreaterThanOrEqual(94.4);
+    expect(card.wantedC).toBeLessThanOrEqual(96.1);
+    expect(card.timeS).toBeGreaterThanOrEqual(300);
+    expect(card.timeS).toBeLessThanOrEqual(360);
+    expect(card.origin).toBe("Coava · phin");
+  });
+
+  it("steps: 30 g at 0:00, to 100 g at 0:45, first drip at 2:00, finish", () => {
+    const [prep, bloom, pour, drip, done] = card.steps;
+    expect(prep.at).not.toBe("0:00");
+    expect([bloom.at, bloom.toG]).toEqual(["0:00", 30]);
+    expect([pour.at, pour.fromG, pour.toG]).toEqual(["0:45", 30, 100]);
+    expect(drip.at).toBe("2:00");
+    expect(drip.detail).toMatch(/lift the press gently/);
+    expect(done.detail).toMatch(/68 g/);
+  });
+
+  it("has Spanish copy and keeps the strong ratio when the user edits it", () => {
+    const es = recommendBrew({ method: "phin", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, locale: "es" });
+    expect(es.steps[3].detail).toMatch(/levanta la prensa/);
+    const tight = recommendBrew({ method: "phin", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, ratio: 6 });
+    expect(tight.ratioN).toBe(6);
+  });
+});
+
+describe("corrected source wording", () => {
+  it("Wendelboe Kalita starts the 200 g pour at 0:30 and has a drawdown", () => {
+    const kalita = recommendBrew({ method: "kalita", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, technique: "wendelboe" });
+    expect(kalita.steps[2].at).toBe("0:30");
+    const tech = techniquesFor("kalita").find((x) => x.id === "wendelboe");
+    expect(tech?.mechanic).not.toMatch(/by 0:30/);
+    expect(tech?.mechanic).toMatch(/from ~0:30/);
+    expect(techniquesFor("kalita", "es").find((x) => x.id === "wendelboe")?.mechanic).toMatch(/desde ~0:30/);
+  });
+
+  it("Peng keeps 96 then 80 C, 15 g / 210 g and pours at 0:00 / 0:30 / 1:10, done 1:45", () => {
+    const peng = recommendBrew({ method: "v60", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 14, technique: "peng", coffeeG: 15 });
+    expect(peng.waterG).toBe(210);
+    expect(techniquesFor("v60").find((x) => x.id === "peng")?.finishC).toBe(80);
+    expect(peng.steps.slice(1, 4).map((s) => s.at)).toEqual(["0:00", "0:30", "1:10"]);
+    expect(peng.timeS).toBe(105);
   });
 });

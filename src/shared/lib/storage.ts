@@ -1,5 +1,6 @@
 import { defaultIntent, type RoastIntent } from "./roastIntent";
 import { parseKpro, type KproProfile } from "./kpro";
+import { sanitizeMeasured, sanitizeReadings, type ColorReading, type RoastMeasured } from "./roastColor";
 
 export interface SavedProfile {
   id: string;
@@ -13,6 +14,61 @@ export interface SavedProfile {
   roastedOn?: string;
   /** Free tasting / roast notes. */
   notes?: string;
+  /** Roast colour readings (Agtron ground / whole), newest last. Absent on older entries. */
+  colors?: ColorReading[];
+  /** Measured first crack / drop, when known, to interpret colour readings. */
+  measured?: RoastMeasured;
+  /** Green-coffee lot this roast was made from, and the batch weight taken from it (g). */
+  lotId?: string;
+  batchG?: number;
+  /** Roasts run from the Live screen with this profile (newest last, capped). */
+  roasts?: RoastRecord[];
+}
+
+/** What the Live screen stored about one roast: your first-crack mark (mic alert or button), not audio. */
+export interface RoastRecord {
+  /** Live session id; the same roast is updated when its log is imported. */
+  id: string;
+  /** ISO time of Start. */
+  at: string;
+  /** First crack as you marked it, roast seconds. */
+  fcS?: number;
+  fcSource?: "mic" | "manual";
+  /** Colour change as you marked it, roast seconds. */
+  ccS?: number;
+  /** Roast time at Done, seconds. */
+  endS?: number;
+  /** Development time ratio at Done (from your mark). */
+  dtr?: number;
+  /** Imported log: file name and its own marked first crack. */
+  logName?: string;
+  logFcS?: number;
+}
+
+export const MAX_ROAST_RECORDS = 20;
+
+/** Add or replace a roast record (by id) on a library item, keeping the newest MAX_ROAST_RECORDS. */
+export function withRoastRecord(item: SavedProfile, rec: RoastRecord): SavedProfile {
+  const rest = (item.roasts ?? []).filter((r) => r.id !== rec.id);
+  const prev = (item.roasts ?? []).find((r) => r.id === rec.id);
+  return { ...item, roasts: [...rest, { ...prev, ...rec }].slice(-MAX_ROAST_RECORDS) };
+}
+
+/**
+ * Bring an entry read from storage or an import up to the current shape without losing data:
+ * every existing field is kept; only the newer optional fields are validated when present.
+ */
+export function migrateProfile(item: SavedProfile): SavedProfile {
+  const out: SavedProfile = { ...item };
+  if ("colors" in out) out.colors = sanitizeReadings(out.colors);
+  if ("measured" in out) {
+    const m = sanitizeMeasured(out.measured);
+    if (m) out.measured = m;
+    else delete out.measured;
+  }
+  if (out.batchG !== undefined && !(typeof out.batchG === "number" && out.batchG > 0)) delete out.batchG;
+  if (out.lotId !== undefined && typeof out.lotId !== "string") delete out.lotId;
+  return out;
 }
 
 /** Whole days from a YYYY-MM-DD roast date to today (local time). */
@@ -39,7 +95,9 @@ export function loadLibrary(): SavedProfile[] {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as SavedProfile[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((p) => p && typeof p === "object" && typeof p.id === "string").map(migrateProfile)
+      : [];
   } catch {
     return [];
   }

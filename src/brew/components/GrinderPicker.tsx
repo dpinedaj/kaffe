@@ -114,6 +114,7 @@ export function GrinderPicker({
                       key={g.id}
                       brand={g.brand}
                       name={g.name}
+                      community={g.contributor}
                       active={g.id === value}
                       onClick={() => pick(g.id)}
                     />
@@ -129,6 +130,7 @@ export function GrinderPicker({
                       <GrinderRow
                         key={g.id}
                         name={g.name}
+                        community={g.contributor}
                         active={g.id === value}
                         onClick={() => pick(g.id)}
                       />
@@ -147,14 +149,18 @@ export function GrinderPicker({
 function GrinderRow({
   brand,
   name,
+  community,
   active,
   onClick,
 }: {
   brand?: string;
   name: string;
+  /** Contributor, for a grinder from community/grinders/. */
+  community?: string;
   active: boolean;
   onClick: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -166,6 +172,7 @@ function GrinderRow({
       <span className="min-w-0">
         {brand && <span className="mr-1.5 text-[13px] text-muted">{brand}</span>}
         <span className="text-[15px] text-white">{name}</span>
+        {community && <span className="ml-1.5 text-[11px] text-muted">{t("grinders.community", { user: community })}</span>}
       </span>
       {active && <span className="shrink-0 text-[13px] text-blue">●</span>}
     </button>

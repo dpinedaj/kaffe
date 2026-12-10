@@ -27,6 +27,10 @@ describe("flavor theory (docs/ROAST-MODEL.md §8)", () => {
     describe(name, () => {
       const none = gen(intent, []);
       const S = 3; // seconds of tolerance on interpolated comparisons
+      // Medium/dark development is capped by the 5 °C/min RoR floor (KAF-17): a flavor that lifts
+      // crack on a drop that cannot rise further (medium stops at 213.8 °C) gets less room, so the
+      // seconds comparison only holds while the floor is not the binding constraint.
+      const free = (g: GeneratedRoast) => style === "light" || g.devSlope >= 5.6;
 
       it("volatile goals (floral, fruity, bright) shorten, cool and lighten vs no flavor — §8 'Floral, fruity, bright, juicy: steeper drying and Maillard, shorter development'", () => {
         for (const id of ["floral", "fruity", "bright"]) {
@@ -45,7 +49,7 @@ describe("flavor theory (docs/ROAST-MODEL.md §8)", () => {
           const g = gen(intent, [f(id)]);
           expect(maillard(g), `${id} Maillard`).toBeGreaterThanOrEqual(maillard(none) - 0.5);
           // Light develops by RoR with a floor, so equal development is allowed there.
-          expect(g.devTime, `${id} dev`).toBeGreaterThanOrEqual(none.devTime - 0.5);
+          if (free(g)) expect(g.devTime, `${id} dev`).toBeGreaterThanOrEqual(none.devTime - 0.5);
           expect(g.firstCrackTemp, `${id} FC`).toBeGreaterThanOrEqual(none.firstCrackTemp - 0.05);
           expect(endFan(g), `${id} fan`).toBeLessThanOrEqual(endFan(none) + 1);
           if (style === "light") {
@@ -75,7 +79,8 @@ describe("flavor theory (docs/ROAST-MODEL.md §8)", () => {
         for (const id of ["clean", "balance"]) {
           const g = gen(intent, [f(id)]);
           expect(Math.abs(g.totalTime - none.totalTime), `${id} total`).toBeLessThanOrEqual(15);
-          expect(Math.abs(g.doseRatio - none.doseRatio), `${id} dose`).toBeLessThanOrEqual(0.03);
+          // medium/dark: the drop moves in 0.2 °C level steps with crack (KAF-17), worth ~0.05 of ratio
+          expect(Math.abs(g.doseRatio - none.doseRatio), `${id} dose`).toBeLessThanOrEqual(style === "light" ? 0.03 : 0.05);
         }
       });
 
@@ -87,7 +92,7 @@ describe("flavor theory (docs/ROAST-MODEL.md §8)", () => {
           expect(maillard(fr[i]), "fruity Maillard").toBeLessThanOrEqual(maillard(fr[i - 1]) + 0.5);
           expect(fr[i].devTime, "fruity dev").toBeLessThanOrEqual(fr[i - 1].devTime + 0.5);
           expect(maillard(bo[i]), "body Maillard").toBeGreaterThanOrEqual(maillard(bo[i - 1]) - 0.5);
-          expect(bo[i].devTime, "body dev").toBeGreaterThanOrEqual(bo[i - 1].devTime - 0.5);
+          if (free(bo[i])) expect(bo[i].devTime, "body dev").toBeGreaterThanOrEqual(bo[i - 1].devTime - 0.5);
         }
       });
 

@@ -1,5 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card } from "../../shared/components/ui";
+import { ColorLog } from "../components/ColorLog";
+import { CuppingPanel } from "../components/CuppingPanel";
+import { GreenCoffee } from "../components/GreenCoffee";
+import { cuppingsCsv, loadCuppings, saveCuppings, type CuppingEntry } from "../lib/cupping";
+import type { GreenLot } from "../lib/green";
+import { buildBundle, mergeById, parseBundle } from "../lib/libraryBundle";
+import { colorCalibrationCsv, colorCalibrationRows } from "../../shared/lib/roastColor";
 import { useI18n } from "../../i18n/LocaleContext";
 import { downloadText } from "../lib/generate";
 import { daysSinceRoast, type SavedProfile } from "../../shared/lib/storage";
@@ -15,19 +22,47 @@ export default function LibraryPage({
   onDelete,
   onBrew,
   onRoastNow,
+  lots,
+  onLotsChange,
+  onGenerateLot,
+  onLibraryChange,
 }: {
   items: SavedProfile[];
   onOpen: (item: SavedProfile, mode: "edit" | "base") => void;
   onToggleFavorite: (id: string) => void;
   onRename: (id: string, name: string) => void;
-  onPatch: (id: string, partial: Pick<SavedProfile, "roastedOn" | "notes">) => void;
+  onPatch: (id: string, partial: Partial<Pick<SavedProfile, "roastedOn" | "notes" | "colors" | "measured">>) => void;
   onDelete: (id: string) => void;
   onBrew: (item: SavedProfile) => void;
   onRoastNow: (item: SavedProfile) => void;
+  lots: GreenLot[];
+  onLotsChange: (next: GreenLot[]) => void;
+  onGenerateLot: (lot: GreenLot) => void;
+  onLibraryChange: (next: SavedProfile[]) => void;
 }) {
   const { t, locale } = useI18n();
   const sorted = [...items].sort((a, b) => Number(b.favorite) - Number(a.favorite));
   const [more, setMore] = useState<string | null>(null);
+  const [cuppings, setCuppings] = useState<CuppingEntry[]>(loadCuppings);
+  const [notice, setNotice] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function updateCuppings(next: CuppingEntry[]) {
+    saveCuppings(next);
+    setCuppings(next);
+  }
+
+  async function importFile(file: File) {
+    try {
+      const parsed = parseBundle(await file.text());
+      onLibraryChange(mergeById(items, parsed.library));
+      onLotsChange(mergeById(lots, parsed.green));
+      updateCuppings(mergeById(cuppings, parsed.cuppings));
+      setNotice(t("library.imported", { n: parsed.library.length, g: parsed.green.length, c: parsed.cuppings.length }));
+    } catch {
+      setNotice(t("library.importFail"));
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
@@ -35,6 +70,7 @@ export default function LibraryPage({
         <h2 className="text-[22px] font-semibold">{t("library.title")}</h2>
         <p className="text-[13px] text-muted">{t("library.blurb")}</p>
       </div>
+      <GreenCoffee lots={lots} onChange={onLotsChange} onGenerate={onGenerateLot} />
       {sorted.length === 0 ? (
         <Card className="p-8 text-center text-muted">{t("library.empty")}</Card>
       ) : (
@@ -53,6 +89,8 @@ export default function LibraryPage({
                 </button>
               </div>
               <JournalRow item={item} onPatch={(partial) => onPatch(item.id, partial)} />
+              <ColorLog item={item} onPatch={(partial) => onPatch(item.id, partial)} />
+              <CuppingPanel roastId={item.id} entries={cuppings} onChange={updateCuppings} />
               <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
                 <button
                   type="button"
@@ -125,15 +163,54 @@ export default function LibraryPage({
           ))}
         </div>
       )}
-      {items.length > 0 && (
-        <button
-          type="button"
-          className="text-[13px] text-blue"
-          onClick={() => downloadText("kaffe-library.json", JSON.stringify(items, null, 2), "application/json")}
-        >
-          {t("library.exportJson")}
+      <div className="flex flex-wrap gap-4 text-[13px]">
+        {(items.length > 0 || lots.length > 0 || cuppings.length > 0) && (
+          <button
+            type="button"
+            className="text-blue"
+            onClick={() =>
+              downloadText("kaffe-library.json", JSON.stringify(buildBundle(items, lots, cuppings), null, 2), "application/json")
+            }
+          >
+            {t("library.exportJson")}
+          </button>
+        )}
+        <button type="button" className="text-blue" onClick={() => fileRef.current?.click()}>
+          {t("library.importJson")}
         </button>
-      )}
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) void importFile(f);
+            e.target.value = "";
+          }}
+        />
+        {colorCalibrationRows(items).length > 0 && (
+          <button type="button" className="text-blue" onClick={() => downloadText("kaffe-colour.csv", colorCalibrationCsv(items), "text/csv")}>
+            {t("color.exportCsv")}
+          </button>
+        )}
+        {cuppings.length > 0 && (
+          <button
+            type="button"
+            className="text-blue"
+            onClick={() =>
+              downloadText(
+                "kaffe-cuppings.csv",
+                cuppingsCsv(cuppings, (id) => items.find((x) => x.id === id)?.curveName ?? ""),
+                "text/csv",
+              )
+            }
+          >
+            {t("cupping.exportCsv")}
+          </button>
+        )}
+      </div>
+      {notice && <p className="text-[12px] text-muted">{notice}</p>}
     </div>
   );
 }
