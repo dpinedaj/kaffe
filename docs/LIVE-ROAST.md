@@ -5,8 +5,8 @@ The **Live** screen (Roast section) is a glanceable roast companion. Pick a prof
 ## Plan
 From the profile curve: yellow = time the roast curve reaches 150 °C; expected first crack = time it reaches `expect_fc`; planned end = `designEndTime` at `recommended_level`. Target DTR = (end − crack) / end. After you mark crack, live DTR = (now − mark) / now and the "end about" time = mark / (1 − target DTR). The curve is the plan; there is no live temperature.
 
-## Crack detector (`src/lib/crackListen/detector.ts`)
-Frames are made by `src/lib/crackListen/frameMaker.ts`, which the browser runs in an AudioWorklet on the audio thread (every sample, not throttled when the tab is hidden or covered by Studio) and offline tools/tests call directly, so live and tuning numbers match. The detector is pure and incremental over 50 ms frames of high-passed (2.5 kHz, Q 0.707) RMS and peak plus broadband RMS. All thresholds are **Kaffe heuristics** (no published constants for phone-microphone crack detection) and are named constants, overridable per run for tuning:
+## Crack detector (`src/roast/lib/crackListen/detector.ts`)
+Frames are made by `src/roast/lib/crackListen/frameMaker.ts`, which the browser runs in an AudioWorklet on the audio thread (every sample, not throttled when the tab is hidden or covered by Studio) and offline tools/tests call directly, so live and tuning numbers match. The detector is pure and incremental over 50 ms frames of high-passed (2.5 kHz, Q 0.707) RMS and peak plus broadband RMS. All thresholds are **Kaffe heuristics** (no published constants for phone-microphone crack detection) and are named constants, overridable per run for tuning:
 
 | Constant | Value | Meaning |
 |---|---|---|

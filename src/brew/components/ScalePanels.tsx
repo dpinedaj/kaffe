@@ -1,0 +1,201 @@
+import { useState } from "react";
+import { scaleConnected, useScale } from "../hooks/useScale";
+import { useI18n } from "../../i18n/LocaleContext";
+import type { PourCoach } from "../lib/scale/pourCoach";
+
+const fmt = (g: number) => (Math.abs(g) < 0.05 ? 0 : g).toFixed(1);
+
+/** Connect / name + battery / disconnect. `row` fits the Kitchen card, `icon` the timer header. */
+export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
+  const { t } = useI18n();
+  const s = useScale();
+  const [info, setInfo] = useState(false);
+  const connected = scaleConnected(s);
+  const busy = s.status === "connecting" || s.status === "reconnecting";
+  const statusText =
+    s.status === "connecting"
+      ? t("scale.connecting")
+      : s.status === "reconnecting"
+        ? t("scale.reconnecting")
+        : connected
+          ? `${s.brand ? `${s.brand.brand} · ` : ""}${s.name ?? ""}${s.battery != null ? ` · ${t("scale.battery", { n: s.battery })}` : ""}`
+          : "";
+
+  function press() {
+    if (!s.supported) setInfo((v) => !v);
+    else if (connected) s.disconnect();
+    else if (!busy) void s.connect();
+  }
+  const label = connected ? t("scale.disconnect") : t("scale.connect");
+
+  const panel = info && !s.supported && (
+    <p role="note" className="z-10 mt-2 rounded-xl bg-card2 p-3 text-left text-[12px] leading-snug text-label sm:absolute sm:right-0 sm:top-full sm:w-64">
+      {t("scale.unsupported")}
+    </p>
+  );
+  const err = s.status === "error" && <p className="mt-1 text-[12px] text-orange">{t("scale.error")}</p>;
+
+  if (variant === "icon") {
+    return (
+      <div className="relative shrink-0">
+        <button
+          type="button"
+          onClick={press}
+          aria-label={label}
+          title={connected ? `${label} (${statusText}${s.brand && !s.brand.confirmed ? `, ${t("scale.community")}` : ""})` : label}
+          className={`flex h-9 items-center gap-1 rounded-full bg-card2 px-2.5 ${connected ? "text-green" : "text-white"} ${s.supported ? "" : "opacity-60"}`}
+        >
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 9l14 8-7 4.5V2.5L19 7 5 15" />
+          </svg>
+          {connected && s.battery != null && <span className="text-[11px] tabular-nums">{s.battery}%</span>}
+        </button>
+        {info && !s.supported && <div className="fixed inset-x-4 top-14">{panel}</div>}
+        {s.diag && connected && (
+          <div className="fixed inset-x-3 top-14 z-10">
+            <ScaleDebugPanel />
+          </div>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className="relative px-4 py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[15px] text-white">{t("scale.label")}</div>
+          <div className="mt-0.5 truncate text-[12px] leading-snug text-muted">
+            {s.supported ? statusText || t("scale.hint") : t("scale.unsupportedShort")}
+            {connected && s.brand && !s.brand.confirmed && (
+              <span className="ml-1.5 rounded-full bg-card2 px-1.5 py-0.5 align-middle text-[10px] text-label" data-testid="scale-community-tag">
+                {t("scale.community")}
+              </span>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={press}
+          className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[14px] font-medium text-blue"
+        >
+          {label}
+        </button>
+      </div>
+      {panel}
+      {err}
+      {connected && <ScaleDebugPanel />}
+    </div>
+  );
+}
+
+/** `?scale=debug` only: raw packet, counters, parsed values and a tare that shows what was written. */
+function ScaleDebugPanel() {
+  const s = useScale();
+  const d = s.diag;
+  if (!d) return null;
+  const st = d.stats;
+  return (
+    <div className="mt-2 rounded-xl bg-card2 p-3 text-left font-mono text-[11px] leading-snug text-label" data-testid="scale-debug">
+      <div className="break-all">raw: {d.lastHex ?? "—"}</div>
+      <div>
+        ok {st.accepted} · rejected {st.rejected} (short {st.short}, header {st.header}, checksum {st.checksum})
+      </div>
+      <div>
+        grams {s.reading?.grams ?? "—"} · flow {s.reading?.flowGps ?? "—"} · battery {s.reading?.battery ?? "—"} · timer {s.reading?.timerMs ?? "—"} ms
+      </div>
+      <button type="button" onClick={() => void s.sendTareDebug()} className="mt-1.5 rounded-lg bg-card px-2.5 py-1 text-[12px] font-semibold text-blue">
+        Send tare
+      </button>
+      {d.tare && (
+        <div className={d.tare.ok ? "text-green" : "text-red"}>
+          wrote: {d.tare.bytes} · {d.tare.ok ? "write resolved" : `write failed ${d.tare.error ?? ""}`}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Always-visible live grams + Tare while a scale is connected. */
+export function ScaleTareStrip() {
+  const { t } = useI18n();
+  const s = useScale();
+  if (!scaleConnected(s)) return null;
+  return (
+    <div className="mx-auto flex w-full max-w-md items-center justify-between gap-3 pt-2">
+      <span className="text-[13px] tabular-nums text-label" data-testid="scale-grams-strip">
+        {s.status === "reconnecting" ? t("scale.reconnecting") : t("scale.grams", { g: fmt(s.reading?.grams ?? 0) })}
+      </span>
+      <button type="button" onClick={() => void s.tare()} className="rounded-full bg-card2 px-3.5 py-1 text-[13px] font-semibold text-white">
+        {t("scale.tare")}
+      </button>
+    </div>
+  );
+}
+
+/** Prep: weigh the dose with live grams. Renders nothing without a scale. */
+export function PrepWeigh({ doseG }: { doseG: number }) {
+  const { t } = useI18n();
+  const s = useScale();
+  if (!scaleConnected(s)) return null;
+  return (
+    <div className="mb-2 rounded-xl bg-blue/10 p-3" role="status">
+      <div className="text-[15px] font-semibold text-white">{t("scale.weigh", { dose: doseG })}</div>
+      <div className="mt-1 text-[28px] font-semibold tabular-nums leading-none text-white">{t("scale.grams", { g: fmt(s.reading?.grams ?? 0) })}</div>
+    </div>
+  );
+}
+
+const HINT_TONE: Record<PourCoach["status"], string> = {
+  behind: "text-orange",
+  "on-track": "text-green",
+  ahead: "text-orange",
+  done: "text-red",
+  over: "text-red",
+};
+
+/** Pour window: big grams, dual bar (scale vs expected) and the coach hint. */
+export function PourScale({ coach, grams, toG }: { coach: PourCoach; grams: number; toG: number }) {
+  const { t } = useI18n();
+  const pct = (g: number) => `${Math.min(100, Math.max(0, (g / Math.max(1, toG)) * 100))}%`;
+  const hint =
+    coach.hint === "faster"
+      ? t("scale.hint.faster")
+      : coach.hint === "slower"
+        ? t("scale.hint.slower")
+        : coach.hint === "stop"
+          ? t("scale.hint.stop")
+          : coach.hint === "over"
+            ? t("scale.hint.over", { g: fmt(grams - toG) })
+            : t("scale.hint.onTrack");
+  return (
+    <div className="mt-2" data-testid="pour-scale">
+      <div className="flex items-baseline gap-2">
+        <span className="text-[34px] font-semibold tabular-nums leading-none text-white" data-testid="scale-grams">
+          {fmt(grams)} g
+        </span>
+        <span className="text-[13px] tabular-nums text-muted">{t("scale.expected", { g: Math.round(coach.expectedG), target: toG })}</span>
+      </div>
+      <div className="mt-2 space-y-1" aria-hidden="true">
+        <div className="h-2 overflow-hidden rounded-full bg-card2">
+          <div className="h-full bg-white transition-[width] duration-150" style={{ width: pct(grams) }} />
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-card2">
+          <div className="h-full bg-blue/70 transition-[width] duration-200" style={{ width: pct(coach.expectedG) }} />
+        </div>
+      </div>
+      <div className={`mt-2 text-[16px] font-semibold ${HINT_TONE[coach.status]}`} data-testid="pour-hint">
+        {hint}
+      </div>
+    </div>
+  );
+}
+
+/** Wait window: where the scale ended up vs the pour target. */
+export function WaitScale({ grams, toG }: { grams: number; toG: number }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-1 text-[14px] tabular-nums text-label" data-testid="wait-scale">
+      {t("scale.final", { g: fmt(grams), target: toG })}
+    </div>
+  );
+}

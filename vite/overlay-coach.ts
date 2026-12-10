@@ -6,7 +6,7 @@ import {
   buildInstructions,
   extractErrorMessage,
   extractOutputText,
-} from "../src/lib/ai/openaiResponses";
+} from "../src/roast/lib/ai/openaiResponses";
 
 const STATUS_PATH = "/api/overlay-coach/status";
 const CHAT_PATH = "/api/overlay-coach";

@@ -6,9 +6,9 @@ Kaffe does not pick a 6 / 9 / 11 minute bucket and then stretch a curve to fit. 
 
 This is a **reduced-form** model for Nano 7 Bézier profiles. It keeps the same *dependencies* as the literature (wetter and denser seed slow the front; faster Maillard reads brighter and thinner; DTR near 20%). It does **not** integrate Hernández’s moisture ODE inside the bean, and the numerical coefficients are calibrated to Kaffelogic fluid-bed behaviour, not to a drum.
 
-Implementation: `src/lib/generate.ts` (`durationPlan`, `suggestedZones`, `densityFromAltitude`, `FLAVOR_DELTA`).
+Implementation: `src/roast/lib/generate.ts` (`durationPlan`, `suggestedZones`, `densityFromAltitude`, `FLAVOR_DELTA`).
 
-**Roaster.** Everything here is calibrated for **Kaffelogic Nano 7**, the one machine in `src/lib/roasters.ts` (the Roaster picker in the Roast section and the ⋯ menu). A new roaster needs its own coefficients — heat transfer, probe placement, load and control differ — so Kaffe will not translate a Nano profile to another machine.
+**Roaster.** Everything here is calibrated for **Kaffelogic Nano 7**, the one machine in `src/shared/lib/roasters.ts` (the Roaster picker in the Roast section and the ⋯ menu). A new roaster needs its own coefficients — heat transfer, probe placement, load and control differ — so Kaffe will not translate a Nano profile to another machine.
 
 ---
 
@@ -104,7 +104,7 @@ DTR is (time from first crack to **drop**) / (time to drop). On the Nano, **roas
 
 ### RoR-first synthesis (roast model v2)
 
-The curve is no longer the Nordic baseline stretched by a piecewise time warp (that put a 46 → 21 °C/min spike at the yellow join). Kaffe designs the **RoR first**: a lumped bean heated by hotter air follows Newton's law, so RoR rises to a peak within ~30–45 s of charge and then falls roughly exponentially to the drop (Rao: declining RoR, no crash, no flick). One monotone cubic (Fritsch–Carlson) through a few knots gives RoR(t); the knot values are solved so its integral lands on the phase pins (yellow 150 °C, first crack, drop) at the planned times. That RoR is integrated to °C, anchors sit on the pins plus 2–4 interior points, and every Bézier handle is the Hermite tangent at its anchor (cp = anchor ± (Δt/3)·(1, RoR/60)). The post-drop tail (~2 °C over 60 s, Studio-safe last span) is unchanged. Implementation: `src/lib/rorSynth.ts`, `buildRoastCurve` in `src/lib/generate.ts`. Smoothness guards (Kaffe heuristics): dehydration may not outrun the Maillard average by more than ~26 °C/min (the declining RoR would otherwise change by >1 °C/min per 2 s between peak and yellow); the crack RoR stays ≤ 0.7 × the Maillard average so Maillard still declines; the synthesis falls back to a monotone cubic through the pins when no declining solution exists; Bézier handles are scaled so T never falls and sit ≥ 12 s from their anchors; the tail starts at the drop RoR (no step).
+The curve is no longer the Nordic baseline stretched by a piecewise time warp (that put a 46 → 21 °C/min spike at the yellow join). Kaffe designs the **RoR first**: a lumped bean heated by hotter air follows Newton's law, so RoR rises to a peak within ~30–45 s of charge and then falls roughly exponentially to the drop (Rao: declining RoR, no crash, no flick). One monotone cubic (Fritsch–Carlson) through a few knots gives RoR(t); the knot values are solved so its integral lands on the phase pins (yellow 150 °C, first crack, drop) at the planned times. That RoR is integrated to °C, anchors sit on the pins plus 2–4 interior points, and every Bézier handle is the Hermite tangent at its anchor (cp = anchor ± (Δt/3)·(1, RoR/60)). The post-drop tail (~2 °C over 60 s, Studio-safe last span) is unchanged. Implementation: `src/roast/lib/rorSynth.ts`, `buildRoastCurve` in `src/roast/lib/generate.ts`. Smoothness guards (Kaffe heuristics): dehydration may not outrun the Maillard average by more than ~26 °C/min (the declining RoR would otherwise change by >1 °C/min per 2 s between peak and yellow); the crack RoR stays ≤ 0.7 × the Maillard average so Maillard still declines; the synthesis falls back to a monotone cubic through the pins when no declining solution exists; Bézier handles are scaled so T never falls and sit ≥ 12 s from their anchors; the tail starts at the drop RoR (no step).
 
 ### Light development by RoR, not DTR
 
@@ -118,7 +118,7 @@ $$
 D=\int_{T>150}\exp\!\Big[-\tfrac{E_a}{R}\Big(\tfrac{1}{T+273.15}-\tfrac{1}{473.15}\Big)\Big]\,dt,\qquad E_a=100\ \mathrm{kJ/mol},
 $$
 
-and shows `doseRatio` = D ÷ D_ref, where D_ref is the dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's official 1.5–2.0 lighter band; computed once from `BASELINE_KPRO`, `lightDoseRef()` in `src/lib/curve.ts`). This is a **Kaffe heuristic**: the Arrhenius form is the standard way to model roasting colour/browning kinetics (Hernández et al. 2008), but no verified coffee-colour $E_a$ is published, so only the **ratio** between two curves is used; it is robust for $E_a$ = 60–140 kJ/mol. Dose is not colour: Baggenstoss et al. (2008) reached the same colour with high-temperature-short-time and low-temperature-long-time roasts and got different chemistry, so a matched dose is a guard-rail, not a guarantee.
+and shows `doseRatio` = D ÷ D_ref, where D_ref is the dose of Kaffelogic's own Nordic baseline roast up to level 2.0 (the dark edge of KL's official 1.5–2.0 lighter band; computed once from `BASELINE_KPRO`, `lightDoseRef()` in `src/roast/lib/curve.ts`). This is a **Kaffe heuristic**: the Arrhenius form is the standard way to model roasting colour/browning kinetics (Hernández et al. 2008), but no verified coffee-colour $E_a$ is published, so only the **ratio** between two curves is used; it is robust for $E_a$ = 60–140 kJ/mol. Dose is not colour: Baggenstoss et al. (2008) reached the same colour with high-temperature-short-time and low-temperature-long-time roasts and got different chemistry, so a matched dose is a guard-rail, not a guarantee.
 
 **Light dose cap.** The old generated light Colombian washed lot carried ~2× the Nordic Light dose (near our medium). If a light curve exceeds **1.15 × D_ref**, in order: (i) steepen the Maillard slope in +12.5% steps, up to **+50%** (the first brief said +25%, but Colombian lots only reach the cap near +50%; still inside the 7–20 °C/min clamp), (ii) shorten development to its 36 s minimum (the 5 °C/min RoR floor is kept), (iii) lower the drop by 0.1 level at a time, never below first crack + 3 °C (`recommended_level` follows), and only then (iv) keep steepening Maillard to +100% (still ≤ 20 °C/min). The 20 °C/min ceiling is a Kaffe heuristic from Nano 7 log tracking (120 g): the heater lags the design by more than ~3 °C above ~16–20 °C/min and at 26.5 °C/min it lagged 4–7 °C at ~90 % heater power, then the PID surged before crack. A measured crack close to the drop raises the (auto) level until drop ≥ FC + 3 °C. If the cap still fails, `doseCapMet` is false and Studio says so. Medium and dark are not capped. **Flavors:** a flavored Light plan is built from the flavor-free baseline's steepening factor, so volatile goals (floral, fruity, bright, juicy) come out shorter and lighter than none and heavy goals (body, deep sweet) longer, up to **1.25×** with `doseCapMet` false ("Body/deep-sweet goals push a Light roast toward medium colour"), as §8 describes.
 
@@ -233,7 +233,7 @@ Dark roast style marks floral/fruit/bright as **avoid** (those notes are already
 
 ### Variety families
 
-About 110 cultivars and species live in `VARIETIES` (`src/lib/knowledge.ts`). Each one reuses a small set of heat templates instead of inventing its own numbers. The `roast` deltas stack on origin / process / density / moisture exactly like the rest of the model. A variety also gives density (±6 g/L and a one-step brew density bump), seed size (drying `sizeK`), and up to two `flavorLean` icons that This bag uses when no flavor is picked. `kpro.test.ts` checks every row against its family.
+About 110 cultivars and species live in `VARIETIES` (`src/shared/lib/knowledge.ts`). Each one reuses a small set of heat templates instead of inventing its own numbers. The `roast` deltas stack on origin / process / density / moisture exactly like the rest of the model. A variety also gives density (±6 g/L and a one-step brew density bump), seed size (drying `sizeK`), and up to two `flavorLean` icons that This bag uses when no flavor is picked. `kpro.test.ts` checks every row against its family.
 
 | Family | Examples | Roast deltas | Style |
 |---|---|---|---|
@@ -298,7 +298,7 @@ $\Delta$ is the uniform Studio transform (flavor / density / process / moisture 
 
 Batch size does **not** change this shape. BOOST firmware adds $\Delta\mathrm{RPM} = 34.3\,(m-120)$ on a **120 g** reference ([JP Studio fan chart](https://kaffelogicjp.com/en/pages/studio_fanprofile); [reference load size](https://kaffelogic.atlassian.net/wiki/spaces/RWK/pages/11698443/Reference+load+size)). High-altitude *machine* calibration (spin faster for thinner air) stays on the roaster, not in the `.kpro`.
 
-Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate.ts`.
+Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/roast/lib/generate.ts`.
 
 ---
 
@@ -321,7 +321,7 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/lib/generate
 
 ### RoR events on a log (Kaffe heuristics)
 
-Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
+Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/roast/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
 
 - **Surge**: between yellow (150 °C) and crack, RoR at least 10 °C/min above the design RoR for at least 10 s (usually the controller catching up after the bean lagged a too-steep design slope; lever: lower the yellow-to-crack slope, Kaffe caps it at 20 °C/min, or add early energy).
 - **Crash**: within 60 s before to 45 s after the crack reference, RoR falls within 30 s by at least 8 °C/min *more than the design RoR falls over the same interval* (a planned drop at crack is not a crash), ends at or below 50% of its peak (or 2 °C/min), and ends at least 3 °C/min below the design RoR. Lever: more energy into crack (small zone boost before it, no steep fan step-down).

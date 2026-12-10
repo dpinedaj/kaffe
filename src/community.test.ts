@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { parseKlog } from "./lib/klog";
-import { parseKpro } from "./lib/kpro";
-import { ROASTERS } from "./lib/roasters";
+import { parseKlog } from "./roast/lib/klog";
+import { parseKpro } from "./shared/lib/kpro";
+import { ROASTERS } from "./shared/lib/roasters";
 
 /**
  * Every file shared under community/ (see community/README.md) must sit in a known roaster's

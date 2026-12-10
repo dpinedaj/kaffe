@@ -1,21 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useCollapseOnScroll } from "./lib/useCollapseOnScroll";
-import BrewPage from "./pages/BrewPage";
-import type { LivePreset } from "./pages/LivePage";
-import type { BrewAttach, BrewMethod } from "./lib/brew";
-import { defaultIntent, type RoastIntent } from "./lib/roastIntent";
-import type { OverlayTrack } from "./lib/overlay";
+import { useCollapseOnScroll } from "./shared/hooks/useCollapseOnScroll";
+import BrewPage from "./brew/pages/BrewPage";
+import type { LivePreset } from "./roast/pages/LivePage";
+import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
+import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
+import type { OverlayTrack } from "./roast/lib/overlay";
 import { LocaleSwitch, LocaleToggle, useI18n } from "./i18n/LocaleContext";
-import { InstallButton } from "./components/InstallButton";
-import { BeanGlyph, CupGlyph, Welcome } from "./components/Welcome";
-import { AppMenu } from "./components/AppMenu";
-import { RoasterSelect } from "./components/RoasterSelect";
-import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./lib/appMode";
-import { roasterById, type RoasterId } from "./lib/roasters";
-import { onOpenScience, type ScienceTarget } from "./lib/science";
-import { upsertMine, type UserBrewRecipe } from "./lib/brewRecipes";
-import { asReceived, decodeRecipe, sharedCodeFromHash } from "./lib/shareRecipe";
-import { SharedRecipeDialog } from "./components/SharedRecipeDialog";
+import { InstallButton } from "./shared/components/InstallButton";
+import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
+import { AppMenu } from "./shared/components/AppMenu";
+import { RoasterSelect } from "./shared/components/RoasterSelect";
+import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
+import { roasterById, type RoasterId } from "./shared/lib/roasters";
+import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
+import { upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
+import { asReceived, decodeRecipe, sharedCodeFromHash } from "./brew/lib/shareRecipe";
+import { SharedRecipeDialog } from "./brew/components/SharedRecipeDialog";
 import {
   intentFromSaved,
   loadLibrary,
@@ -24,14 +24,14 @@ import {
   saveLibrary,
   type SavedProfile,
   upsertProfile,
-} from "./lib/storage";
-import { KOFI_URL } from "./lib/sponsor";
+} from "./shared/lib/storage";
+import { KOFI_URL } from "./shared/lib/sponsor";
 
-const Studio = lazy(() => import("./pages/Studio"));
-const OverlayPage = lazy(() => import("./pages/OverlayPage"));
-const LibraryPage = lazy(() => import("./pages/LibraryPage"));
-const LivePage = lazy(() => import("./pages/LivePage"));
-const SciencePage = lazy(() => import("./pages/SciencePage").then((m) => ({ default: m.SciencePage })));
+const Studio = lazy(() => import("./roast/pages/Studio"));
+const OverlayPage = lazy(() => import("./roast/pages/OverlayPage"));
+const LibraryPage = lazy(() => import("./roast/pages/LibraryPage"));
+const LivePage = lazy(() => import("./roast/pages/LivePage"));
+const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
 type RoastRoute = "studio" | "overlay" | "library" | "live";
 type StudioTab = "parameters" | "flavor" | "curve";
@@ -151,7 +151,7 @@ export default function App() {
   }
 
   async function saveCurrent() {
-    const { generateProfile } = await import("./lib/generate");
+    const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
     const item = savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId);
     setLibrary(upsertProfile(item));
@@ -272,7 +272,7 @@ export default function App() {
             onSave={saveCurrent}
             onBrew={() => brewRoast({ kind: "generate" })}
             onRoastNow={async () => {
-              const { generateProfile } = await import("./lib/generate");
+              const { generateProfile } = await import("./roast/lib/generate");
               const g = generateProfile(intent);
               setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText });
               setRoastRoute("live");

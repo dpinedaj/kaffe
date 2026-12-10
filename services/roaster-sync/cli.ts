@@ -1,8 +1,8 @@
-import { kaffelogicNano7 } from "../../src/roasters/kaffelogic";
+import { kaffelogicNano7 } from "../../src/roast/roasters/kaffelogic";
 import { loadConfig, tildify } from "./config";
 import { appendEvents, loadSnapshot, saveSnapshot } from "./journal";
 import { diffAgainst, serialDir, sourceAvailable, watchSource } from "./sources/kaffelogic-studio";
-import type { SyncEvent } from "../../src/roasters/types";
+import type { SyncEvent } from "../../src/roast/roasters/types";
 
 export function summarize(snap: Record<string, { mtimeMs: number }>) {
   const paths = Object.keys(snap);

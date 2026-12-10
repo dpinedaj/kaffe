@@ -1,6 +1,6 @@
 import type { Plugin } from "vite";
-import { kaffelogicNano7 } from "../src/roasters/kaffelogic";
-import type { SyncEvent } from "../src/roasters/types";
+import { kaffelogicNano7 } from "../src/roast/roasters/kaffelogic";
+import type { SyncEvent } from "../src/roast/roasters/types";
 import { loadConfig, tildify } from "../services/roaster-sync/config";
 import { loadSnapshot } from "../services/roaster-sync/journal";
 import {

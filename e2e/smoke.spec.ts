@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
-import { KOFI_URL } from "../src/lib/sponsor";
+import { KOFI_URL } from "../src/shared/lib/sponsor";
 
-/** localStorage keys read by src/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
+/** localStorage keys read by src/shared/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
 async function seedMode(page: Page, mode: "brew" | "roast") {
   await page.addInitScript((m) => localStorage.setItem("kaffe.mode", m), mode);
 }

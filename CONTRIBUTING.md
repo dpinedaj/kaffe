@@ -23,6 +23,7 @@ Thanks for helping! Bug reports, scale and roaster test results, recipes with so
 ## House rules
 
 - **Local-first.** Kaffe is a static app on GitHub Pages: no backend, no tracking, no account. Data stays on the device.
+- **Code layout.** `src/brew/` (brewing), `src/roast/` (roasting) and `src/shared/` (used by both). Brew never imports roast, and shared imports neither; `src/boundary.test.ts` fails if they do. If both need a file, it goes in `src/shared/`.
 - **Two languages.** Every user-facing string goes in both `src/i18n/en.ts` and `src/i18n/es.ts` (Latin American Spanish).
 - **Cite the science.** Roast and brew coefficients must cite a source or be labelled as a Kaffe heuristic in [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) or [docs/BREW.md](docs/BREW.md). When a number changes, update that doc and the in-app science page (`src/science/content.ts`, EN and ES).
 - **No secrets.** Never commit `.env` or API keys.

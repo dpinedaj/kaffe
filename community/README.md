@@ -6,7 +6,7 @@ Logs from real roasts are also the most useful thing you can give the roast mode
 
 ## Layout
 
-One folder per roaster, named with its id from `src/lib/roasters.ts`:
+One folder per roaster, named with its id from `src/shared/lib/roasters.ts`:
 
 ```
 community/

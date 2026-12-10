@@ -12,7 +12,7 @@ The card is built from three corpora, in this order:
 
 Brew is its own section, the same page whether you roast or not. It does not depend on a roaster.
 
-Implementation: `src/lib/brew.ts` (`recommendBrew`, `snapshotFromKpro`, `boilingPointC`). Farm altitude stays on the lot (This bag or the roast). **Kitchen** altitude is a separate, persisted input.
+Implementation: `src/brew/lib/brewRecommend.ts` (`recommendBrew`) and `src/brew/lib/brewCatalogue.ts` (`snapshotFromKpro`, `boilingPointC`, methods and techniques). Farm altitude stays on the lot (This bag or the roast). **Kitchen** altitude is a separate, persisted input.
 
 **Your coffee** has two tabs. **This bag** (the default) is for a bought coffee: origin, variety, style, process, farm metres, and up to two flavor icons. **Profile** attaches a Generate / library / .kpro roast; Generate’s **Brew →** and Library’s **Brew recipe** open Brew on this tab with that roast attached. Origin / variety move **density**, **seed size**, and a **flavor lean** (when you have not picked I want) — not a separate origin-indexed recipe table. Same `recommendBrew` path; no .kpro required.
 
@@ -82,7 +82,7 @@ Championship chips stay **cited and read-only**. A user card is a **clone**, nev
 
 Kitchen boil still caps an open-kettle Mine card. The roast attach is unchanged.
 
-Implementation: `src/lib/brewRecipes.ts`, sheet `src/components/BrewRecipeSheet.tsx`.
+Implementation: `src/brew/lib/brewRecipes.ts`, sheet `src/brew/components/BrewRecipeSheet.tsx`.
 
 ---
 
@@ -295,7 +295,7 @@ Steps are in `buildSteps`. They scale bloom and pour weights with the dose.
 
 ## 5b. Pour window, instant actions and motions (timer)
 
-Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/lib/brew.ts`). They are not part of a shared link or an imported recipe; those carry text only.
+Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/brew/lib/brewCatalogue.ts`). They are not part of a shared link or an imported recipe; those carry text only.
 
 - **Pour window.** When a recipe publishes when a pour must be done, that time is used (Hoffmann Ultimate V60: 60% by 1:15, 100% by 1:45; Wölfl-style "in 10 s" AeroPress pours; Wendelboe Kalita "done pouring by ~2:15"). Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (minimum 5 s), cut so at least 5 s are left before the next card. The timer shows "Pour to X g, finish by m:ss", a live scale target (linear from the previous reading to X g) and, after the window, "Wait" with a countdown to the next step.
 - **Instant actions** (lift the dripper, open or close the Switch valve, heat off, flip, set the Clever on the cup) are shown as one event row, not a card with a countdown.

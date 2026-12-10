@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, readdirSync, statSync, watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
-import { kaffelogicNano7 } from "../../../src/roasters/kaffelogic";
-import { parseOperationalStatus } from "../../../src/roasters/kaffelogic/studio";
-import { diffSnapshots, type Snapshot } from "../../../src/roasters/sync";
-import type { SyncEvent } from "../../../src/roasters/types";
+import { kaffelogicNano7 } from "../../../src/roast/roasters/kaffelogic";
+import { parseOperationalStatus } from "../../../src/roast/roasters/kaffelogic/studio";
+import { diffSnapshots, type Snapshot } from "../../../src/roast/roasters/sync";
+import type { SyncEvent } from "../../../src/roast/roasters/types";
 import type { SyncConfig } from "../config";
 import { loadSnapshot, saveSnapshot } from "../journal";
 

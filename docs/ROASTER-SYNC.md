@@ -30,6 +30,6 @@ Files read: `roast-profiles/*.kpro`, `roast-logs-archive/*.klog`, `.operational_
 `live: { enabled, transport, device?, pollMs }` and the `LiveSample` / `LiveTransport` types (`none | klog-tail | serial | wifi`) are reserved for realtime roast tracking. Nothing produces samples yet; `transport` must stay `"none"`.
 
 ## Adding a roaster
-1. Add a `RoasterInfo` to `src/roasters/registry.ts`.
-2. Create `src/roasters/<brand>/index.ts` exporting a `RoasterAdapter` (profile and log parsers, `classifyPath`), and register it in `src/roasters/adapters.ts`. Keep it browser-safe (no `node:` imports) with synthetic-data tests.
+1. Add a `RoasterInfo` to `src/shared/lib/roasters.ts`.
+2. Create `src/roast/roasters/<brand>/index.ts` exporting a `RoasterAdapter` (profile and log parsers, `classifyPath`), and register it in `src/roast/roasters/adapters.ts`. Keep it browser-safe (no `node:` imports) with synthetic-data tests.
 3. Add a source under `services/roaster-sync/sources/` that builds a `Snapshot` and watches the vendor's folder, reusing `diffSnapshots`.
