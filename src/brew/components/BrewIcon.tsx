@@ -120,6 +120,15 @@ export function shape(id: BrewMethod) {
           <path d="M14 44h20" />
         </>
       );
+    case "phin":
+      return (
+        <>
+          <path d="M14 14h20v4H14z" />
+          <path d="M16 18v8h16v-8" />
+          <path d="M24 26v5" />
+          <path d="M14 34h20v6H14z" />
+        </>
+      );
     case "batch":
       return (
         <>
