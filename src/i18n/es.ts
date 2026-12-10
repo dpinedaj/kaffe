@@ -1287,6 +1287,7 @@ export const es: Record<MessageKey, string> = {
   "methodBlurb.chemex":
     "Filtro de papel grueso. Adaptación de Hoffmann del V60 (30 g : 500 g) o la de Stumptown, 42 g : 700 g. Más limpio y lento que un V60.",
   "methodBlurb.siphon": "Cafetera de vacío: el agua sube, se infusiona con el café y luego baja a través del filtro. Sprudge 1:16 a ~93 °C o Blue Bottle 24 g / 300 g a 90 °C.",
+  "methodBlurb.phin": "Phin vietnamita. Coava: 16 g / 100 g a ~95 °C, prensa de gravedad sobre el café, bloom de 30 g y luego hasta 100 g en 0:45, ~68 g en la taza, 5:00–6:00. Fuerte y pequeño, no es un pour-over.",
   "methodBlurb.batch": "Goteo automático (tipo Moccamaster). Golden Cup de la SCA: 55 g/L, 92–96 °C, 4–8 min de contacto. Ajustes de cafetería de Rao y Wendelboe.",
   "methodBlurb.switch":
     "Válvula cerrada = inmersión, abierta = V60. Patrones de campeonato (Jaafar WBrC 2026, Bull, Wibawa) y de cafeterías; sugerimos uno según el tueste y el sabor.",

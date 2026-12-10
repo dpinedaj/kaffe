@@ -121,7 +121,7 @@ const BREW_EN: ScienceTab = {
         "Café recipes were added only when a primary source gives the numbers; ones whose numbers disagree across sources were left out. The Hario Switch gets several named valve patterns, because the same dose and water can be a steep, a pour-over or a hybrid.",
         "Many recipes say “just off boil” for Light roasts. That is a sea-level instruction; at altitude Kaffe turns it into a rolling boil.",
       ],
-      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
     },
     {
       id: "grind",
@@ -227,6 +227,7 @@ const BREW_EN: ScienceTab = {
         ref("wibawa-switch", "Wibawa, R. Double immersion on a Switch — 15 g / 220 g, 86 °C then 92 °C (WBrC 2024, 3rd). Hario Asia / competitor recaps."),
         ref("hoffmann-french-press", "Hoffmann, J. The Ultimate French Press Technique — 30 g / 500 g, break the crust, settle, plunge to the surface."),
         ref("hoffmann-moka", "Hoffmann, J. Moka — hot water to the valve, no tamp, off at the first blonde."),
+        ref("coava-phin", "Coava Coffee Roasters. Phin brew guide — 16 g / 100 g, 202–205 °F, 30 g at 0:00, to 100 g at 0:45, first drip 2:00–2:30, done 5:00–6:00 (coavacoffee.com/brew-methods/phin)."),
         ref("hoffmann-cold-brew", "Hoffmann, J. Cold brew — ~75 g / 1 L, fridge ~12 h, finer than “boulders.”"),
         ref("ccc-cold-brew", "Counter Culture Coffee. Guide to cold brew — 1:8 concentrate."),
       ],
@@ -506,7 +507,7 @@ const BREW_ES: ScienceTab = {
         "Las recetas de cafetería entraron solo cuando una fuente primaria da los números; las que no coinciden entre fuentes se dejaron fuera. La Hario Switch tiene varios patrones de válvula con nombre, porque la misma dosis y agua puede ser una infusión, un pour-over o un híbrido.",
         "Muchas recetas dicen “recién hervida” para tuestes Light. Es una instrucción a nivel del mar; en altura Kaffe la convierte en hervor fuerte.",
       ],
-      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
     },
     {
       id: "grind",
@@ -612,6 +613,7 @@ const BREW_ES: ScienceTab = {
         ref("wibawa-switch", "Wibawa, R. Doble inmersión en una Switch — 15 g / 220 g, 86 °C y luego 92 °C (WBrC 2024, 3.º). Hario Asia / resúmenes de competidores."),
         ref("hoffmann-french-press", "Hoffmann, J. The Ultimate French Press Technique — 30 g / 500 g, romper la costra, dejar asentar, bajar el émbolo hasta la superficie."),
         ref("hoffmann-moka", "Hoffmann, J. Moka — agua caliente hasta la válvula, sin compactar, apagar en el primer chorro rubio."),
+        ref("coava-phin", "Coava Coffee Roasters. Guía del phin — 16 g / 100 g, 202–205 °F, 30 g en 0:00, hasta 100 g en 0:45, primera gota 2:00–2:30, listo 5:00–6:00 (coavacoffee.com/brew-methods/phin)."),
         ref("hoffmann-cold-brew", "Hoffmann, J. Cold brew — ~75 g / 1 L, refrigerador ~12 h, más fino que “piedras.”"),
         ref("ccc-cold-brew", "Counter Culture Coffee. Guía de cold brew — concentrado 1:8."),
       ],

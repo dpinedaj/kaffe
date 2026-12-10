@@ -1275,6 +1275,7 @@ export const en = {
   "methodBlurb.origami": "Faceted cone. Medina WBrC 2023: five equal 50 g pulses at 91 °C, 1:16.",
   "methodBlurb.chemex": "Bonded thick paper. Hoffmann V60 adaptation (30 g : 500 g) or Stumptown’s 42 g : 700 g. Cleaner, slower than a V60.",
   "methodBlurb.siphon": "Vacuum brewer: water rises, steeps with the grounds, then draws down through the filter. Sprudge 1:16 at ~93 °C or Blue Bottle 24 g / 300 g at 90 °C.",
+  "methodBlurb.phin": "Vietnamese phin. Coava: 16 g / 100 g at ~95 °C, gravity press on the bed, 30 g bloom then to 100 g at 0:45, ~68 g in the cup, 5:00–6:00. Strong and small, not a pour-over.",
   "methodBlurb.batch": "Automatic drip (Moccamaster-type). SCA Golden Cup 55 g/L, 92–96 °C, 4–8 min contact. Rao and Wendelboe café settings.",
   "methodBlurb.switch":
     "Valve closed = immersion, open = V60. Championship (Jaafar WBrC 2026, Bull, Wibawa) and shop patterns; we suggest one from roast and flavor.",

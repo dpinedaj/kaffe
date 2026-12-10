@@ -240,7 +240,8 @@ export function bandForMethod(method: BrewMethod): GrindBandId {
   if (method === "coldbrew") return "coldBrew";
   if (method === "cupping") return "cupping";
   if (method === "siphon") return "steep";
-  if (method === "batch") return "pourOver";
+  // Phin: medium grind, gravity drip through a metal plate. Closest band is pour-over.
+  if (method === "batch" || method === "phin") return "pourOver";
   if (method === "chemex") return "pourOver";
   if (method === "switch" || method === "clever") return "steep";
   return "v60";
