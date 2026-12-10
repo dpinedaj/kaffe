@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords, suggestedVoices } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords, pickerVoices, suggestedVoices } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -130,5 +130,20 @@ describe("character voices", () => {
   it("come after the region's standard voice, so Paulina is the Spanish default without Google voices", () => {
     const es = [{ name: "Eddy (Spanish (Mexico))", lang: "es-MX" }, { name: "Flo (Spanish (Mexico))", lang: "es-MX" }, { name: "Paulina", lang: "es-MX" }, { name: "Mónica", lang: "es-ES" }];
     expect(rankVoices("es", es).map((v) => v.name)).toEqual(["Paulina", "Eddy (Spanish (Mexico))", "Flo (Spanish (Mexico))", "Mónica"]);
+  });
+});
+
+describe("picker voices", () => {
+  const v = (name: string, lang: string) => ({ name, lang, voiceURI: name });
+  const device = [v("Paulina", "es-MX"), v("Mónica", "es-ES"), v("Google español", "es-ES"), v("Google español de Estados Unidos", "es-US"), v("Eddy (Spanish (Mexico))", "es-MX")];
+  it("lists the suggested voices, then only the ones the user added", () => {
+    const ranked = rankVoices("es", device);
+    expect(pickerVoices(ranked, []).map((x) => x.name)).toEqual(["Google español de Estados Unidos", "Google español"]);
+    expect(pickerVoices(ranked, ["Mónica", "Paulina", "Not installed"]).map((x) => x.name)).toEqual([
+      "Google español de Estados Unidos",
+      "Google español",
+      "Paulina",
+      "Mónica",
+    ]);
   });
 });

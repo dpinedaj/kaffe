@@ -128,6 +128,37 @@ export function saveVoicePref(locale: "en" | "es", uri: string | undefined): voi
   }
 }
 
+const VOICE_ADDED_KEY = "kaffe.voiceAdded.v1";
+
+/** Device voices the user added to the picker (beyond the suggested ones), per app language. */
+export function loadAddedVoices(locale: "en" | "es"): string[] {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const o = JSON.parse(localStorage.getItem(VOICE_ADDED_KEY) ?? "{}") as Record<string, unknown>;
+    const list = o[locale];
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveAddedVoices(locale: "en" | "es", uris: string[]): void {
+  try {
+    if (typeof localStorage === "undefined") return;
+    const o = JSON.parse(localStorage.getItem(VOICE_ADDED_KEY) ?? "{}") as Record<string, unknown>;
+    localStorage.setItem(VOICE_ADDED_KEY, JSON.stringify({ ...o, [locale]: [...new Set(uris)] }));
+  } catch {
+    /* private mode */
+  }
+}
+
+/** What the picker lists: the suggested voices, then the ones the user added (in ranked order). */
+export function pickerVoices<V extends VoiceLike>(ranked: readonly V[], added: readonly string[]): V[] {
+  const suggested = suggestedVoices(ranked);
+  const extra = ranked.filter((v) => !suggested.includes(v) && added.includes(v.voiceURI || v.name || ""));
+  return [...suggested, ...extra];
+}
+
 function synthOf(): SpeechSynthesis | null {
   return typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null;
 }
@@ -210,14 +241,14 @@ export function speechText(text: string, locale: "en" | "es"): string {
     .trim();
 }
 
-/** Speak one cue. No-op when the browser has no speech synthesis. Replaces anything still being spoken. */
-export function speak(text: string, locale: "en" | "es"): void {
+/** Speak one cue (with `voiceURI`, that voice: a preview). No-op when the browser has no speech synthesis. Replaces anything still being spoken. */
+export function speak(text: string, locale: "en" | "es", voiceURI?: string): void {
   if (!synthOf() || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
     const synth = window.speechSynthesis;
     const u = new SpeechSynthesisUtterance(speechText(text, locale));
     u.lang = speechLang(locale);
-    const voice = pickVoice(locale, currentVoices(), loadVoicePrefs()[locale]);
+    const voice = pickVoice(locale, currentVoices(), voiceURI ?? loadVoicePrefs()[locale]);
     if (voice) {
       u.voice = voice as unknown as SpeechSynthesisVoice;
       u.lang = voice.lang;
