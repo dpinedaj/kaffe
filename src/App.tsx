@@ -4,7 +4,7 @@ import BrewPage from "./brew/pages/BrewPage";
 import type { LivePreset } from "./roast/pages/LivePage";
 import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
 import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
-import type { OverlayTrack } from "./roast/lib/overlay";
+import { PALETTE, trackFromLog, trackFromProfile, type OverlayTrack } from "./roast/lib/overlay";
 import { LocaleSwitch, LocaleToggle, useI18n } from "./i18n/LocaleContext";
 import { InstallButton } from "./shared/components/InstallButton";
 import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
@@ -24,6 +24,7 @@ import {
   saveLibrary,
   type SavedProfile,
   upsertProfile,
+  withRoastRecord,
 } from "./shared/lib/storage";
 import { KOFI_URL } from "./shared/lib/sponsor";
 
@@ -330,7 +331,7 @@ export default function App() {
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
             onRoastNow={(item) => {
-              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText });
+              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id });
               setRoastRoute("live");
               window.scrollTo({ top: 0 });
             }}
@@ -342,6 +343,18 @@ export default function App() {
               library={library}
               preset={livePreset}
               onOpenOverlay={() => setRoastRoute("overlay")}
+              onCompare={(plan, log) => {
+                setOverlayTracks([
+                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
+                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
+                ]);
+                setRoastRoute("overlay");
+                window.scrollTo({ top: 0 });
+              }}
+              onRecordRoast={(id, rec) => {
+                const item = library.find((p) => p.id === id);
+                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+              }}
               onAlert={() => go("roast", "live")}
             />
           </div>

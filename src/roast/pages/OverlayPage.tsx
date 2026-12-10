@@ -11,15 +11,16 @@ import { isLocalAiUiEnabled } from "../lib/ai/overlayCoach";
 import { detectRorEvents } from "../lib/rorEvents";
 import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastTimes } from "../lib/crackListen/session";
 import { parseKlog, type RoastLog } from "../lib/klog";
-import { activeZones, encodeKpro, parseKpro, type KproProfile, type Point } from "../../shared/lib/kpro";
+import { activeZones, encodeKpro, parseKpro, type Point } from "../../shared/lib/kpro";
 import { newSavedId, type SavedProfile } from "../../shared/lib/storage";
 import {
   computeDeviationSummary,
   computePhases,
   defaultAlignTemp,
-  defaultLevel,
   formatDiffValue,
   PALETTE,
+  trackFromLog,
+  trackFromProfile,
   visibleDiffGroups,
   type OverlayTrack,
 } from "../lib/overlay";
@@ -435,22 +436,6 @@ export default function OverlayPage({
       )}
     </div>
   );
-}
-
-function trackFromProfile(id: string, profile: KproProfile, color: string): OverlayTrack {
-  return { id, kind: "profile", color, name: profile.name, profile, level: defaultLevel(profile) };
-}
-
-function trackFromLog(id: string, log: RoastLog, color: string): OverlayTrack {
-  return {
-    id,
-    kind: "log",
-    color,
-    name: log.name,
-    profile: log.design,
-    log,
-    level: defaultLevel(log.design, log),
-  };
 }
 
 function DiffTable({ tracks }: { tracks: OverlayTrack[] }) {

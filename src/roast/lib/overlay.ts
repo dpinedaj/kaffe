@@ -498,3 +498,19 @@ export function defaultLevel(profile: KproProfile, log?: RoastLog): number {
   if (log && log.roastingLevel > 0) return log.roastingLevel;
   return recommendedLevel(profile);
 }
+
+export function trackFromProfile(id: string, profile: KproProfile, color: string): OverlayTrack {
+  return { id, kind: "profile", color, name: profile.name, profile, level: defaultLevel(profile) };
+}
+
+export function trackFromLog(id: string, log: RoastLog, color: string): OverlayTrack {
+  return {
+    id,
+    kind: "log",
+    color,
+    name: log.name,
+    profile: log.design,
+    log,
+    level: defaultLevel(log.design, log),
+  };
+}

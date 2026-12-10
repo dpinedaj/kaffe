@@ -4,7 +4,7 @@ import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { createAudioListener, holdWakeLock, ListenError, vibrateAlert, type AudioListener } from "../lib/crackListen/audio";
 import { createCrackDetector, DETECTOR_VERSION, type CrackDetector, type DetectorState } from "../lib/crackListen/detector";
-import { armAtFor, developmentNow, planFromProfile } from "../lib/crackListen/plan";
+import { armAtFor, developmentNow, planFromProfile, shortDevelopmentS, type RoastPlan } from "../lib/crackListen/plan";
 import {
   createTraceRecorder,
   exportSessionJson,
@@ -14,13 +14,18 @@ import {
 import { expandCurve, formatClock } from "../lib/curve";
 import { downloadText } from "../lib/generate";
 import { parseKpro, type KproProfile } from "../../shared/lib/kpro";
-import type { SavedProfile } from "../../shared/lib/storage";
+import type { RoastRecord, SavedProfile } from "../../shared/lib/storage";
+import type { RoastLog } from "../lib/klog";
+import { LiveImport } from "../components/LiveImport";
+import { isReplayEnabled, LiveMonitorPanel } from "../components/LiveMonitorPanel";
 
 /** A profile handed in from Studio ("Roast this now"). */
 export interface LivePreset {
   key: string;
   name: string;
   kproText: string;
+  /** Library item this profile came from, so the roast can be stored with it. */
+  libraryId?: string;
 }
 
 type Stage = "idle" | "started" | "charged" | "marked" | "done";
@@ -49,24 +54,36 @@ interface Summary {
   alertS: number | null;
   stopS: number;
   dtr: number | null;
+  ccS: number | null;
   session: ListenSession;
+  runStartMs: number;
+  libraryId: string | undefined;
+  record: RoastRecord;
 }
 
 export default function LivePage({
   library,
   preset,
   onOpenOverlay,
+  onCompare,
+  onRecordRoast,
   onAlert,
 }: {
   library: SavedProfile[];
   preset: LivePreset | null;
   onOpenOverlay: () => void;
+  /** Open the Overlay with the plan (profile) and the imported log as two tracks. */
+  onCompare: (plan: KproProfile | null, log: RoastLog) => void;
+  /** Store a roast record (your FC mark, end, DTR) with a Library entry. */
+  onRecordRoast: (libraryId: string, record: RoastRecord) => void;
   /** An alert fired: bring the Live screen to the front (it may be hidden behind another tab). */
   onAlert?: () => void;
 }) {
   const { t } = useI18n();
   const onAlertRef = useRef(onAlert);
   onAlertRef.current = onAlert;
+  const onRecordRef = useRef(onRecordRoast);
+  onRecordRef.current = onRecordRoast;
   const [profileId, setProfileId] = useState<string>(preset ? STUDIO_ID : NONE_ID);
   const [stage, setStage] = useState<Stage>("idle");
   const [mic, setMic] = useState<MicState>("off");
@@ -97,6 +114,7 @@ export default function LivePage({
   const run = useRef({
     startedMs: 0,
     chargeMs: null as number | null,
+    ccMarkMs: null as number | null,
     fcMarkMs: null as number | null,
     session: null as ListenSession | null,
     detector: null as CrackDetector | null,
@@ -162,6 +180,7 @@ export default function LivePage({
     r.pops = [];
     r.level = 0;
     r.chargeMs = null;
+    r.ccMarkMs = null;
     r.fcMarkMs = null;
     setSummary(null);
     setAlertAt(null);
@@ -220,6 +239,13 @@ export default function LivePage({
     persist();
   }
 
+  function markCc() {
+    const r = run.current;
+    if (r.chargeMs == null || r.ccMarkMs != null) return;
+    r.ccMarkMs = Date.now();
+    setNow(r.ccMarkMs);
+  }
+
   function mark(source: "alert" | "manual") {
     const r = run.current;
     const nowMs = Date.now();
@@ -253,12 +279,30 @@ export default function LivePage({
     const markS = r.fcMarkMs != null && r.chargeMs != null ? (r.fcMarkMs - r.chargeMs) / 1000 : null;
     const offset = r.chargeMs != null ? (r.chargeMs - r.startedMs) / 1000 : 0;
     const alert = session.alerts[0];
+    const dtr = markS != null && roastS > 0 ? (roastS - markS) / roastS : null;
+    const ccS = r.ccMarkMs != null && r.chargeMs != null ? (r.ccMarkMs - r.chargeMs) / 1000 : null;
+    const record: RoastRecord = {
+      id: session.id,
+      at: session.startedAt,
+      fcS: markS ?? undefined,
+      fcSource: markS != null ? (session.marks[0]?.source === "alert" ? "mic" : "manual") : undefined,
+      ccS: ccS ?? undefined,
+      endS: roastS || undefined,
+      dtr: dtr ?? undefined,
+    };
+    const libraryId =
+      profileId === STUDIO_ID ? preset?.libraryId : library.some((p) => p.id === profileId) ? profileId : undefined;
+    if (libraryId) onRecordRef.current(libraryId, record);
     setSummary({
       markS,
       alertS: alert ? alert.t - offset : null,
       stopS: roastS,
-      dtr: markS != null && roastS > 0 ? (roastS - markS) / roastS : null,
+      dtr,
+      ccS,
       session,
+      runStartMs: r.startedMs,
+      libraryId,
+      record,
     });
     releaseAll();
     setAlertAt(null);
@@ -293,6 +337,8 @@ export default function LivePage({
         ? t("live.fcIn", { t: formatClock(plan.fcS - roastS) })
         : t("live.fcPast", { t: formatClock(roastS - plan.fcS) });
   }
+  const ccS = r.ccMarkMs != null && r.chargeMs != null ? (r.ccMarkMs - r.chargeMs) / 1000 : null;
+  const shortDev = plan ? shortDevelopmentS(plan, markS) : null;
   const dev = markS != null ? developmentNow(roastS, markS, plan?.targetDtr ?? null) : null;
 
   const primary: Record<Exclude<Stage, "done">, { label: MessageKey; action: () => void; tone: string }> = {
@@ -340,9 +386,12 @@ export default function LivePage({
               {plan.targetDtr != null && ` · ${t("live.targetDtr", { p: (plan.targetDtr * 100).toFixed(0) })}`}
             </p>
           )}
+          {shortDev != null && <p className="text-[13px] font-semibold text-orange">{t("live.shortDev", { s: Math.round(shortDev) })}</p>}
           {profile && plan?.fcS == null && <p className="text-[13px] text-orange">{t("live.noFcPlan")}</p>}
         </Card>
       ) : null}
+
+      {stage === "idle" && isReplayEnabled() && <LiveMonitorPanel profile={profile} />}
 
       {stage !== "idle" && stage !== "done" && (
         <Card className="p-5 text-center">
@@ -352,6 +401,11 @@ export default function LivePage({
           </div>
           {fcLine && <div className="mt-2 text-[17px] font-semibold text-orange">{fcLine}</div>}
           {!charged && <div className="mt-2 text-[15px] text-label">{t("live.hint.started")}</div>}
+          {charged && shortDev != null && (
+            <div role="alert" className="mt-3 rounded-lg bg-orange px-3 py-2 text-[14px] font-semibold text-black">
+              {t("live.shortDev", { s: Math.round(shortDev) })}
+            </div>
+          )}
           {dev && (
             <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
               <div>
@@ -385,6 +439,15 @@ export default function LivePage({
           >
             {t(primary[stage].label)}
           </button>
+          {charged && ccS == null && (
+            <button
+              type="button"
+              onClick={markCc}
+              className="min-h-12 w-full rounded-xl bg-card2 px-4 text-[16px] font-semibold text-white"
+            >
+              {t("live.markCc")}
+            </button>
+          )}
           {stage !== "idle" && (
             <div className="flex justify-end">
               <button type="button" onClick={abort} className="min-h-11 rounded-lg px-4 text-[13px] text-muted">
@@ -397,6 +460,7 @@ export default function LivePage({
 
       {stage !== "idle" && stage !== "done" && (
         <>
+          {plan && <Timeline plan={plan} nowS={charged ? roastS : null} ccS={ccS} fcS={markS} />}
           {plan && curve.length > 1 && <PlanChart curve={curve} plan={plan} nowS={charged ? roastS : null} markS={markS} />}
           <MicStrip
             on={mic === "on"}
@@ -428,10 +492,13 @@ export default function LivePage({
               </div>
             ))}
           </dl>
+          {summary.ccS != null && (
+            <p className="text-[13px] text-muted">{t("live.sumCc", { t: formatClock(summary.ccS) })}</p>
+          )}
           <button
             type="button"
             onClick={onOpenOverlay}
-            className="min-h-14 w-full rounded-xl bg-blue px-4 text-[16px] font-semibold text-white"
+            className="min-h-11 w-full rounded-xl bg-card2 px-4 text-[14px] font-semibold text-white"
           >
             {t("live.openOverlay")}
           </button>
@@ -453,6 +520,23 @@ export default function LivePage({
             {t("live.newRoast")}
           </button>
         </Card>
+      )}
+
+      {stage === "done" && summary && (
+        <LiveImport
+          session={summary.session}
+          runStartMs={summary.runStartMs}
+          plan={plan}
+          onLog={(log) => {
+            if (summary.libraryId)
+              onRecordRef.current(summary.libraryId, {
+                ...summary.record,
+                logName: log.fileName,
+                logFcS: log.firstCrack ?? undefined,
+              });
+          }}
+          onCompare={(log) => onCompare(profile, log)}
+        />
       )}
 
       <p className="px-1 text-[12px] text-muted">{t("live.privacy")}</p>
@@ -583,6 +667,60 @@ function PlanChart({
         {markS != null && <line x1={x(markS)} x2={x(markS)} y1="0" y2={H} stroke="#30d158" strokeWidth="2" />}
         {nowS != null && <line x1={x(Math.min(nowS, tMax))} x2={x(Math.min(nowS, tMax))} y1="0" y2={H} stroke="#fff" strokeWidth="2" />}
       </svg>
+    </Card>
+  );
+}
+
+/** Planned CC / FC / end on one bar, with your marks and the clock. */
+function Timeline({
+  plan,
+  nowS,
+  ccS,
+  fcS,
+}: {
+  plan: RoastPlan;
+  nowS: number | null;
+  ccS: number | null;
+  fcS: number | null;
+}) {
+  const { t } = useI18n();
+  const tMax = Math.max(plan.endS ?? 0, plan.fcS ?? 0, nowS ?? 0, 60);
+  const pos = (s: number) => `${Math.min(100, (s / tMax) * 100)}%`;
+  const planned: [MessageKey, number | null, string][] = [
+    ["live.tl.cc", plan.yellowS, "bg-yellow-400"],
+    ["live.tl.fc", plan.fcS, "bg-orange"],
+    ["live.tl.end", plan.endS, "bg-red"],
+  ];
+  const actual: [MessageKey, number | null][] = [
+    ["live.tl.cc", ccS],
+    ["live.tl.fc", fcS],
+  ];
+  return (
+    <Card className="space-y-2 px-4 py-3">
+      <div className="text-[12px] text-muted">{t("live.tl.title")}</div>
+      <div className="relative h-3 rounded-full bg-card2" role="img" aria-label={t("live.tl.title")}>
+        {nowS != null && <div className="absolute inset-y-0 left-0 rounded-full bg-white/25" style={{ width: pos(nowS) }} />}
+        {planned.map(([k, s, c]) =>
+          s != null ? <div key={k} className={`absolute -top-1 h-5 w-1 rounded ${c}`} style={{ left: pos(s) }} title={t(k)} /> : null,
+        )}
+        {actual.map(([k, s]) =>
+          s != null ? (
+            <div key={k} className="absolute -bottom-1 h-3 w-1 rounded bg-green" style={{ left: pos(s) }} title={t(k)} />
+          ) : null,
+        )}
+      </div>
+      <dl className="grid grid-cols-3 gap-2 text-[12px]">
+        {planned.map(([k, s]) => (
+          <div key={k}>
+            <dt className="text-muted">{t(k)}</dt>
+            <dd className="font-semibold tabular-nums">
+              {s != null ? formatClock(s) : "—"}
+              {k === "live.tl.cc" && ccS != null && <span className="text-green"> · {formatClock(ccS)}</span>}
+              {k === "live.tl.fc" && fcS != null && <span className="text-green"> · {formatClock(fcS)}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Card>
   );
 }
