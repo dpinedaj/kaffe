@@ -10,6 +10,7 @@ import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../l
 import { isLocalAiUiEnabled } from "../lib/ai/overlayCoach";
 import { detectRorEvents } from "../lib/rorEvents";
 import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastTimes } from "../lib/crackListen/session";
+import { parseAlog } from "../lib/alog";
 import { parseKlog, type RoastLog } from "../lib/klog";
 import { activeZones, encodeKpro, parseKpro, type KproProfile, type Point } from "../../shared/lib/kpro";
 import { newSavedId, type SavedProfile } from "../../shared/lib/storage";
@@ -64,7 +65,10 @@ export default function OverlayPage({
       const text = await readFile(file);
       const id = `${file.name}-${next.length}`;
       try {
-        if (/\.klog$/i.test(file.name)) {
+        if (/\.alog$/i.test(file.name)) {
+          const log = parseAlog(text, file.name);
+          next.push(trackFromLog(id, log, PALETTE[next.length % PALETTE.length]));
+        } else if (/\.klog$/i.test(file.name)) {
           const log = parseKlog(text, file.name);
           next.push(trackFromLog(id, log, PALETTE[next.length % PALETTE.length]));
         } else if (/\.kpro$/i.test(file.name)) {
@@ -171,7 +175,7 @@ export default function OverlayPage({
         <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card2 px-4 py-6 text-center sm:py-10">
           <input
             type="file"
-            accept=".kpro,.klog"
+            accept=".kpro,.klog,.alog"
             multiple
             className="hidden"
             onChange={(e) => {
