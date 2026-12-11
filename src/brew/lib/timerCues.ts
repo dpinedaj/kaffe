@@ -21,6 +21,11 @@ export function cueHaptic(cue: TimerCue): number | number[] {
   return cue.step.kind && INSTANT_KINDS.includes(cue.step.kind) ? 80 : 120;
 }
 
+/** iPhone or iPad (iPadOS reports itself as a Mac with touch). Speech there follows the silent switch. */
+export function isIos(nav: { userAgent: string; maxTouchPoints?: number }): boolean {
+  return /iphone|ipad|ipod/i.test(nav.userAgent) || (/macintosh/i.test(nav.userAgent) && (nav.maxTouchPoints ?? 0) > 1);
+}
+
 export interface VoiceLike {
   lang: string;
   name?: string;
@@ -254,6 +259,9 @@ export function primeSpeech(): void {
   const synth = synthOf();
   if (primed || !synth || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
+    // Safari 16.4+: a "playback" audio session may let sound through the iPhone's silent switch (not guaranteed for speech).
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
     const u = new SpeechSynthesisUtterance(" ");
     u.volume = 0;
     synth.speak(u);
@@ -277,6 +285,7 @@ export function speak(text: string, locale: "en" | "es", voiceURI?: string): voi
     // iOS leaves the engine paused after the app was in the background or the screen locked; nothing plays until resumed.
     if (synth.paused) synth.resume();
     const u = new SpeechSynthesisUtterance(speechText(text, locale));
+    const previous = current;
     current = u;
     u.onend = () => {
       if (current === u) current = null;
@@ -288,8 +297,9 @@ export function speak(text: string, locale: "en" | "es", voiceURI?: string): voi
       u.lang = voice.lang;
     }
     // Chrome can drop the chosen voice (and fall back to the system default, often English) when speak()
-    // follows cancel() in the same tick; only cancel when something is actually queued, and speak on the next tick.
-    if (synth.speaking || synth.pending) {
+    // follows cancel() in the same tick; only cancel when a cue is actually queued, and speak on the next tick.
+    // The silent unlock line is never cancelled: on iOS the delayed speak would leave the tap and could be dropped.
+    if (previous && (synth.speaking || synth.pending)) {
       synth.cancel();
       setTimeout(() => synth.speak(u), 60);
     } else {

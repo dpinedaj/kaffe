@@ -96,3 +96,29 @@ test.describe("Live roast", () => {
     await expect(page.getByRole("button", { name: es["live.start"], exact: true })).toBeVisible();
   });
 });
+
+test.describe("Scale note without Web Bluetooth (iPhone Safari)", () => {
+  test.use({ viewport: { width: 375, height: 720 }, hasTouch: true });
+
+  test("opens below the timer header and closes by itself", async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "bluetooth", { get: () => undefined }));
+    await page.clock.install();
+    await seed(page, "brew");
+    await openV60Timer(page);
+    const bt = page.getByRole("button", { name: es["scale.connect"], exact: true }).last(); // the timer header's, above the page
+    const note = page.getByRole("note").filter({ hasText: es["scale.unsupported"].slice(0, 30) });
+
+    await bt.click();
+    await expect(note).toBeVisible();
+    expect((await box(note)).y, "note starts below the Bluetooth button").toBeGreaterThanOrEqual((await box(bt)).y + (await box(bt)).height);
+    // A tap anywhere else closes it.
+    await page.getByTestId("timer-footer").click({ position: { x: 5, y: 5 } });
+    await expect(note).toHaveCount(0);
+
+    // Left alone, it closes after a few seconds.
+    await bt.click();
+    await expect(note).toBeVisible();
+    await page.clock.fastForward(9_000);
+    await expect(note).toHaveCount(0);
+  });
+});

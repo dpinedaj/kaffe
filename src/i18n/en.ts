@@ -906,6 +906,7 @@ export const en = {
   "timer.voiceAddHelp": "Voices installed on this device. Tick the ones you want in the list; ▶ plays a sample.",
   "timer.voiceAll": "Select all",
   "timer.voiceNone": "Clear all",
+  "timer.voiceIosSilent": "iPhone: voice cues are muted in silent mode. Turn silent mode off to hear them.",
   "timer.voiceHintEs": "No Latin American Spanish voice found. iPhone or Mac: Settings › Accessibility › Spoken Content › Voices › Spanish (Mexico). Android: Google speech services › Spanish (United States).",
   "timer.large": "Large type",
   "timer.contrast": "High contrast",

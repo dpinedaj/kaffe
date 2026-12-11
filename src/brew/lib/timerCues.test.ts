@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, rankVoices, primeSpeech, resetSpeechPrimeForTest, speak, speechLang, speechText, numberWords, pickerVoices, suggestedVoices } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, isIos, primeSpeech, resetSpeechPrimeForTest, speak, speechLang, speechText, numberWords, pickerVoices, suggestedVoices } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -160,7 +160,19 @@ describe("speech on iOS Safari", () => {
     }
   }
   function fakeSynth(paused = false) {
-    const synth = { paused, speaking: false, pending: false, spoken: [] as FakeUtterance[], speak(u: FakeUtterance) { this.spoken.push(u); }, resume: vi.fn(), cancel: vi.fn(), getVoices: () => [] };
+    const synth = {
+      paused,
+      speaking: false,
+      pending: false,
+      spoken: [] as FakeUtterance[],
+      speak(u: FakeUtterance) {
+        this.spoken.push(u);
+        this.speaking = true;
+      },
+      resume: vi.fn(),
+      cancel: vi.fn(),
+      getVoices: () => [],
+    };
     vi.stubGlobal("window", { speechSynthesis: synth });
     vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
     vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
@@ -183,6 +195,29 @@ describe("speech on iOS Safari", () => {
     speak("Vierte hasta 45 g", "es");
     expect(synth.resume).toHaveBeenCalled();
     expect(synth.spoken.map((u) => u.text)).toEqual(["Vierte hasta cuarenta y cinco g"]);
+  });
+  it("speaks a Test right away after the unlock line, still inside the tap", () => {
+    const synth = fakeSynth();
+    primeSpeech();
+    speak("Prueba", "es");
+    expect(synth.cancel).not.toHaveBeenCalled();
+    expect(synth.spoken.map((u) => u.text)).toEqual([" ", "Prueba"]);
+  });
+  it("still replaces a cue that is being spoken", () => {
+    vi.useFakeTimers();
+    const synth = fakeSynth();
+    speak("Uno", "es");
+    speak("Dos", "es");
+    expect(synth.cancel).toHaveBeenCalledTimes(1);
+    vi.runAllTimers();
+    expect(synth.spoken.map((u) => u.text)).toEqual(["Uno", "Dos"]);
+    vi.useRealTimers();
+  });
+  it("tells iPhone and iPad (which reports itself as a Mac with touch) apart from a Mac", () => {
+    expect(isIos({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1" })).toBe(true);
+    expect(isIos({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", maxTouchPoints: 5 })).toBe(true);
+    expect(isIos({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15", maxTouchPoints: 0 })).toBe(false);
+    expect(isIos({ userAgent: "Mozilla/5.0 (Linux; Android 14) Chrome/131 Mobile" })).toBe(false);
   });
   it("does nothing without speech synthesis", () => {
     expect(() => primeSpeech()).not.toThrow();
