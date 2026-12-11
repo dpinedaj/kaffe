@@ -36,6 +36,11 @@ function loadSound(): boolean {
 
 const VOICE_KEY = "kaffe.timer.voice";
 const LARGE_KEY = "kaffe.timer.large";
+
+/** Split a paragraph into sentences ("96 °C." and "1:30." are ends; "e.g." is rare in step copy). */
+function sentences(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/u).map((x) => x.trim()).filter(Boolean);
+}
 const CONTRAST_KEY = "kaffe.timer.contrast";
 
 function loadFlag(key: string): boolean | null {
@@ -163,7 +168,7 @@ export function BrewTimer({
   const cards = useRef<Record<string, HTMLLIElement | null>>({});
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   /** Recipe notes: shown before brewing, tucked away once you start or scroll the steps. */
-  const [aboutOpen, setAboutOpen] = useState(true);
+  const [aboutOpen, setAboutOpen] = useState(false);
   /** Once the user taps the notes toggle, stop hiding them on scroll / start. */
   const aboutPinned = useRef(false);
   const done = elapsed >= timeline.totalS && timeline.totalS > 0;
@@ -486,7 +491,19 @@ export function BrewTimer({
               {timeline.prep.map((p, pi) => (
                 <div key={p.title} className="mt-2 first:mt-0">
                   {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-white">{p.title}</div>}
-                  <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.prep[pi]} /></p>
+                  {/* Several to-dos read faster as a checklist than as one paragraph. */}
+                  {sentences(p.detail).length > 2 ? (
+                    <ul className="space-y-1 text-[14px] leading-snug text-label">
+                      {sentences(p.detail).map((line, li) => (
+                        <li key={li} className="flex gap-2">
+                          <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-muted" />
+                          <span><GlossText text={line} terms={gloss.prep[pi]} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.prep[pi]} /></p>
+                  )}
                 </div>
               ))}
             </StepCard>
@@ -642,12 +659,18 @@ export function BrewTimer({
                   role="timer"
                   aria-label={t("timer.clock", { t: formatTimer(elapsed) })}
                   className={`${large ? "text-[64px]" : "text-[36px]"} font-semibold tabular-nums leading-none ${
-                    warnLeft != null ? "animate-pulse text-red" : "text-white"
+                    warnLeft != null ? "animate-pulse text-red" : done ? "text-green" : "text-white"
                   }`}
                 >
-                  {formatTimer(elapsed)}
+                  {formatTimer(done ? timeline.totalS : elapsed)}
                 </span>
-                <span className={`${large ? "text-[16px]" : "text-[12px]"} whitespace-nowrap tabular-nums text-muted`}>{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
+                <span className={`${large ? "text-[16px]" : "text-[12px]"} whitespace-nowrap tabular-nums text-muted`}>
+                  {done
+                    ? elapsed - timeline.totalS >= 1
+                      ? t("timer.over", { t: formatTimer(elapsed - timeline.totalS) })
+                      : ""
+                    : t("timer.of", { total: formatTimer(timeline.totalS) })}
+                </span>
               </div>
               {!done && next && untilNext != null && (
                 <div

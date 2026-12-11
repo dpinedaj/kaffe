@@ -192,7 +192,7 @@ function LibraryLayer({
   }, [lg, open]);
 
   const header = (
-    <div className="sticky top-0 z-10 flex items-center justify-between bg-ink px-1 pt-1 pb-2">
+    <div className="sticky top-0 z-10 flex items-center justify-between bg-ink px-3 pt-1 pb-2">
       <h2 className="text-[17px] font-semibold">{title}</h2>
       <button type="button" aria-label={t("common.close")} onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-[20px] text-muted">
         ✕

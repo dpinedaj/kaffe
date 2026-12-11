@@ -41,9 +41,13 @@ export function ChartStage({
       <div
         data-testid="studio-stats"
         className="grid h-[72px] gap-2"
-        style={{ gridTemplateColumns: strip ? "minmax(0, 1fr)" : `repeat(${Math.max(1, tiles.length)}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: strip ? "minmax(0, 1fr)" : `repeat(${tiles.length || 3}, minmax(0, 1fr))` }}
       >
         {strip ??
+          (tiles.length === 0
+            ? // Nothing to sum up yet: quiet placeholders keep the stage the same height as in the other modes.
+              [0, 1, 2].map((k) => <div key={k} aria-hidden="true" className="rounded-2xl bg-card/40" />)
+            : null) ??
           tiles.map(([label, value]) => (
             <div key={label} className="flex min-w-0 flex-col justify-center rounded-2xl bg-card px-3 py-2">
               <div className={`truncate leading-none font-semibold text-white ${fit ? "text-[24px]" : "text-[22px]"}`}>{value}</div>

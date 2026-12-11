@@ -289,7 +289,6 @@ export function useRoastMode({
   const setup = (
     <Phase
       fixed={lg && !s.running}
-      inlineInfo
       title={t("live.phaseSetup")}
       summary={s.profile ? s.profileName : t("live.noProfile")}
       explain={{ title: t("live.title"), body: t("live.blurb") }}

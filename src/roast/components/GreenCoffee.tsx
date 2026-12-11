@@ -67,7 +67,7 @@ export function GreenCoffee({
           </div>
         </div>
         {!draft && (
-          <Button variant="secondary" size="sm" onClick={() => setDraft(blankLot())}>
+          <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={() => setDraft(blankLot())}>
             {t("green.add")}
           </Button>
         )}

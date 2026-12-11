@@ -47,6 +47,7 @@ for (const width of WIDTHS) {
       await seed(page, "brew");
       await openV60Timer(page);
       await expectFooterFits(page, width);
+      await page.getByRole("button", { name: es["timer.panelShow"] }).click();
       await page.getByRole("button", { name: es["timer.large"] }).click();
       await expectFooterFits(page, width);
     });

@@ -114,7 +114,8 @@ async function floating(page: Page, mark = false): Promise<{ key: string; left: 
     for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
       const st = getComputedStyle(el);
       if (st.position !== "fixed" && st.position !== "absolute") continue;
-      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only, [inert]")) continue;
+      // The phone mini-chart strip shows and hides with scrolling: a bar, not a popover.
+      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only, [inert], [data-testid='studio-mini']")) continue;
       const r = el.getBoundingClientRect();
       const text = (el.innerText || "").trim().replace(/\s+/g, " ");
       // Panels hold readable text; icons, badges, backdrops and full-screen sheets are not popovers.
@@ -183,6 +184,7 @@ for (const width of WIDTHS) {
       await page.getByRole("button", { name: new RegExp(es["timer.start"]) }).first().click();
       await expect(page.getByTestId("timer-footer")).toBeVisible();
       expect.soft(await offscreen(page), "timer").toEqual([]);
+      await page.getByRole("button", { name: es["timer.panelShow"] }).click();
       await page.getByRole("button", { name: es["timer.voice"], exact: true }).click();
       expect.soft(await offscreen(page), "timer, voice on").toEqual([]);
       await page.getByRole("button", { name: es["timer.large"] }).click();

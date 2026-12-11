@@ -19,7 +19,6 @@ export function Phase({
   level = 3,
   className = "",
   fixed = false,
-  inlineInfo = false,
   children,
 }: {
   title: string;
@@ -28,7 +27,7 @@ export function Phase({
   onToggle: () => void;
   /** Screen-reader text for the "something required is missing" dot; leave out when nothing is missing. */
   needs?: string;
-  /** Explanation: an (i) at the top of the open body, or inline there in Learning mode. Never on the collapsed row. */
+  /** Explanation: an (i) beside the title while open (never on the collapsed row), or inline in the body in Learning mode. */
   explain?: { title: string; body: ReactNode };
   /** Controls beside the header (outside the toggle button; at the end of the title row when fixed). */
   actions?: ReactNode;
@@ -38,8 +37,6 @@ export function Phase({
   className?: string;
   /** Wide screens: always open, a static title (no chevron, summary or toggle), laid out like a Studio section. */
   fixed?: boolean;
-  /** Collapsible mode: the (i) sits in the title row instead of a row of its own inside the body. */
-  inlineInfo?: boolean;
   children: ReactNode;
 }) {
   const [learning] = useLearningMode();
@@ -127,6 +124,15 @@ export function Phase({
                 <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{summary}</span>
               )}
             </span>
+          </button>
+        </Heading>
+        {explain && !learning && open && (
+          <Info title={explain.title} align="end">
+            {explain.body}
+          </Info>
+        )}
+        {/* The chevron toggles too; the heading button above is the accessible control. */}
+        <button type="button" tabIndex={-1} aria-hidden="true" onClick={onToggle} className="flex min-h-11 items-center px-1.5" data-press="none">
             <svg
               viewBox="0 0 16 16"
               className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
@@ -139,13 +145,7 @@ export function Phase({
             >
               <path d="m6 3 5 5-5 5" />
             </svg>
-          </button>
-        </Heading>
-        {inlineInfo && explain && !learning && (
-          <Info title={explain.title} align="end">
-            {explain.body}
-          </Info>
-        )}
+        </button>
         {actions}
       </div>
       <div
@@ -162,18 +162,7 @@ export function Phase({
           className={`min-h-0 ${settled ? "" : "overflow-hidden"}`}
         >
           <div className="px-4 pb-4">
-            {explain &&
-              (learning ? (
-                <div className="mb-3 text-[12px] leading-relaxed text-muted">{explain.body}</div>
-              ) : (
-                !inlineInfo && (
-                  <div className="mb-1 flex justify-end">
-                    <Info title={explain.title} align="end">
-                      {explain.body}
-                    </Info>
-                  </div>
-                )
-              ))}
+            {explain && learning && <div className="mb-3 text-[12px] leading-relaxed text-muted">{explain.body}</div>}
             {children}
             {footer && <div className="mt-4 flex justify-end">{footer}</div>}
           </div>

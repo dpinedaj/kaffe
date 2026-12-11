@@ -601,9 +601,27 @@ export function usePlanMode({
   );
   const levelSection = (
             <section>
-              <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
-                {t("studio.roastLevel")}
-              </h2>
+              <div className="mb-2 flex items-center gap-1.5 px-1">
+                <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("studio.roastLevel")}</h2>
+                <Info title={t("studio.expectFc")}>
+                {intent.expectFc != null
+                  ? t("studio.expectFcSet", {
+                      fc: generated.firstCrackTemp.toFixed(1),
+                      level: Number(
+                        generated.profile.raw.recommended_level,
+                      ).toFixed(1),
+                      temp: (
+                        levelToTemp(
+                          generated.profile.roastLevels,
+                          Number(generated.profile.raw.recommended_level),
+                        ) ?? 0
+                      ).toFixed(1),
+                    })
+                  : t("studio.expectFcEmpty", {
+                      fc: generated.autoFirstCrackTemp.toFixed(1),
+                    })}
+              </Info>
+              </div>
               <Card>
                 <Row label={t("studio.autoLevel")} inline>
                   <Toggle
@@ -631,26 +649,6 @@ export function usePlanMode({
                   />
                 </Row>
               </Card>
-              <div className="mt-1 flex justify-end px-1">
-                <Info title={t("studio.expectFc")}>
-                {intent.expectFc != null
-                  ? t("studio.expectFcSet", {
-                      fc: generated.firstCrackTemp.toFixed(1),
-                      level: Number(
-                        generated.profile.raw.recommended_level,
-                      ).toFixed(1),
-                      temp: (
-                        levelToTemp(
-                          generated.profile.roastLevels,
-                          Number(generated.profile.raw.recommended_level),
-                        ) ?? 0
-                      ).toFixed(1),
-                    })
-                  : t("studio.expectFcEmpty", {
-                      fc: generated.autoFirstCrackTemp.toFixed(1),
-                    })}
-              </Info>
-              </div>
               {!intent.autoLevel && (
                 <Card className="mt-2 px-4 py-3">
                   <div className="mb-2 flex justify-between text-[13px] text-label">
@@ -1169,7 +1167,7 @@ export function usePlanMode({
 
   );
   const actionsRow = (size: "sm" | "md", wrap: string) => (
-    <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap ${wrap}`} data-testid="plan-actions">
+    <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:whitespace-nowrap ${wrap}`} data-testid="plan-actions">
       <Button size={size} onClick={onSave} className="col-span-2 sm:col-span-1">
         {t("studio.saveLibrary")}
       </Button>
@@ -1186,8 +1184,10 @@ export function usePlanMode({
         size={size}
         variant="secondary"
         onClick={() => onAskCoach(studioAttachment(intent, t("coach.label.studio", { name: generated.curveName })))}
+        title={size === "sm" ? t("coach.askStudio") : undefined}
       >
-        {t("coach.askStudio")}
+        {/* The wide footer has one row: the short label keeps all five actions on screen. */}
+        {size === "sm" ? t("coach.askShort") : t("coach.askStudio")}
       </Button>
     </div>
   );
@@ -1219,7 +1219,7 @@ export function usePlanMode({
         ] as StageTile[]),
     note: lg ? undefined : `${t("studio.drop")} ${dropC.toFixed(1)} °C · L${level.toFixed(1)}`,
     chart: chartCard,
-    footer: lg ? actionsRow("sm", "shrink-0 lg:flex-nowrap") : undefined,
+    footer: lg ? actionsRow("sm", "shrink-0 lg:pr-16") : undefined,
   };
 
   if (lg) {
