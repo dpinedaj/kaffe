@@ -36,6 +36,12 @@ const REF_URL: Record<string, string> = {
   "wipvasutt-2023": "https://worldaeropresschampionship.com/pages/1st-tay-wipvasutt-thailand-2023",
   "sprofiler": "https://sprofiler.io/community-profiles",
   "hoffmann-v60": "https://www.youtube.com/watch?v=AI4ynXzkSQo",
+  "hario-v60": "https://www.hario.co.uk/blogs/news/how-to-brew-coffee-with-hario-v60-coffee-dripper",
+  "hario-switch": "https://www.hario.co.uk/blogs/news/how-to-brew-with-the-hario-v60-switch",
+  "kalita-wave": "https://kalitausa.com/blogs/news/brew-like-a-pro-the-kalita-pour-over-method-for-exceptional-coffee",
+  "chemex-brew": "https://chemexcoffeemaker.com/pages/classic-series-product-support",
+  "aeropress-how-to": "https://aeropress.com/pages/how-to-use",
+  "bialetti-moka": "https://www.bialetti.com/it_en/moka-express.html",
   "rao-v60": "https://www.hario.co.uk/blogs/hario-ambassadors/hario-v60-recipe-interview-with-hario-ambassador-scott-rao",
   "hedrick-bloom": "https://www.youtube.com/watch?v=PNFVCmxBjQQ",
   "hoffmann-iced": "https://www.youtube.com/watch?v=PApBycDrPo0",
@@ -130,11 +136,11 @@ const BREW_EN: ScienceTab = {
       id: "everyday",
       title: "Everyday vs tuned",
       body: [
-        "Competition scripts can be a lot for a Tuesday morning. Every brewer has one simple **Everyday** routine — a bloom and a pour or two, one temperature, no bypass, valve moves or timed swirls — and the card header switches between it and the recipe **tuned** for your coffee. Everyday only changes the routine: the dose, ratio, temperature and grind still come from your coffee, roast, rest days and altitude.",
-        "Each recipe also gets an **Easy / Medium / Advanced** badge, counted from its steps (pours beyond two, swirls and stirs, valve moves, a bypass, a second temperature). Those thresholds are a Kaffe heuristic, not a published scale. Where a daily routine has no published recipe (AeroPress, Origami, OREA) it is a Kaffe heuristic too, in the Hoffmann style.",
+        "Competition scripts can be a lot for a Tuesday morning. Every brewer has one **Everyday** routine, and it is the **standard** one: the brewer maker's own guide where we could read it (Hario for the V60 and Switch, Kalita, CHEMEX, AeroPress, Bialetti for the moka). That means a bloom and a pour or two, one temperature, no bypass, valve moves or spoon stirring, and the card header switches between it and the recipe **tuned** for your coffee. Everyday only changes the routine's shape: the dose, ratio, temperature and grind still come from your coffee, roast, rest days and altitude, and the bloom and pour sizes are worked out from them. The guides' own ratios and temperatures are not copied in (Hario says 15 g / 250 g at 92–94 °C, Kalita 20 g / 320 g, for instance); Kaffe keeps your coffee's numbers.",
+        "Each recipe also gets an **Easy / Medium / Advanced** badge, counted from its steps (pours beyond two, swirls and stirs, valve moves, a bypass, a second temperature). Those thresholds are a Kaffe heuristic, not a published scale. Where we could not read a maker's guide (Origami, OREA, Clever, French press, espresso) the routine is a plain conventional one and is labelled a Kaffe heuristic. Siphon, batch brew, cupping, phin and cold brew keep their existing cited recipes. Competition and enthusiast routines stay available under Tuned.",
         "If a cup on Everyday tastes sour, bitter or flat and the tuned recipe differs, Kaffe suggests trying it. Everyday is the default only if you pick **Quick & easy** on first run; existing users stay on Tuned.",
       ],
-      refs: ["hoffmann-v60", "sca-golden-cup"],
+      refs: ["hario-v60", "hario-switch", "kalita-wave", "chemex-brew", "aeropress-how-to", "bialetti-moka", "sca-golden-cup"],
     },
     {
       id: "grind",
@@ -261,6 +267,17 @@ const BREW_EN: ScienceTab = {
         ref("wipvasutt-2023", "Wipvasutt, T. (2023). World AeroPress Championship — 16 g plus 2 g mid-brew, 89 °C, split bypass."),
         ref("wbc-espresso", "World Barista Championship 2024–25 open-service espresso recipes (cluster ~1:2–1:2.5, 90–94 °C). World Coffee Events / competitor disclosures."),
         ref("sprofiler", "SproFiler community profiles for Gaggiuino — Adaptive Light/Dark, Blooming espresso, Extractamundo Dos!, Londinium, Leva, Low High Low, Stock 9 Bar, Filter 2.1."),
+      ],
+    },
+    {
+      title: "Manufacturer guides (Everyday routines)",
+      refs: [
+        ref("hario-v60", "Hario UK. How to brew with the V60 — 15 g / 250 g at 92–94 °C, 45 g bloom for 30–45 s, pour to 150 g, then 250 g, 2:30–3:00."),
+        ref("hario-switch", "Hario UK. How to brew with the V60 Switch — 15 g / 250 g at 92–94 °C, 50 g closed bloom 30 s, fill, open at 2:00, swirl, ~3:00."),
+        ref("kalita-wave", "Kalita USA. The Kalita pour-over method — 20 g / 320 g, 60 g bloom for 30–45 s, then the rest in circular increments."),
+        ref("chemex-brew", "CHEMEX. Classic series instructions — medium-coarse, ~30 s bloom, slow circular pours. No ratio or time given."),
+        ref("aeropress-how-to", "AeroPress. Signature Brew (getting started) — 16–18 g, water to the 4 mark at 85 °C, stir ~3 s, plunger in for a vacuum, wait 60 s, press gently until the hiss."),
+        ref("bialetti-moka", "Bialetti. Moka Express — water to the safety valve, funnel filled and not pressed, low heat, off when it has all risen."),
       ],
     },
     {
@@ -412,7 +429,7 @@ const ROAST_EN: ScienceTab = {
       id: "live-roast",
       title: "Live roast and first-crack listening",
       body: [
-        "The Live screen shows a roast clock against the profile’s plan: drying until yellow (**150 °C**), Maillard until the expected crack, then development, with live DTR against the designed target. The screen itself has no live temperature; the curve is the plan, not a measurement. A built-in monitor (replay of a saved log, dev/demo only) computes a **15 s trailing RoR**, flags drift beyond the Overlay’s **±3 °C** band held for **10 s** (clearing at ±2 °C), and predicts first crack from the current RoR averaged with the design RoR at crack; a warning shows when the planned end leaves under **60 s** of development. All of these are Kaffe heuristics. After the roast you can import the roaster’s .klog and compare plan and actual in the Overlay.",
+        "Live mode shows a roast clock against the profile’s plan: drying until yellow (**150 °C**), Maillard until the expected crack, then development, with live DTR against the designed target. It has no live temperature; the curve is the plan, not a measurement. A built-in monitor (replay of a saved log, dev/demo only) computes a **15 s trailing RoR**, flags drift beyond Review mode’s **±3 °C** band held for **10 s** (clearing at ±2 °C), and predicts first crack from the current RoR averaged with the design RoR at crack; a warning shows when the planned end leaves under **60 s** of development. All of these are Kaffe heuristics. After the roast you can import the roaster’s .klog and compare plan and actual in Review mode.",
         "Optionally the microphone listens for first crack. The signal is high-passed at **2.5 kHz** and a crack is a short pop well above the noise baseline (peak ≥ 5× the 30 s median level); an alert needs **3 pops in 10 s** together with a sustained rise in that band (≥ 3 dB for 4 s), or 5 pops, and only from about 90 s before the expected crack. Every threshold is a Kaffe heuristic, not a published constant. Audio is analysed on the device and never stored or sent. Kaffe does not control the roaster: you press first crack on the roaster, and with firmware DTR dial-in that press sets development.",
       ],
       refs: ["rao-2014"],
@@ -421,7 +438,7 @@ const ROAST_EN: ScienceTab = {
       id: "ror-events",
       title: "RoR events on a log",
       body: [
-        "The Overlay flags three events on a logged roast, using a 15 s smoothed RoR. A **crash** (RoR falling within 30 s at least 8 °C/min faster than the design RoR does, to half its peak or less and at least 3 °C/min below the design, within about a minute either side of first crack; a drop the profile itself plans is not a crash) tends to flatten flavour; a **flick** (RoR rising at least 8 °C/min more than the design RoR within 30 s after crack) tends to give scorched or roasty notes (Rao). A **surge** (RoR at least 10 °C/min above the design for 10 s or more between yellow and crack) usually means the bean lagged a too-steep design curve and the controller caught up hard.",
+        "Review mode flags three events on a logged roast, using a 15 s smoothed RoR. A **crash** (RoR falling within 30 s at least 8 °C/min faster than the design RoR does, to half its peak or less and at least 3 °C/min below the design, within about a minute either side of first crack; a drop the profile itself plans is not a crash) tends to flatten flavour; a **flick** (RoR rising at least 8 °C/min more than the design RoR within 30 s after crack) tends to give scorched or roasty notes (Rao). A **surge** (RoR at least 10 °C/min above the design for 10 s or more between yellow and crack) usually means the bean lagged a too-steep design curve and the controller caught up hard.",
         "These thresholds are Kaffe heuristics, not published constants. If first crack was not marked, the crack time is estimated from the profile’s expected crack temperature.",
         "The Nano 7 tends to finish **+1…+4 °C over the design curve** (29 logs: factory profiles median +2.8 °C, Kaffe about +2 °C); this is the controller and the post-crack exotherm, not a curve error, so Kaffe keeps the Nordic-style end of curve that its light dose cap compares against. Late drying (140–220 s) usually lags **−1.5…−7 °C** and recovers; heater power scales with mains voltage squared (115 V vs 122 V is about 11 % less). Users press first crack late, and with firmware DTR dial-in the roast ends on DTR from the press, so real development is longer than shown. In one logged roast crack began about 15 s (2 °C) before the press, so DTR from onset was about 14 % against 10 % reported. Kaffe does not detect onset automatically yet (log data alone gave false onsets). Press at the first pops you are confident about.",
       ],
@@ -563,11 +580,11 @@ const BREW_ES: ScienceTab = {
       id: "everyday",
       title: "Diaria vs afinada",
       body: [
-        "Los guiones de competencia pueden ser demasiado para un martes por la mañana. Cada método tiene una rutina **Diaria** simple — un bloom y uno o dos vertidos, una sola temperatura, sin agua de dilución, movimientos de válvula ni giros cronometrados — y el encabezado de la receta cambia entre ella y la receta **afinada** para tu café. La diaria solo cambia la rutina: la dosis, la proporción, la temperatura y la molienda siguen saliendo de tu café, tu tueste, los días de reposo y la altitud.",
-        "Cada receta también lleva una insignia **Fácil / Intermedia / Avanzada**, contada a partir de sus pasos (vertidos más allá de dos, giros y revueltas, movimientos de válvula, agua de dilución, una segunda temperatura). Esos umbrales son una heurística de Kaffe, no una escala publicada. Donde una rutina diaria no tiene receta publicada (AeroPress, Origami, OREA) también es una heurística de Kaffe, al estilo Hoffmann.",
+        "Los guiones de competencia pueden ser demasiado para un martes por la mañana. Cada método tiene una rutina **Diaria**, y es la **estándar**: la guía propia del fabricante donde pudimos leerla (Hario para V60 y Switch, Kalita, CHEMEX, AeroPress, Bialetti para la moka). Es decir, un bloom y uno o dos vertidos, una sola temperatura, sin agua de dilución, movimientos de válvula ni revolver con cuchara, y el encabezado de la receta cambia entre ella y la receta **afinada** para tu café. La diaria solo cambia la forma de la rutina: la dosis, la proporción, la temperatura y la molienda siguen saliendo de tu café, tu tueste, los días de reposo y la altitud, y de ahí se calculan el bloom y los vertidos. No se copian las proporciones ni temperaturas de las guías (Hario indica 15 g / 250 g a 92–94 °C, Kalita 20 g / 320 g, por ejemplo); Kaffe conserva los números de tu café.",
+        "Cada receta también lleva una insignia **Fácil / Intermedia / Avanzada**, contada a partir de sus pasos (vertidos más allá de dos, giros y revueltas, movimientos de válvula, agua de dilución, una segunda temperatura). Esos umbrales son una heurística de Kaffe, no una escala publicada. Donde no pudimos leer la guía del fabricante (Origami, OREA, Clever, prensa francesa, espresso) la rutina es una convencional simple y se marca como heurística de Kaffe. Sifón, filtro por lotes, cupping, phin y cold brew conservan sus recetas citadas. Las rutinas de competencia y de entusiastas siguen disponibles en Afinada.",
         "Si una taza con la diaria sale ácida, amarga o plana y la receta afinada es distinta, Kaffe sugiere probarla. La diaria es la opción por defecto solo si eliges **Rápido y fácil** en el primer uso; quien ya usaba Kaffe sigue con la afinada.",
       ],
-      refs: ["hoffmann-v60", "sca-golden-cup"],
+      refs: ["hario-v60", "hario-switch", "kalita-wave", "chemex-brew", "aeropress-how-to", "bialetti-moka", "sca-golden-cup"],
     },
     {
       id: "grind",
@@ -694,6 +711,17 @@ const BREW_ES: ScienceTab = {
         ref("wipvasutt-2023", "Wipvasutt, T. (2023). World AeroPress Championship — 16 g más 2 g a mitad del brew, 89 °C, bypass dividido."),
         ref("wbc-espresso", "World Barista Championship 2024–25, recetas de espresso del servicio abierto (grupo ~1:2–1:2,5, 90–94 °C). World Coffee Events / declaraciones de los competidores."),
         ref("sprofiler", "Perfiles de la comunidad SproFiler para Gaggiuino — Adaptive Light/Dark, Blooming espresso, Extractamundo Dos!, Londinium, Leva, Low High Low, Stock 9 Bar, Filter 2.1."),
+      ],
+    },
+    {
+      title: "Guías de fabricantes (rutinas Diarias)",
+      refs: [
+        ref("hario-v60", "Hario UK. Cómo preparar con el V60 — 15 g / 250 g a 92–94 °C, bloom de 45 g durante 30–45 s, verter hasta 150 g y luego 250 g, 2:30–3:00."),
+        ref("hario-switch", "Hario UK. Cómo preparar con el V60 Switch — 15 g / 250 g a 92–94 °C, bloom cerrado de 50 g durante 30 s, llenar, abrir a 2:00, girar, ~3:00."),
+        ref("kalita-wave", "Kalita USA. El método de filtrado de Kalita — 20 g / 320 g, bloom de 60 g durante 30–45 s y el resto en incrementos circulares."),
+        ref("chemex-brew", "CHEMEX. Instrucciones de la serie Classic — molienda media-gruesa, bloom de ~30 s, vertidos circulares lentos. No da proporción ni tiempo."),
+        ref("aeropress-how-to", "AeroPress. Signature Brew (primeros pasos) — 16–18 g, agua hasta la marca 4 a 85 °C, revolver ~3 s, émbolo para hacer vacío, esperar 60 s, presionar suave hasta el siseo."),
+        ref("bialetti-moka", "Bialetti. Moka Express — agua hasta la válvula de seguridad, filtro lleno sin presionar, fuego bajo, apagar cuando haya subido todo."),
       ],
     },
     {
@@ -845,7 +873,7 @@ const ROAST_ES: ScienceTab = {
       id: "live-roast",
       title: "Tueste en vivo y escucha del primer crack",
       body: [
-        "La pantalla En vivo muestra el reloj del tueste frente al plan del perfil: secado hasta el amarillo (**150 °C**), Maillard hasta el crack esperado y luego desarrollo, con el DTR en vivo frente al objetivo de diseño. La pantalla en sí no tiene temperatura en vivo; la curva es el plan, no una medición. Un monitor integrado (reproducción de un log guardado, solo dev/demo) calcula un **RoR con ventana móvil de 15 s**, avisa si te desvías más de la banda de **±3 °C** del Overlay durante **10 s** (se limpia a ±2 °C) y predice el primer crack con el RoR actual promediado con el RoR de diseño en el crack; se muestra una advertencia si el final planeado deja menos de **60 s** de desarrollo. Todo esto son heurísticas de Kaffe. Tras el tueste puedes importar el .klog de la tostadora y comparar plan y real en el Overlay.",
+        "El modo En vivo muestra el reloj del tueste frente al plan del perfil: secado hasta el amarillo (**150 °C**), Maillard hasta el crack esperado y luego desarrollo, con el DTR en vivo frente al objetivo de diseño. No tiene temperatura en vivo; la curva es el plan, no una medición. Un monitor integrado (reproducción de un log guardado, solo dev/demo) calcula un **RoR con ventana móvil de 15 s**, avisa si te desvías más de la banda de **±3 °C** del modo Revisar durante **10 s** (se limpia a ±2 °C) y predice el primer crack con el RoR actual promediado con el RoR de diseño en el crack; se muestra una advertencia si el final planeado deja menos de **60 s** de desarrollo. Todo esto son heurísticas de Kaffe. Tras el tueste puedes importar el .klog de la tostadora y comparar plan y real en el modo Revisar.",
         "Opcionalmente el micrófono escucha el primer crack. La señal pasa por un filtro pasa-altos a **2,5 kHz** y un crack es un chasquido corto muy por encima del ruido de base (pico ≥ 5× el nivel mediano de 30 s); una alerta requiere **3 chasquidos en 10 s** junto con un aumento sostenido en esa banda (≥ 3 dB durante 4 s), o 5 chasquidos, y solo desde unos 90 s antes del crack esperado. Todos los umbrales son heurísticas de Kaffe, no constantes publicadas. El audio se analiza en el dispositivo y nunca se guarda ni se envía. Kaffe no controla la tostadora: tú marcas el primer crack en la tostadora, y con el DTR del firmware esa marca fija el desarrollo.",
       ],
       refs: ["rao-2014"],
@@ -854,7 +882,7 @@ const ROAST_ES: ScienceTab = {
       id: "ror-events",
       title: "Eventos de RoR en un log",
       body: [
-        "El Overlay marca tres eventos en un tueste registrado, con el RoR suavizado a 15 s. Un **crash** (RoR que cae en 30 s al menos 8 °C/min más rápido que el RoR de diseño, hasta la mitad de su pico o menos y al menos 3 °C/min bajo el diseño, a un minuto del primer crack; una caída que el propio perfil planea no es un crash) tiende a aplanar el sabor; un **flick** (RoR que sube al menos 8 °C/min más que el RoR de diseño en 30 s tras el crack) tiende a dar notas quemadas o muy tostadas (Rao). Un **surge** (RoR al menos 10 °C/min sobre el diseño durante 10 s o más entre amarillo y crack) suele indicar que el grano se quedó atrás de una curva de diseño demasiado empinada y el controlador compensó de golpe.",
+        "El modo Revisar marca tres eventos en un tueste registrado, con el RoR suavizado a 15 s. Un **crash** (RoR que cae en 30 s al menos 8 °C/min más rápido que el RoR de diseño, hasta la mitad de su pico o menos y al menos 3 °C/min bajo el diseño, a un minuto del primer crack; una caída que el propio perfil planea no es un crash) tiende a aplanar el sabor; un **flick** (RoR que sube al menos 8 °C/min más que el RoR de diseño en 30 s tras el crack) tiende a dar notas quemadas o muy tostadas (Rao). Un **surge** (RoR al menos 10 °C/min sobre el diseño durante 10 s o más entre amarillo y crack) suele indicar que el grano se quedó atrás de una curva de diseño demasiado empinada y el controlador compensó de golpe.",
         "Estos umbrales son heurísticas de Kaffe, no constantes publicadas. Si no se marcó el primer crack, el momento del crack se estima con la temperatura de crack esperada del perfil.",
         "El Nano 7 suele terminar **+1…+4 °C sobre la curva de diseño** (29 logs: perfiles de fábrica mediana +2,8 °C, Kaffe cerca de +2 °C); es el controlador y la exotermia posterior al crack, no un error de curva, así que Kaffe mantiene el final de curva estilo nórdico con el que compara su tope de dosis en Light. El secado tardío (140–220 s) suele quedar **−1,5…−7 °C** y se recupera; la potencia del calentador escala con el voltaje de red al cuadrado (115 V frente a 122 V es cerca de 11 % menos). Se suele marcar el primer crack tarde, y con el DTR del firmware el tueste termina en el DTR desde la marca, así que el desarrollo real es mayor al mostrado. En un tueste registrado el crack empezó unos 15 s (2 °C) antes de la marca, así que el DTR desde el inicio fue cerca de 14 % frente al 10 % reportado. Kaffe aún no detecta el inicio automáticamente (solo con el log daba inicios falsos). Marca en los primeros estallidos de los que estés seguro.",
       ],

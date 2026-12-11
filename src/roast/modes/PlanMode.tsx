@@ -1,15 +1,26 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { BoostZones } from "../components/BoostZones";
+import { Info } from "../../shared/components/Info";
 import { WhyLink } from "../../shared/components/WhyLink";
 import { InteractiveCurve } from "../components/InteractiveCurve";
+import type { StageTile } from "../components/ChartStage";
+import type { ModeSlots } from "./types";
+import { MiniCurve } from "../components/MiniCurve";
+import { Phase } from "../../shared/components/Phase";
+import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
+import { loadLibrary } from "../../shared/lib/storage";
+import { beanSummary, flavorSummary, roastSummary, zonesSummary } from "../lib/studioSummary";
 import {
   Card,
   Field,
   Pill,
   Row,
+  Segmented,
   Select,
   Toggle,
+  Button,
 } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
 import {
   formatClock,
   levelToTemp,
@@ -31,7 +42,7 @@ import {
 } from "../lib/generate";
 import { studioAttachment } from "../lib/ai/attachments";
 import type { CoachAttachment } from "../../shared/lib/ai/chatStore";
-import { activeZones } from "../../shared/lib/kpro";
+import { activeZones, type Point } from "../../shared/lib/kpro";
 import type { RoasterInfo } from "../../shared/lib/roasters";
 import { useI18n } from "../../i18n/LocaleContext";
 import {
@@ -46,6 +57,7 @@ import {
   varietyLabel,
 } from "../../i18n/labels";
 import type { MessageKey } from "../../i18n/en";
+import { smoothBehavior } from "../../shared/lib/motion";
 import {
   BREWS,
   FLAVORS,
@@ -61,7 +73,8 @@ import {
 } from "../../shared/lib/knowledge";
 
 
-type StudioTab = "parameters" | "flavor" | "curve";
+type StudioTab = "parameters" | "flavor" | "zones" | "result" | "curve";
+type PhaseId = "bean" | "roast" | "flavor" | "zones" | "result";
 type DensityEntry = "altitude" | "gl" | "vessel";
 
 const VOLUME_KEY = "kaffe.densityVolumeMl";
@@ -91,7 +104,7 @@ function rememberVolume(ml: number) {
   }
 }
 
-export default function Studio({
+export function usePlanMode({
   intent,
   setIntent,
   tab,
@@ -102,10 +115,22 @@ export default function Studio({
   onAskCoach,
   roaster,
   roasterSelect,
+  active,
+  stageRef,
+  ghost,
+  pinMini,
 }: {
   roaster: RoasterInfo;
   /** Roaster picker; the machine sets file formats today and, later, its own adjustments. */
   roasterSelect: ReactNode;
+  /** True while the workspace shows the Plan stage (the pinned mini chart only shows then). */
+  active: boolean;
+  /** Library hover preview curve. */
+  ghost?: Point[] | null;
+  /** Keep the pinned mini chart showing (the Library sheet is open on a phone). */
+  pinMini?: boolean;
+  /** The workspace's chart stage element: the phone hero the mini chart watches and scrolls back to. */
+  stageRef: RefObject<HTMLElement | null>;
   intent: RoastIntent;
   setIntent: (next: RoastIntent) => void;
   tab: StudioTab;
@@ -115,8 +140,15 @@ export default function Studio({
   onRoastNow: () => void;
   /** Open a new Coach chat with this design attached. */
   onAskCoach: (attachment: CoachAttachment) => void;
-}) {
+}): ModeSlots {
   const { t, locale } = useI18n();
+  /** Saving again changes nothing on screen: the button says so for a moment. */
+  const [savedFlash, setSavedFlash] = useState(false);
+  useEffect(() => {
+    if (!savedFlash) return;
+    const id = window.setTimeout(() => setSavedFlash(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [savedFlash]);
   const zoneRole = (role: ZoneRole) => t(`boost.role.${role}` as MessageKey);
   const generated = useMemo(() => generateProfile(intent), [intent]);
   const origin = originById(intent.originId);
@@ -125,8 +157,22 @@ export default function Studio({
     flavors: RoastIntent["flavors"];
     roastStyle: RoastIntent["roastStyle"];
   } | null>(null);
-  const curveRef = useRef<HTMLDivElement>(null);
-  const [notesOpen, setNotesOpen] = useState(false);
+  const lg = useMediaQuery("(min-width: 1024px)");
+  // Phones and tablets: collapsible phases, one open at a time; a returning user (saved profiles) starts with all closed.
+  const [openPhase, setOpenPhase] = useState<PhaseId | null>(() => (loadLibrary().length > 0 ? null : "bean"));
+  const [heroGone, setHeroGone] = useState(false);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (lg || !el || typeof IntersectionObserver === "undefined") {
+      setHeroGone(false);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setHeroGone(!e.isIntersecting && e.boundingClientRect.top < 0), {
+      rootMargin: "-100px 0px 0px 0px",
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [lg]);
 
   function patch(partial: Partial<RoastIntent>) {
     const next: RoastIntent = { ...intent, ...partial };
@@ -186,117 +232,103 @@ export default function Studio({
     });
   }
 
-  return (
-    <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-[420px_minmax(0,1fr)]">
-      <div className="min-h-0 space-y-4">
-        <div className="flex rounded-xl bg-card p-1">
-          {(["parameters", "flavor"] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`flex-1 rounded-lg py-2 text-[13px] font-semibold capitalize ${
-                tab === id || (tab === "curve" && id === "flavor")
-                  ? "bg-card2 text-white"
-                  : "text-muted"
-              }`}
-            >
-              {id === "parameters"
-                ? t("studio.parameters")
-                : t("studio.flavor")}
-            </button>
-          ))}
-        </div>
-        {/* Phones: the curve and full result sit three screens below the inputs, so the headline numbers live here. */}
-        <button
-          type="button"
-          onClick={() =>
-            curveRef.current?.scrollIntoView({
-              behavior: "smooth",
-              block: "start",
-            })
-          }
-          className="block w-full rounded-2xl bg-card p-3 text-left lg:hidden"
-        >
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <span className="min-w-0 truncate text-[13px] font-semibold text-white">
-              {generated.curveName}
-            </span>
-            <span className="shrink-0 text-[12px] font-semibold text-blue">
-              {t("studio.seeCurve")}
-            </span>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            {(
-              [
-                [
-                  t("studio.drop"),
-                  `L${Number(generated.profile.raw.recommended_level).toFixed(1)}`,
-                ],
-                [t("studio.fcTime"), formatClock(generated.firstCrackTime)],
-                [t("studio.totalTime"), formatClock(generated.totalTime)],
-                [t("studio.dtr"), `${(generated.dtr * 100).toFixed(1)}%`],
-              ] as const
-            ).map(([label, value]) => (
-              <div
-                key={label}
-                className="flex min-w-0 flex-col justify-between gap-0.5"
-              >
-                <div className="text-[11px] leading-tight text-muted">
-                  {label}
-                </div>
-                <div className="text-[15px] font-semibold text-white">
-                  {value}
-                </div>
-              </div>
-            ))}
-          </div>
-        </button>
-        <div className="grid grid-cols-3 gap-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() =>
-              downloadText(generated.profile.fileName, generated.kproText)
-            }
-            className="rounded-xl bg-blue px-2 py-2.5 text-[13px] font-semibold text-white"
-          >
-            {t("common.download")}
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="rounded-xl bg-card2 px-2 py-2.5 text-[13px] font-semibold text-white"
-          >
-            {t("common.save")}
-          </button>
-          <button
-            type="button"
-            onClick={onBrew}
-            className="rounded-xl bg-card2 px-2 py-2.5 text-[13px] font-semibold text-white"
-          >
-            {t("studio.brewArrow")}
-          </button>
-          <button
-            type="button"
-            onClick={onRoastNow}
-            className="col-span-3 min-h-11 rounded-xl bg-orange px-2 py-2.5 text-[13px] font-semibold text-black"
-          >
-            {t("studio.roastNow")}
-          </button>
-        </div>
+  const beanNotes = (
+    <>
+      {(origin.notes || origin.cup) && (
+        <p>
+          <span className="text-label">
+            {origin.cup
+              ? `${defText(`originCup.${origin.id}` as MessageKey, t, origin.cup)}. `
+              : ""}
+          </span>
+          {defText(
+            `originNote.${origin.id}` as MessageKey,
+            t,
+            origin.notes,
+          )}
+        </p>
+      )}
+      {variety.notes && variety.id !== "unknown" && (
+        <p>
+          <span className="text-label">
+            {varietyLabel(variety.id, t, variety.name)}
+            {variety.cup
+              ? ` · ${defText(`varietyCup.${variety.id}` as MessageKey, t, variety.cup)}. `
+              : ". "}
+          </span>
+          {defText(
+            `varietyNote.${variety.id}` as MessageKey,
+            t,
+            variety.notes,
+          )}{" "}
+          {t("studio.seedLine", {
+            size: sizeLabel(variety.beanSize, t),
+            density: densityLabel(variety.density, t),
+          })}
+        </p>
+      )}
+      {densityEntry(intent) === "altitude" ? (
+        <p>
+          <span className="text-label">
+            {t("studio.densityAuto", {
+              gl: generated.resolvedDensityGL,
+              cls: densityLabel(generated.densityClass, t),
+              m: intent.altitudeM,
+            })}
+          </span>
+          {t("studio.densityAutoHelp")}
+        </p>
+      ) : densityEntry(intent) === "vessel" ? (
+        <p>
+          <span className="text-label">
+            {t("studio.densityVesselLine", {
+              gl: generated.resolvedDensityGL,
+              cls: densityLabel(generated.densityClass, t),
+              g: intent.densityMassG ?? "—",
+              ml: intent.densityVolumeMl ?? "—",
+            })}
+          </span>
+          {t("studio.densityVesselHelp")}
+        </p>
+      ) : (
+        <p>
+          <span className="text-label">
+            {t("studio.densityManual", {
+              gl: generated.resolvedDensityGL,
+              cls: densityLabel(generated.densityClass, t),
+            })}
+          </span>
+          {t("studio.densityManualHelp")}
+        </p>
+      )}
+      {intent.moisture != null && (
+        <p>
+          <span className="text-label">
+            {t("studio.moistureLine", { n: intent.moisture })}
+          </span>
+          {intent.moisture > 11
+            ? t("studio.moistureWet")
+            : intent.moisture < 11
+              ? t("studio.moistureDry")
+              : t("studio.moistureRef")}
+        </p>
+      )}
+      {(intent.drinkPlan ?? "rest") === "rtd" ? (
+        <p>
+          <span className="text-label">{t("studio.rtdTitle")}</span>
+          {t("studio.rtdHelp")}
+        </p>
+      ) : (
+        <p>
+          <span className="text-label">{t("studio.restTitle")}</span>
+          {t("studio.restHelp")}
+        </p>
+      )}
+    </>
+  );
 
-        {tab === "parameters" ? (
-          <div className="space-y-4">
-            <Card className="md:hidden">
-              <Row label={t("roaster.label")} last inline>
-                {roasterSelect}
-              </Row>
-            </Card>
-            <section>
-              <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
-                {t("studio.beanInfo")}
-              </h2>
-              <Card>
+  const rowsA = (lastA: boolean) => (
+    <>
                 <Row label={t("studio.origin")}>
                   <Select
                     value={intent.originId}
@@ -358,23 +390,15 @@ export default function Studio({
                 </Row>
                 <Row label={t("studio.density")}>
                   <div className="flex w-full min-w-0 flex-col items-stretch gap-2 sm:items-end">
-                    <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
-                      {(
-                        [
-                          ["altitude", t("studio.densityAlt")],
-                          ["gl", t("studio.densityGLShort")],
-                          ["vessel", t("studio.densityVessel")],
-                        ] as const
-                      ).map(([id, label]) => (
-                        <button
-                          key={id}
-                          type="button"
-                          className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
-                            densityEntry(intent) === id
-                              ? "bg-blue text-white"
-                              : "text-muted"
-                          }`}
-                          onClick={() => {
+                    <Segmented
+                      className="w-full sm:w-auto"
+                      value={densityEntry(intent)}
+                      options={[
+                        ["altitude", t("studio.densityAlt")],
+                        ["gl", t("studio.densityGLShort")],
+                        ["vessel", t("studio.densityVessel")],
+                      ] as const}
+                      onChange={(id) => {
                             if (id === "altitude") {
                               patch({
                                 autoDensity: true,
@@ -410,11 +434,7 @@ export default function Studio({
                                 generated.resolvedDensityGL,
                             });
                           }}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
+                    />
                     {densityEntry(intent) === "altitude" && (
                       <span className="text-[15px] text-white">
                         {generated.resolvedDensityGL} g/L
@@ -517,7 +537,7 @@ export default function Studio({
                     )}
                   </div>
                 </Row>
-                <Row label={t("studio.moisture")} inline>
+                <Row label={t("studio.moisture")} inline last={lastA}>
                   <input
                     type="number"
                     min={6}
@@ -536,6 +556,10 @@ export default function Studio({
                     className="w-24 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-muted"
                   />
                 </Row>
+    </>
+  );
+  const rowsB = (
+    <>
                 <Row label={t("studio.brew")}>
                   <Select
                     value={intent.brew}
@@ -563,139 +587,48 @@ export default function Studio({
                   </Select>
                 </Row>
                 <Row label={t("studio.cupTiming")} last>
-                  <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
-                    {(
-                      [
-                        ["rest", "Rest"],
-                        ["rtd", "RTD"],
-                      ] as const
-                    ).map(([id, label]) => (
-                      <button
-                        key={id}
-                        type="button"
-                        className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
-                          (intent.drinkPlan ?? "rest") === id
-                            ? "bg-blue text-white"
-                            : "text-muted"
-                        }`}
-                        onClick={() => patch({ drinkPlan: id })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
+                  <Segmented
+                    className="w-full sm:w-auto"
+                    value={intent.drinkPlan ?? "rest"}
+                    options={[["rest", "Rest"], ["rtd", "RTD"]] as const}
+                    onChange={(id) => patch({ drinkPlan: id })}
+                  />
                 </Row>
-              </Card>
-              <div
-                className={`mt-2 space-y-2 px-1 text-[12px] leading-relaxed text-muted ${
-                  notesOpen ? "" : "max-sm:[&>p+p]:hidden"
-                }`}
-              >
-                {(origin.notes || origin.cup) && (
-                  <p>
-                    <span className="text-label">
-                      {origin.cup
-                        ? `${defText(`originCup.${origin.id}` as MessageKey, t, origin.cup)}. `
-                        : ""}
-                    </span>
-                    {defText(
-                      `originNote.${origin.id}` as MessageKey,
-                      t,
-                      origin.notes,
-                    )}
-                  </p>
-                )}
-                {variety.notes && variety.id !== "unknown" && (
-                  <p>
-                    <span className="text-label">
-                      {varietyLabel(variety.id, t, variety.name)}
-                      {variety.cup
-                        ? ` · ${defText(`varietyCup.${variety.id}` as MessageKey, t, variety.cup)}. `
-                        : ". "}
-                    </span>
-                    {defText(
-                      `varietyNote.${variety.id}` as MessageKey,
-                      t,
-                      variety.notes,
-                    )}{" "}
-                    {t("studio.seedLine", {
-                      size: sizeLabel(variety.beanSize, t),
-                      density: densityLabel(variety.density, t),
-                    })}
-                  </p>
-                )}
-                {densityEntry(intent) === "altitude" ? (
-                  <p>
-                    <span className="text-label">
-                      {t("studio.densityAuto", {
-                        gl: generated.resolvedDensityGL,
-                        cls: densityLabel(generated.densityClass, t),
-                        m: intent.altitudeM,
-                      })}
-                    </span>
-                    {t("studio.densityAutoHelp")}
-                  </p>
-                ) : densityEntry(intent) === "vessel" ? (
-                  <p>
-                    <span className="text-label">
-                      {t("studio.densityVesselLine", {
-                        gl: generated.resolvedDensityGL,
-                        cls: densityLabel(generated.densityClass, t),
-                        g: intent.densityMassG ?? "—",
-                        ml: intent.densityVolumeMl ?? "—",
-                      })}
-                    </span>
-                    {t("studio.densityVesselHelp")}
-                  </p>
-                ) : (
-                  <p>
-                    <span className="text-label">
-                      {t("studio.densityManual", {
-                        gl: generated.resolvedDensityGL,
-                        cls: densityLabel(generated.densityClass, t),
-                      })}
-                    </span>
-                    {t("studio.densityManualHelp")}
-                  </p>
-                )}
-                {intent.moisture != null && (
-                  <p>
-                    <span className="text-label">
-                      {t("studio.moistureLine", { n: intent.moisture })}
-                    </span>
-                    {intent.moisture > 11
-                      ? t("studio.moistureWet")
-                      : intent.moisture < 11
-                        ? t("studio.moistureDry")
-                        : t("studio.moistureRef")}
-                  </p>
-                )}
-                {(intent.drinkPlan ?? "rest") === "rtd" ? (
-                  <p>
-                    <span className="text-label">{t("studio.rtdTitle")}</span>
-                    {t("studio.rtdHelp")}
-                  </p>
-                ) : (
-                  <p>
-                    <span className="text-label">{t("studio.restTitle")}</span>
-                    {t("studio.restHelp")}
-                  </p>
-                )}
-              </div>
-              <button
-                type="button"
-                aria-expanded={notesOpen}
-                onClick={() => setNotesOpen((v) => !v)}
-                className="mt-1 px-1 text-[12px] font-semibold text-blue sm:hidden"
-              >
-                {notesOpen ? t("studio.fewerNotes") : t("studio.moreNotes")}
-              </button>
-            </section>
-
-            <section>
-              <h2 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
-                {t("studio.roastLevel")}
+    </>
+  );
+  const beanHead = (
+              <h2 className="mb-2 flex items-center gap-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">
+                {t("studio.beanInfo")}
+                <span className="hidden normal-case lg:inline-flex">
+                  <Info title={t("studio.beanInfo")}>
+                    <div className="space-y-2 text-[12px] leading-relaxed">{beanNotes}</div>
+                  </Info>
+                </span>
               </h2>
+  );
+  const levelSection = (
+            <section>
+              <div className="mb-2 flex items-center gap-1.5 px-1">
+                <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("studio.roastLevel")}</h2>
+                <Info title={t("studio.expectFc")}>
+                {intent.expectFc != null
+                  ? t("studio.expectFcSet", {
+                      fc: generated.firstCrackTemp.toFixed(1),
+                      level: Number(
+                        generated.profile.raw.recommended_level,
+                      ).toFixed(1),
+                      temp: (
+                        levelToTemp(
+                          generated.profile.roastLevels,
+                          Number(generated.profile.raw.recommended_level),
+                        ) ?? 0
+                      ).toFixed(1),
+                    })
+                  : t("studio.expectFcEmpty", {
+                      fc: generated.autoFirstCrackTemp.toFixed(1),
+                    })}
+              </Info>
+              </div>
               <Card>
                 <Row label={t("studio.autoLevel")} inline>
                   <Toggle
@@ -723,24 +656,6 @@ export default function Studio({
                   />
                 </Row>
               </Card>
-              <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
-                {intent.expectFc != null
-                  ? t("studio.expectFcSet", {
-                      fc: generated.firstCrackTemp.toFixed(1),
-                      level: Number(
-                        generated.profile.raw.recommended_level,
-                      ).toFixed(1),
-                      temp: (
-                        levelToTemp(
-                          generated.profile.roastLevels,
-                          Number(generated.profile.raw.recommended_level),
-                        ) ?? 0
-                      ).toFixed(1),
-                    })
-                  : t("studio.expectFcEmpty", {
-                      fc: generated.autoFirstCrackTemp.toFixed(1),
-                    })}
-              </p>
               {!intent.autoLevel && (
                 <Card className="mt-2 px-4 py-3">
                   <div className="mb-2 flex justify-between text-[13px] text-label">
@@ -761,14 +676,15 @@ export default function Studio({
                 </Card>
               )}
             </section>
-
+  );
+  const boostZones = (
             <BoostZones
               intent={intent}
               generated={generated}
               onChange={(partial) => setIntent({ ...intent, ...partial })}
             />
-          </div>
-        ) : (
+  );
+  const flavorSection = (
           <div className="space-y-4">
             <div>
               <div className="mb-1 flex items-center justify-between px-1">
@@ -779,9 +695,9 @@ export default function Studio({
                   {intent.flavors.length}/2
                 </span>
               </div>
-              <p className="mb-3 px-1 text-[13px] text-muted">
-                {t("studio.flavorHelp")}
-              </p>
+              <div className="mb-3 flex justify-end px-1">
+                <Info title={t("studio.flavorGoal")}>{t("studio.flavorHelp")}</Info>
+              </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {FLAVORS.map((f) => {
                   const rec = recommendFlavor(
@@ -939,13 +855,18 @@ export default function Studio({
               );
             })}
           </div>
-        )}
-      </div>
-
-      <div className="space-y-4">
-        <div ref={curveRef}>
-          <Card className="p-4">
-            <div className="mb-2 flex items-center justify-between">
+  );
+  const roasterCard = (
+            <Card className="md:hidden">
+              <Row label={t("roaster.label")} last inline>
+                {roasterSelect}
+              </Row>
+            </Card>
+  );
+  const chartCard = (
+        <div className={lg ? "min-h-0 flex-1" : undefined}>
+          <Card className={lg ? "flex h-full flex-col p-3" : "p-4"}>
+            <div className={lg ? "hidden" : "mb-2 flex items-center justify-between"}>
               <h2 className="text-[15px] font-semibold">
                 {t("studio.curvePreview")}
               </h2>
@@ -953,7 +874,10 @@ export default function Studio({
                 {t("studio.curveHint")}
               </span>
             </div>
+            {generated.roastPoly.length < 2 && <p className="mb-2 text-[13px] text-muted">{t("plan.noCurve")}</p>}
             <InteractiveCurve
+              fill={lg}
+              ghost={ghost}
               poly={generated.roastPoly}
               anchors={generated.profile.roast.anchors}
               ror={generated.rorPoly}
@@ -1009,33 +933,30 @@ export default function Studio({
               }}
             />
             {generated.manual && (
-              <p className="mt-2 text-[12px] text-blue">
-                {t("studio.curveManual")}
-              </p>
+              <div className="mt-2 text-[12px] text-blue">
+                <Short text={t("studio.curveManual")} title={t("studio.curvePreview")} max={90} />
+              </div>
             )}
-            <div className="mt-2 flex flex-wrap gap-4 text-[12px] text-muted">
-              <span className="text-blue">{t("studio.legendBean")}</span>
-              <span className="text-orange">{t("studio.legendRor")}</span>
-              <span className="text-[#BF5AF2]">{t("studio.legendFan")}</span>
-              <span className="text-[#BF5AF2] opacity-70">
-                {t("studio.legendBoost")}
-              </span>
-              <span className="text-[#FFD60A]">{t("studio.legendColor")}</span>
-              <span className="text-red">{t("studio.legendFc")}</span>
-              <span className="text-green">{t("studio.legendDrop")}</span>
-            </div>
           </Card>
         </div>
 
+  );
+  const resultCard = (
         <Card>
           <div className="flex items-center justify-between gap-3 px-4 pt-3">
             <h2 className="text-[13px] font-semibold uppercase tracking-wide text-muted">
               {t("studio.result")}
             </h2>
-            <WhyLink
-              target={{ topic: "roast", section: "development" }}
-              className="text-[13px]"
-            />
+            <span className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-muted">
+                {t("studio.doseHeuristic")}
+                <Info title={t("studio.dose")}>{t("studio.doseHint")}</Info>
+              </span>
+              <WhyLink
+                target={{ topic: "roast", section: "development" }}
+                className="text-[13px]"
+              />
+            </span>
           </div>
           <div className="grid grid-cols-2 sm:block">
             <Field
@@ -1101,20 +1022,19 @@ export default function Studio({
                 ),
               })}
             />
-            <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-muted">
-              {t("studio.doseHint")}
-            </p>
             {!generated.doseCapMet && (
-              <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
-                {generated.doseHeavyGoal
-                  ? t("studio.doseWarnHeavy")
-                  : t("studio.doseWarn")}
-              </p>
+              <div className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
+                <Short
+                  text={generated.doseHeavyGoal ? t("studio.doseWarnHeavy") : t("studio.doseWarn")}
+                  title={t("studio.dose")}
+                  max={90}
+                />
+              </div>
             )}
             {generated.devShortened && (
-              <p className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
-                {t("studio.devShortened")}
-              </p>
+              <div className="col-span-2 px-4 pb-1 text-[12px] leading-snug text-amber-300">
+                <Short text={t("studio.devShortened")} title={t("studio.development")} max={90} />
+              </div>
             )}
             <Field
               label={t("studio.dehydration")}
@@ -1171,6 +1091,8 @@ export default function Studio({
           </div>
         </Card>
 
+  );
+  const breakdownCard = (
         <Card className="p-4">
           <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wide text-muted">
             {t("studio.breakdown")}
@@ -1234,7 +1156,7 @@ export default function Studio({
                 <p className="text-[13px] text-muted">{t("studio.bdNone")}</p>
               );
             return (
-              <div className="grid gap-3 text-[12px] sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+              <div className="grid gap-3 text-[12px] sm:grid-cols-2 lg:grid-cols-1">
                 {cards.map(({ title, lines }) => (
                   <div key={title} className="rounded-xl bg-card2 p-3">
                     <div className="mb-2 font-semibold text-white">{title}</div>
@@ -1250,46 +1172,197 @@ export default function Studio({
           })()}
         </Card>
 
-        <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap">
-          <button
-            type="button"
-            onClick={() =>
-              downloadText(generated.profile.fileName, generated.kproText)
-            }
-            className="rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
-          >
-            {t("studio.downloadFile", { ext: roaster.profileExt })}
-          </button>
-          <button
-            type="button"
-            onClick={onSave}
-            className="rounded-xl bg-card2 px-4 py-3 text-[15px] font-semibold text-white"
-          >
-            {t("studio.saveLibrary")}
-          </button>
-          <button
-            type="button"
-            onClick={onBrew}
-            className="rounded-xl bg-card2 px-4 py-3 text-[15px] font-semibold text-white"
-          >
-            {t("studio.brewThis")}
-          </button>
-          <button
-            type="button"
-            onClick={onRoastNow}
-            className="rounded-xl bg-orange px-4 py-3 text-[15px] font-semibold text-black"
-          >
-            {t("studio.roastNow")}
-          </button>
-          <button
-            type="button"
-            onClick={() => onAskCoach(studioAttachment(intent, t("coach.label.studio", { name: generated.curveName })))}
-            className="rounded-xl bg-card2 px-4 py-3 text-[15px] font-semibold text-white"
-          >
-            {t("coach.askStudio")}
-          </button>
-        </div>
-      </div>
+  );
+  const actionsRow = (size: "sm" | "md", wrap: string) => (
+    <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:whitespace-nowrap ${wrap}`} data-testid="plan-actions">
+      <Button
+        size={size}
+        onClick={() => {
+          onSave();
+          setSavedFlash(true);
+        }}
+        className="col-span-2 sm:col-span-1"
+        aria-live="polite"
+      >
+        {savedFlash ? `${t("studio.savedLibrary")} ✓` : t("studio.saveLibrary")}
+      </Button>
+      <Button size={size} variant="secondary" onClick={() => downloadText(generated.profile.fileName, generated.kproText)}>
+        {t("studio.downloadFile", { ext: roaster.profileExt })}
+      </Button>
+      <Button size={size} variant="secondary" onClick={onBrew}>
+        {t("studio.brewThis")}
+      </Button>
+      <Button size={size} variant="secondary" onClick={onRoastNow}>
+        {t("studio.roastNow")}
+      </Button>
+      <Button
+        size={size}
+        variant="secondary"
+        onClick={() => onAskCoach(studioAttachment(intent, t("coach.label.studio", { name: generated.curveName })))}
+        title={size === "sm" ? t("coach.askStudio") : undefined}
+      >
+        {/* The wide footer has one row: the short label keeps all five actions on screen. */}
+        {size === "sm" ? t("coach.askShort") : t("coach.askStudio")}
+      </Button>
     </div>
   );
+  const tabs = ["parameters", "flavor", "zones", "result"] as const;
+  const tabLabel = (id: (typeof tabs)[number]) =>
+    id === "parameters" ? t("studio.parameters") : id === "flavor" ? t("studio.flavor") : id === "zones" ? t("studio.zonesTab") : t("studio.result");
+  const activeTab = tab === "curve" ? "flavor" : tab;
+  const enabledZones = (["zone1", "zone2", "zone3"] as const).filter((z) => generated.zones[z]?.enabled).length;
+  const zonesText =
+    enabledZones === 0 ? t("studio.zonesNone") : enabledZones === 1 ? t("studio.zonesOne") : t("studio.zonesMany", { n: enabledZones });
+  const level = Number(generated.profile.raw.recommended_level);
+  const toggle = (id: PhaseId) => setOpenPhase((cur) => (cur === id ? null : id));
+  const dropC = levelToTemp(generated.profile.roastLevels, level) ?? 0;
+  const dtrText = `${(generated.dtr * 100).toFixed(1)}%`;
+
+  const slots = {
+    tiles: lg
+      ? ([
+          [t("studio.totalTime"), formatClock(generated.totalTime)],
+          [t("studio.fcTime"), formatClock(generated.firstCrackTime)],
+          [t("studio.dtr"), dtrText],
+          [t("studio.drop"), `${dropC.toFixed(1)} °C`],
+          [t("studio.roastLevel"), `L${level.toFixed(1)}`],
+        ] as StageTile[])
+      : ([
+          [t("studio.totalTime"), formatClock(generated.totalTime)],
+          [t("studio.fcTime"), formatClock(generated.firstCrackTime)],
+          [t("studio.dtr"), dtrText],
+        ] as StageTile[]),
+    note: lg ? undefined : `${t("studio.drop")} ${dropC.toFixed(1)} °C · L${level.toFixed(1)}`,
+    chart: chartCard,
+    footer: lg ? actionsRow("sm", "shrink-0 lg:pr-16") : undefined,
+  };
+
+  if (lg) {
+    return {
+      ...slots,
+      panel: (
+        <div className="space-y-4">
+          <div className="flex rounded-xl bg-card p-1">
+            {tabs.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id)}
+                aria-label={tabLabel(id)}
+                className={`min-w-0 flex-1 truncate rounded-lg px-1 py-2 text-[13px] font-semibold ${activeTab === id ? "bg-card2 text-white" : "text-muted"}`}
+              >
+                {tabLabel(id)}
+              </button>
+            ))}
+          </div>
+          {activeTab === "parameters" && (
+            <div className="space-y-4">
+              <section>
+                {beanHead}
+                <Card>
+                  {rowsA(false)}
+                  {rowsB}
+                </Card>
+              </section>
+              {levelSection}
+            </div>
+          )}
+          {activeTab === "flavor" && flavorSection}
+          {activeTab === "zones" && boostZones}
+          {activeTab === "result" && (
+            <div className="space-y-4">
+              {resultCard}
+              {breakdownCard}
+            </div>
+          )}
+        </div>
+      ),
+    };
+  }
+
+  return {
+    ...slots,
+    panel: (
+      <div className="space-y-3">
+        <Phase
+          title={t("studio.beanInfo")}
+          summary={beanSummary({
+            origin: originLabel(origin.id, t, origin.name),
+            variety: variety.id === "unknown" ? undefined : varietyLabel(variety.id, t, variety.name),
+            process: processLabel(intent.process, t),
+            altitudeM: intent.altitudeM,
+          })}
+          explain={{ title: t("studio.beanInfo"), body: <div className="space-y-2">{beanNotes}</div> }}
+          open={openPhase === "bean"}
+          onToggle={() => toggle("bean")}
+        >
+          <Card>{rowsA(true)}</Card>
+        </Phase>
+        <Phase
+          title={t("studio.phaseRoast")}
+          summary={roastSummary({
+            style: styleLabel(intent.roastStyle, t),
+            level,
+            fcTemp: generated.firstCrackTemp,
+            plan: (intent.drinkPlan ?? "rest") === "rtd" ? "RTD" : "Rest",
+          })}
+          open={openPhase === "roast"}
+          onToggle={() => toggle("roast")}
+        >
+          <div className="space-y-4">
+            {roasterCard}
+            <Card>{rowsB}</Card>
+            {levelSection}
+          </div>
+        </Phase>
+        <Phase
+          title={t("studio.flavor")}
+          summary={flavorSummary({ flavors: intent.flavors.map((f) => flavorLabel(f.id, t)), zones: null })}
+          open={openPhase === "flavor"}
+          onToggle={() => toggle("flavor")}
+        >
+          <div className="space-y-4">
+            {flavorSection}
+          </div>
+        </Phase>
+        <Phase
+          title={t("boost.title")}
+          summary={zonesSummary({
+            count: zonesText,
+            boosts: (["zone1", "zone2", "zone3"] as const).filter((z) => generated.zones[z]?.enabled).map((z) => generated.zones[z].boost),
+          })}
+          open={openPhase === "zones"}
+          onToggle={() => toggle("zones")}
+        >
+          {boostZones}
+        </Phase>
+        <Phase
+          title={t("studio.result")}
+          summary={generated.curveName}
+          open={openPhase === "result"}
+          onToggle={() => toggle("result")}
+        >
+          <div className="space-y-4">
+            {resultCard}
+            {breakdownCard}
+          </div>
+        </Phase>
+        {actionsRow("md", "")}
+      </div>
+    ),
+    extras: (
+      <MiniCurve
+        poly={generated.roastPoly}
+        events={[timeAtValue(generated.roastPoly, YELLOW_TEMP) ?? 0, generated.firstCrackTime, generated.totalTime].filter((x) => x > 0)}
+        stats={[
+          formatClock(generated.totalTime),
+          `${t("curve.evFc")} ${formatClock(generated.firstCrackTime)}`,
+          `${t("studio.dtr")} ${dtrText}`,
+        ]}
+        visible={(heroGone || Boolean(pinMini)) && active}
+        ghost={ghost}
+        onOpen={() => stageRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" })}
+      />
+    ),
+  };
 }

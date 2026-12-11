@@ -2,6 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import { REPO_URL } from "../lib/sponsor";
+import { smoothBehavior } from "../lib/motion";
 import { SCIENCE, type ScienceTopic } from "../../science/content";
 
 const DOCS = `${REPO_URL}/blob/main/docs/`;
@@ -42,7 +43,7 @@ export function SciencePage({
   }, [tab]);
 
   const jump = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(id)?.scrollIntoView({ behavior: smoothBehavior(), block: "start" });
 
   useEffect(() => {
     if (section) requestAnimationFrame(() => document.getElementById(`sci-${section}`)?.scrollIntoView({ block: "start" }));

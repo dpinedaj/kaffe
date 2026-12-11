@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Short } from "./Short";
+import { Info } from "./Info";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
@@ -129,7 +131,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
         <div className="text-[17px] font-semibold text-white">{t("backup.title")}</div>
-        <p className="mt-2 text-[13px] leading-relaxed text-label">{t("backup.intro")}</p>
+        <div className="mt-2 text-[13px] leading-relaxed text-label"><Short text={t("backup.intro")} title={t("backup.title")} max={72} /></div>
         <div className="mt-4 space-y-2">
           <button type="button" className={btn} onClick={() => void saveDownload()}>
             {t("backup.export")}
@@ -154,13 +156,16 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
           />
         </div>
         {message && <p className="mt-3 text-[13px] text-green" role="status">{message}</p>}
-        {error && <p className="mt-3 text-[13px] text-orange" role="alert">{error}</p>}
+        {error && <div className="mt-3 text-[13px] text-orange" role="alert"><Short text={error} title={t("backup.title")} /></div>}
         {pending && counts && (
           <div className="mt-4 rounded-2xl bg-card2 p-3">
             <div className="text-[14px] font-semibold text-white">
               {t("backup.found", { date: pending.backup.exportedAt.slice(0, 10) || "?" })}
             </div>
-            <p className="mt-1 text-[12px] leading-relaxed text-muted">{t("backup.contents", { ...counts })}</p>
+            <div className="mt-1 text-[12px] leading-relaxed text-muted">
+              {t("backup.contentsShort", { ...counts })}{" "}
+              <Info title={t("backup.found", { date: pending.backup.exportedAt.slice(0, 10) || "?" })}>{t("backup.contents", { ...counts })}</Info>
+            </div>
             {pending.ignored > 0 && <p className="mt-1 text-[12px] text-muted">{t("backup.ignored", { n: pending.ignored })}</p>}
             <button type="button" onClick={() => void restore("merge")} className="mt-3 w-full rounded-xl bg-blue px-3 py-2.5 text-[14px] font-semibold text-white">
               {t("backup.merge")}
@@ -169,13 +174,13 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             <button type="button" onClick={() => void restore("replace")} className="mt-3 w-full rounded-xl px-3 py-2.5 text-[14px] font-semibold text-orange ring-1 ring-orange/50">
               {t("backup.replace")}
             </button>
-            <p className="mt-1 text-[12px] text-muted">{t("backup.replaceHelp")}</p>
+            <div className="mt-1 text-[12px] text-muted"><Short text={t("backup.replaceHelp")} title={t("backup.replace")} /></div>
           </div>
         )}
         {restored && (
           <div className="mt-4">
             <p className="text-[13px] text-green" role="status">{t("backup.done")}</p>
-            {chatsSkipped && <p className="mt-1 text-[12px] text-orange">{t("backup.chatsSkipped")}</p>}
+            {chatsSkipped && <div className="mt-1 text-[12px] text-orange"><Short text={t("backup.chatsSkipped")} title={t("backup.title")} /></div>}
             <button type="button" onClick={() => window.location.reload()} className="mt-2 w-full rounded-2xl bg-blue px-4 py-3 text-[15px] font-semibold text-white">
               {t("backup.reload")}
             </button>

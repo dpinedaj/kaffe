@@ -16,6 +16,11 @@ import { actualFromTrace, hasDrawdown, type TraceSample } from "../lib/scale/dra
 import type { JournalActual } from "../lib/journal";
 import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
 import { cancelSpeech, cueHaptic, primeSpeech, cueText, isIos, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
+import { Sheet } from "../../shared/components/Sheet";
+import { Info } from "../../shared/components/Info";
+import type { AfterTab } from "../lib/afterBrew";
+import { smoothBehavior } from "../../shared/lib/motion";
+import { Short } from "../../shared/components/Short";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -31,6 +36,11 @@ function loadSound(): boolean {
 
 const VOICE_KEY = "kaffe.timer.voice";
 const LARGE_KEY = "kaffe.timer.large";
+
+/** Split a paragraph into sentences ("96 °C." and "1:30." are ends; "e.g." is rare in step copy). */
+function sentences(text: string): string[] {
+  return text.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/u).map((x) => x.trim()).filter(Boolean);
+}
 const CONTRAST_KEY = "kaffe.timer.contrast";
 
 function loadFlag(key: string): boolean | null {
@@ -103,7 +113,7 @@ export function BrewTimer({
   waterG?: number;
   onClose: () => void;
   /** `actual`: what the scale measured, only with a scale connected. */
-  onDone: (actual?: JournalActual) => void;
+  onDone: (actual?: JournalActual, tab?: AfterTab) => void;
 }) {
   const { t, locale } = useI18n();
   const scale = useScale();
@@ -126,6 +136,10 @@ export function BrewTimer({
   const startPerf = useRef<number | null>(null);
   /** Brew-clock seconds at the "Drawdown done" tap (pour-over / hybrid), else null. */
   const [drawTap, setDrawTap] = useState<number | null>(null);
+  /** The closing step ("Finish") lands on the end of the clock: the end card shows it, so it is not drawn twice. */
+  const lastTimed = timeline.timed[timeline.timed.length - 1];
+  const endStep =
+    lastTimed && lastTimed.s >= timeline.totalS && lastTimed.step.pourEndS == null && lastTimed.step.kind !== "pour" ? lastTimed.step : undefined;
   const lastPourEndS = useMemo(() => timeline.timed.reduce((m, item) => Math.max(m, item.step.pourEndS ?? 0), 0), [timeline]);
   /** The text of a step with its gram amounts following the live targets (rescaled dose, shifted pours). */
   const detailOf = (step: BrewStep) => retargetDetail(step.detail, steps, liveSteps, liveSteps.indexOf(step));
@@ -154,7 +168,7 @@ export function BrewTimer({
   const cards = useRef<Record<string, HTMLLIElement | null>>({});
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   /** Recipe notes: shown before brewing, tucked away once you start or scroll the steps. */
-  const [aboutOpen, setAboutOpen] = useState(true);
+  const [aboutOpen, setAboutOpen] = useState(false);
   /** Once the user taps the notes toggle, stop hiding them on scroll / start. */
   const aboutPinned = useRef(false);
   const done = elapsed >= timeline.totalS && timeline.totalS > 0;
@@ -201,11 +215,11 @@ export function BrewTimer({
     if (!running) return;
     setToggled({});
     const key = idx >= 0 ? `t${idx}` : "prep";
-    cards.current[key]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    cards.current[key]?.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
   }, [idx, running]);
 
   useEffect(() => {
-    if (done) cards.current.after?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (done) cards.current.after?.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
   }, [done]);
 
   useEffect(() => {
@@ -292,10 +306,10 @@ export function BrewTimer({
     trace.current.push({ tS: (r.at - startPerf.current) / 1000, g: r.grams });
   }, [scaleOn, scale.reading]);
 
-  function finish() {
+  function finish(tab: AfterTab) {
     const dose = weighed ?? doseG;
     const samples = trace.current.slice().sort((a, b) => a.tS - b.tS);
-    onDone(dose != null && samples.length ? actualFromTrace(samples, { doseG: dose, family, lastPourEndS, elapsedS: elapsed, tappedS: drawTap }) : undefined);
+    onDone(dose != null && samples.length ? actualFromTrace(samples, { doseG: dose, family, lastPourEndS, elapsedS: elapsed, tappedS: drawTap }) : undefined, tab);
   }
 
   function markDrawdown() {
@@ -348,7 +362,7 @@ export function BrewTimer({
   /** During the heads-up countdown the next card opens too, so you can read what is coming. */
   const upcomingKey = warnLeft == null ? null : next ? `t${idx + 1}` : "after";
 
-  const allKeys = [...(timeline.prep.length ? ["prep"] : []), ...timeline.timed.map((_, i) => `t${i}`), "after"];
+  const allKeys = [...(timeline.prep.length ? ["prep"] : []), ...timeline.timed.flatMap((item, i) => (item.step === endStep ? [] : [`t${i}`])), "after"];
   const allOpen = allKeys.every((k) => isOpen(k));
 
   function isOpen(key: string) {
@@ -379,7 +393,7 @@ export function BrewTimer({
   }, [warnLeft, sound]);
 
   useEffect(() => {
-    if (upcomingKey) cards.current[upcomingKey]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (upcomingKey) cards.current[upcomingKey]?.scrollIntoView({ behavior: smoothBehavior(), block: "nearest" });
   }, [upcomingKey]);
 
   return createPortal(
@@ -477,7 +491,19 @@ export function BrewTimer({
               {timeline.prep.map((p, pi) => (
                 <div key={p.title} className="mt-2 first:mt-0">
                   {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-white">{p.title}</div>}
-                  <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.prep[pi]} /></p>
+                  {/* Several to-dos read faster as a checklist than as one paragraph. */}
+                  {sentences(p.detail).length > 2 ? (
+                    <ul className="space-y-1 text-[14px] leading-snug text-label">
+                      {sentences(p.detail).map((line, li) => (
+                        <li key={li} className="flex gap-2">
+                          <span aria-hidden="true" className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-muted" />
+                          <span><GlossText text={line} terms={gloss.prep[pi]} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.prep[pi]} /></p>
+                  )}
                 </div>
               ))}
             </StepCard>
@@ -488,6 +514,7 @@ export function BrewTimer({
             const startsIn = item.s - elapsed;
             const warn = warnLeft != null && i === idx + 1;
             const nextS = timeline.timed[i + 1]?.s ?? timeline.totalS;
+            if (endStep && item.step === endStep) return null;
             if (item.step.kind && INSTANT_KINDS.includes(item.step.kind)) {
               return (
                 <EventRow
@@ -497,6 +524,7 @@ export function BrewTimer({
                   warn={warn}
                   text={t("timer.event", { at: item.step.at, title: item.step.title })}
                   why={<GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />}
+                  note={item.step.note ? { title: item.step.title, text: item.step.note } : undefined}
                   badge={state === "next" && !notStarted ? t("timer.in", { t: formatTimer(startsIn) }) : undefined}
                 />
               );
@@ -538,7 +566,10 @@ export function BrewTimer({
                     onShift={(r) => setShift({ idx: liveSteps.indexOf(item.step), steps: r.steps })}
                   />
                 )}
-                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}><GlossText text={detailOf(item.step)} terms={gloss.timed[i]} /></p>
+                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}>
+                  <GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />
+                  {item.step.note && <> <Info title={item.step.title}>{item.step.note}</Info></>}
+                </p>
                 {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
                 {state !== "now" && !warn && (
                   <button
@@ -556,15 +587,24 @@ export function BrewTimer({
             );
           })}
           <StepCard
-            refFn={(el) => (cards.current.after = el)}
+            refFn={(el) => {
+              cards.current.after = el;
+              if (endStep) cards.current[`t${timeline.timed.length - 1}`] = el;
+            }}
             state={done ? "now" : "next"}
             warn={warnLeft != null && !next}
             open={isOpen("after")}
             onToggle={() => toggle("after")}
             at={formatTimer(timeline.totalS)}
-            title={done ? t("timer.done") : t("timer.finish")}
+            title={endStep ? endStep.title : t("timer.done")}
             badge={!done && !notStarted ? t("timer.in", { t: formatTimer(timeline.totalS - elapsed) }) : undefined}
           >
+            {endStep && (
+              <p className="mb-2 text-[15px] leading-relaxed text-label">
+                <GlossText text={detailOf(endStep)} terms={gloss.timed[timeline.timed.length - 1]} />
+                {endStep.note && <> <Info title={endStep.title}>{endStep.note}</Info></>}
+              </p>
+            )}
             {timeline.after.map((p, ai) => (
               <div key={p.title} className="mb-2">
                 <div className="text-[14px] font-medium text-white">{p.title}</div>
@@ -574,16 +614,21 @@ export function BrewTimer({
             {hasDrawdown(family) && (running || done) && elapsed >= lastPourEndS && (
               <DrawdownTap at={drawTap} onTap={markDrawdown} />
             )}
-            <button
-              type="button"
-              className="mt-1 w-full rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
-              onClick={(e) => {
-                e.stopPropagation();
-                finish();
-              }}
-            >
-              {t("timer.taste")}
-            </button>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {(["taste", "extract"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className="rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    finish(tab);
+                  }}
+                >
+                  {tab === "taste" ? `★ ${t("after.rate")}` : `◎ ${t("after.measure")}`}
+                </button>
+              ))}
+            </div>
           </StepCard>
         </ol>
       </div>
@@ -614,12 +659,18 @@ export function BrewTimer({
                   role="timer"
                   aria-label={t("timer.clock", { t: formatTimer(elapsed) })}
                   className={`${large ? "text-[64px]" : "text-[36px]"} font-semibold tabular-nums leading-none ${
-                    warnLeft != null ? "animate-pulse text-red" : "text-white"
+                    warnLeft != null ? "animate-pulse text-red" : done ? "text-green" : "text-white"
                   }`}
                 >
-                  {formatTimer(elapsed)}
+                  {formatTimer(done ? timeline.totalS : elapsed)}
                 </span>
-                <span className={`${large ? "text-[16px]" : "text-[12px]"} whitespace-nowrap tabular-nums text-muted`}>{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
+                <span className={`${large ? "text-[16px]" : "text-[12px]"} whitespace-nowrap tabular-nums text-muted`}>
+                  {done
+                    ? elapsed - timeline.totalS >= 1
+                      ? t("timer.over", { t: formatTimer(elapsed - timeline.totalS) })
+                      : ""
+                    : t("timer.of", { total: formatTimer(timeline.totalS) })}
+                </span>
               </div>
               {!done && next && untilNext != null && (
                 <div
@@ -768,6 +819,7 @@ function EventRow({
   warn,
   text,
   why,
+  note,
   badge,
   refFn,
 }: {
@@ -775,6 +827,7 @@ function EventRow({
   warn?: boolean;
   text: string;
   why: React.ReactNode;
+  note?: { title: string; text: string };
   badge?: string;
   refFn: (el: HTMLLIElement | null) => void;
 }) {
@@ -785,7 +838,10 @@ function EventRow({
         <span className="min-w-0 flex-1 text-[14px] font-semibold text-white">⚡ {text}</span>
         {badge && <span className={`shrink-0 text-[12px] tabular-nums ${warn ? "animate-pulse font-bold text-red" : "text-muted"}`}>{badge}</span>}
       </div>
-      <p className="text-[13px] leading-snug text-label">{why}</p>
+      <p className="text-[13px] leading-snug text-label">
+        {why}
+        {note && <> <Info title={note.title}>{note.text}</Info></>}
+      </p>
     </li>
   );
 }
@@ -973,8 +1029,8 @@ function VoicePicker() {
           </button>
         </div>
       )}
-      {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
-      {ios && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceIosSilent")}</p>}
+      {locale === "es" && !ranked.some(isLatinAmerican) && <div className="mt-1 text-[11px] leading-snug text-label"><Short text={t("timer.voiceHintEs")} /></div>}
+      {ios && <div className="mt-1 text-[11px] leading-snug text-label"><Short text={t("timer.voiceIosSilent")} /></div>}
       {adding &&
         createPortal(
           <AddVoicesSheet
@@ -1028,15 +1084,22 @@ function AddVoicesSheet({
     });
   const done = () => onDone(voices.map(id).filter((u) => picked.has(u)));
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center text-left sm:items-center" role="dialog" aria-modal="true" aria-label={t("timer.voiceAddTitle")}>
-      <button type="button" className="absolute inset-0 bg-black/60" aria-label={t("common.close")} onClick={done} />
-      <div className="relative z-10 flex max-h-[80vh] w-full max-w-md flex-col rounded-t-3xl bg-card pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
-        <div className="flex items-start gap-3 px-5 pt-5 pb-2">
+    // z-[90] stacks above the full-screen timer (z-[70]).
+    <Sheet
+      onClose={done}
+      label={t("timer.voiceAddTitle")}
+      z="z-[90]"
+      padBottom="pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="max-h-[80vh] max-w-md bg-card"
+    >
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-start gap-3 px-5 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-[17px] font-semibold text-white">{t("timer.voiceAddTitle")}</h3>
-            <p className="mt-0.5 text-[12px] leading-snug text-muted">{t("timer.voiceAddHelp")}</p>
+            <div className="mt-0.5 text-[12px] leading-snug text-muted"><Short text={t("timer.voiceAddHelp")} /></div>
           </div>
-          <button type="button" className="text-[15px] font-semibold text-blue" onClick={done}>
+          <button type="button" className="text-[15px] font-semibold text-blue" onClick={close}>
             {t("coffees.done")}
           </button>
         </div>
@@ -1067,8 +1130,9 @@ function AddVoicesSheet({
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }
 

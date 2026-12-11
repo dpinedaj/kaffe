@@ -1,0 +1,352 @@
+import { expect, test, type Page } from "@playwright/test";
+import { shot } from "./shots";
+
+
+async function open(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem("kaffe.mode", "roast");
+    localStorage.setItem("kaffe.locale", "en");
+  });
+  await page.goto("/");
+  await expect(page.getByTestId("studio-stats")).toBeVisible();
+}
+
+/** Visible text nodes longer than `max` characters inside <main> (closed popovers and inert phases do not count). */
+async function longTexts(page: Page, max = 120) {
+  return page.evaluate((limit) => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const text = (n.textContent ?? "").trim();
+      const el = n.parentElement;
+      if (text.length <= limit || !el || el.closest("textarea,input,.sr-only,[inert],[aria-hidden=true]")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== "hidden") out.push(text.slice(0, 60));
+    }
+    return out;
+  }, max);
+}
+
+async function addZone(page: Page, phone: boolean) {
+  if (phone) await page.getByRole("button", { name: /^Boost zones/ }).click();
+  else await page.getByRole("button", { name: "Zones", exact: true }).click();
+  const recommend = page.getByRole("switch").filter({ has: page.locator("xpath=self::*") }).first();
+  if ((await recommend.getAttribute("aria-checked")) === "true") await recommend.click();
+  await page.getByRole("button", { name: "+ Add" }).first().click();
+  await page.getByRole("button", { name: "Drying stall" }).first().click();
+  await expect(page.getByTestId("zone-band").first()).toBeAttached();
+}
+
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1000 },
+  { width: 375, height: 812 },
+]) {
+  test.describe(`workspace ${vp.width}`, () => {
+    test.use({ viewport: vp });
+    const phone = vp.width < 1024;
+    const bottomBar = vp.width < 768;
+
+    test("mode bar on md+, bottom bar only on phones", async ({ page }) => {
+      await open(page);
+      const bottom = page.locator("nav").filter({ hasText: "Plan" }).filter({ hasText: "Library" });
+      if (bottomBar) await expect(bottom).toBeVisible();
+      else {
+        await expect(bottom).toBeHidden();
+        await expect(page.getByTestId("mode-bar")).toBeVisible();
+      }
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(over).toBeLessThanOrEqual(0);
+    });
+
+    test("plan: short text and zones", async ({ page }) => {
+      await open(page);
+      if (!phone) {
+        for (const tab of ["Parameters", "Flavor", "Zones", "Result"]) {
+          await page.getByRole("button", { name: tab, exact: true }).click();
+          expect(await longTexts(page), tab).toEqual([]);
+        }
+      } else {
+        for (const name of [/^Bean info/, /^Roast/, /^Flavor/, /^Boost zones/, /^Result/]) {
+          await page.getByRole("button", { name }).first().click();
+          expect(await longTexts(page), String(name)).toEqual([]);
+        }
+      }
+      await addZone(page, phone);
+      const rect = page.locator("[data-testid=zone-band] rect").first();
+      const box = (await rect.boundingBox())!;
+      expect(box.height).toBeGreaterThan(phone ? 60 : 100);
+      await expect(page.getByTestId("zone-chip").first()).toBeVisible();
+      await shot(page, `studio-zones-${vp.width}`);
+    });
+
+    test("review: examples load and short text holds", async ({ page }) => {
+      await open(page);
+      if (bottomBar) await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: "Review", exact: true }).click();
+      else await page.getByTestId("mode-bar").getByRole("tab", { name: "Review" }).click();
+      await page.getByRole("button", { name: /example/i }).first().click();
+      await expect(page.locator("svg[role=img]:visible").first()).toBeVisible();
+      expect(await longTexts(page)).toEqual([]);
+      const strip = page.getByTestId("studio-stats");
+      await expect(strip).toBeVisible();
+      const svg = (await page.locator("svg[role=img]:visible").first().boundingBox())!;
+      if (!phone) expect(svg.y + svg.height).toBeLessThanOrEqual(vp.height);
+      if (vp.width !== 820) await shot(page, `review-${vp.width}`);
+    });
+
+    test("plan screenshot", async ({ page }) => {
+      await open(page);
+      if (vp.width !== 820) await shot(page, `plan-${vp.width}`);
+    });
+  });
+}
+
+/** The frame never remounts or moves on a mode switch, and the Library is a layer over the left column only. */
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 375, height: 812 },
+]) {
+  test.describe(`frame stability ${vp.width}`, () => {
+    test.use({ viewport: vp });
+    const lg = vp.width >= 1024;
+
+    async function switchTo(page: Page, name: "Plan" | "Roast" | "Review") {
+      const label = name === "Roast" ? "Live" : name;
+      if (lg) await page.getByTestId("mode-bar").getByRole("tab", { name: label }).click();
+      else {
+        await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: label, exact: true }).click();
+      }
+      await page.waitForTimeout(350);
+    }
+    const boxes = (page: Page) =>
+      page.evaluate(() => {
+        const r = (sel: string) => {
+          const b = document.querySelector(sel)?.getBoundingClientRect();
+          return b ? [b.x, b.y, b.width, b.height].map(Math.round) : null;
+        };
+        return { stage: r("[data-testid=chart-stage]"), strip: r("[data-testid=studio-stats]") };
+      });
+
+    test("same stage node, no layout shift, scroll kept per mode, no loading state", async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => {
+        (window as unknown as { __cls: number }).__cls = 0;
+        new PerformanceObserver((list) => {
+          for (const e of list.getEntries() as unknown as { hadRecentInput: boolean; value: number }[])
+            if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+        }).observe({ type: "layout-shift", buffered: false });
+        (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark = "1";
+      });
+      const before = await boxes(page);
+      await page.evaluate(() => window.scrollTo(0, 300));
+      const planY = await page.evaluate(() => window.scrollY);
+      for (const name of ["Review", "Roast", "Plan"] as const) {
+        await switchTo(page, name);
+        const now = await boxes(page);
+        if (lg) {
+          expect(now.stage).toEqual(before.stage);
+        }
+        expect(now.strip![3]).toBe(before.strip![3]);
+        expect(await page.evaluate(() => (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark)).toBe("1");
+      }
+      if (planY > 0) expect(Math.abs((await page.evaluate(() => window.scrollY)) - planY)).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+    });
+
+    test("library is a layer: stage stays, panel slides in, Escape closes", async ({ page }) => {
+      await open(page);
+      await page.evaluate(() => {
+        (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark = "1";
+      });
+      const before = await boxes(page);
+      if (lg) await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
+      else await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: "Library", exact: true }).click();
+      await page.waitForTimeout(350);
+      const layer = page.getByTestId(lg ? "library-layer" : "library-sheet");
+      await expect(layer).toBeVisible();
+      const after = await boxes(page);
+      if (lg) {
+        expect(after.stage).toEqual(before.stage);
+        const w = await page.getByTestId("library-layer").locator("> div").evaluate((n) => n.getBoundingClientRect().width);
+        expect(Math.abs(w - 420)).toBeLessThanOrEqual(4);
+      }
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(350);
+      expect(await page.evaluate(() => (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark)).toBe("1");
+      expect(await boxes(page)).toEqual(before);
+    });
+  });
+}
+
+/** The Library picker: row actions per mode, the row menu, drill-in, green lots, the in-app deduction and My coffees. */
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 375, height: 812 },
+]) {
+  test.describe(`Library picker ${vp.width}`, () => {
+    const lg = vp.width >= 1024;
+    test.use({ viewport: vp, hasTouch: !lg });
+
+    const modeTab = (page: Page, mode: string) => {
+      // The Roast mode's tab reads "Live" ("Roast" is the Brew | Roast switch).
+      const name = mode === "Roast" ? "Live" : mode;
+      return lg
+        ? page.getByTestId("mode-bar").getByRole("tab", { name })
+        : page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name, exact: true });
+    };
+    const panel = (page: Page) => page.getByTestId(lg ? "library-layer" : "library-sheet");
+    const closedMarker = (page: Page) => (lg ? page.getByTestId("library-layer").locator("> div") : page.getByTestId("library-sheet"));
+    const openLibrary = async (page: Page) => {
+      if (lg) await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
+      else await modeTab(page, "Library").click();
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "false");
+    };
+    const isMode = async (page: Page, name: string) => {
+      if (lg) await expect(modeTab(page, name)).toHaveAttribute("aria-selected", "true");
+      else await expect(page.getByTestId(name === "Roast" ? "roast-primary" : "studio-stats").first()).toBeVisible();
+    };
+    /** Save the default plan as a roast (done on a desktop viewport, then the real viewport is restored). */
+    async function seed(page: Page) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page);
+      await page.getByRole("button", { name: "Save to library" }).first().click();
+      await page.setViewportSize(vp);
+      await page.reload();
+      await expect(page.getByTestId("studio-stats")).toBeVisible();
+    }
+    const row = (page: Page) => panel(page).getByTestId("library-row").first();
+    const openMenu = async (page: Page) => {
+      const more = row(page).getByRole("button", { name: "More actions" });
+      if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+    };
+
+    test("row actions follow the mode and the menu holds the rest", async ({ page }) => {
+      await seed(page);
+      const total = ((await page.getByTestId("studio-stats").textContent()) ?? "").replace(/\s+/g, " ");
+
+      // Plan: Open.
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Open", exact: true }).click();
+      await isMode(page, "Plan");
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "true");
+      await expect(page.getByTestId("studio-stats")).toHaveText(total);
+
+      // Review: Add to compare.
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Add to compare", exact: true }).click();
+      await isMode(page, "Review");
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "true");
+
+      // Roast: Roast this now.
+      await modeTab(page, "Roast").click();
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Roast this now", exact: true }).click();
+      await isMode(page, "Roast");
+
+      // Menu items from Review: Edit in Plan, Use as base.
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Edit in Plan" }).click();
+      await isMode(page, "Plan");
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Use as base" }).click();
+      await isMode(page, "Plan");
+
+      // Download, rename, then brew.
+      await openLibrary(page);
+      await openMenu(page);
+      const dl = page.waitForEvent("download");
+      await row(page).getByRole("button", { name: "Download" }).click();
+      expect((await dl).suggestedFilename()).toMatch(/\.kpro$/);
+      // Rename happens in the row, not in a browser prompt.
+      await row(page).getByRole("button", { name: "Rename" }).click();
+      await row(page).getByRole("textbox", { name: "Rename profile" }).fill("Renamed roast");
+      await row(page).getByRole("button", { name: "Save", exact: true }).click();
+      await expect(row(page)).toContainText("Renamed roast");
+      await row(page).getByRole("button", { name: "Brew recipe" }).click();
+      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+    });
+
+    test("delete asks first", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await openMenu(page);
+      // An in-row confirm, not a browser dialog: Cancel keeps it, Delete removes it.
+      await row(page).getByRole("button", { name: "Delete" }).click();
+      const ask = row(page).getByRole("group", { name: "Delete" });
+      await ask.getByRole("button", { name: "Cancel" }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(1);
+      await row(page).getByRole("button", { name: "Delete" }).click();
+      await ask.getByRole("button", { name: "Delete" }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(0);
+    });
+
+    test("drill-in shows journal, colour and cupping, and back returns to the list", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: /^Details:/ }).click();
+      const detail = panel(page).getByTestId("library-detail");
+      await expect(detail).toBeVisible();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(0);
+      await detail.getByRole("button", { name: "+ Notes" }).click();
+      await detail.getByPlaceholder(/Cup, crack/).fill("Sweet, a bit grassy");
+      await detail.getByPlaceholder(/Cup, crack/).blur();
+      await expect(detail).toContainText("Roasted");
+      await detail.getByRole("button", { name: /Back/ }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(1);
+      await panel(page).getByPlaceholder("Search roasts").fill("zzz-none");
+      await expect(panel(page).getByText("No roasts match.")).toBeVisible();
+    });
+
+    test("green lots: add, plan from lot, and the in-app deduction then My coffees", async ({ page }) => {
+      await open(page);
+      await openLibrary(page);
+      await panel(page).getByRole("tab", { name: "Green lots" }).or(panel(page).getByRole("button", { name: "Green lots" })).first().click();
+      await panel(page).getByRole("button", { name: "Add lot" }).click();
+      await panel(page).getByLabel("Lot name").fill("Test lot");
+      await panel(page).getByLabel("Weight bought (g)").fill("1000");
+      await panel(page).getByLabel("Weight left (g)").fill("1000");
+      await panel(page).getByRole("button", { name: "Save", exact: true }).click();
+      await expect(panel(page)).toContainText("1000 g left of 1000 g");
+
+      await panel(page).getByRole("button", { name: "Plan from lot" }).click();
+      await isMode(page, "Plan");
+      await page.getByRole("button", { name: "Save to library" }).first().click();
+      const sheet = page.getByTestId("save-followup");
+      await expect(sheet).toBeVisible();
+      await sheet.getByLabel("Grams").fill("120");
+      await sheet.getByRole("button", { name: "Deduct" }).click();
+      await sheet.getByRole("button", { name: "Add to My coffees" }).click();
+      await expect(sheet).toHaveCount(0);
+
+      // A save opens the Library; the lot lost 120 g.
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "false");
+      await panel(page).getByRole("button", { name: "Green lots" }).or(panel(page).getByRole("tab", { name: "Green lots" })).first().click();
+      await expect(panel(page)).toContainText("880 g left of 1000 g");
+
+      // Brew shows it, tagged and dated.
+      await page.locator("header").getByRole("tab", { name: "Brew", exact: true }).click();
+      const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
+      if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
+      await mine.click();
+      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      await shot(page, `my-coffees-${vp.width}`);
+    });
+
+    test("Add to My coffees from a row, then it reads In My coffees", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Add to My coffees" }).click();
+      await expect(row(page)).toContainText("In My coffees ✓");
+      await row(page).getByRole("button", { name: "Open", exact: true }).last().click();
+      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      await expect(page.getByText(/day|days since roast|No roast date/i).first()).toBeVisible();
+    });
+  });
+}

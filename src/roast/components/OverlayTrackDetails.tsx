@@ -1,6 +1,6 @@
+import { Info } from "../../shared/components/Info";
 import { useMemo } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
-import { Card } from "../../shared/components/ui";
 import { summarizeOverlayTrack, type OverlayTrack } from "../lib/overlay";
 
 export function OverlayTrackDetails({
@@ -22,12 +22,8 @@ export function OverlayTrackDetails({
   if (tracks.length === 0 || !selected || !selectedSummary) return null;
 
   return (
-    <Card className="p-4">
-      <div className="mb-3">
-        <h3 className="text-[15px] font-semibold">{t("overlay.onBoard")}</h3>
-        <p className="mt-1 text-[12px] text-muted">{t("overlay.onBoardHelp")}</p>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+    <div>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1">
         {tracks.map((track) => {
           const summary = summarizeOverlayTrack(track);
           const active = track.id === selected.id;
@@ -70,9 +66,15 @@ export function OverlayTrackDetails({
         <div className="mb-3">
           <h4 className="text-[15px] font-semibold">{selectedSummary.name}</h4>
           {selectedSummary.description ? (
-            <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-muted">
-              {selectedSummary.description}
-            </p>
+            // Two lines at most; a longer description sits behind the (i).
+            <div className="mt-1 flex items-start gap-1.5">
+              <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-relaxed text-muted">{selectedSummary.description}</p>
+              {selectedSummary.description.length > 100 && (
+                <Info title={selectedSummary.name} align="end">
+                  <span className="whitespace-pre-wrap">{selectedSummary.description}</span>
+                </Info>
+              )}
+            </div>
           ) : null}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
@@ -91,6 +93,6 @@ export function OverlayTrackDetails({
           ))}
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

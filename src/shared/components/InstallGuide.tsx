@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Short } from "./Short";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
@@ -80,7 +81,7 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
         </div>
         {kind === "iosInApp" ? (
           <>
-            <p className="mt-4 text-[14px] leading-relaxed text-label">{t("install.iosInApp")}</p>
+            <div className="mt-4 text-[14px] leading-relaxed text-label"><Short text={t("install.iosInApp")} title={t("install.title")} max={80} /></div>
             <button type="button" onClick={copy} className="mt-4 w-full rounded-2xl bg-blue px-4 py-3 text-[15px] font-semibold text-white">
               {copied ? t("install.copied") : t("install.copyLink")}
             </button>
@@ -101,7 +102,7 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
             </li>
           </ol>
         )}
-        {kind !== "iosInApp" && <p className="mt-3 text-[12px] leading-relaxed text-muted">{t("install.guide.hint")}</p>}
+        {kind !== "iosInApp" && <div className="mt-3 text-[12px] leading-relaxed text-muted"><Short text={t("install.guide.hint")} title={t("install.title")} /></div>}
         <button type="button" onClick={onClose} className="mt-4 w-full rounded-2xl px-4 py-2.5 text-[15px] font-medium text-blue">
           {t("install.guide.done")}
         </button>

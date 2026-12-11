@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-2xl bg-card ${className}`}>{children}</div>;
@@ -135,21 +135,95 @@ export function Field({
   value,
   className = "",
   title,
+  compact = false,
 }: {
   label: string;
   value: string;
   className?: string;
   title?: string;
+  /** Label and value side by side on phones too (shorter rows). */
+  compact?: boolean;
 }) {
   return (
     <div
       title={title}
-      className={`flex min-w-0 flex-col items-start gap-0.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${className}`}
+      className={`flex min-w-0 px-4 ${
+        compact
+          ? "items-baseline justify-between gap-3 py-2"
+          : "flex-col items-start gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+      } ${className}`}
     >
-      <span className="shrink-0 text-[13px] text-muted sm:text-[15px] sm:text-label">{label}</span>
-      <span className="min-w-0 w-full text-[15px] font-medium leading-snug break-words text-white sm:flex-1 sm:text-right">
+      <span className={`shrink-0 text-[13px] text-muted ${compact ? "" : "sm:text-[15px] sm:text-label"}`}>{label}</span>
+      <span
+        className={`min-w-0 text-[15px] font-medium leading-snug break-words text-white ${
+          compact ? "flex-1 text-right" : "w-full sm:flex-1 sm:text-right"
+        }`}
+      >
         {value}
       </span>
+    </div>
+  );
+}
+
+const BUTTON_VARIANT = {
+  primary: "bg-blue font-semibold text-white",
+  secondary: "bg-card2 font-medium text-blue",
+  ghost: "font-medium text-blue",
+} as const;
+const BUTTON_SIZE = {
+  sm: "rounded-xl px-4 py-2 text-[13px]",
+  md: "min-h-11 rounded-xl px-5 py-3 text-[15px]",
+} as const;
+
+/** Shared button: primary (filled blue), secondary (grey card), ghost (text only). `md` keeps a 44px touch target. */
+export function Button({
+  variant = "primary",
+  size = "md",
+  type = "button",
+  className = "",
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: keyof typeof BUTTON_VARIANT;
+  size?: keyof typeof BUTTON_SIZE;
+}) {
+  return (
+    <button
+      type={type}
+      className={`${BUTTON_VARIANT[variant]} ${BUTTON_SIZE[size]} disabled:opacity-50 ${className}`}
+      {...rest}
+    />
+  );
+}
+
+/** One segmented-control style (Rest/RTD, density entry, view switches). */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className = "",
+  size = "md",
+}: {
+  options: readonly (readonly [id: T, label: string])[];
+  value: T;
+  onChange: (id: T) => void;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  return (
+    <div role="group" className={`flex rounded-lg bg-card2 p-0.5 ${className}`}>
+      {options.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={value === id}
+          onClick={() => onChange(id)}
+          className={`flex-1 rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
+            value === id ? "bg-blue text-white" : "text-muted"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

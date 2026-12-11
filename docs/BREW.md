@@ -289,7 +289,7 @@ Light Rest is still blooming through day 10. Championship no-bloom / turbo cards
 | Espresso | Blooming | Extractamundo turbo / Adaptive Light |
 | OREA | Hsu if the process clogs; else Wölfl | Hsu (natural / floral / winey) or Wölfl |
 | Clever | Full steep (or GINA if floral/sweet) | Short steep for washed acid |
-| AeroPress | Merikanto if acid / floral / winey | Stanica for fruit (juicy + light-sweet stays Stanica once degassed) |
+| AeroPress | `standard` (new; `classic` restored, Tuned only) | pour all the water, stir ~3 s, plunger in and pull up slightly (vacuum), wait 60 s, press gently until the hiss (~1:10). Guide: 16–18 g, water to the 4 mark at 185 °F (85 °C); the help center says stir 10 s | AeroPress · Signature Brew, [Getting started](https://aeropress.com/pages/how-to-use) |
 | Kalita / Chemex / FP | McCarthy / Hoffmann — already bloom or immerse | Same |
 
 Do **not** stack altitude + acid + hard-density finer clicks on a gassy paper or puck bed. Honey and anaerobic clog like a natural.
@@ -315,23 +315,30 @@ Competition scripts are the wrong default for a daily cup, so every method with 
 - A saved coffee stores its own choice (`Coffee.techniqueMode`, included in the export / import pack); otherwise the global `kaffe.brewStyle` preference applies. Unset means Tuned, so existing users see no change. The first-run welcome asks "How do you like to brew?" and sets the global value.
 - After a sour, bitter or weak cup on Everyday, when the tuned technique is a different one, the taste card offers to switch back.
 
-| Method | Everyday technique | Source |
-|---|---|---|
-| V60 | Hoffmann Ultimate (bloom, 60%, finish, stir) | Hoffmann, Ultimate V60 |
-| Hario Switch | Steep + release (daily driver) | Hoffmann, Switch |
-| Kalita | Café pulses | Café / common practice (existing card) |
-| Chemex | Hoffmann Chemex | Hoffmann, Chemex |
-| Clever | Steep then drain | Hoffmann / Clever hybrid (existing card) |
-| French press | Classic 4:00 | Community (existing card) |
-| Cold brew | Fridge ready | Hoffmann, fridge steep |
-| Espresso | Stock 9 bar | SproFiler stock profile |
-| Siphon | Sprudge siphon | Sprudge siphon guide |
-| Batch brew | SCA Golden Cup | SCA Golden Cup |
-| Moka | Hoffmann moka | Hoffmann, moka |
-| Cupping | SCA cupping | SCA protocol (a reference cup, not a drink) |
-| AeroPress | Standard upright (pour, 10 s stir, press at 1:00) | **Kaffe heuristic** — the common upright routine; no single primary source |
-| Origami | Bloom + two pours | **Kaffe heuristic**, Hoffmann-style pattern (bloom 2x dose, pour to 60%, finish) |
-| OREA | Bloom + two pours | **Kaffe heuristic**, same as Origami |
+### Everyday = standard routines
+
+Everyday is the **standard** routine for each brewer, not a championship or enthusiast one (those stay under Tuned). The routine sets the **step structure** (bloom, number of pours, timings); the **amounts** come from the coffee-tuned dose and water that `recommendBrew` already computes, so a guide's own ratio or temperature is **not** copied into the recipe (guide numbers are listed here only). Pour-over routines have no spoon stir; a gentle swirl is allowed (Switch). Sources were read on their official pages; where a maker's guide could not be read, the routine is a plain conventional one labelled **Kaffe heuristic**.
+
+| Method | Everyday technique | Routine | Source |
+|---|---|---|---|
+| V60 | `standard` (new) | bloom 3x dose (45 g on 15 g) 30–45 s, pour to 60%, pour to total; no stir. Guide: 15 g / 250 g, 92–94 °C, 2:30–3:00 | Hario UK, [How to brew with the V60](https://www.hario.co.uk/blogs/news/how-to-brew-coffee-with-hario-v60-coffee-dripper) |
+| Hario Switch | `standard` (new) | closed bloom 3.3x dose (50 g on 15 g) 30 s, fill closed, open at 2:00, gentle swirl. Guide: 15 g / 250 g, 92–94 °C | Hario UK, [How to brew with the V60 Switch](https://www.hario.co.uk/blogs/news/how-to-brew-with-the-hario-v60-switch) |
+| Kalita | `standard` (new) | bloom 3x dose (60 g on 20 g) 30–45 s, rest in two circular pours; no stir. Guide: 20 g / 320 g, 195–205 °F as printed (≈ 91–96 °C) | Kalita USA, [The Kalita pour-over method](https://kalitausa.com/blogs/news/brew-like-a-pro-the-kalita-pour-over-method-for-exceptional-coffee) |
+| Chemex | `standard` (new) | small bloom ~30 s (size ~2x dose is a **Kaffe heuristic**; the guide gives none), then slow circular pours in two steps. The guide gives no ratio, temperature or time | CHEMEX, [Classic series instructions](https://chemexcoffeemaker.com/pages/classic-series-product-support) |
+| AeroPress | `classic` (reused, relabelled) | upright, pour, brief stir, press at 1:00. Guide: 16–18 g, 185 °F (85 °C), stir ~3 s, plunger in, wait 60 s, press slowly (the help center says stir 10 s) | AeroPress, [Getting started](https://aeropress.com/pages/how-to-use) |
+| Moka | `standard` (new) | water to the safety valve, funnel filled and not pressed, **low** heat, off once it has all risen. The guide uses room-temperature water; Kaffe keeps the tuned hot-fill temperature | Bialetti, [Moka Express](https://www.bialetti.com/it_en/moka-express.html) |
+| Origami | `daily` (reused, relabelled) | bloom ~2x dose (3x when gassy), pour to 60%, pour to total; no stir | **Kaffe heuristic · standard Origami** (no official guide read; ORIGAMI's own site only shows a guest roaster's recipe) |
+| OREA | `daily` (reused, relabelled) | same as Origami | **Kaffe heuristic · standard OREA** (no official OREA guide found) |
+| Clever | `standard` (new) | all the water, lid, steep ~3:00, drain on the cup; no stir | **Kaffe heuristic · standard Clever** (no manufacturer guide found) |
+| French press | `standard` (new) | all the water, one gentle stir, 4:00, press slowly, pour out | **Kaffe heuristic · standard French press** (the Bodum pages could not be read; their published method stirs, skims and brews 4 min) |
+| Espresso | `standard` (new) | prepared puck, flat 9 bar, stop at the yield (ratio and time from the coffee's tuned numbers) | **Kaffe heuristic · standard espresso** |
+| Siphon | `sprudge` (unchanged) | Sprudge's 1:16, stir at 0:00 / 0:30, off at 2:00. Hario's own guide (17 g / 250 g, stir 3–5 times, 70 s, three firm stirs) also stirs | Sprudge siphon guide (existing citation); Hario UK siphon guide read for comparison |
+| Batch brew | `sca` (unchanged) | machine brews, stir the carafe | SCA Golden Cup / certified brewer (existing citation) |
+| Cupping | `sca` (unchanged) | 8.25 g / 150 g, 93 °C, 4 min, break and skim | SCA cupping protocol (existing citation) |
+| Phin | `coava` (unchanged) | Coava's phin routine | Coava (existing citation) |
+| Cold brew | `rtd` (unchanged) | fridge steep, filter, no stir step | Hoffmann, fridge steep (existing citation; no manufacturer guide applies) |
+
+The earlier Everyday picks were the Hoffmann Ultimate V60 (with a spoon stir), Hoffmann Chemex, Hoffmann moka, Hoffmann Switch daily driver, a Café-pulses Kalita, a Classic 4:00 French press and the SproFiler Stock 9 Bar espresso. They remain selectable under Tuned or as an explicit technique.
 
 ### Difficulty badge
 
@@ -367,6 +374,7 @@ Steps are in `buildSteps`. They scale bloom and pour weights with the dose.
 
 Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/brew/lib/brewCatalogue.ts`). They are not part of a shared link or an imported recipe; those carry text only.
 
+- **One ending.** Every built-in recipe closes with exactly one "Finish" step, last in the list. A recipe that already ends on a lift, press, serve or stop action keeps that action's time and cue kind under the title Finish (one short line visible, the longer why behind its (i) as `note`); any other recipe gets a Finish at the end of the brew. The timer then offers Rate and Measure (the after-brew sheet). Structure and copy only: no amount, temperature or time changes.
 - **Pour window.** When a recipe publishes when a pour must be done, that time is used (Hoffmann Ultimate V60: 60% by 1:15, 100% by 1:45; Wölfl-style "in 10 s" AeroPress pours; Wendelboe Kalita "done pouring by ~2:15"). Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (minimum 5 s), cut so at least 5 s are left before the next card. The timer shows "Pour to X g, finish by m:ss", a live scale target (linear from the previous reading to X g) and, after the window, "Wait" with a countdown to the next step.
 - **Pour rate indicator (Kaffe heuristic).** On pour and bloom steps of pour-over and hybrid methods the timer shows "Pour speed ≈ X ml/s · about N s for this pour": grams to pour divided by the pour window, rounded to **0.5 ml/s** (minimum 0.5). **1 g of brewing water is taken as 1 ml**, so the number is the same in g/s and ml/s; the default 5 g/s above is the same heuristic. It is shown to every user, scale or not, and hidden for immersion, cold brew, pressure (espresso, moka) and cupping, and on instant actions. With a scale connected the live flow (the scale's smoothed 1 s window) is shown beside the target; the on-pace / faster / slower verdict is the existing pour-coach hint (above), not a second cue.
 - **Timer cues and accessibility.** Once per step change (and once at pour-to-wait and at the end) the timer vibrates and updates a polite `aria-live` region ("Pour to 150 grams", "Wait", "Done"); the opt-in **Voice** toggle (default off, saved in the browser) also speaks the same text with the Web Speech API in the app language (`en-US`, `es-419` where a voice is installed; silent where speech is missing). iOS Safari only speaks once speech has started inside a tap, while cues fire from the clock: the first tap or key press in the timer (and **Start**) speaks a silent line to unlock them, and a speech engine that iOS left paused (screen locked, app in the background) is resumed before each cue. On iPhone and iPad, speech also follows the silent switch, so the voice picker there says to turn silent mode off; where Safari supports it, the unlock also sets the page's audio session to "playback", which may let cues through in silent mode. The voice picker lists the voices of the person's own device. It suggests Google's voices first when the device has them (Chrome desktop, Android; Spanish: "Google español de Estados Unidos" first), since some other engines read Spanish text with English number rules; elsewhere (Safari, iOS) it suggests the region's standard voices (Paulina, Mónica, Samantha…), Latin American Spanish first. **＋ Add voices…** at the end of the list opens a checklist of every other voice installed on the device (Apple's character and classic voices included; only macOS sound-effect voices such as Bubbles or Zarvox are hidden), each with a ▶ sample: tick one, a few or all and they join the list. Added voices and the chosen voice are remembered per language; removing the voice in use falls back to the first suggested one. Labels read "Name — Region" (Apple's "Reed (Spanish (Mexico))" shows as "Reed — México"). Numbers are spelled out in the app language before speaking; a picker with a Test button saves your choice per language, and a hint explains how to install a Latin American voice when none exists. **Large type** and **High contrast** toggles are saved too; high contrast starts on when the system asks for `prefers-contrast: more`.

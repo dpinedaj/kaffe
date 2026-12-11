@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Card } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
+import { Button, Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import { ORIGINS, PROCESSES, VARIETIES, originById, type ProcessId } from "../../shared/lib/knowledge";
 import { roastDateFor } from "../../shared/lib/storage";
@@ -35,6 +36,7 @@ export function GreenCoffee({
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<GreenLot | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
 
   function set<K extends keyof GreenLot>(key: K, value: GreenLot[K]) {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
@@ -61,12 +63,14 @@ export function GreenCoffee({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-[16px] font-semibold">{t("green.title")}</h3>
-          <p className="text-[12px] text-muted">{t("green.blurb")}</p>
+          <div className="text-[12px] text-muted">
+            <Short text={t("green.blurb")} />
+          </div>
         </div>
         {!draft && (
-          <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-medium text-blue" onClick={() => setDraft(blankLot())}>
+          <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={() => setDraft(blankLot())}>
             {t("green.add")}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -98,23 +102,29 @@ export function GreenCoffee({
                 )}
                 {lot.note && <div className="text-[12px] text-label">{lot.note}</div>}
               </div>
-              <div className="flex gap-2">
-                <button type="button" className="rounded-lg bg-orange px-3 py-2 font-medium text-black" onClick={() => onGenerate(lot)}>
-                  {t("green.generate")}
-                </button>
-                <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-blue" onClick={() => setDraft(lot)}>
-                  {t("common.edit")}
-                </button>
-                <button
-                  type="button"
-                  className="rounded-lg bg-card2 px-3 py-2 text-red"
-                  onClick={() => {
-                    if (confirm(t("green.deleteConfirm", { name: lot.name }))) onChange(lots.filter((l) => l.id !== lot.id));
-                  }}
-                >
-                  {t("common.delete")}
-                </button>
-              </div>
+              {confirmDel === lot.id ? (
+                <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("common.delete")}>
+                  <span className="min-w-0 flex-1 text-[13px] text-label">{t("green.deleteConfirm", { name: lot.name })}</span>
+                  <Button variant="secondary" size="sm" className="text-red!" onClick={() => onChange(lots.filter((l) => l.id !== lot.id))}>
+                    {t("common.delete")}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setConfirmDel(null)}>
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => onGenerate(lot)}>
+                    {t("green.generate")}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setDraft(lot)}>
+                    {t("common.edit")}
+                  </Button>
+                  <Button variant="secondary" size="sm" className="text-red!" onClick={() => setConfirmDel(lot.id)}>
+                    {t("common.delete")}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         ))}
@@ -183,10 +193,9 @@ export function GreenCoffee({
             </label>
           </div>
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={!draft.name.trim()}
-              className="rounded-md bg-blue px-3 py-1 font-medium text-white disabled:opacity-40"
               onClick={() => {
                 // A new lot with a purchase weight starts with all of it left.
                 const lot = draft.boughtG !== undefined && draft.leftG === undefined ? { ...draft, leftG: draft.boughtG } : draft;
@@ -195,10 +204,10 @@ export function GreenCoffee({
               }}
             >
               {t("common.save")}
-            </button>
-            <button type="button" className="rounded-md bg-card2 px-3 py-1 text-muted" onClick={() => setDraft(null)}>
+            </Button>
+            <Button variant="secondary" size="sm" className="text-muted!" onClick={() => setDraft(null)}>
               {t("common.cancel")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

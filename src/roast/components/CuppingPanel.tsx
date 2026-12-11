@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Button } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { roastDateFor } from "../../shared/lib/storage";
@@ -107,7 +109,9 @@ export function CuppingPanel({
             </select>
             <input type="date" value={on} onChange={(e) => setOn(e.target.value)} aria-label={t("cupping.date")} className={INPUT} />
           </div>
-          <p className="text-muted">{t(kind === "descriptive" ? "cupping.helpDescriptive" : "cupping.helpAffective")}</p>
+          <div className="text-muted">
+            <Short text={t(kind === "descriptive" ? "cupping.helpDescriptive" : "cupping.helpAffective")} />
+          </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {attrsFor(kind).map((a) => (
               <label key={a} className="flex flex-col gap-1">
@@ -174,14 +178,9 @@ export function CuppingPanel({
               aria-label={t("cupping.notePh")}
               className={`${INPUT} min-w-0 flex-1`}
             />
-            <button
-              type="button"
-              disabled={!filled}
-              onClick={save}
-              className="rounded-md bg-blue px-3 py-1 font-medium text-white disabled:opacity-40"
-            >
+            <Button size="sm" disabled={!filled} onClick={save}>
               {t("common.save")}
-            </button>
+            </Button>
           </div>
         </div>
       )}

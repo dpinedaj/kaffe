@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Card } from "../../shared/components/ui";
+import { Button, Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import { formatClock } from "../lib/curve";
 import { downloadText } from "../lib/generate";
@@ -102,18 +102,13 @@ export function LiveMonitorPanel({ profile }: { profile: KproProfile | null }) {
             </option>
           ))}
         </select>
-        <button
-          type="button"
-          disabled={!log || running}
-          onClick={start}
-          className="min-h-9 rounded-lg bg-blue px-3 text-[13px] font-semibold text-white disabled:opacity-40"
-        >
+        <Button size="sm" disabled={!log || running} onClick={start}>
           {t("live.replay.start")}
-        </button>
+        </Button>
         {running && (
-          <button type="button" onClick={() => handle.current?.stop()} className="min-h-9 rounded-lg px-3 text-[13px] text-muted">
+          <Button variant="ghost" size="sm" className="text-muted!" onClick={() => handle.current?.stop()}>
             {t("live.stop")}
-          </button>
+          </Button>
         )}
       </div>
       {snap && (
@@ -158,13 +153,9 @@ export function LiveMonitorPanel({ profile }: { profile: KproProfile | null }) {
         </ul>
       )}
       {recorded && (
-        <button
-          type="button"
-          onClick={() => downloadText("kaffe-live-replay.klog", recorded)}
-          className="min-h-9 rounded-lg bg-card2 px-3 text-[13px]"
-        >
+        <Button variant="secondary" size="sm" onClick={() => downloadText("kaffe-live-replay.klog", recorded)}>
           {t("live.replay.download")}
-        </button>
+        </Button>
       )}
     </Card>
   );

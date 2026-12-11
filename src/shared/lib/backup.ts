@@ -35,6 +35,7 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.voiceAdded.v1", kind: "map", area: "brew" },
   { key: "kaffe.brew.bag.v1", kind: "map", area: "brew" },
   { key: "kaffe.brew.water", kind: "text", area: "brew" },
+  { key: "kaffe.brew.waterChoice", kind: "text", area: "brew" },
   { key: "kaffe.brew.kitchenAltitudeM", kind: "text", area: "brew" },
   { key: "kaffe.extract.target", kind: "text", area: "brew" },
   { key: "kaffe.timer.sound", kind: "text", area: "brew" },
@@ -54,6 +55,8 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.roaster", kind: "text", area: "settings" },
   { key: "kaffe.locale", kind: "text", area: "settings" },
   { key: "kaffe.brewStyle", kind: "text", area: "settings" },
+  { key: "kaffe.brew.afterTab", kind: "text", area: "settings" },
+  { key: "kaffe.learning", kind: "text", area: "settings" },
 ];
 
 /** `kaffe.*` strings in the code that are not stored data, or that must never be exported. */
@@ -64,6 +67,10 @@ export const BACKUP_EXCLUDED: string[] = [
   "kaffe.community-recipe",
   "kaffe.community-grinder",
   "kaffe.backup",
+  // per-device UI state, not data: one-time scroll peeks and the pending "rate this cup" reminder
+  "kaffe.brew.peekedRecipes",
+  "kaffe.brew.peeked",
+  "kaffe.brew.rate",
 ];
 
 /** IndexedDB records by store name (today only Coach chats). Optional: older files and devices without IndexedDB have none. */

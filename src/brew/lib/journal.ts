@@ -34,6 +34,18 @@ export interface JournalActual {
   drawdownS?: number;
 }
 
+/** A refractometer reading for this brew (extraction yield worked out as the Extract card does). */
+export interface JournalExtract {
+  /** Brew strength, % TDS. */
+  tds: number;
+  /** Extraction yield, % of the dose. */
+  ey: number;
+  /** Which unit the reading was typed in. */
+  unit: "tds" | "brix";
+  /** The number typed (TDS % or °Bx). */
+  reading?: number;
+}
+
 export interface JournalEntry {
   /** ISO date-time the brew finished. */
   at: string;
@@ -53,6 +65,8 @@ export interface JournalEntry {
   grinderId?: string;
   grinderName?: string;
   taste?: JournalTaste;
+  /** Refractometer reading for the same cup, when one was taken. */
+  extract?: JournalExtract;
   /** Recipe snapshot, to reopen this brew. */
   technique?: string;
   mineId?: string;
@@ -77,6 +91,16 @@ function normalizeActual(raw: unknown): JournalActual | undefined {
   if (!pos(a.doseG) || !pos(a.waterG) || !pos(a.ratio) || !pos(a.timeS)) return undefined;
   const out: JournalActual = { doseG: a.doseG, waterG: a.waterG, ratio: a.ratio, timeS: a.timeS };
   if (typeof a.drawdownS === "number" && Number.isFinite(a.drawdownS) && a.drawdownS >= 0) out.drawdownS = a.drawdownS;
+  return out;
+}
+
+function normalizeExtract(raw: unknown): JournalExtract | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const x = raw as Partial<JournalExtract>;
+  const pos = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
+  if (!pos(x.tds) || !pos(x.ey)) return undefined;
+  const out: JournalExtract = { tds: x.tds, ey: x.ey, unit: x.unit === "brix" ? "brix" : "tds" };
+  if (pos(x.reading)) out.reading = x.reading;
   return out;
 }
 
@@ -126,6 +150,8 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
   if (typeof e.timeS === "number" && Number.isFinite(e.timeS)) out.timeS = e.timeS;
   const actual = normalizeActual(e.actual);
   if (actual) out.actual = actual;
+  const extract = normalizeExtract(e.extract);
+  if (extract) out.extract = extract;
   return out;
 }
 
@@ -185,6 +211,18 @@ export function recordTaste(
     return saveJournal(next);
   }
   return saveJournal([{ ...fallback, at: now.toISOString(), taste }, ...items]);
+}
+
+/**
+ * A refractometer reading for the brew that finished at `at` (the same entry the taste joins, never a second one).
+ * Without such an entry nothing is written here: the reading then lives only in the extract history.
+ */
+export function recordExtract(lot: string, at: string, extract: JournalExtract, items = loadJournal()): JournalEntry[] {
+  const idx = items.findIndex((e) => e.lot === lot && e.at === at);
+  if (idx < 0) return items;
+  const next = items.slice();
+  next[idx] = { ...next[idx], extract };
+  return saveJournal(next);
 }
 
 export function journalForLot(lot: string, items: JournalEntry[]): JournalEntry[] {

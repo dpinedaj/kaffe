@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Button } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import {
@@ -118,16 +120,13 @@ export function ColorLog({
               aria-label={t("color.notePh")}
               className={`${INPUT} min-w-0 flex-1`}
             />
-            <button
-              type="button"
-              disabled={!valid}
-              onClick={add}
-              className="rounded-md bg-blue px-3 py-1 font-medium text-white disabled:opacity-40"
-            >
+            <Button size="sm" disabled={!valid} onClick={add}>
               {t("common.add")}
-            </button>
+            </Button>
           </div>
-          <p className="text-muted">{t("color.help")}</p>
+          <div className="text-muted">
+            <Short text={t("color.help")} />
+          </div>
         </div>
       )}
     </div>

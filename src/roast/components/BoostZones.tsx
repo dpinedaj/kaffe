@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
-import { Card, Row, Toggle } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
+import { Info } from "../../shared/components/Info";
+import { Button, Card, Row, Toggle } from "../../shared/components/ui";
 import { formatClock } from "../lib/curve";
 import {
   formatZoneSummary,
@@ -79,9 +81,9 @@ export function BoostZones({
           />
         </Row>
       </Card>
-      <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
-        {t("boost.help")}
-      </p>
+      <div className="mt-2 flex justify-end px-1">
+        <Info title={t("boost.title")}>{t("boost.help")}</Info>
+      </div>
       <div className="mt-3 space-y-2">
         {ZONE_IDS.map((id) => {
           const z = zones[id];
@@ -95,41 +97,36 @@ export function BoostZones({
                     <div className="text-[11px] text-muted">{on ? formatZoneSummary(z, roleLabel) : t("common.off")}</div>
                   </div>
                   {on && (
-                    <button type="button" className="text-[12px] font-medium text-orange sm:hidden" onClick={() => removeZone(id)}>
+                    <Button variant="ghost" size="sm" className="text-orange! sm:hidden" onClick={() => removeZone(id)}>
                       {t("common.remove")}
-                    </button>
+                    </Button>
                   )}
                 </div>
                 {on ? (
-                  <button type="button" className="hidden text-[12px] font-medium text-orange sm:inline" onClick={() => removeZone(id)}>
+                  <Button variant="ghost" size="sm" className="hidden text-orange! sm:inline-block" onClick={() => removeZone(id)}>
                     {t("common.remove")}
-                  </button>
+                  </Button>
                 ) : adding === id ? (
                   <div className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:justify-end">
                     {ROLES.map((role) => (
-                      <button
-                        key={role}
-                        type="button"
-                        className="rounded-lg bg-card2 px-2 py-2 text-[11px] font-medium text-blue sm:py-1"
-                        onClick={() => addZone(id, role)}
-                      >
+                      <Button key={role} variant="secondary" size="sm" className="px-2! text-[11px]!" onClick={() => addZone(id, role)}>
                         {roleLabel(role)}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    className="self-start rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-blue sm:self-auto"
-                    onClick={() => setAdding(id)}
-                  >
+                  <Button variant="secondary" size="sm" className="self-start sm:self-auto" onClick={() => setAdding(id)}>
                     {t("boost.add")}
-                  </button>
+                  </Button>
                 )}
               </div>
               {on && (
                 <div className="space-y-3">
-                  {reasonOf(z) && <p className="text-[12px] leading-relaxed text-label">{reasonOf(z)}</p>}
+                  {reasonOf(z) && (
+                    <div className="text-[12px] leading-relaxed text-label">
+                      <Short text={reasonOf(z) ?? ""} title={t(`boost.${id}` as MessageKey)} max={90} />
+                    </div>
+                  )}
                   <label className="block">
                     <div className="mb-1 flex justify-between text-[12px] text-muted">
                       <span>{t("common.start")}</span>

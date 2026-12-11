@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Short } from "./Short";
 import { LocaleSwitch, useI18n } from "../../i18n/LocaleContext";
 import type { AppMode } from "../lib/appMode";
 import { ROASTERS, roasterName, type RoasterId } from "../lib/roasters";
@@ -122,7 +123,7 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
               ← {t("welcome.back")}
             </button>
             <h1 className="text-[28px] font-semibold leading-tight text-white">{t("welcome.style.title")}</h1>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">{t("welcome.style.subtitle")}</p>
+            <div className="mt-2 text-[15px] leading-relaxed text-muted"><Short text={t("welcome.style.subtitle")} title={t("welcome.style.title")} /></div>
             <div className="mt-6 space-y-3">
               {(
                 [

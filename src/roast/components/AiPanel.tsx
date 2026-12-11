@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Button } from "../../shared/components/ui";
 import { defaultIntent } from "../lib/generate";
 import { type OverlayCoachChatTurn } from "../lib/ai/overlayCoach";
 import { buildAgentPrompt, readCoachReply } from "../lib/ai/coachExport";
@@ -95,10 +96,10 @@ export function AiPanel({
               }}
             />
             {!setup && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={turns.length === 0 && !question && !error}
-                className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-white disabled:text-muted"
                 onClick={() => {
                   setTurns([]);
                   setQuestion("");
@@ -106,11 +107,11 @@ export function AiPanel({
                 }}
               >
                 {t("coach.newChat")}
-              </button>
+              </Button>
             )}
-            <button type="button" className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-white" onClick={onClose}>
+            <Button variant="secondary" size="sm" onClick={onClose}>
               {t("coach.close")}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -160,13 +161,9 @@ export function AiPanel({
                 placeholder={hasContext ? t("coach.placeholder") : t("coach.placeholderEmpty")}
                 className="min-w-0 flex-1 rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none placeholder:text-muted"
               />
-              <button
-                type="submit"
-                disabled={busy || !transport || !question.trim()}
-                className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-white disabled:text-muted"
-              >
+              <Button type="submit" variant="secondary" size="sm" disabled={busy || !transport || !question.trim()}>
                 {busy ? t("coach.asking") : t("coach.ask")}
-              </button>
+              </Button>
             </form>
           </>
         )}

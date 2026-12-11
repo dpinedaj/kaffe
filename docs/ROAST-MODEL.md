@@ -323,7 +323,7 @@ Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/roast/lib/ge
 
 ### RoR events on a log (Kaffe heuristics)
 
-Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/roast/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
+Review-mode log analysis flags three RoR events (smoothed actual and design RoR, 15 s centred average, 60 s to roast end; `src/roast/lib/rorEvents.ts`). The crash / flick concept is Rao (*The Coffee Roaster's Companion*, 2014): RoR should decline smoothly; a collapse at crack flattens flavour and a rise in development gives scorched or roasty notes. All thresholds below are Kaffe heuristics, not published constants. The crack reference is the marked first crack, else the time the probe crosses `expect_fc` (shown as "estimated crack").
 
 - **Surge**: between yellow (150 °C) and crack, RoR at least 10 °C/min above the design RoR for at least 10 s (usually the controller catching up after the bean lagged a too-steep design slope; lever: lower the yellow-to-crack slope, Kaffe caps it at 20 °C/min, or add early energy).
 - **Crash**: within 60 s before to 45 s after the crack reference, RoR falls within 30 s by at least 8 °C/min *more than the design RoR falls over the same interval* (a planned drop at crack is not a crash), ends at or below 50% of its peak (or 2 °C/min), and ends at least 3 °C/min below the design RoR. Lever: more energy into crack (small zone boost before it, no steep fan step-down).
@@ -331,10 +331,10 @@ Overlay log analysis flags three RoR events (smoothed actual and design RoR, 15 
 
 ### Live monitor and run-screen heuristics
 
-Used by the Live screen (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListen/plan.ts`). All are Kaffe heuristics, not published constants; details in [LIVE-ROAST.md](LIVE-ROAST.md).
+Used by Live mode (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListen/plan.ts`). All are Kaffe heuristics, not published constants; details in [LIVE-ROAST.md](LIVE-ROAST.md).
 
-- **Live RoR**: trailing 15 s least-squares slope of the mean probe, in °C/min (the Overlay's 15 s width, trailing).
-- **Drift alert**: mean temp beyond the Overlay's ±3 °C band for 10 s (after 30 s of roast); clears at ±2 °C (1 °C hysteresis) so it does not repeat.
+- **Live RoR**: trailing 15 s least-squares slope of the mean probe, in °C/min (Review mode's 15 s width, trailing).
+- **Drift alert**: mean temp beyond Review mode's ±3 °C band for 10 s (after 30 s of roast); clears at ±2 °C (1 °C hysteresis) so it does not repeat.
 - **First-crack prediction**: (`expect_fc` - temp) / mean(current RoR, design RoR at crack).
 - **Short development warning**: planned end less than 60 s after (expected or marked) crack. Evidence: one 43 s / 14 % roast against 78 to 98 s / about 20 % in logs that tasted as designed.
 
@@ -342,7 +342,7 @@ Used by the Live screen (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListe
 
 Evidence from 29 real Nano 7 logs (Kaffe's own analysis; heuristics, not published constants).
 
-- **End of roast runs above the design curve.** Kaffelogic factory profiles finish a median +2.8 °C over their design curve (range −0.8…+5.0 °C, 10 roasts); Kaffe profiles a median of about +2 °C (16 roasts), +2.6…+4.2 °C on the newest light plans. This is a machine / controller trait (post-crack exotherm; the heater cannot brake), not a Kaffe curve error. Kaffe deliberately keeps the Nordic-style end of curve: the light dose cap compares against Kaffelogic's Nordic design curve, and reshaping only ours would break that comparison (a 4 °C post-drop tail raised design dose 1–5 % and pushed a fruity light plan over the 1.15 cap). The Overlay shows a hint beside the "at end" deviation.
+- **End of roast runs above the design curve.** Kaffelogic factory profiles finish a median +2.8 °C over their design curve (range −0.8…+5.0 °C, 10 roasts); Kaffe profiles a median of about +2 °C (16 roasts), +2.6…+4.2 °C on the newest light plans. This is a machine / controller trait (post-crack exotherm; the heater cannot brake), not a Kaffe curve error. Kaffe deliberately keeps the Nordic-style end of curve: the light dose cap compares against Kaffelogic's Nordic design curve, and reshaping only ours would break that comparison (a 4 °C post-drop tail raised design dose 1–5 % and pushed a fruity light plan over the 1.15 cap). Review mode shows a hint beside the "at end" deviation.
 - **Late-drying lag (140–220 s).** Factory profiles run −1.5…−7.4 °C under the design, Kaffe profiles −3.4…−7.3 °C; the roast recovers without a surge. Heater power scales with mains voltage squared (115 V vs 122 V is about 11 % less power); one roast at 115.6 V lagged −13.4 °C.
 - **Crack onset vs the FC press.** Users tend to press first crack late, waiting for a cluster. With firmware "Dial in using DTR" the roaster ends on DTR measured from the press, so development from the real onset is longer than shown (one log: onset ~309 s at 204.3 °C from an RoR rise with falling heater power and a matching rise in >2.5 kHz audio, press 323.7 s; DTR 14 % from onset vs 10.2 % reported). An RoR-plus-power onset detector was tried on 29 logs and rejected: smoothing hides the bump, and controller bumps in late Maillard gave false onsets up to 96 s before the press. Automatic onset needs audio together with RoR (roadmap), so the Overlay does not estimate it.
 - **Pressing advice.** Press at the first pops you are confident about (around the profile's `expect_fc`) rather than waiting for a cluster, so the DTR the roaster targets matches the plan.

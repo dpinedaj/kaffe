@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
+import { Sheet } from "../../shared/components/Sheet";
 import type { BrewMethod } from "../lib/brewCatalogue";
 import {
   grindersByBrand,
@@ -8,6 +8,8 @@ import {
   grindersForMethod,
   searchGrinders,
 } from "../lib/grinders";
+import { Info } from "../../shared/components/Info";
+import { Short } from "../../shared/components/Short";
 
 export function GrinderPicker({
   value,
@@ -35,14 +37,7 @@ export function GrinderPicker({
   useEffect(() => {
     if (!open) return;
     const id = window.setTimeout(() => inputRef.current?.focus(), 40);
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.clearTimeout(id);
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.clearTimeout(id);
   }, [open]);
 
   function pick(id: string | undefined) {
@@ -60,34 +55,28 @@ export function GrinderPicker({
       >
         {selected ? `${selected.brand} ${selected.name}` : t("grinders.none")}
       </button>
-      {open &&
-        createPortal(
-          <div className="fixed inset-0 z-40 flex items-end justify-center text-left sm:items-center">
-            <button
-              type="button"
-              className="absolute inset-0 bg-black/60"
-              onClick={() => setOpen(false)}
-              aria-label={t("common.close")}
-            />
-            <div className="relative z-10 flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] sm:rounded-3xl">
-              <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
+      {open && (
+        <Sheet onClose={() => setOpen(false)} labelledBy="grinder-picker-title" z="z-40">
+          {(close) => (
+            <>
+              <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">
                 <div>
-                  <h3 className="text-[18px] font-semibold text-white">
+                  <h3 id="grinder-picker-title" className="text-[18px] font-semibold text-white">
                     {t("grinders.label")}
                   </h3>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                    {t(espressoOnly ? "grinders.nEspresso" : "grinders.n", {
-                      n: pool.length,
-                    })}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted">
-                    {t("grinders.help")}
-                  </p>
+                  <div className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                    <Short
+                      text={t(espressoOnly ? "grinders.nEspresso" : "grinders.n", { n: pool.length })}
+                    />{" "}
+                    <Info title={t("grinders.label")}>
+                      <p>{t("grinders.help")}</p>
+                    </Info>
+                  </div>
                 </div>
                 <button
                   type="button"
                   className="text-[15px] font-medium text-blue"
-                  onClick={() => setOpen(false)}
+                  onClick={close}
                 >
                   {t("common.close")}
                 </button>
@@ -159,10 +148,10 @@ export function GrinderPicker({
                   ))
                 )}
               </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+            </>
+          )}
+        </Sheet>
+      )}
     </>
   );
 }

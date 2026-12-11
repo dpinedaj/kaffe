@@ -1,4 +1,4 @@
-import { forwardRef, useMemo, useState } from "react";
+import { forwardRef, useEffect, useMemo, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { grindTipLabel } from "../../i18n/labels";
@@ -11,6 +11,7 @@ import {
 } from "../lib/taste";
 import { loadTastes, saveTaste, tastesForLot, type TasteBalance, type TasteEntry, type TasteStrength } from "../../shared/lib/tasteLog";
 import { Card } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
 import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
 
 const MAX_TASTED_FLAVORS = 3;
@@ -85,8 +86,11 @@ export const TasteCard = forwardRef<
     onTryTuned?: () => void;
     /** Called after a cup is saved, with the saved entry. */
     onSaved?: (entry: TasteEntry) => void;
+    /** Inside the After-brew sheet: no title and no Save button; the sheet saves through `onDraft`'s `commit`. */
+    embedded?: boolean;
+    onDraft?: (draft: { ready: boolean; commit: () => void }) => void;
   }
->(function TasteCard({ lot, lotLabel, method, technique, grind, setting, ratioN, tunedHint, onTryTuned, onSaved }, ref) {
+>(function TasteCard({ lot, lotLabel, method, technique, grind, setting, ratioN, tunedHint, onTryTuned, onSaved, embedded, onDraft }, ref) {
   const { t, locale } = useI18n();
   const [balance, setBalance] = useState<TasteBalance | undefined>();
   const [strength, setStrength] = useState<TasteStrength | undefined>();
@@ -118,6 +122,11 @@ export const TasteCard = forwardRef<
     onSaved?.(entry);
   }
 
+  // Tell the sheet whether there is something to save, and how to save it.
+  useEffect(() => {
+    onDraft?.({ ready: ready && !saved, commit: save });
+  });
+
   function reset() {
     setBalance(undefined);
     setStrength(undefined);
@@ -129,7 +138,9 @@ export const TasteCard = forwardRef<
 
   return (
     <section ref={ref}>
-      <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("taste.title")}</h3>
+      {!embedded && (
+        <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("taste.title")}</h3>
+      )}
       <Card className="space-y-3 p-4">
         <div className="grid gap-2 sm:grid-cols-[88px_1fr] sm:items-center">
           <span className="text-[13px] text-muted">{t("taste.balance")}</span>
@@ -208,7 +219,7 @@ export const TasteCard = forwardRef<
               placeholder={t("taste.notePh")}
               className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
             />
-            {saved ? (
+            {embedded ? null : saved ? (
               <button type="button" className="rounded-xl px-3 py-2 text-[13px] font-semibold text-green" onClick={reset}>
                 {t("taste.saved")}
               </button>
@@ -220,7 +231,7 @@ export const TasteCard = forwardRef<
           </div>
         )}
 
-        {!ready && <p className="text-[12px] leading-relaxed text-muted">{t("taste.help")}</p>}
+        {!ready && <div className="text-[12px] leading-relaxed text-muted"><Short text={t("taste.help")} /></div>}
 
         {history.length > 0 && (
           <div className="border-t border-line pt-3">

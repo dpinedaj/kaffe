@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Short } from "./Short";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
@@ -116,7 +117,7 @@ export function CoachThread({
 
   return (
     <section className="flex min-w-0 flex-col">
-      {chatStoreIsMemoryOnly() && <p className="mb-2 rounded-lg bg-card px-3 py-2 text-[12px] text-orange">{t("coach.memoryOnly")}</p>}
+      {chatStoreIsMemoryOnly() && <div className="mb-2 rounded-lg bg-card px-3 py-2 text-[12px] text-orange"><Short text={t("coach.memoryOnly")} /></div>}
       {chip && (connectionSlot ? createPortal(chip, connectionSlot) : <div className="mb-2 flex justify-end">{chip}</div>)}
 
       {conn.setup ? (
@@ -139,7 +140,7 @@ export function CoachThread({
           <div className={`mb-3 space-y-2 ${compact ? "min-h-[22dvh]" : "min-h-[40dvh] md:max-h-[55dvh] md:overflow-y-auto"}`}>
             {(!active || active.messages.length === 0) && (
               <div>
-                <p className="text-[13px] text-muted">{emptyText}</p>
+                <div className="text-[13px] text-muted"><Short text={emptyText} max={80} /></div>
                 {!conn.transport && (
                   <NoAiCard
                     conn={conn}

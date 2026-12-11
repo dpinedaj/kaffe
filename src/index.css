@@ -38,6 +38,42 @@ select {
   font: inherit;
 }
 
+@layer base {
+  /* Touch polish: no grey flash on tap, no double-tap-zoom delay on controls. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  [role="button"],
+  label,
+  input,
+  select,
+  summary {
+    touch-action: manipulation;
+  }
+  /* Sheet drag handles (Sheet.tsx): the finger drags the sheet instead of scrolling the page. */
+  [data-sheet-drag] {
+    touch-action: none;
+  }
+  /* Scrolling lists inside dialogs never chain the scroll to the page behind. */
+  [role="dialog"] .overflow-y-auto {
+    overscroll-behavior: contain;
+  }
+
+  /* Press feedback. Opt out per element with data-press="none". Uses `transform` (Tailwind 4 utilities use scale/translate). */
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):not([data-press="none"]),
+    [role="button"]:not([data-press="none"]) {
+      transition: transform 120ms ease-out;
+    }
+    button:not(:disabled):not([data-press="none"]):active,
+    [role="button"]:not([data-press="none"]):active {
+      transform: scale(0.97);
+    }
+  }
+}
+
 input[type="range"] {
   accent-color: #0a84ff;
 }
@@ -157,4 +193,21 @@ input[type="range"] {
   --color-blue: #5ac8fa;
   --color-green: #66e68a;
   --color-red: #ff7a72;
+}
+
+/* Roast workspace mode switches: the frame stays put, only the content cross-fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(roast-stage),
+::view-transition-group(roast-panel) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

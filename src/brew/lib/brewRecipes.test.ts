@@ -217,7 +217,8 @@ describe("phin (Coava)", () => {
     expect([pour.at, pour.fromG, pour.toG]).toEqual(["0:45", 30, 100]);
     expect(drip.at).toBe("2:00");
     expect(drip.detail).toMatch(/lift the press gently/);
-    expect(done.detail).toMatch(/68 g/);
+    expect(done.title).toBe("Finish");
+    expect(done.note).toMatch(/68 g/);
   });
 
   it("has Spanish copy and keeps the strong ratio when the user edits it", () => {

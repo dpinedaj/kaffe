@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
+import { Sheet } from "../../shared/components/Sheet";
 import type { MessageKey } from "../../i18n/en";
 import { grindTipLabel } from "../../i18n/labels";
 import {
@@ -26,8 +27,19 @@ import {
   type ExtractUnit,
 } from "../lib/extract";
 import { Card } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
+import type { JournalExtract } from "../lib/journal";
 
-export default function ExtractCard({ recipe }: { recipe: ExtractRecipe }) {
+export default function ExtractCard({
+  recipe,
+  embedded,
+  onDraft,
+}: {
+  recipe: ExtractRecipe;
+  /** Inside the After-brew sheet: no title; the sheet saves through `onDraft`'s `commit`. */
+  embedded?: boolean;
+  onDraft?: (draft: { ready: boolean; commit: () => JournalExtract | undefined }) => void;
+}) {
   const { t } = useI18n();
   const [unit, setUnit] = useState<ExtractUnit>("tds");
   const [value, setValue] = useState<number | undefined>();
@@ -42,6 +54,18 @@ export default function ExtractCard({ recipe }: { recipe: ExtractRecipe }) {
     () => (value != null ? readExtract(unit, value, yieldG, recipe, target) : undefined),
     [unit, value, yieldG, recipe, target],
   );
+
+  // Tell the sheet whether there is a valid reading, and how to keep it (history + the journal record).
+  useEffect(() => {
+    onDraft?.({
+      ready: !!reading?.inRange,
+      commit: () => {
+        if (!reading?.inRange || value == null) return undefined;
+        setHistory(rememberExtract({ at: new Date().toISOString(), method: recipe.method, tds: reading.tds, ey: reading.ey }));
+        return { tds: reading.tds, ey: reading.ey, unit, reading: value };
+      },
+    });
+  });
 
   function pickTarget(next: ExtractTarget) {
     setTarget(next);
@@ -73,7 +97,7 @@ export default function ExtractCard({ recipe }: { recipe: ExtractRecipe }) {
 
   return (
     <section>
-      <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("extract.title")}</h3>
+      {!embedded && <h3 className="mb-2 px-1 text-[13px] font-semibold uppercase tracking-wide text-muted">{t("extract.title")}</h3>}
       <Card className="p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex rounded-lg bg-card2 p-0.5 sm:w-auto">
@@ -176,11 +200,11 @@ export default function ExtractCard({ recipe }: { recipe: ExtractRecipe }) {
             ))}
           </div>
         ) : weighs ? (
-          <p className="mt-3 text-[12px] leading-relaxed text-muted">{t("extract.help")}</p>
+          <div className="mt-3 text-[12px] leading-relaxed text-muted"><Short text={t("extract.help")} /></div>
         ) : null}
-        {!weighs && <p className="mt-2 text-[12px] leading-relaxed text-muted">{t("extract.immersionNote")}</p>}
+        {!weighs && <div className="mt-2 text-[12px] leading-relaxed text-muted"><Short text={t("extract.immersionNote")} /></div>}
       </Card>
-      <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">{t("extract.note")}</p>
+      <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted"><Short text={t("extract.note")} /></div>
 
       {open && (
         <ExtractChart
@@ -221,14 +245,6 @@ function ExtractChart({
   const [previewEy, setPreviewEy] = useState<number | null>(null);
   const [compare, setCompare] = useState<{ tds: number; ey: number } | null>(null);
   const [grabbing, setGrabbing] = useState(false);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   if (!reading?.window) return null;
   const plot = reading.window;
@@ -334,13 +350,13 @@ function ExtractChart({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-      <button type="button" className="absolute inset-0 bg-black/60" onClick={onClose} aria-label={t("common.close")} />
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-1">
+    <Sheet onClose={onClose} labelledBy="extract-chart-title" z="z-[110]" className="max-h-[92vh] max-w-xl bg-card">
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-1">
           <div>
-            <h3 className="text-[18px] font-semibold text-white">{t("extract.chartTitle")}</h3>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{t("extract.chartHelp")}</p>
+            <h3 id="extract-chart-title" className="text-[18px] font-semibold text-white">{t("extract.chartTitle")}</h3>
+            <div className="mt-0.5 text-[12px] leading-relaxed text-muted"><Short text={t("extract.chartHelp")} /></div>
             {reading.scale === "filter" && (
               <div className="mt-2 flex items-center gap-2">
                 <div className="flex rounded-lg bg-card2 p-0.5">
@@ -360,10 +376,10 @@ function ExtractChart({
               </div>
             )}
             {reading.scale === "filter" && (
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("extract.targetHelp")}</p>
+              <div className="mt-1 text-[11px] leading-relaxed text-muted"><Short text={t("extract.targetHelp")} /></div>
             )}
           </div>
-          <button type="button" className="text-[15px] font-medium text-blue" onClick={onClose}>
+          <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
             {t("common.close")}
           </button>
         </div>
@@ -623,8 +639,9 @@ function ExtractChart({
             </p>
           ))}
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }
 

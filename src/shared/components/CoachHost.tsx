@@ -141,7 +141,7 @@ export default function CoachHost({
 
   return (
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={t("coach.title")}>
-      <button type="button" aria-label={t("coach.close")} className="absolute inset-0 bg-black/50" onClick={() => void close()} />
+      <button type="button" data-press="none" aria-label={t("coach.close")} className="absolute inset-0 bg-black/50" onClick={() => void close()} />
       <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-2xl bg-card shadow-2xl ring-1 ring-line md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[420px] md:rounded-none">
         {header}
         <div className="overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">

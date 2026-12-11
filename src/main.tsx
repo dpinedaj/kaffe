@@ -6,6 +6,9 @@ import { LocaleProvider } from "./i18n/LocaleContext";
 import "./index.css";
 import { initPwa } from "./shared/lib/pwa";
 
+// iOS Safari only applies :active on touch when the page has a touch listener; the press feedback in index.css needs it.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 initPwa();
 
 createRoot(document.getElementById("root")!).render(
