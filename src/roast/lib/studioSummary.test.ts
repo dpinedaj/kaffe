@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beanSummary, flavorSummary, joinSummary, roastSummary, shortOrigin } from "./studioSummary";
+import { beanSummary, flavorSummary, joinSummary, roastSummary, shortOrigin, zonesSummary } from "./studioSummary";
 
 describe("studio summaries", () => {
   it("shortens origins", () => {
@@ -19,5 +19,9 @@ describe("studio summaries", () => {
     expect(flavorSummary({ flavors: ["Sweet", "Clean"], zones: "2 zones" })).toBe("Sweet, Clean · 2 zones");
     expect(flavorSummary({ flavors: [], zones: null })).toBe("");
     expect(joinSummary(["a", false, null, "", "b"])).toBe("a · b");
+  });
+  it("summarises zones with signed boosts", () => {
+    expect(zonesSummary({ count: "2 zones", boosts: [2, -1] })).toBe("2 zones · +2, −1");
+    expect(zonesSummary({ count: "No zones", boosts: [] })).toBe("No zones");
   });
 });

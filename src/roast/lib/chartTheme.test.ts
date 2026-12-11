@@ -47,3 +47,29 @@ describe("nice scale", () => {
     expect(niceScale(5, 5, 3).max).toBeGreaterThan(5);
   });
 });
+
+import { placeChips } from "./chartTheme";
+
+describe("placeChips", () => {
+  const o = { minX: 40, maxX: 400, withName: true };
+  it("keeps a chip at its zone start", () => {
+    expect(placeChips([{ x: 100, full: "+2 Zone 1", short: "+2" }], [], o)[0].x).toBe(100);
+  });
+  it("nudges past obstacles and other chips without overlap", () => {
+    const out = placeChips(
+      [
+        { x: 100, full: "+2 Zone 1", short: "+2" },
+        { x: 110, full: "−1 Zone 2", short: "−1" },
+      ],
+      [{ x0: 90, x1: 120 }],
+      o,
+    );
+    expect(out).toHaveLength(2);
+    expect(out[0].x).toBeGreaterThanOrEqual(124);
+    expect(out[1].x).toBeGreaterThanOrEqual(out[0].x + out[0].w);
+  });
+  it("drops the name before the number", () => {
+    const out = placeChips([{ x: 350, full: "+2 Zone name long", short: "+2" }], [], o);
+    expect(out[0].text).toBe("+2");
+  });
+});

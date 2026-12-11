@@ -15,8 +15,11 @@ export interface ChartTheme {
   label: string;
   muted: string;
   grid: string;
-  /** Boost-zone band fill (white, low opacity). */
+  /** Boost-zone band: tint (positive), 45-degree hatch lines (negative), edge lines. */
   band: string;
+  zoneFill: string;
+  zoneHatch: string;
+  zoneEdge: string;
   surface: string;
 }
 
@@ -32,6 +35,9 @@ const BASE: ChartTheme = {
   muted: "#8e8e93",
   grid: "#2c2c2e",
   band: "rgba(255,255,255,0.05)",
+  zoneFill: "#0a84ff1a",
+  zoneHatch: "#0a84ff4d",
+  zoneEdge: "#0a84ff66",
   surface: "#1c1c1e",
 };
 
@@ -49,6 +55,9 @@ const HIGH: ChartTheme = {
   muted: "#e5e5ea",
   grid: "#48484a",
   band: "rgba(255,255,255,0.1)",
+  zoneFill: "rgba(90,200,250,0.18)",
+  zoneHatch: "rgba(90,200,250,0.5)",
+  zoneEdge: "rgba(90,200,250,0.7)",
 };
 
 export function chartTheme(high = false): ChartTheme {
@@ -122,4 +131,50 @@ export function niceScale(lo: number, hi: number, count: number): NiceScale {
   const ticks: number[] = [];
   for (let v = min; v <= max + step * 1e-6; v += step) ticks.push(Number(v.toFixed(6)));
   return { min, max, ticks };
+}
+
+export interface ChipIn {
+  /** Zone start in px. */
+  x: number;
+  full: string;
+  short: string;
+}
+export interface ChipOut {
+  x: number;
+  w: number;
+  text: string;
+}
+
+/**
+ * Lay out zone chips along one row without overlapping each other or the obstacles (pane title, event labels).
+ * Each chip starts at its zone start and is nudged right; when it does not fit the long text is dropped for the short one.
+ */
+export function placeChips(
+  items: ChipIn[],
+  obstacles: { x0: number; x1: number }[],
+  o: { minX: number; maxX: number; charW?: number; pad?: number; gap?: number; withName: boolean },
+): ChipOut[] {
+  const charW = o.charW ?? 6.6;
+  const pad = o.pad ?? 10;
+  const gap = o.gap ?? 4;
+  const taken = [...obstacles];
+  const out: ChipOut[] = [];
+  for (const it of [...items].sort((a, b) => a.x - b.x)) {
+    const tryPlace = (text: string): ChipOut | null => {
+      const w = text.length * charW + pad;
+      let x = Math.max(o.minX, it.x);
+      for (let guard = 0; guard < 20; guard++) {
+        const hit = taken.find((r) => x < r.x1 + gap && x + w > r.x0 - gap);
+        if (!hit) return x + w <= o.maxX ? { x, w, text } : null;
+        x = hit.x1 + gap;
+      }
+      return null;
+    };
+    const placed = (o.withName ? tryPlace(it.full) : null) ?? tryPlace(it.short);
+    if (placed) {
+      out.push(placed);
+      taken.push({ x0: placed.x, x1: placed.x + placed.w });
+    }
+  }
+  return out;
 }

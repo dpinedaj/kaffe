@@ -236,6 +236,8 @@ export interface OverlayTrackSummary {
   fileName: string;
   headline: OverlayDetailRow[];
   sections: OverlayDetailSection[];
+  /** Numbers already shown in the headline, for stat strips: seconds, °C, fraction. */
+  stats: { durationS: number | null; fcS: number | null; dropC: number | null; dtr: number | null };
 }
 
 function parseNum(raw: string | undefined): number | null {
@@ -491,6 +493,7 @@ export function summarizeOverlayTrack(track: OverlayTrack): OverlayTrackSummary 
     fileName,
     headline,
     sections,
+    stats: { durationS: dropTime, fcS: fcTime, dropC: dropShown, dtr },
   };
 }
 

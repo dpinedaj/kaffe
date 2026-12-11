@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
+import { Short } from "../../shared/components/Short";
+import { Info } from "../../shared/components/Info";
 import { Card, Row, Toggle } from "../../shared/components/ui";
 import { formatClock } from "../lib/curve";
 import {
@@ -79,9 +81,9 @@ export function BoostZones({
           />
         </Row>
       </Card>
-      <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
-        {t("boost.help")}
-      </p>
+      <div className="mt-2 flex justify-end px-1">
+        <Info title={t("boost.title")}>{t("boost.help")}</Info>
+      </div>
       <div className="mt-3 space-y-2">
         {ZONE_IDS.map((id) => {
           const z = zones[id];
@@ -129,7 +131,11 @@ export function BoostZones({
               </div>
               {on && (
                 <div className="space-y-3">
-                  {reasonOf(z) && <p className="text-[12px] leading-relaxed text-label">{reasonOf(z)}</p>}
+                  {reasonOf(z) && (
+                    <div className="text-[12px] leading-relaxed text-label">
+                      <Short text={reasonOf(z) ?? ""} title={t(`boost.${id}` as MessageKey)} max={90} />
+                    </div>
+                  )}
                   <label className="block">
                     <div className="mb-1 flex justify-between text-[12px] text-muted">
                       <span>{t("common.start")}</span>

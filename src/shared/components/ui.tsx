@@ -194,3 +194,36 @@ export function Button({
     />
   );
 }
+
+/** One segmented-control style (Rest/RTD, density entry, view switches). */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  className = "",
+  size = "md",
+}: {
+  options: readonly (readonly [id: T, label: string])[];
+  value: T;
+  onChange: (id: T) => void;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  return (
+    <div role="group" className={`flex rounded-lg bg-card2 p-0.5 ${className}`}>
+      {options.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={value === id}
+          onClick={() => onChange(id)}
+          className={`flex-1 rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
+            value === id ? "bg-blue text-white" : "text-muted"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}

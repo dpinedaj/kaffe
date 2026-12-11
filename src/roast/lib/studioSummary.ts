@@ -32,3 +32,9 @@ export function roastSummary(o: { style: string; level: number; fcTemp: number; 
 export function flavorSummary(o: { flavors: string[]; zones: string | null }): string {
   return joinSummary([o.flavors.join(", "), o.zones]);
 }
+
+/** "2 zones · +2, −1" / "No zones": the count text comes from the caller, boosts are signed. */
+export function zonesSummary(o: { count: string; boosts: number[] }): string {
+  const signed = o.boosts.map((b) => `${b > 0 ? "+" : b < 0 ? "−" : ""}${Math.abs(b)}`);
+  return joinSummary([o.count, signed.length ? signed.join(", ") : null]);
+}

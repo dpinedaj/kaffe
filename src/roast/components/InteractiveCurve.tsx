@@ -2,10 +2,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { useI18n } from "../../i18n/LocaleContext";
 import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
-import { chartTheme, fanTickLabel, isHighContrast, niceScale, paneLayout, type NiceScale } from "../lib/chartTheme";
+import { chartTheme, fanTickLabel, isHighContrast, niceScale, paneLayout, placeChips, type NiceScale } from "../lib/chartTheme";
 import { deleteAnchor, formatClock, insertAnchor, sampleAtTime, smoothAnchors } from "../lib/curve";
 import type { ActiveZone, Point } from "../../shared/lib/kpro";
 import { Info } from "../../shared/components/Info";
+import { Button } from "../../shared/components/ui";
 
 /** Height of the title band at the top of each pane; no series draws in it. */
 const TITLE_BAND = 18;
@@ -13,7 +14,6 @@ const ROR_SKIP_S = 30;
 const PANE_GAP = 8;
 const MIN_GAP = 8;
 
-const btn = "rounded-lg bg-card2 px-2.5 py-1 text-[12px] font-medium text-white disabled:text-muted";
 
 export function InteractiveCurve({
   poly,
@@ -27,6 +27,7 @@ export function InteractiveCurve({
   canReset = false,
   fill = false,
   readOnly = false,
+  ghost,
   onAnchorsChange: onAnchorsChangeProp,
   onReset,
 }: {
@@ -43,6 +44,8 @@ export function InteractiveCurve({
   fill?: boolean;
   /** No toolbar, handles or editing: the curve is only shown (Library detail). */
   readOnly?: boolean;
+  /** A curve to compare against while browsing (Library hover): bean colour, dashed, 40%. */
+  ghost?: Point[] | null;
   onAnchorsChange?: (next: Point[]) => void;
   onReset?: () => void;
 }) {
@@ -223,36 +226,53 @@ export function InteractiveCurve({
     ...events.map((e) => [e.label, `${formatClock(e.t)} · ${(sampleAtTime(poly, e.t) ?? 0).toFixed(0)} °C`]),
   ];
   const ariaLabel = `${t("studio.curvePreview")}: ${summary.map(([k, v]) => `${k} ${v}`).join(", ")}`;
+  const boostText = (b: number | null) => (b == null ? "" : `${b > 0 ? "+" : b < 0 ? "−" : ""}${Math.abs(b)}`);
+  const chips = (() => {
+    const obstacles = [
+      { x0: PAD.l, x1: PAD.l + 60 },
+      ...events.map((e) => ({ x0: x(e.t) - 14, x1: x(e.t) + 14 })),
+    ];
+    const placed = placeChips(
+      zones.map((z) => ({ x: x(z.start), full: `${boostText(z.boost)} ${z.label}`.trim(), short: boostText(z.boost) || z.label })),
+      obstacles,
+      { minX: PAD.l, maxX: W - PAD.r, withName: !compact },
+    );
+    return placed.map((c, i) => ({ ...c, key: `${zones[i]?.key ?? i}-${c.x}` }));
+  })();
+  const zoneAtCursor = activeT != null ? zones.find((z) => activeT >= z.start && activeT <= z.end) : undefined;
   const tipRight = activeT != null && x(activeT) > W * 0.6;
 
   return (
     <div ref={boxRef} className={fill ? "flex min-h-0 w-full flex-1 flex-col" : "w-full"}>
       <div className={readOnly ? "hidden" : "mb-2 flex flex-wrap items-center gap-1.5"}>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canAdd}
-          className={btn}
+          className="!min-h-0"
           onClick={() => {
             setEditing(true);
             addAtWalk();
           }}
         >
           {t("curve.addPoint")}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canDelete}
-          className={btn}
+          className="!min-h-0"
           onClick={() => {
             setEditing(true);
             removeSelected();
           }}
         >
           {t("curve.deletePoint")}
-        </button>
-        <button
-          type="button"
-          className={btn}
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="!min-h-0"
           onClick={() => {
             setEditing(true);
             setSelected(null);
@@ -260,11 +280,12 @@ export function InteractiveCurve({
           }}
         >
           {t("curve.smooth")}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={!canReset}
-          className={btn}
+          className="!min-h-0"
           onClick={() => {
             setSelected(null);
             setWalkT(null);
@@ -273,7 +294,7 @@ export function InteractiveCurve({
           }}
         >
           {t("curve.reset")}
-        </button>
+        </Button>
         <Info title={t("studio.curvePreview")}>{t("curve.hint")}</Info>
       </div>
 
@@ -317,6 +338,9 @@ export function InteractiveCurve({
               <stop offset="0" stopColor={th.bean} stopOpacity="0.14" />
               <stop offset="1" stopColor={th.bean} stopOpacity="0" />
             </linearGradient>
+            <pattern id={`${uid}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="6" stroke={th.zoneHatch} strokeWidth="1" />
+            </pattern>
             <clipPath id={`${uid}-bean`}>
               <rect x={PAD.l} y={bean$.top} width={PLOT_W} height={bean$.height} />
             </clipPath>
@@ -378,24 +402,43 @@ export function InteractiveCurve({
             {t("curve.paneFan")}
           </text>
 
-          {/* Boost zones: neutral bands in the RoR pane, told apart by label. */}
+          {/* Boost zones: a band behind the bean and RoR panes with edge lines; a brake (negative) is hatched. */}
           {zones.map((z) => {
             const x1 = x(z.start);
             const x2 = x(z.end);
-            const label = z.boost != null ? `${z.label} ${z.boost > 0 ? "+" : ""}${z.boost}` : z.label;
+            const bottom2 = ror$.top + ror$.height;
+            const brake = z.boost != null && z.boost < 0;
             return (
-              <g key={z.key} pointerEvents="none">
-                <rect x={x1} y={ror$.top} width={Math.max(2, x2 - x1)} height={ror$.height} fill={th.band} />
-                <text x={(x1 + x2) / 2} y={ror$.top + ror$.height - 6} textAnchor="middle" fill={th.label} fontSize="10">
-                  {label}
-                </text>
+              <g key={z.key} data-testid="zone-band" pointerEvents="none">
+                <rect
+                  data-zone={z.key}
+                  x={x1}
+                  y={bean$.top}
+                  width={Math.max(2, x2 - x1)}
+                  height={bottom2 - bean$.top}
+                  fill={brake ? `url(#${uid}-hatch)` : th.zoneFill}
+                />
+                <line x1={x1} x2={x1} y1={bean$.top} y2={bottom2} stroke={th.zoneEdge} strokeWidth="1" />
+                <line x1={x2} x2={x2} y1={bean$.top} y2={bottom2} stroke={th.zoneEdge} strokeWidth="1" />
               </g>
             );
           })}
-
           {areaPath && <path d={areaPath} fill={`url(#${uid}-fill)`} stroke="none" clipPath={`url(#${uid}-bean)`} />}
           {rorPath && <path d={rorPath} data-series="ror" fill="none" stroke={th.ror} strokeWidth={th.rorW} clipPath={`url(#${uid}-ror)`} />}
           {fanPath && <path d={fanPath} data-series="fan" fill="none" stroke={th.fan} strokeWidth={th.fanW} clipPath={`url(#${uid}-fan)`} />}
+          {ghost && ghost.length > 1 && (
+            <path
+              data-testid="ghost-curve"
+              d={ghost.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ")}
+              fill="none"
+              stroke={th.bean}
+              strokeOpacity="0.4"
+              strokeDasharray="6 4"
+              strokeWidth={th.beanW}
+              clipPath={`url(#${uid}-bean)`}
+              pointerEvents="none"
+            />
+          )}
           <path d={path} data-series="bean" fill="none" stroke={th.bean} strokeWidth={th.beanW} clipPath={`url(#${uid}-bean)`} />
 
           {/* Events: neutral hairline through every pane, label above the bean pane, small marker on the curve. */}
@@ -417,6 +460,15 @@ export function InteractiveCurve({
               </g>
             );
           })}
+
+          {chips.map((c) => (
+            <g key={c.key} data-testid="zone-chip" pointerEvents="none">
+              <rect x={c.x} y={bean$.top - TITLE_BAND + 2} width={c.w} height={14} rx="4" fill="#2c2c2e" />
+              <text x={c.x + c.w / 2} y={bean$.top - TITLE_BAND + 13} textAnchor="middle" fill={th.label} fontSize="11">
+                {c.text}
+              </text>
+            </g>
+          ))}
 
           {activeT != null && walkBean != null && (
             <g pointerEvents="none">
@@ -497,6 +549,11 @@ export function InteractiveCurve({
               <span className="inline-block h-2 w-2 rounded-full" style={{ background: th.ror }} />
               RoR {rorNow != null ? `${rorNow.toFixed(1)} °C/min` : "—"}
             </div>
+            {zoneAtCursor && (
+              <div className="text-label">
+                {t("curve.boost", { v: boostText(zoneAtCursor.boost) || "0", name: zoneAtCursor.label })}
+              </div>
+            )}
             {fanNow != null && (
               <div className="flex items-center gap-1.5">
                 <span className="inline-block h-2 w-2 rounded-full" style={{ background: th.fan }} />

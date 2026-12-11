@@ -1,9 +1,14 @@
 import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { InteractiveCurve } from "../components/InteractiveCurve";
-import { OverlayChart, type OverlayRightAxis } from "../components/RoastChart";
+import type { ModeSlots } from "./types";
+import { OverlayPanes } from "../components/OverlayPanes";
+import { Short } from "../../shared/components/Short";
+import { Phase } from "../../shared/components/Phase";
+import { useIsLg } from "../../shared/hooks/useMediaQuery";
+import { reviewTiles } from "../lib/reviewTiles";
 import { OverlayTrackDetails } from "../components/OverlayTrackDetails";
-import { Card } from "../../shared/components/ui";
+import { Button, Card, Segmented } from "../../shared/components/ui";
 import { expandCurve, formatClock, formatClockFine, rebuildFromAnchors, rorSeries, timeAtValue } from "../lib/curve";
 import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../lib/generate";
 import { overlayAttachment } from "../lib/ai/attachments";
@@ -20,6 +25,7 @@ import {
   defaultAlignTemp,
   formatDiffValue,
   PALETTE,
+  summarizeOverlayTrack,
   trackFromLog,
   trackFromProfile,
   visibleDiffGroups,
@@ -31,7 +37,7 @@ async function readFile(file: File): Promise<string> {
 }
 
 
-export default function OverlayPage({
+export function useReviewMode({
   library,
   tracks,
   setTracks,
@@ -43,6 +49,7 @@ export default function OverlayPage({
   onOpenInGenerate,
   studioIntent,
   onAskCoach,
+  ghost,
 }: {
   library: SavedProfile[];
   tracks: OverlayTrack[];
@@ -56,10 +63,10 @@ export default function OverlayPage({
   studioIntent: RoastIntent;
   /** Open a new Coach chat with this comparison attached. */
   onAskCoach: (attachment: CoachAttachment) => void;
-}) {
+  ghost?: Point[] | null;
+}): ModeSlots {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
-  const [rightAxis, setRightAxis] = useState<OverlayRightAxis>("ror");
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -172,12 +179,81 @@ export default function OverlayPage({
     );
   }
 
-  return (
-    <div className="mx-auto w-full max-w-[1400px] space-y-4 p-4">
-      <Card className="p-5">
-        <h2 className="text-[17px] font-semibold">{t("overlay.title")}</h2>
-        <p className="mt-1 text-[13px] text-muted">{t("overlay.blurb")}</p>
-        <label className="mt-4 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card2 px-4 py-6 text-center sm:py-10">
+  const lg = useIsLg();
+  const [openPhase, setOpenPhase] = useState<"load" | "tracks" | "edit" | "compare" | "logs" | null>(() =>
+    tracks.length === 0 ? "load" : null,
+  );
+  const [view, setView] = useState<"overlay" | "edit">("overlay");
+  const toggle = (id: NonNullable<typeof openPhase>) => setOpenPhase((cur) => (cur === id ? null : id));
+  const showEdit = view === "edit" && editTrack != null;
+  const summaries = tracks.map((tr) => summarizeOverlayTrack(tr));
+  const plannedStats = summaries.find((_, i) => !tracks[i].log)?.stats ?? null;
+  const actualStats = summaries.find((_, i) => tracks[i].log)?.stats ?? null;
+  const tiles = reviewTiles(plannedStats, actualStats, {
+    fc: t("studio.fcTime"),
+    drop: t("studio.drop"),
+    total: t("studio.totalTime"),
+    dtr: t("studio.dtr"),
+  });
+
+  const chart = (
+    <Card className={`flex flex-col p-3 ${lg ? "min-h-0 flex-1" : ""}`}>
+      {tracks.length === 0 ? (
+        <div className="flex min-h-48 flex-1 flex-col items-center justify-center text-center">
+          <div className="text-[15px] font-medium">{t("overlay.drop")}</div>
+          <div className="mt-1 text-[13px] text-muted">{t("overlay.orClick")}</div>
+        </div>
+      ) : (
+        <>
+          {editTrack && (
+            <Segmented
+              size="sm"
+              className="mb-2 self-start"
+              value={showEdit ? "edit" : "overlay"}
+              options={[["overlay", t("nav.review")], ["edit", t("overlay.editDesign")]] as const}
+              onChange={(id) => setView(id)}
+            />
+          )}
+          {showEdit && editTrack ? (
+              <InteractiveCurve
+                fill={lg}
+                poly={editPoly}
+                anchors={editTrack.profile.roast.anchors}
+                ror={editRor}
+                fan={editTrack ? expandCurve(editTrack.profile.fan) : []}
+                yellowTime={editYellowTime}
+                fcTime={editFcTime}
+                endTime={editEndTime}
+                zones={activeZones(editTrack.profile.raw)}
+                canReset={overlayDirty}
+                onReset={() => {
+                  if (!overlayBaseline) return;
+                  applyEditAnchors(overlayBaseline.map((p) => ({ t: p.t, v: p.v })));
+                }}
+                onAnchorsChange={applyEditAnchors}
+              />
+          ) : (
+            <div className={lg ? "flex min-h-0 flex-1 flex-col" : "flex h-[360px] flex-col"}>
+              <OverlayPanes tracks={tracks} ghost={ghost} />
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+
+  const side = (
+    <>
+      <Phase
+        fixed={lg}
+        title={t("overlay.phaseLoad")}
+        summary={tracks.map((x) => x.name).join(" · ")}
+        explain={{ title: t("overlay.title"), body: t("overlay.blurb") }}
+        open={lg || openPhase === "load"}
+        onToggle={() => toggle("load")}
+      >
+        <div>
+        <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-card2 px-4 py-6 text-center sm:py-10">
           <input
             type="file"
             accept=".kpro,.klog,.alog"
@@ -192,24 +268,24 @@ export default function OverlayPage({
           <div className="mt-1 text-[13px] text-muted">{t("overlay.orClick")}</div>
         </label>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-[13px]" onClick={() => void loadExample("profiles")}>
+          <Button type="button" variant="secondary" size="sm" onClick={() => void loadExample("profiles")}>
             {t("overlay.exampleProfiles")}
-          </button>
-          <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-[13px]" onClick={() => void loadExample("logs")}>
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={() => void loadExample("logs")}>
             {t("overlay.exampleLog")}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="rounded-lg bg-card2 px-3 py-2 text-[13px]"
+            variant="secondary" size="sm"
             disabled={tracks.length === 0}
             onClick={() => onAskCoach(overlayAttachment(tracks, t("coach.label.overlay", { n: tracks.length })))}
           >
             {t("coach.askOverlay")}
-          </button>
+          </Button>
           {tracks.length > 0 && (
-            <button
+            <Button
               type="button"
-              className="rounded-lg px-3 py-2 text-[13px] text-red"
+              variant="ghost" size="sm" className="text-red"
               onClick={() => {
                 setTracks([]);
                 setEditId(null);
@@ -217,13 +293,13 @@ export default function OverlayPage({
               }}
             >
               {t("common.clear")}
-            </button>
+            </Button>
           )}
         </div>
         <div className="mt-4">
           <h3 className="mb-2 text-[13px] font-semibold text-label">{t("overlay.fromLibrary")}</h3>
           {library.length === 0 ? (
-            <p className="text-[13px] text-muted">{t("overlay.libraryEmpty")}</p>
+            <div className="text-[13px] text-muted"><Short text={t("overlay.libraryEmpty")} title={t("overlay.fromLibrary")} max={80} /></div>
           ) : (
             <div className="flex flex-col gap-2">
               {library.map((item) => {
@@ -234,10 +310,10 @@ export default function OverlayPage({
                       <div className="break-words text-[14px] font-medium">{item.curveName}</div>
                       <div className="text-[11px] text-muted">{item.name}</div>
                     </div>
-                    <button
+                    <Button
                       type="button"
                       disabled={loaded}
-                      className="shrink-0 text-[13px] text-blue disabled:text-muted"
+                      variant="ghost" size="sm" className="shrink-0"
                       onClick={() => {
                         try {
                           const profile = parseKpro(item.kproText, `${item.name}.kpro`);
@@ -254,7 +330,7 @@ export default function OverlayPage({
                       }}
                     >
                       {loaded ? t("common.added") : t("common.add")}
-                    </button>
+                    </Button>
                   </div>
                 );
               })}
@@ -262,137 +338,29 @@ export default function OverlayPage({
           )}
         </div>
         {error && <p className="mt-2 text-[13px] text-orange">{error}</p>}
-      </Card>
+        </div>
+      </Phase>
 
       {tracks.length > 0 && (
         <>
-          <Card className="p-4">
-            <div className="mb-2 flex justify-end">
-              <div className="flex rounded-lg bg-card2 p-0.5">
-                {(["ror", "fan"] as OverlayRightAxis[]).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`rounded-md px-2.5 py-1 text-[12px] font-semibold ${
-                      rightAxis === id ? "bg-blue text-white" : "text-muted"
-                    }`}
-                    onClick={() => setRightAxis(id)}
-                  >
-                    {id === "ror" ? "RoR" : t("overlay.fanAxis")}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <OverlayChart tracks={tracks} right={rightAxis} />
-            <div className="mt-3 flex flex-wrap gap-3 text-[12px] text-muted">
-              {tracks.map((track) => (
-                <span key={track.id} className="flex items-start gap-2">
-                  <i className="mt-1 inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: track.color }} />
-                  <span className="min-w-0">
-                    <span className="text-label">{track.name}</span> {track.log ? t("overlay.solidDashed") : t("overlay.design")}
-                    {t(rightAxis === "ror" ? (track.log ? "overlay.rorLog" : "overlay.rorDesign") : "overlay.dottedFan")}
-                  </span>
-                </span>
-              ))}
-            </div>
-          </Card>
-
-          <OverlayTrackDetails
-            tracks={tracks}
-            selectedId={selectedId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              if (tracks.find((t) => t.id === id)?.kind === "profile") setEditId(id);
-            }}
-          />
-
-          {editTrack && (
-            <Card className="p-4">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-[15px] font-semibold">{t("overlay.editDesign")}</h3>
-                  <p className="mt-1 text-[12px] text-muted">{t("overlay.editHelp")}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <select
-                    value={editTrack.id}
-                    onChange={(e) => {
-                      setEditId(e.target.value);
-                      setSelectedId(e.target.value);
-                    }}
-                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none"
-                  >
-                    {profileTracks.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-white"
-                    onClick={() => {
-                      const item = savedFromEdit();
-                      if (!item || !editTrack) return;
-                      onSaveToLibrary(item);
-                      if (!editTrack.id.startsWith("lib-")) {
-                        setTracks((prev) =>
-                          prev.map((t) => (t.id === editTrack.id ? { ...t, id: `lib-${item.id}` } : t)),
-                        );
-                        setEditId(`lib-${item.id}`);
-                      }
-                      setNotice(t("overlay.savedNotice"));
-                    }}
-                  >
-                    {t("studio.saveLibrary")}
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-white"
-                    onClick={() => onOpenInGenerate(intentFromEdit(), editLibraryItem?.id)}
-                  >
-                    {t("overlay.editGenerate")}
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-white"
-                    onClick={() => onOpenInGenerate(intentFromEdit())}
-                  >
-                    {t("overlay.useBase")}
-                  </button>
-                  <button
-                    type="button"
-                    className="rounded-lg bg-blue px-3 py-2 text-[13px] font-semibold text-white"
-                    onClick={() => {
-                      const text = encodeKpro(editTrack.profile);
-                      downloadText(editTrack.profile.fileName || `${editTrack.name}.kpro`, text);
-                    }}
-                  >
-                    {t("overlay.downloadEdited")}
-                  </button>
-                </div>
-              </div>
-              {notice && <p className="mb-2 text-[12px] text-blue">{notice}</p>}
-              <InteractiveCurve
-                poly={editPoly}
-                anchors={editTrack.profile.roast.anchors}
-                ror={editRor}
-                fan={editTrack ? expandCurve(editTrack.profile.fan) : []}
-                yellowTime={editYellowTime}
-                fcTime={editFcTime}
-                endTime={editEndTime}
-                zones={activeZones(editTrack.profile.raw)}
-                canReset={overlayDirty}
-                onReset={() => {
-                  if (!overlayBaseline) return;
-                  applyEditAnchors(overlayBaseline.map((p) => ({ t: p.t, v: p.v })));
+          <Phase
+            fixed={lg}
+            title={t("overlay.onBoard")}
+            summary={tracks.map((x) => `${x.name} L${x.level.toFixed(1)}`).join(" · ")}
+            explain={{ title: t("overlay.onBoard"), body: t("overlay.onBoardHelp") }}
+            open={lg || openPhase === "tracks"}
+            onToggle={() => toggle("tracks")}
+          >
+            <div className="space-y-4">
+              <OverlayTrackDetails
+                tracks={tracks}
+                selectedId={selectedId}
+                onSelect={(id) => {
+                  setSelectedId(id);
+                  if (tracks.find((t) => t.id === id)?.kind === "profile") setEditId(id);
                 }}
-                onAnchorsChange={applyEditAnchors}
               />
-            </Card>
-          )}
-
-          <Card className="p-4">
+              <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-[15px] font-semibold">{t("overlay.level")}</h3>
               <label className="flex items-center gap-2 text-[13px] text-muted">
@@ -424,10 +392,106 @@ export default function OverlayPage({
                 </label>
               ))}
             </div>
-          </Card>
+              </Card>
+            </div>
+          </Phase>
 
-          <DiffTable tracks={tracks} />
+          {editTrack && (
+            <Phase
+              fixed={lg}
+              title={t("overlay.editDesign")}
+              summary={editTrack.name}
+              explain={{ title: t("overlay.editDesign"), body: t("overlay.editHelp") }}
+              open={lg || openPhase === "edit"}
+              onToggle={() => toggle("edit")}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={editTrack.id}
+                    onChange={(e) => {
+                      setEditId(e.target.value);
+                      setSelectedId(e.target.value);
+                    }}
+                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none"
+                  >
+                    {profileTracks.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="secondary" size="sm"
+                    onClick={() => {
+                      const item = savedFromEdit();
+                      if (!item || !editTrack) return;
+                      onSaveToLibrary(item);
+                      if (!editTrack.id.startsWith("lib-")) {
+                        setTracks((prev) =>
+                          prev.map((t) => (t.id === editTrack.id ? { ...t, id: `lib-${item.id}` } : t)),
+                        );
+                        setEditId(`lib-${item.id}`);
+                      }
+                      setNotice(t("overlay.savedNotice"));
+                    }}
+                  >
+                    {t("studio.saveLibrary")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary" size="sm"
+                    onClick={() => onOpenInGenerate(intentFromEdit(), editLibraryItem?.id)}
+                  >
+                    {t("overlay.editGenerate")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary" size="sm"
+                    onClick={() => onOpenInGenerate(intentFromEdit())}
+                  >
+                    {t("overlay.useBase")}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary" size="sm"
+                    onClick={() => {
+                      const text = encodeKpro(editTrack.profile);
+                      downloadText(editTrack.profile.fileName || `${editTrack.name}.kpro`, text);
+                    }}
+                  >
+                    {t("overlay.downloadEdited")}
+                  </Button>
+                </div>
+              {notice && <div className="mb-2 text-[12px] text-blue"><Short text={notice} title={t("overlay.editDesign")} max={60} /></div>}
+                {!showEdit && (
+                  <Button type="button" variant="primary" size="sm" onClick={() => setView("edit")}>
+                    {t("overlay.editDesign")}
+                  </Button>
+                )}
+              </div>
+            </Phase>
+          )}
 
+          <Phase
+            fixed={lg}
+            title={t("overlay.compare")}
+            explain={{ title: t("overlay.compare"), body: t("overlay.compareHelp") }}
+            open={lg || openPhase === "compare"}
+            onToggle={() => toggle("compare")}
+          >
+            <DiffTable tracks={tracks} />
+          </Phase>
+
+          {logs.length > 0 && (
+            <Phase
+              fixed={lg}
+              title={t("overlay.phaseLogs")}
+              summary={logs.map((l) => l.name).join(" · ")}
+              open={lg || openPhase === "logs"}
+              onToggle={() => toggle("logs")}
+            >
           {logs.map((log) => (
             <LogPanels
               key={log.fileName}
@@ -435,10 +499,14 @@ export default function OverlayPage({
               onUseCrack={(fc) => onOpenInGenerate({ ...studioIntent, expectFc: Math.round(fc * 10) / 10 })}
             />
           ))}
+            </Phase>
+          )}
         </>
       )}
-    </div>
+    </>
   );
+
+  return { panel: <div className="space-y-4">{side}</div>, tiles: tracks.length > 0 ? tiles : [], chart };
 }
 
 function DiffTable({ tracks }: { tracks: OverlayTrack[] }) {
@@ -448,14 +516,8 @@ function DiffTable({ tracks }: { tracks: OverlayTrack[] }) {
   const base = tracks[0];
 
   return (
-    <Card className="overflow-x-auto">
-      <div className="flex items-end justify-between gap-3 px-4 pt-4">
-        <div>
-          <h3 className="text-[15px] font-semibold">{t("overlay.compare")}</h3>
-          <p className="mt-1 text-[12px] text-muted">{t("overlay.compareHelp")}</p>
-        </div>
-      </div>
-      <table className="mt-2 w-full text-left text-[13px]">
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-[13px]">
         <thead>
           <tr className="border-b border-line text-muted">
             <th className="px-4 py-3 font-medium">{t("overlay.item")}</th>
@@ -476,7 +538,7 @@ function DiffTable({ tracks }: { tracks: OverlayTrack[] }) {
           ))}
         </tbody>
       </table>
-    </Card>
+    </div>
   );
 }
 
@@ -581,7 +643,7 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
           {row(t("overlay.converged"), dev.converged != null ? formatClock(dev.converged) : t("overlay.never"))}
           {row(t("overlay.atEnd"), dev.atEnd != null ? `${dev.atEnd.toFixed(2)} °C` : "—")}
         </dl>
-        <p className="mt-2 text-[12px] text-muted">{t("overlay.atEndHint")}</p>
+        <div className="mt-2 text-[12px] text-muted"><Short text={t("overlay.atEndHint")} title={t("overlay.atEnd")} max={80} /></div>
       </Card>
       {listening && (
         <Card className="p-4 md:col-span-2">
@@ -610,7 +672,9 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
                   </span>
                   <span>{`${e.kind === "crash" ? "−" : "+"}${e.magnitude.toFixed(1)} °C/min`}</span>
                 </div>
-                <p className="mt-0.5 text-muted">{t(ROR_EVENT_TIP[e.kind])}</p>
+                <div className="mt-0.5 text-muted">
+                  <Short text={t(ROR_EVENT_TIP[e.kind])} title={t(ROR_EVENT_LABEL[e.kind])} max={80} />
+                </div>
               </li>
             ))}
           </ul>

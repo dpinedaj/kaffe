@@ -12,6 +12,9 @@ import { InstallButton } from "./shared/components/InstallButton";
 import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
 import { AppMenu } from "./shared/components/AppMenu";
 import { RoasterSelect } from "./shared/components/RoasterSelect";
+import { parseKpro } from "./shared/lib/kpro";
+import { useModeSwitch } from "./roast/hooks/useModeSwitch";
+import { coachScreen, migrateRoastRoute, type RoastRoute } from "./roast/lib/roastRoute";
 import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
 import { roasterById, type RoasterId } from "./shared/lib/roasters";
 import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
@@ -36,22 +39,28 @@ import {
 import { KOFI_URL } from "./shared/lib/sponsor";
 import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
 
-const Studio = lazy(() => import("./roast/pages/Studio"));
-const OverlayPage = lazy(() => import("./roast/pages/OverlayPage"));
-const LibraryPage = lazy(() => import("./roast/pages/LibraryPage"));
-const LivePage = lazy(() => import("./roast/pages/LivePage"));
+const RoastWorkspace = lazy(() => import("./roast/RoastWorkspace"));
+const loadLibraryPage = () => import("./roast/pages/LibraryPage");
+const loadLivePage = () => import("./roast/pages/LivePage");
+const LibraryPage = lazy(loadLibraryPage);
+const LivePage = lazy(loadLivePage);
+/** Warm the lazy roast chunks so switching modes never shows a loading state. */
+function preloadRoastChunks() {
+  void loadLibraryPage();
+  void loadLivePage();
+}
 const CoachRoot = lazy(() => import("./CoachRoot"));
 const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
-type RoastRoute = "studio" | "overlay" | "library" | "live";
-type StudioTab = "parameters" | "flavor" | "result" | "curve";
+type StudioTab = "parameters" | "flavor" | "zones" | "result" | "curve";
 export type BrewSource = "coffees" | "bag" | "profile";
 
 export default function App() {
   const { t, locale } = useI18n();
   const [mode, setMode] = useState<AppMode | null>(() => loadMode());
   const [roasterId, setRoasterId] = useState(() => loadRoaster());
-  const [roastRoute, setRoastRoute] = useState<RoastRoute>("studio");
+  const [roastRoute, setRoastRoute] = useState<RoastRoute>("plan");
+  const goRoute = useModeSwitch(roastRoute, setRoastRoute);
   const [studioTab, setStudioTab] = useState<StudioTab>("parameters");
   const [intent, setIntent] = useState<RoastIntent>(defaultIntent);
   const [library, setLibrary] = useState<SavedProfile[]>([]);
@@ -60,8 +69,6 @@ export default function App() {
   /** Green lot the roast being designed in Studio comes from (set by Library, "Generate"). */
   const [lotId, setLotId] = useState<string | undefined>();
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
-  const [overlaySeen, setOverlaySeen] = useState(false);
-  const [liveSeen, setLiveSeen] = useState(false);
   /** The coach panel: open, with the chat an "Ask the coach" button asked for (none: the corner button). */
   const [coach, setCoach] = useState<{ key: number; request: CoachRequest | null } | null>(null);
   const fabSuppressed = useCoachFabSuppressed();
@@ -119,7 +126,7 @@ export default function App() {
   function go(next: AppMode, roastAt?: RoastRoute) {
     setMode(next);
     saveMode(next);
-    if (roastAt) setRoastRoute(roastAt);
+    if (roastAt) setRoastRoute(migrateRoastRoute(roastAt));
     window.scrollTo({ top: 0 });
   }
 
@@ -166,9 +173,7 @@ export default function App() {
 
   const roast = mode === "roast";
   // Mount Overlay only once visited, then keep it hidden-mounted so its state survives tab switches.
-  if (roast && roastRoute === "overlay" && !overlaySeen) setOverlaySeen(true);
   // Live keeps listening while you look at another tab: mount once, then hide instead of unmounting.
-  if (roast && roastRoute === "live" && !liveSeen) setLiveSeen(true);
   const roaster = roasterById(roasterId);
   const sharedDialog = incoming && (
     <SharedRecipeDialog recipe={incoming.recipe} onAdd={addShared} onClose={() => setIncoming(null)} />
@@ -180,7 +185,7 @@ export default function App() {
         <Welcome
           onDone={(next, rid) => {
             if (rid) pickRoaster(rid);
-            go(next, "studio");
+            go(next, "plan");
           }}
         />
         {sharedDialog}
@@ -288,20 +293,7 @@ export default function App() {
         )}
         {roast && (
           <div className="hidden items-center justify-between gap-3 border-t border-line/60 px-4 py-2 md:flex">
-            <nav className="flex gap-1 rounded-xl bg-card p-1">
-              <NavButton active={roastRoute === "studio"} onClick={() => setRoastRoute("studio")}>
-                {t("nav.generate")}
-              </NavButton>
-              <NavButton active={roastRoute === "overlay"} onClick={() => setRoastRoute("overlay")}>
-                {t("nav.overlay")}
-              </NavButton>
-              <NavButton active={roastRoute === "library"} onClick={() => setRoastRoute("library")}>
-                {t("nav.library")}
-              </NavButton>
-              <NavButton active={roastRoute === "live"} onClick={() => setRoastRoute("live")}>
-                {t("nav.live")}
-              </NavButton>
-            </nav>
+            <span />
             <label className="flex items-center gap-2 text-[13px] text-muted">
               {t("roaster.label")}
               <span className="flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5">
@@ -317,53 +309,102 @@ export default function App() {
       {/* Both sections keep a bar fixed to the bottom on phones: Roast's tabs, Brew's Start. */}
       <main className="flex min-h-0 flex-1 flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
         <Suspense fallback={null}>
-        {roast && roastRoute === "studio" && (
-          <Studio
-            intent={intent}
-            setIntent={(next) => {
+        {roast && (
+          <RoastWorkspace
+            route={roastRoute}
+            go={goRoute}
+            onPreload={preloadRoastChunks}
+          plan={{
+            intent,
+            setIntent: (next) => {
               setIntent(next);
               setSavedId(undefined);
-            }}
-            tab={studioTab}
-            setTab={setStudioTab}
-            onSave={saveCurrent}
-            onBrew={() => brewRoast({ kind: "generate" })}
-            onRoastNow={async () => {
+            },
+            tab: studioTab,
+            setTab: setStudioTab,
+            onSave: saveCurrent,
+            onBrew: () => brewRoast({ kind: "generate" }),
+            onRoastNow: async () => {
               const { generateProfile } = await import("./roast/lib/generate");
               const g = generateProfile(intent);
               setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText });
-              setRoastRoute("live");
-              window.scrollTo({ top: 0 });
-            }}
-            onAskCoach={(a) => askCoach([a])}
-            roaster={roaster}
-            roasterSelect={<RoasterSelect value={roasterId} onChange={pickRoaster} className="max-w-[220px] text-right" />}
-          />
-        )}
-        {overlaySeen && (
-        <div className={roast && roastRoute === "overlay" ? undefined : "hidden"}>
-          <OverlayPage
-            library={library}
-            tracks={overlayTracks}
-            setTracks={setOverlayTracks}
-            editId={overlayEditId}
-            setEditId={setOverlayEditId}
-            syncLevels={overlaySyncLevels}
-            setSyncLevels={setOverlaySyncLevels}
-            onSaveToLibrary={(item) => setLibrary(upsertProfile(item))}
-            onOpenInGenerate={(next, existingId) => {
+              setRoastRoute("roast");
+            },
+            onAskCoach: (a) => askCoach([a]),
+            roaster,
+            roasterSelect: <RoasterSelect value={roasterId} onChange={pickRoaster} className="max-w-[220px] text-right" />,
+          }}
+          review={{
+            library,
+            tracks: overlayTracks,
+            setTracks: setOverlayTracks,
+            editId: overlayEditId,
+            setEditId: setOverlayEditId,
+            syncLevels: overlaySyncLevels,
+            setSyncLevels: setOverlaySyncLevels,
+            onSaveToLibrary: (item) => setLibrary(upsertProfile(item)),
+            onOpenInGenerate: (next, existingId) => {
               setIntent(next);
               setSavedId(existingId);
-              setRoastRoute("studio");
+              setRoastRoute("plan");
               setStudioTab("parameters");
-            }}
-            studioIntent={intent}
-            onAskCoach={(a) => askCoach([a])}
-          />
-        </div>
-        )}
-        {roast && roastRoute === "library" && (
-          <LibraryPage
+            },
+            studioIntent: intent,
+            onAskCoach: (a) => askCoach([a]),
+          }}
+            live={
+              <Suspense fallback={null}>
+                <LivePage
+              library={library}
+              preset={livePreset}
+              onOpenOverlay={() => setRoastRoute("review")}
+              onCompare={(plan, log) => {
+                setOverlayTracks([
+                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
+                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
+                ]);
+                setRoastRoute("review");
+                window.scrollTo({ top: 0 });
+              }}
+              onRecordRoast={(id, rec) => {
+                const item = library.find((p) => p.id === id);
+                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+              }}
+              onAlert={() => go("roast", "roast")}
+              visible={roast && roastRoute === "roast"}
+              onShow={() => go("roast", "roast")}
+              onSnapshot={setLiveSnapshot}
+              onContinueInCoach={askCoach}
+                />
+              </Suspense>
+            }
+            renderLibrary={({ mode: libMode, onPreview }) => {
+              const openFromLibrary = (item: SavedProfile, openMode: "edit" | "base") => {
+                setLotId(undefined);
+                setIntent(intentFromSaved(item));
+                setSavedId(openMode === "edit" ? item.id : undefined);
+                setStudioTab("parameters");
+                setRoastRoute("plan");
+              };
+              const compareFromLibrary = (item: SavedProfile) => {
+                try {
+                  const id = `lib-${item.id}`;
+                  const profile = parseKpro(item.kproText, `${item.name}.kpro`);
+                  setOverlayTracks((prev) =>
+                    prev.some((x) => x.id === id)
+                      ? prev
+                      : [...prev, trackFromProfile(id, { ...profile, name: item.curveName }, PALETTE[prev.length % PALETTE.length])],
+                  );
+                  setOverlayEditId(id);
+                  setRoastRoute("review");
+                } catch {
+                  /* an unreadable saved profile stays in the Library */
+                }
+              };
+              return (
+              <Suspense fallback={null}>
+                <LibraryPage
+                  onPreview={onPreview}
             items={library}
             lots={lots}
             onLotsChange={(next) => {
@@ -374,7 +415,7 @@ export default function App() {
               setIntent(intentFromLot(lot, intent));
               setSavedId(undefined);
               setLotId(lot.id);
-              setRoastRoute("studio");
+              setRoastRoute("plan");
               setStudioTab("parameters");
               window.scrollTo({ top: 0 });
             }}
@@ -382,13 +423,9 @@ export default function App() {
               saveLibrary(next);
               setLibrary(next);
             }}
-            onOpen={(item, openMode) => {
-              setLotId(undefined);
-              setIntent(intentFromSaved(item));
-              setSavedId(openMode === "edit" ? item.id : undefined);
-              setRoastRoute("studio");
-              setStudioTab("parameters");
-            }}
+            onOpen={openFromLibrary}
+            onCompare={compareFromLibrary}
+            onSelect={(item) => (libMode === "review" ? compareFromLibrary(item) : openFromLibrary(item, "edit"))}
             onToggleFavorite={(id) => {
               const next = library.map((p) => (p.id === id ? { ...p, favorite: !p.favorite } : p));
               saveLibrary(next);
@@ -408,36 +445,14 @@ export default function App() {
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
             onRoastNow={(item) => {
               setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id });
-              setRoastRoute("live");
+              setRoastRoute("roast");
               window.scrollTo({ top: 0 });
             }}
+                />
+              </Suspense>
+              );
+            }}
           />
-        )}
-        {liveSeen && (
-          <div className={roast && roastRoute === "live" ? undefined : "hidden"}>
-            <LivePage
-              library={library}
-              preset={livePreset}
-              onOpenOverlay={() => setRoastRoute("overlay")}
-              onCompare={(plan, log) => {
-                setOverlayTracks([
-                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
-                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
-                ]);
-                setRoastRoute("overlay");
-                window.scrollTo({ top: 0 });
-              }}
-              onRecordRoast={(id, rec) => {
-                const item = library.find((p) => p.id === id);
-                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
-              }}
-              onAlert={() => go("roast", "live")}
-              visible={roast && roastRoute === "live"}
-              onShow={() => go("roast", "live")}
-              onSnapshot={setLiveSnapshot}
-              onContinueInCoach={askCoach}
-            />
-          </div>
         )}
         <div className={roast ? "hidden" : undefined}>
           <BrewPage
@@ -460,7 +475,7 @@ export default function App() {
           <CoachRoot
             key={coach.key}
             mode={mode}
-            screen={roastRoute}
+            screen={coachScreen(roastRoute)}
             request={coach.request}
             studioIntent={intent}
             overlayTracks={overlayTracks}
@@ -477,7 +492,7 @@ export default function App() {
             }}
             onOpenInGenerate={(next) => {
               setCoach(null);
-              go("roast", "studio");
+              go("roast", "plan");
               setIntent(next);
               setSavedId(undefined);
               setStudioTab("parameters");
@@ -489,20 +504,20 @@ export default function App() {
       {roast && (
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/95 px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
           <div className="mx-auto flex max-w-md justify-around">
-            <TabIcon label={t("nav.generate")} active={roastRoute === "studio"} onClick={() => setRoastRoute("studio")}>
+            <TabIcon label={t("nav.plan")} active={roastRoute === "plan"} onClick={() => goRoute("plan")}>
               <path d="M4 7h16M4 12h16M4 17h16M8 4.5v5M15 9.5v5M10 14.5v5" />
             </TabIcon>
-            <TabIcon label={t("nav.overlay")} active={roastRoute === "overlay"} onClick={() => setRoastRoute("overlay")}>
+            <TabIcon label={t("nav.roastMode")} active={roastRoute === "roast"} onClick={() => goRoute("roast")}>
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 7.5V12l3 2" />
+            </TabIcon>
+            <TabIcon label={t("nav.review")} active={roastRoute === "review"} onClick={() => goRoute("review")}>
               <rect x="3.5" y="7.5" width="11" height="11" rx="1.5" />
               <rect x="9.5" y="3.5" width="11" height="11" rx="1.5" />
             </TabIcon>
-            <TabIcon label={t("nav.library")} active={roastRoute === "library"} onClick={() => setRoastRoute("library")}>
+            <TabIcon label={t("nav.library")} active={roastRoute === "library"} onClick={() => goRoute("library")}>
               <rect x="6" y="4" width="12" height="16" rx="1.5" />
               <path d="M9 9h6M9 13h6" />
-            </TabIcon>
-            <TabIcon label={t("nav.live")} active={roastRoute === "live"} onClick={() => setRoastRoute("live")}>
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 7.5V12l3 2" />
             </TabIcon>
           </div>
         </nav>
@@ -556,29 +571,6 @@ function SectionSwitch({ mode, onChange, full = false }: { mode: AppMode; onChan
         </button>
       ))}
     </div>
-  );
-}
-
-function NavButton({
-  active,
-  onClick,
-  children,
-  tag,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: ReactNode;
-  tag?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-lg px-3 py-1.5 text-[13px] font-semibold ${active ? "bg-card2 text-white" : "text-muted"}`}
-    >
-      {children}
-      {tag && <span className="ml-1 text-[10px] font-semibold text-orange">{tag}</span>}
-    </button>
   );
 }
 

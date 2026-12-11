@@ -17,3 +17,6 @@ export function useMediaQuery(query: string): boolean {
 
 /** Tailwind `sm` and up: sheets become centered dialogs, Info becomes a popover. */
 export const useIsWide = () => useMediaQuery("(min-width: 640px)");
+
+/** Tailwind `lg` and up: the roast workspace shows the left panel beside a sticky chart stage. */
+export const useIsLg = () => useMediaQuery("(min-width: 1024px)");

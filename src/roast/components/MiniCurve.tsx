@@ -14,12 +14,15 @@ export function MiniCurve({
   events,
   stats,
   visible,
+  ghost,
   onOpen,
 }: {
   poly: Point[];
   events: number[];
   stats: string[];
   visible: boolean;
+  /** Library hover preview: dashed, 40%. */
+  ghost?: Point[] | null;
   onOpen: () => void;
 }) {
   const boxRef = useRef<HTMLButtonElement>(null);
@@ -78,6 +81,16 @@ export function MiniCurve({
         {events.map((t) => (
           <line key={t} x1={x(t)} x2={x(t)} y1={4} y2={H - 4} stroke={th.event} strokeWidth="1" />
         ))}
+        {ghost && ghost.length > 1 && (
+          <path
+            d={ghost.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ")}
+            fill="none"
+            stroke={th.bean}
+            strokeOpacity="0.4"
+            strokeDasharray="6 4"
+            strokeWidth={th.beanW}
+          />
+        )}
         {d && <path d={d} fill="none" stroke={th.bean} strokeWidth={th.beanW} />}
       </svg>
     </button>

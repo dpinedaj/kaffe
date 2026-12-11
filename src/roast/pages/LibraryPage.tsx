@@ -16,6 +16,8 @@ import type { MessageKey } from "../../i18n/en";
 export default function LibraryPage({
   items,
   onOpen,
+  onCompare,
+  onSelect,
   onToggleFavorite,
   onRename,
   onPatch,
@@ -26,9 +28,14 @@ export default function LibraryPage({
   onLotsChange,
   onGenerateLot,
   onLibraryChange,
+  onPreview,
 }: {
   items: SavedProfile[];
   onOpen: (item: SavedProfile, mode: "edit" | "base") => void;
+  /** Adds the profile as a track in Review. */
+  onCompare: (item: SavedProfile) => void;
+  /** Row title click: the active mode's action (Plan opens, Review adds a track). */
+  onSelect: (item: SavedProfile) => void;
   onToggleFavorite: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onPatch: (id: string, partial: Partial<Pick<SavedProfile, "roastedOn" | "notes" | "colors" | "measured">>) => void;
@@ -39,6 +46,8 @@ export default function LibraryPage({
   onLotsChange: (next: GreenLot[]) => void;
   onGenerateLot: (lot: GreenLot) => void;
   onLibraryChange: (next: SavedProfile[]) => void;
+  /** Hover or focus on a row draws that profile as a ghost curve on the chart. */
+  onPreview?: (item: SavedProfile | null) => void;
 }) {
   const { t, locale } = useI18n();
   const sorted = [...items].sort((a, b) => Number(b.favorite) - Number(a.favorite));
@@ -65,7 +74,7 @@ export default function LibraryPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 p-4">
+    <div className="w-full space-y-4 p-1 pb-4">
       <div>
         <h2 className="text-[22px] font-semibold">{t("library.title")}</h2>
         <p className="text-[13px] text-muted">{t("library.blurb")}</p>
@@ -77,8 +86,14 @@ export default function LibraryPage({
         <div className="space-y-2">
           {sorted.map((item) => (
             <Card key={item.id} className="p-4">
+              <div
+                onPointerEnter={() => onPreview?.(item)}
+                onPointerLeave={() => onPreview?.(null)}
+                onFocus={() => onPreview?.(item)}
+                onBlur={() => onPreview?.(null)}
+              >
               <div className="flex items-start justify-between gap-3">
-                <button type="button" className="text-left" onClick={() => onOpen(item, "edit")}>
+                <button type="button" className="text-left" onClick={() => onSelect(item)}>
                   <div className="text-[16px] font-semibold">{item.curveName}</div>
                   <div className="text-[12px] text-muted">
                     {item.name} · {new Date(item.createdAt).toLocaleString(locale === "es" ? "es" : "en")}
@@ -112,6 +127,13 @@ export default function LibraryPage({
                   onClick={() => onOpen(item, "edit")}
                 >
                   {t("library.editGenerate")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg bg-card2 px-3 py-2 font-medium text-blue"
+                  onClick={() => onCompare(item)}
+                >
+                  {t("library.addCompare")}
                 </button>
                 <button
                   type="button"
@@ -159,6 +181,7 @@ export default function LibraryPage({
                   </button>
                 </div>
               )}
+              </div>
             </Card>
           ))}
         </div>

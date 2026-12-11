@@ -194,3 +194,20 @@ input[type="range"] {
   --color-green: #66e68a;
   --color-red: #ff7a72;
 }
+
+/* Roast workspace mode switches: the frame stays put, only the content cross-fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(roast-stage),
+::view-transition-group(roast-panel) {
+  animation-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

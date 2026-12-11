@@ -205,8 +205,10 @@ for (const width of WIDTHS) {
       await page.goto("/");
       expect.soft(await offscreen(page), "roast studio").toEqual([]);
       await checkPopovers(page, "roast studio");
-      for (const nav of ["nav.library", "nav.live", "nav.overlay"] as const) {
-        await page.getByRole("button", { name: es[nav], exact: true }).first().click();
+      // The roast workspace: Plan is the first screen; the bottom bar switches Roast, Review and Library.
+      const bar = page.locator("nav").filter({ hasText: es["nav.plan"] });
+      for (const nav of ["nav.library", "nav.roastMode", "nav.review"] as const) {
+        await bar.getByRole("button", { name: es[nav], exact: true }).click();
         expect.soft(await offscreen(page), es[nav]).toEqual([]);
         await checkPopovers(page, es[nav]);
       }
