@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Short } from "../../shared/components/Short";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import {
@@ -127,7 +128,9 @@ export function ColorLog({
               {t("common.add")}
             </button>
           </div>
-          <p className="text-muted">{t("color.help")}</p>
+          <div className="text-muted">
+            <Short text={t("color.help")} />
+          </div>
         </div>
       )}
     </div>

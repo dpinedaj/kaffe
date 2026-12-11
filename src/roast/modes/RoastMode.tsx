@@ -13,7 +13,16 @@ import { exportSessionJson } from "../lib/crackListen/session";
 import { formatClock } from "../lib/curve";
 import { downloadText } from "../lib/generate";
 import { NONE_ID, STUDIO_ID, useLiveSession, useLiveTick, type MicState } from "../lib/live/LiveSessionProvider";
+import { bagFromSession } from "../lib/roastBag";
+import type { RoastToBag } from "../../shared/lib/roastToBag";
 import type { ModeSlots } from "./types";
+
+/** My coffees, provided by the shell so Roast code never imports Brew. */
+export interface CoffeesBridge {
+  has: (roastId: string) => boolean;
+  add: (r: RoastToBag) => void;
+  open: () => void;
+}
 
 const pct = (x: number | null) => (x == null ? "—" : `${(x * 100).toFixed(1)}%`);
 
@@ -252,7 +261,15 @@ function RoastChartCard({ lg }: { lg: boolean }) {
  * survives mode switches). It subscribes only to the stable session context; the parts that show the clock are small
  * components reading the tick context, so the workspace does not re-render four times a second mid-roast.
  */
-export function useRoastMode({ stageRef, active }: { stageRef: RefObject<HTMLElement | null>; active: boolean }): ModeSlots {
+export function useRoastMode({
+  stageRef,
+  active,
+  coffees,
+}: {
+  stageRef: RefObject<HTMLElement | null>;
+  active: boolean;
+  coffees: CoffeesBridge;
+}): ModeSlots {
   const { t } = useI18n();
   const lg = useIsLg();
   const s = useLiveSession();
@@ -348,6 +365,22 @@ export function useRoastMode({ stageRef, active }: { stageRef: RefObject<HTMLEle
         >
           {t("live.export")}
         </Button>
+        {(() => {
+          const sum = s.summary!;
+          const bag = bagFromSession(sum.session, s.profileName, s.library.find((p) => p.id === sum.libraryId));
+          return coffees.has(bag.roastId) ? (
+            <div className="flex items-center justify-center gap-1 text-[13px] text-green">
+              {t("coffees.inMine")} ·
+              <Button type="button" variant="ghost" size="sm" onClick={coffees.open}>
+                {t("coffees.open")}
+              </Button>
+            </div>
+          ) : (
+            <Button type="button" variant="secondary" className="w-full" onClick={() => coffees.add(bag)}>
+              {t("library.addCoffee")}
+            </Button>
+          );
+        })()}
         {s.continueInCoach && (
           <Button type="button" variant="secondary" className="w-full" onClick={s.continueInCoach}>
             {t("coach.continueLive")}

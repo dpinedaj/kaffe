@@ -72,8 +72,10 @@ test.describe("Roast session", () => {
 
     // Library "Roast this now" is disabled while the roast runs.
     await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
-    await expect(page.getByTestId("library-layer").getByRole("button", { name: "Roast this now" }).first()).toBeDisabled();
-    await expect(page.getByTestId("library-layer").getByText("A roast is running").first()).toBeVisible();
+    const lib = page.getByTestId("library-layer");
+    await expect(lib.getByRole("button", { name: "Roast this now" }).first()).toBeDisabled();
+    await lib.getByRole("button", { name: "More actions" }).first().click();
+    await expect(lib.getByText("A roast is running").first()).toBeVisible();
     await page.keyboard.press("Escape");
 
     // A round trip through Brew: the same session, one microphone request, the clock still advancing.
@@ -95,6 +97,20 @@ test.describe("Roast session", () => {
     const before = await renders();
     await page.waitForTimeout(2000);
     expect((await renders()) - before).toBeLessThanOrEqual(2);
+  });
+
+  test("the summary adds the roast to My coffees", async ({ page }) => {
+    await open(page);
+    await tab(page, "Roast").click();
+    await page.getByTestId("roast-primary").click(); // Start (clock only)
+    await page.getByTestId("roast-primary").click(); // Charge
+    await page.getByTestId("roast-primary").click(); // Mark first crack
+    await page.getByTestId("roast-primary").click(); // Done
+    await page.getByRole("button", { name: "Add to My coffees" }).click();
+    await expect(page.getByText("In My coffees ✓")).toBeVisible();
+    await page.getByRole("button", { name: "Open", exact: true }).click();
+    await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByText("Roasted by you").first()).toBeVisible();
   });
 
   test("marks: colour change is offered until first crack; no plan shows a clock-only chart", async ({ page }) => {

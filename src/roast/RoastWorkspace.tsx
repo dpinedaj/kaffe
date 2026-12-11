@@ -6,7 +6,7 @@ import type { SavedProfile } from "../shared/lib/storage";
 import { ChartStage } from "./components/ChartStage";
 import { ModeBar } from "./components/ModeBar";
 import { useLiveSession } from "./lib/live/LiveSessionProvider";
-import { RoastPillText, useRoastMode } from "./modes/RoastMode";
+import { RoastPillText, useRoastMode, type CoffeesBridge } from "./modes/RoastMode";
 import { expandCurve } from "./lib/curve";
 import type { RoastRoute } from "./lib/roastRoute";
 import { usePlanMode } from "./modes/PlanMode";
@@ -24,6 +24,7 @@ type Mode = "plan" | "roast" | "review";
 export default function RoastWorkspace({
   route,
   go,
+  coffees,
   plan,
   review,
   renderLibrary,
@@ -32,6 +33,8 @@ export default function RoastWorkspace({
   route: RoastRoute;
   /** Switch route (from useModeSwitch: scroll memory, view transition). */
   go: (r: RoastRoute) => void;
+  /** My coffees bridge (App owns the storage): is this roast in, add it, open the list. */
+  coffees: CoffeesBridge;
   plan: PlanProps;
   review: ReviewProps;
   /** The Library content; `onPreview` draws a profile as a ghost curve on the chart. */
@@ -76,7 +79,7 @@ export default function RoastWorkspace({
     const el = stageRef.current;
     if (el) el.dataset.renders = String(Number(el.dataset.renders ?? 0) + 1);
   });
-  const roastSlots = useRoastMode({ stageRef, active: mode === "roast" });
+  const roastSlots = useRoastMode({ stageRef, active: mode === "roast", coffees });
   const slots = stageMode === "review" ? reviewSlots : stageMode === "roast" ? roastSlots : planSlots;
 
   useEffect(() => {

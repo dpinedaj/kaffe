@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Short } from "../../shared/components/Short";
 import { Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import { ORIGINS, PROCESSES, VARIETIES, originById, type ProcessId } from "../../shared/lib/knowledge";
@@ -61,7 +62,9 @@ export function GreenCoffee({
       <div className="flex items-center justify-between gap-3">
         <div>
           <h3 className="text-[16px] font-semibold">{t("green.title")}</h3>
-          <p className="text-[12px] text-muted">{t("green.blurb")}</p>
+          <div className="text-[12px] text-muted">
+            <Short text={t("green.blurb")} />
+          </div>
         </div>
         {!draft && (
           <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-[13px] font-medium text-blue" onClick={() => setDraft(blankLot())}>

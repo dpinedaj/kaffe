@@ -162,6 +162,7 @@ export default function BrewPage({
   source,
   setSource,
   openMine,
+  coffeesVersion = 0,
 }: {
   /** Which coffee the card is for: the bag you bought (default) or one of your roast profiles. */
   source: "coffees" | "bag" | "profile";
@@ -172,6 +173,8 @@ export default function BrewPage({
   library: SavedProfile[];
   /** A recipe that just arrived from a shared link: select it once it is saved. */
   openMine?: { id: string; method: BrewMethod };
+  /** Bumped when My coffees changes outside Brew (a roast added from Roast): reload the list without re-mounting. */
+  coffeesVersion?: number;
 }) {
   const { t, locale } = useI18n();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -216,6 +219,9 @@ export default function BrewPage({
   const recipeRef = useRef<HTMLElement>(null);
   const [bag, setBag] = useState<BrewBag>(() => loadBrewBag());
   const [coffees, setCoffees] = useState<Coffee[]>(() => loadCoffees());
+  useEffect(() => {
+    if (coffeesVersion > 0) setCoffees(loadCoffees());
+  }, [coffeesVersion]);
   const [coffeeId, setCoffeeId] = useState<string | undefined>();
   const [editingCoffee, setEditingCoffee] = useState(false);
   const [newName, setNewName] = useState("");

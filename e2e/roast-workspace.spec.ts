@@ -178,66 +178,168 @@ for (const vp of [
   });
 }
 
-/** Every Library action lands in the mode the spec names, with its profile loaded and the Library closed. */
-test.describe("Library actions", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
+/** The Library picker: row actions per mode, the row menu, drill-in, green lots, the in-app deduction and My coffees. */
+for (const vp of [
+  { width: 1440, height: 900 },
+  { width: 375, height: 812 },
+]) {
+  test.describe(`Library picker ${vp.width}`, () => {
+    const lg = vp.width >= 1024;
+    test.use({ viewport: vp, hasTouch: !lg });
 
-  const tab = (page: Page, name: string) => page.getByTestId("mode-bar").getByRole("tab", { name });
-  const openLibrary = async (page: Page) => {
-    await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
-    await expect(page.getByTestId("library-layer").locator("> div")).toHaveAttribute("aria-hidden", "false");
-  };
+    const modeTab = (page: Page, name: string) =>
+      lg
+        ? page.getByTestId("mode-bar").getByRole("tab", { name })
+        : page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name, exact: true });
+    const panel = (page: Page) => page.getByTestId(lg ? "library-layer" : "library-sheet");
+    const closedMarker = (page: Page) => (lg ? page.getByTestId("library-layer").locator("> div") : page.getByTestId("library-sheet"));
+    const openLibrary = async (page: Page) => {
+      if (lg) await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
+      else await modeTab(page, "Library").click();
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "false");
+    };
+    const isMode = async (page: Page, name: string) => {
+      if (lg) await expect(modeTab(page, name)).toHaveAttribute("aria-selected", "true");
+      else await expect(page.getByTestId(name === "Roast" ? "roast-primary" : "studio-stats").first()).toBeVisible();
+    };
+    /** Save the default plan as a roast (done on a desktop viewport, then the real viewport is restored). */
+    async function seed(page: Page) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await open(page);
+      await page.getByRole("button", { name: "Save to library" }).first().click();
+      await page.setViewportSize(vp);
+      await page.reload();
+      await expect(page.getByTestId("studio-stats")).toBeVisible();
+    }
+    const row = (page: Page) => panel(page).getByTestId("library-row").first();
+    const openMenu = async (page: Page) => {
+      const more = row(page).getByRole("button", { name: "More actions" });
+      if ((await more.getAttribute("aria-expanded")) !== "true") await more.click();
+    };
 
-  test("each action opens the right mode", async ({ page }) => {
-    await open(page);
-    const total = (await page.getByTestId("studio-stats").textContent()) ?? "";
-    await page.getByRole("button", { name: "Save to library" }).first().click();
-    await tab(page, "Review").click();
-    await openLibrary(page);
-    const layer = page.getByTestId("library-layer");
-    const title = (await layer.locator("div.text-\\[16px\\]").first().innerText()).trim();
+    test("row actions follow the mode and the menu holds the rest", async ({ page }) => {
+      await seed(page);
+      const total = ((await page.getByTestId("studio-stats").textContent()) ?? "").replace(/\s+/g, " ");
 
-    // Edit in Plan: from Review, lands in Plan with the same profile numbers; the layer closes.
-    await layer.getByRole("button", { name: "Edit in Plan" }).first().click();
-    await expect(tab(page, "Plan")).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("library-layer").locator("> div")).toHaveAttribute("aria-hidden", "true");
-    await expect(page.getByTestId("studio-stats")).toHaveText(total);
+      // Plan: Open.
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Open", exact: true }).click();
+      await isMode(page, "Plan");
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "true");
+      await expect(page.getByTestId("studio-stats")).toHaveText(total);
 
-    // Use as base (under More): Plan.
-    await tab(page, "Review").click();
-    await openLibrary(page);
-    await layer.getByRole("button", { name: "More" }).first().click();
-    await layer.getByRole("button", { name: "Use as base" }).first().click();
-    await expect(tab(page, "Plan")).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("studio-stats")).toHaveText(total);
+      // Review: Add to compare.
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Add to compare", exact: true }).click();
+      await isMode(page, "Review");
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "true");
 
-    // Add to compare: Review, with the track loaded.
-    await openLibrary(page);
-    await layer.getByRole("button", { name: "Add to compare" }).first().click();
-    await expect(tab(page, "Review")).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("library-layer").locator("> div")).toHaveAttribute("aria-hidden", "true");
-    await expect(page.locator('[data-mode="review"]').getByText(title).first()).toBeVisible();
+      // Roast: Roast this now.
+      await modeTab(page, "Roast").click();
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: "Roast this now", exact: true }).click();
+      await isMode(page, "Roast");
 
-    // Roast this now: Roast mode.
-    await openLibrary(page);
-    await layer.getByRole("button", { name: "Roast this now" }).first().click();
-    await expect(tab(page, "Roast")).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByTestId("library-layer").locator("> div")).toHaveAttribute("aria-hidden", "true");
+      // Menu items from Review: Edit in Plan, Use as base.
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Edit in Plan" }).click();
+      await isMode(page, "Plan");
+      await modeTab(page, "Review").click();
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Use as base" }).click();
+      await isMode(page, "Plan");
 
-    // Brew recipe: leaves the roast screens for Brew.
-    await tab(page, "Plan").click();
-    await openLibrary(page);
-    await layer.getByRole("button", { name: "Brew recipe" }).first().click();
-    await expect(page.getByTestId("mode-bar")).toBeHidden();
+      // Download, rename, then brew.
+      await openLibrary(page);
+      await openMenu(page);
+      const dl = page.waitForEvent("download");
+      await row(page).getByRole("button", { name: "Download" }).click();
+      expect((await dl).suggestedFilename()).toMatch(/\.kpro$/);
+      page.once("dialog", (d) => void d.accept("Renamed roast"));
+      await row(page).getByRole("button", { name: "Rename" }).click();
+      await expect(row(page)).toContainText("Renamed roast");
+      await row(page).getByRole("button", { name: "Brew recipe" }).click();
+      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+    });
+
+    test("delete asks first", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await openMenu(page);
+      page.once("dialog", (d) => void d.dismiss());
+      await row(page).getByRole("button", { name: "Delete" }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(1);
+      page.once("dialog", (d) => void d.accept());
+      await row(page).getByRole("button", { name: "Delete" }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(0);
+    });
+
+    test("drill-in shows journal, colour and cupping, and back returns to the list", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await row(page).getByRole("button", { name: /^Details:/ }).click();
+      const detail = panel(page).getByTestId("library-detail");
+      await expect(detail).toBeVisible();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(0);
+      await detail.getByRole("button", { name: "+ Notes" }).click();
+      await detail.getByPlaceholder(/Cup, crack/).fill("Sweet, a bit grassy");
+      await detail.getByPlaceholder(/Cup, crack/).blur();
+      await expect(detail).toContainText("Roasted");
+      await detail.getByRole("button", { name: /Back/ }).click();
+      await expect(panel(page).getByTestId("library-row")).toHaveCount(1);
+      await panel(page).getByPlaceholder("Search roasts").fill("zzz-none");
+      await expect(panel(page).getByText("No roasts match.")).toBeVisible();
+    });
+
+    test("green lots: add, plan from lot, and the in-app deduction then My coffees", async ({ page }) => {
+      await open(page);
+      await openLibrary(page);
+      await panel(page).getByRole("tab", { name: "Green lots" }).or(panel(page).getByRole("button", { name: "Green lots" })).first().click();
+      await panel(page).getByRole("button", { name: "Add lot" }).click();
+      await panel(page).getByLabel("Lot name").fill("Test lot");
+      await panel(page).getByLabel("Weight bought (g)").fill("1000");
+      await panel(page).getByLabel("Weight left (g)").fill("1000");
+      await panel(page).getByRole("button", { name: "Save", exact: true }).click();
+      await expect(panel(page)).toContainText("1000 g left of 1000 g");
+
+      await panel(page).getByRole("button", { name: "Plan from lot" }).click();
+      await isMode(page, "Plan");
+      await page.getByRole("button", { name: "Save to library" }).first().click();
+      const sheet = page.getByTestId("save-followup");
+      await expect(sheet).toBeVisible();
+      await sheet.getByLabel("Grams").fill("120");
+      await sheet.getByRole("button", { name: "Deduct" }).click();
+      await sheet.getByRole("button", { name: "Add to My coffees" }).click();
+      await expect(sheet).toHaveCount(0);
+
+      // A save opens the Library; the lot lost 120 g.
+      await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "false");
+      await panel(page).getByRole("button", { name: "Green lots" }).or(panel(page).getByRole("tab", { name: "Green lots" })).first().click();
+      await expect(panel(page)).toContainText("880 g left of 1000 g");
+
+      // Brew shows it, tagged and dated.
+      await page.locator("header").getByRole("tab", { name: "Brew", exact: true }).click();
+      const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
+      if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
+      await mine.click();
+      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      await shot(page, `my-coffees-${vp.width}`);
+    });
+
+    test("Add to My coffees from a row, then it reads In My coffees", async ({ page }) => {
+      await seed(page);
+      await openLibrary(page);
+      await openMenu(page);
+      await row(page).getByRole("button", { name: "Add to My coffees" }).click();
+      await expect(row(page)).toContainText("In My coffees ✓");
+      await row(page).getByRole("button", { name: "Open", exact: true }).last().click();
+      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      await expect(page.getByText(/day|days since roast|No roast date/i).first()).toBeVisible();
+    });
   });
-
-  test("Review's Edit in Plan opens Plan", async ({ page }) => {
-    await open(page);
-    await tab(page, "Review").click();
-    await page.locator('[data-mode="review"]').getByRole("button", { name: /Load examples|example/i }).first().click().catch(() => {});
-    const edit = page.locator('[data-mode="review"]').getByRole("button", { name: "Edit in Plan" }).first();
-    test.skip(!(await edit.isVisible().catch(() => false)), "needs an editable track");
-    await edit.click();
-    await expect(tab(page, "Plan")).toHaveAttribute("aria-selected", "true");
-  });
-});
+}

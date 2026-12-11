@@ -37,11 +37,15 @@ import {
   withRoastRecord,
 } from "./shared/lib/storage";
 import { KOFI_URL } from "./shared/lib/sponsor";
+import { SaveFollowUp } from "./roast/components/SaveFollowUp";
+import { bagFromSaved } from "./roast/lib/roastBag";
+import { addCoffeeFromRoast, loadCoffees, saveCoffees } from "./brew/lib/coffees";
+import type { RoastToBag } from "./shared/lib/roastToBag";
 import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
 
 const RoastWorkspace = lazy(() => import("./roast/RoastWorkspace"));
-const loadLibraryPage = () => import("./roast/pages/LibraryPage");
-const LibraryPage = lazy(loadLibraryPage);
+const loadLibraryPage = () => import("./roast/components/LibraryPanel");
+const LibraryPanel = lazy(loadLibraryPage);
 /** Warm the lazy roast chunks so switching modes never shows a loading state. */
 function preloadRoastChunks() {
   void loadLibraryPage();
@@ -82,6 +86,8 @@ export default function App() {
   const closeScience = useCallback(() => setScience(null), []);
   /** A recipe link that opened the app: `recipe: null` means the link was broken. */
   const [incoming, setIncoming] = useState<{ recipe: UserBrewRecipe | null } | null>(null);
+  const [coffeesVersion, setCoffeesVersion] = useState(0);
+  const [followUp, setFollowUp] = useState<{ item: SavedProfile; lotId: string } | null>(null);
   const [openMine, setOpenMine] = useState<{ id: string; method: BrewMethod } | undefined>();
 
   useEffect(() => {
@@ -193,6 +199,18 @@ export default function App() {
     );
   }
 
+  /** Roast to My coffees (Brew), idempotent by roast id. Brew reloads its list (no re-mount, so a running brew is kept). */
+  function onAddToCoffees(r: RoastToBag) {
+    const { items } = addCoffeeFromRoast(r);
+    saveCoffees(items);
+    setCoffeesVersion((v) => v + 1);
+  }
+  const isInCoffees = (roastId: string) => loadCoffees().some((c) => c.fromRoast === roastId);
+  function openCoffees() {
+    setBrewSource("coffees");
+    go("brew");
+  }
+
   async function saveCurrent() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
@@ -205,15 +223,8 @@ export default function App() {
     const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
     if (lot && prior?.batchG === undefined) {
       item.lotId = lot.id;
-      // The user confirms the green weight used; cancelling leaves the lot untouched.
-      const answer = lot.leftG !== undefined ? window.prompt(t("green.deductPrompt", { name: lot.name }), "100") : null;
-      const g = answer == null ? 0 : Number(answer);
-      if (g > 0) {
-        item.batchG = g;
-        const next = deductBatch(lots, lot.id, g);
-        setLots(next);
-        saveLots(next);
-      }
+      // Offered in the app (grams, then My coffees) once the roast is saved.
+      setFollowUp({ item, lotId: lot.id });
     }
     setLibrary(upsertProfile(item));
     setSavedId(item.id);
@@ -335,6 +346,7 @@ export default function App() {
           <RoastWorkspace
             route={roastRoute}
             go={goRoute}
+            coffees={{ has: isInCoffees, add: onAddToCoffees, open: openCoffees }}
             onPreload={preloadRoastChunks}
           plan={{
             intent,
@@ -399,7 +411,11 @@ export default function App() {
               };
               return (
               <Suspense fallback={null}>
-                <LibraryPage
+                <LibraryPanel
+                  mode={libMode}
+                  isInCoffees={isInCoffees}
+                  onAddToCoffees={(item) => onAddToCoffees(bagFromSaved(item))}
+                  onOpenCoffees={openCoffees}
                   onPreview={onPreview}
                   roastBusy={busy}
             items={library}
@@ -422,7 +438,6 @@ export default function App() {
             }}
             onOpen={openFromLibrary}
             onCompare={compareFromLibrary}
-            onSelect={(item) => (libMode === "review" ? compareFromLibrary(item) : openFromLibrary(item, "edit"))}
             onToggleFavorite={(id) => {
               const next = library.map((p) => (p.id === id ? { ...p, favorite: !p.favorite } : p));
               saveLibrary(next);
@@ -453,6 +468,7 @@ export default function App() {
         )}
         <div className={roast ? "hidden" : undefined}>
           <BrewPage
+            coffeesVersion={coffeesVersion}
             attach={brewAttach}
             setAttach={setBrewAttach}
             source={brewSource}
@@ -465,6 +481,20 @@ export default function App() {
         </Suspense>
       </main>
       {sharedDialog}
+      {followUp && (
+        <SaveFollowUp
+          lotName={lots.find((l) => l.id === followUp.lotId)?.name ?? ""}
+          canDeduct={lots.find((l) => l.id === followUp.lotId)?.leftG !== undefined}
+          onDeduct={(g) => {
+            const next = deductBatch(lots, followUp.lotId, g);
+            setLots(next);
+            saveLots(next);
+            setLibrary(upsertProfile({ ...followUp.item, batchG: g }));
+          }}
+          onAddCoffee={() => onAddToCoffees(bagFromSaved(followUp.item))}
+          onClose={() => setFollowUp(null)}
+        />
+      )}
 
       {!coach && !fabSuppressed && <CoachFab onOpen={() => setCoach({ key: Date.now(), request: null })} />}
       {coach && (
