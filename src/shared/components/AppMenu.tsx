@@ -7,6 +7,8 @@ import { openScience } from "../lib/science";
 import { BackupDialog } from "./BackupDialog";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
+import { Toggle } from "./ui";
+import { useLearningMode } from "../hooks/useLearningMode";
 import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
 
 
@@ -25,6 +27,7 @@ export function AppMenu({
   const [howTo, setHowTo] = useState(false);
   const [guide, setGuide] = useState(false);
   const [backup, setBackup] = useState(false);
+  const [learning, setLearning] = useLearningMode();
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => subscribePwa(setPwa), []);
@@ -133,6 +136,13 @@ export function AppMenu({
           <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
             <span className="text-[14px] text-white">{t("nav.lang")}</span>
             <LocaleSwitch />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+            <span className="min-w-0">
+              <span className="block text-[14px] text-white">{t("learning.label")}</span>
+              <span className="block text-[12px] text-muted">{t("learning.body")}</span>
+            </span>
+            <Toggle on={learning} onChange={setLearning} />
           </div>
           <button
             type="button"

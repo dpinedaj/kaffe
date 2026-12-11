@@ -122,3 +122,107 @@ test.describe("Scale note without Web Bluetooth (iPhone Safari)", () => {
     await expect(note).toHaveCount(0);
   });
 });
+
+/**
+ * The (i) chips stay clear of other controls (chevrons, Start, toggles) and inside the screen, on the brew page and in
+ * the brew sheets that can be opened from it.
+ */
+async function infoProblems(page: Page): Promise<string[]> {
+  return page.evaluate((label) => {
+    const vw = document.documentElement.clientWidth;
+    const live = (el: Element) => {
+      if (el.closest("[inert], [aria-hidden='true']")) return false;
+      const st = getComputedStyle(el);
+      if (st.visibility === "hidden" || st.display === "none") return false;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return false;
+      // Scrolled under the sticky top bar (or any cover): not on screen, so not in the way.
+      const top = document.elementFromPoint(Math.min(vw - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+      return !!top && (el.contains(top) || top.contains(el));
+    };
+    const infos = Array.from(document.querySelectorAll<HTMLElement>(`button[aria-label="${label}"]`)).filter(live);
+    const others = Array.from(document.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [role='button'], [role='switch']")).filter(
+      (el) => live(el) && el.getAttribute("aria-label") !== label,
+    );
+    const out: string[] = [];
+    for (const i of infos) {
+      const a = i.getBoundingClientRect();
+      if (a.left < 0 || a.right > vw) out.push(`(i) at ${Math.round(a.left)}–${Math.round(a.right)} leaves the ${vw}px screen`);
+      for (const o of others) {
+        if (o.contains(i) || i.contains(o)) continue;
+        const b = o.getBoundingClientRect();
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > 1) out.push(`(i) at ${Math.round(a.left)},${Math.round(a.top)} overlaps <${o.tagName.toLowerCase()}> "${(o.getAttribute("aria-label") || o.textContent || "").trim().slice(0, 30)}"`);
+      }
+    }
+    return out;
+  }, es["info.more"]);
+}
+
+for (const width of [320, 375]) {
+  test.describe(`(i) chips at ${width} px`, () => {
+    test.use({ viewport: { width, height: 812 }, hasTouch: true });
+
+    async function seedBrew(page: Page, returning: boolean) {
+      await page.addInitScript((back) => {
+        localStorage.setItem("kaffe.mode", "brew");
+        localStorage.setItem("kaffe.locale", "es");
+        localStorage.setItem("kaffe.brew.peeked", "1");
+        if (back) {
+          localStorage.setItem("kaffe.brew.bag.v1", JSON.stringify({ roastStyle: "light", process: "washed", flavors: [], originId: "ethiopia" }));
+        }
+      }, returning);
+    }
+    const head = (page: Page, name: string) => page.getByRole("heading", { name }).getByRole("button");
+
+    test("returning user, every phase in turn", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      expect(await infoProblems(page), "all closed").toEqual([]);
+      for (const key of ["brew.yourCoffee", "brew.kitchen", "brew.cup"] as const) {
+        await head(page, es[key]).click();
+        await expect(head(page, es[key])).toHaveAttribute("aria-expanded", "true");
+        await page.waitForTimeout(350);
+        expect(await infoProblems(page), key).toEqual([]);
+      }
+    });
+
+    test("first run, Coffee open", async ({ page }) => {
+      await seedBrew(page, false);
+      await page.goto("/");
+      await expect(head(page, es["brew.yourCoffee"])).toHaveAttribute("aria-expanded", "true");
+      await page.waitForTimeout(350);
+      expect(await infoProblems(page)).toEqual([]);
+    });
+
+    test("brew sheets", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      await head(page, es["brew.kitchen"]).click();
+      await page.waitForTimeout(350);
+      // Water: the picker first, then the recipe sheet it leads to.
+      await page.getByRole("button", { name: `${es["brew.water"]} ${es["water.unknown"]}`, exact: true }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      expect(await infoProblems(page), "water picker").toEqual([]);
+      await page.getByRole("radio", { name: es["water.preset.raoPerger"] }).click();
+      await expect(page.getByRole("dialog", { name: es["water.title"] })).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await infoProblems(page), "water recipe").toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      // Grinder list.
+      await page.getByRole("button", { name: es["grinders.none"], exact: true }).first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await infoProblems(page), "grinders").toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      // Rate sheet.
+      await page.getByRole("button", { name: /Calificar/ }).first().click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await page.waitForTimeout(400);
+      expect(await infoProblems(page), "rate").toEqual([]);
+    });
+  });
+}

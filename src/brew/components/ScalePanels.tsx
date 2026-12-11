@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { useI18n } from "../../i18n/LocaleContext";
+import { Short } from "../../shared/components/Short";
+import { Explain } from "../../shared/components/Explain";
 import type { PourCoach, Retarget } from "../lib/scale/pourCoach";
 import { MIN_DOSE_G, rescaleInRange, type DoseRescale } from "../lib/scale/doseRescale";
 
@@ -89,8 +91,19 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="text-[15px] text-white">{t("scale.label")}</div>
-          <div className="mt-0.5 break-words text-[12px] leading-snug text-muted">
-            {s.supported ? statusText || t("scale.hint") : t("scale.unsupportedShort")}
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] leading-snug text-muted">
+            {s.supported ? (
+              statusText || (
+                <>
+                  {t("scale.hint")}
+                  <Explain title={t("scale.label")}>
+                    <p>{t("scale.hintBrands")}</p>
+                  </Explain>
+                </>
+              )
+            ) : (
+              t("scale.unsupportedShort")
+            )}
             {connected && s.brand && !s.brand.confirmed && (
               <span className="ml-1.5 rounded-full bg-card2 px-1.5 py-0.5 align-middle text-[10px] text-label" data-testid="scale-community-tag">
                 {t("scale.community")}
@@ -200,18 +213,18 @@ export function PrepWeigh({
       </div>
       {outOfRange && !locked && (
         <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="dose-range">
-          {t("scale.doseRange", { from: doseG })}
+          <Short text={t("scale.doseRange", { from: doseG })} />
         </div>
       )}
       {changed && (
         <div className="mt-2 text-[13px] leading-snug text-label" data-testid="dose-rescaled">
           <div className="font-semibold text-white">{t("scale.rescaled", { from: rescale.recipeDoseG, to: rescale.doseG, ratio: rescale.ratio })}</div>
-          <div className="mt-0.5 text-muted">{t("scale.rescaledNote", { from: rescale.recipeDoseG, to: rescale.doseG })}</div>
+          <div className="mt-0.5 text-muted"><Short text={t("scale.rescaledNote", { from: rescale.recipeDoseG, to: rescale.doseG })} /></div>
         </div>
       )}
       {rescale?.warn && (
         <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="dose-warn">
-          {t("scale.doseWarn", { pct: Math.round(rescale.differsBy * 100), from: rescale.recipeDoseG })}
+          <Short text={t("scale.doseWarn", { pct: Math.round(rescale.differsBy * 100), from: rescale.recipeDoseG })} />
         </div>
       )}
     </div>

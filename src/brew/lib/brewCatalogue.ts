@@ -204,6 +204,15 @@ export interface BrewBag {
   roastedOn?: string;
 }
 
+/** True once a bag has been saved on this device (a returning user, not a first run). */
+export function hasSavedBrewBag(): boolean {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(BAG_KEY) != null;
+  } catch {
+    return false;
+  }
+}
+
 export function defaultBrewBag(): BrewBag {
   return { roastStyle: "medium", process: "washed", flavors: [] };
 }

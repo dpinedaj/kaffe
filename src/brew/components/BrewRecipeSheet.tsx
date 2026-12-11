@@ -11,6 +11,7 @@ import {
   moveStep,
   type UserBrewRecipe,
 } from "../lib/brewRecipes";
+import { Short } from "../../shared/components/Short";
 
 export default function BrewRecipeSheet({
   draft,
@@ -79,13 +80,13 @@ export default function BrewRecipeSheet({
         <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">
           <div>
             <h3 id="recipe-sheet-title" className="text-[18px] font-semibold text-white">{saved ? t("sheet.edit") : t("sheet.new")}</h3>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-              {saved
-                ? t("sheet.savedHelp")
-                : basedOn
-                  ? t("sheet.basedOn", { name: basedOn })
-                  : t("sheet.blankHelp")}
-            </p>
+            <div className="mt-0.5 text-[12px] leading-relaxed text-muted">
+              <Short
+                text={
+                  saved ? t("sheet.savedHelp") : basedOn ? t("sheet.basedOn", { name: basedOn }) : t("sheet.blankHelp")
+                }
+              />
+            </div>
           </div>
           <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
             {t("common.close")}

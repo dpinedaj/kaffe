@@ -1,41 +1,32 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { Card, DraftNumber, Row } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
 import { Sheet } from "../../shared/components/Sheet";
-import {
-  DEFAULT_BOTTLES,
-  WATER_PRESETS,
-  calcWater,
-  type MineralSource,
-  type WaterPresetId,
-} from "../lib/waterRecipe";
+import { WATER_PRESETS, calcWater } from "../lib/waterRecipe";
+import { withPick, type WaterChoice, type WaterPick } from "../lib/kitchenWater";
 
 const g2 = (n: number) => n.toFixed(2);
 const input =
   "w-24 bg-transparent text-right text-[15px] text-white outline-none";
 
 /** Water recipe sheet: distilled water plus Epsom salt, baking soda (and optional calcium chloride), or two bottles. */
-export default function WaterTool({ onClose }: { onClose: () => void }) {
+export default function WaterTool({
+  choice,
+  onChange,
+  onClose,
+}: {
+  /** The kitchen's water: the same choice the Kitchen row shows. */
+  choice: WaterChoice;
+  onChange: (next: WaterChoice) => void;
+  onClose: () => void;
+}) {
   const { t } = useI18n();
-  const [preset, setPreset] = useState<WaterPresetId | "custom">("raoPerger");
-  const [gh, setGh] = useState(90);
-  const [kh, setKh] = useState(42);
-  const [caShare, setCaShare] = useState(0);
-  const [volumeL, setVolumeL] = useState(1);
-  const [source, setSource] = useState<MineralSource>("salts");
-  const [hardG, setHardG] = useState(DEFAULT_BOTTLES.hardnessGPerKg);
-  const [bufG, setBufG] = useState(DEFAULT_BOTTLES.bufferGPerKg);
-
-  function pick(id: WaterPresetId | "custom") {
-    setPreset(id);
-    const p = WATER_PRESETS.find((x) => x.id === id);
-    if (p) {
-      setGh(p.gh);
-      setKh(p.kh);
-      setCaShare(p.caShare);
-    }
-  }
+  const { pick: preset, gh, kh, caShare, volumeL, source, hardG, bufG } = choice;
+  const patch = (p: Partial<WaterChoice>) => onChange({ ...choice, ...p });
+  // Editing the target by hand makes it a custom water.
+  const custom = (p: Partial<WaterChoice>) => patch({ ...p, pick: "custom" });
 
   const r = useMemo(
     () =>
@@ -75,20 +66,30 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             {t("water.close")}
           </button>
         </div>
-        <p className="text-[13px] leading-relaxed text-muted">
-          {t("water.intro")}
-        </p>
-        <p className="rounded-xl bg-card px-3 py-2 text-[12px] leading-relaxed text-orange">
-          {t("water.warn")}
-        </p>
+        <div className="text-[13px] leading-relaxed text-muted">
+          <Short text={t("water.intro")} />
+        </div>
+        <div className="rounded-xl bg-card px-3 py-2 text-[12px] leading-relaxed text-orange">
+          <Short text={t("water.warn")} />
+        </div>
 
         <Card>
           <Row label={t("water.preset")}>
             <select
               value={preset}
-              onChange={(e) => pick(e.target.value as WaterPresetId | "custom")}
+              onChange={(e) => {
+                const next = e.target.value as WaterPick;
+                onChange(withPick(choice, next));
+                // The grams only apply to a recipe: a tap option goes back to the Kitchen.
+                if (next === "unknown" || next === "soft" || next === "hard") close();
+              }}
               className="w-full appearance-none bg-transparent text-left text-[15px] font-medium text-blue outline-none sm:text-right"
             >
+              {(["unknown", "soft", "hard"] as const).map((id) => (
+                <option key={id} value={id}>
+                  {t(`water.${id}` as MessageKey)}
+                </option>
+              ))}
               {WATER_PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
                   {t(`water.preset.${p.id}` as MessageKey)} · {p.gh} / {p.kh}
@@ -100,14 +101,14 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
           <Row label={t("water.gh")} inline>
             <DraftNumber
               value={gh}
-              onChange={(n) => (setPreset("custom"), setGh(Math.max(0, n)))}
+              onChange={(n) => custom({ gh: Math.max(0, n) })}
               className={input}
             />
           </Row>
           <Row label={t("water.kh")} inline>
             <DraftNumber
               value={kh}
-              onChange={(n) => (setPreset("custom"), setKh(Math.max(0, n)))}
+              onChange={(n) => custom({ kh: Math.max(0, n) })}
               className={input}
             />
           </Row>
@@ -115,10 +116,7 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             <span className="flex items-center gap-1">
               <DraftNumber
                 value={Math.round(caShare * 100)}
-                onChange={(n) => (
-                  setPreset("custom"),
-                  setCaShare(Math.min(100, Math.max(0, n)) / 100)
-                )}
+                onChange={(n) => custom({ caShare: Math.min(100, Math.max(0, n)) / 100 })}
                 className="w-16 bg-transparent text-right text-[15px] text-white outline-none"
               />
               <span className="text-muted">%</span>
@@ -127,14 +125,14 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
           <Row label={t("water.volume")} last inline>
             <DraftNumber
               value={volumeL}
-              onChange={(n) => setVolumeL(Math.max(0, n))}
+              onChange={(n) => patch({ volumeL: Math.max(0, n) })}
               className={input}
             />
           </Row>
         </Card>
-        <p className="px-1 text-[11px] leading-relaxed text-muted">
-          {t("water.caShareHelp")}
-        </p>
+        <div className="px-1 text-[11px] leading-relaxed text-muted">
+          <Short text={t("water.caShareHelp")} />
+        </div>
 
         <div
           className="flex rounded-lg bg-card2 p-0.5"
@@ -144,14 +142,14 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             className={tab(source === "salts")}
-            onClick={() => setSource("salts")}
+            onClick={() => patch({ source: "salts" })}
           >
             {t("water.salts")}
           </button>
           <button
             type="button"
             className={tab(source === "bottles")}
-            onClick={() => setSource("bottles")}
+            onClick={() => patch({ source: "bottles" })}
           >
             {t("water.bottles")}
           </button>
@@ -189,21 +187,21 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
               <Row label={`${t("water.hardnessBottle")} (g/kg)`} inline>
                 <DraftNumber
                   value={hardG}
-                  onChange={(n) => setHardG(Math.max(1, n))}
+                  onChange={(n) => patch({ hardG: Math.max(1, n) })}
                   className={input}
                 />
               </Row>
               <Row label={`${t("water.bufferBottle")} (g/kg)`} inline last>
                 <DraftNumber
                   value={bufG}
-                  onChange={(n) => setBufG(Math.max(1, n))}
+                  onChange={(n) => patch({ bufG: Math.max(1, n) })}
                   className={input}
                 />
               </Row>
             </Card>
-            <p className="px-1 text-[11px] leading-relaxed text-muted">
-              {t("water.bottleStrength")}. {t("water.bottleHint")}
-            </p>
+            <div className="px-1 text-[11px] leading-relaxed text-muted">
+              <Short text={`${t("water.bottleStrength")}. ${t("water.bottleHint")}`} />
+            </div>
           </>
         )}
 
@@ -216,9 +214,9 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
             cl: r.chlorideMgL.toFixed(1),
           })}
         </p>
-        <p className="px-1 text-[11px] leading-relaxed text-muted">
-          {t("water.sources")}
-        </p>
+        <div className="px-1 text-[11px] leading-relaxed text-muted">
+          <Short text={t("water.sources")} />
+        </div>
         </>
       )}
     </Sheet>

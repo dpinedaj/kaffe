@@ -8,6 +8,8 @@ import {
   grindersForMethod,
   searchGrinders,
 } from "../lib/grinders";
+import { Info } from "../../shared/components/Info";
+import { Short } from "../../shared/components/Short";
 
 export function GrinderPicker({
   value,
@@ -62,14 +64,14 @@ export function GrinderPicker({
                   <h3 id="grinder-picker-title" className="text-[18px] font-semibold text-white">
                     {t("grinders.label")}
                   </h3>
-                  <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
-                    {t(espressoOnly ? "grinders.nEspresso" : "grinders.n", {
-                      n: pool.length,
-                    })}
-                  </p>
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted">
-                    {t("grinders.help")}
-                  </p>
+                  <div className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                    <Short
+                      text={t(espressoOnly ? "grinders.nEspresso" : "grinders.n", { n: pool.length })}
+                    />{" "}
+                    <Info title={t("grinders.label")}>
+                      <p>{t("grinders.help")}</p>
+                    </Info>
+                  </div>
                 </div>
                 <button
                   type="button"

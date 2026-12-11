@@ -18,6 +18,7 @@ import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
 import { cancelSpeech, cueHaptic, primeSpeech, cueText, isIos, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 import { Sheet } from "../../shared/components/Sheet";
 import { smoothBehavior } from "../../shared/lib/motion";
+import { Short } from "../../shared/components/Short";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -975,8 +976,8 @@ function VoicePicker() {
           </button>
         </div>
       )}
-      {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
-      {ios && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceIosSilent")}</p>}
+      {locale === "es" && !ranked.some(isLatinAmerican) && <div className="mt-1 text-[11px] leading-snug text-label"><Short text={t("timer.voiceHintEs")} /></div>}
+      {ios && <div className="mt-1 text-[11px] leading-snug text-label"><Short text={t("timer.voiceIosSilent")} /></div>}
       {adding &&
         createPortal(
           <AddVoicesSheet
@@ -1043,7 +1044,7 @@ function AddVoicesSheet({
         <div data-sheet-drag className="flex items-start gap-3 px-5 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-[17px] font-semibold text-white">{t("timer.voiceAddTitle")}</h3>
-            <p className="mt-0.5 text-[12px] leading-snug text-muted">{t("timer.voiceAddHelp")}</p>
+            <div className="mt-0.5 text-[12px] leading-snug text-muted"><Short text={t("timer.voiceAddHelp")} /></div>
           </div>
           <button type="button" className="text-[15px] font-semibold text-blue" onClick={close}>
             {t("coffees.done")}

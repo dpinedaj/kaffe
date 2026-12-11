@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
 
 /**
@@ -7,6 +8,7 @@ import { es } from "../src/i18n/es";
  */
 
 const WIDTHS = [320, 375];
+const bar_title = (page: Page) => page.getByTestId("brew-start-bar");
 
 async function seed(page: Page, mode: "brew" | "roast") {
   await page.addInitScript((m) => {
@@ -55,6 +57,7 @@ async function checkPopovers(page: Page, where: string) {
   // Tag the collapsed buttons first: the set changes as they open and close.
   const count = await page.evaluate(() => {
     let n = 0;
+    document.querySelectorAll<HTMLElement>("[data-wt-btn]").forEach((b) => delete b.dataset.wtBtn);
     for (const b of Array.from(document.querySelectorAll<HTMLElement>('button[aria-expanded="false"]'))) {
       const r = b.getBoundingClientRect();
       if (r.width && r.height) b.dataset.wtBtn = String(n++);
@@ -65,7 +68,10 @@ async function checkPopovers(page: Page, where: string) {
   for (let i = 0; i < count; i++) {
     const btn = page.locator(`[data-wt-btn="${i}"]`);
     // A button opened a dialog over the screen: close it before going on.
-    if ((await page.locator('[aria-modal="true"]').count()) > modals) await page.keyboard.press("Escape");
+    if ((await page.locator('[aria-modal="true"]').count()) > modals) {
+      await page.keyboard.press("Escape");
+      await page.waitForFunction((n) => document.querySelectorAll('[aria-modal="true"]').length <= n, modals, { timeout: 2000 }).catch(() => {});
+    }
     if (!(await btn.isVisible()) || !(await tappable(page, i))) continue;
     const name = ((await btn.getAttribute("aria-label")) || (await btn.textContent()) || "").trim().slice(0, 40);
     await floating(page, true); // mark what floats already (bars, buttons)
@@ -73,7 +79,9 @@ async function checkPopovers(page: Page, where: string) {
     const after = await floating(page);
     if (after.length === 0) {
       // Inline disclosure: close it again so the next buttons are where they were.
-      if ((await btn.getAttribute("aria-expanded")) === "true") await btn.click();
+      await page.waitForTimeout(350);
+      if ((await page.locator('[aria-modal="true"]').count()) > modals) await page.keyboard.press("Escape");
+      else if ((await btn.getAttribute("aria-expanded")) === "true") await btn.click();
       continue;
     }
     for (const f of after) {
@@ -106,7 +114,7 @@ async function floating(page: Page, mark = false): Promise<{ key: string; left: 
     for (const el of Array.from(document.body.querySelectorAll<HTMLElement>("*"))) {
       const st = getComputedStyle(el);
       if (st.position !== "fixed" && st.position !== "absolute") continue;
-      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only")) continue;
+      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only, [inert]")) continue;
       const r = el.getBoundingClientRect();
       const text = (el.innerText || "").trim().replace(/\s+/g, " ");
       // Panels hold readable text; icons, badges, backdrops and full-screen sheets are not popovers.
@@ -159,7 +167,13 @@ for (const width of WIDTHS) {
       await page.getByRole("button", { name: "V60", exact: true }).click();
       expect.soft(await offscreen(page), "brew page, V60").toEqual([]);
 
-      await page.getByRole("button", { name: es["water.open"] }).first().click();
+      const kitchenHead = page.getByRole("heading", { name: es["brew.kitchen"] }).getByRole("button");
+      if ((await kitchenHead.getAttribute("aria-expanded")) !== "true") await kitchenHead.click();
+      await page.getByRole("button", { name: /^Agua/ }).first().click();
+      if ((await page.getByRole("dialog", { name: es["water.title"] }).count()) === 0) {
+        // A tap water is set: the picker sheet opens, and a recipe in it goes straight to its grams.
+        await page.getByRole("radio", { name: /Rao/ }).click();
+      }
       const water = page.getByRole("dialog", { name: es["water.title"] });
       await expect(water).toBeVisible();
       expect.soft(await offscreen(page), "water recipe").toEqual([]);
@@ -209,3 +223,247 @@ for (const width of WIDTHS) {
     });
   });
 }
+
+/**
+ * Brew page phases ("checkout"): a returning user sees Start and the whole recipe card on the first screen with the
+ * Coffee / Kitchen / Cup phases closed; a first run starts on Coffee and walks through with Next.
+ */
+const PHASE_SCREENS: { width: number; height: number; locale: "es" | "en" }[] = [
+  { width: 320, height: 812, locale: "es" },
+  { width: 375, height: 812, locale: "es" },
+  { width: 375, height: 812, locale: "en" },
+  { width: 320, height: 812, locale: "en" },
+];
+
+for (const { width, height, locale } of PHASE_SCREENS) {
+  test.describe(`brew phases at ${width} px, ${locale}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: true });
+    const msg = locale === "es" ? es : en;
+
+    async function seedBrew(page: Page, returning: boolean, withMine = false) {
+      await page.addInitScript(
+        ([lang, back, mineRecipe]) => {
+          localStorage.setItem("kaffe.mode", "brew");
+          localStorage.setItem("kaffe.locale", lang);
+          if (back) {
+            localStorage.setItem(
+              "kaffe.brew.bag.v1",
+              JSON.stringify({ roastStyle: "light", process: "washed", flavors: [], originId: "ethiopia" }),
+            );
+          }
+          if (mineRecipe) {
+            const now = new Date().toISOString();
+            localStorage.setItem(
+              "kaffe.brew.mine.v1",
+              JSON.stringify([
+                {
+                  id: "u1", name: "Zeta Test Brew", method: "v60", flavor: "Sweet", mechanic: "Two pours", origin: "Me",
+                  coffeeG: 15, ratioN: 16, wantedC: 96, timeS: 180, grind: "medium",
+                  steps: [
+                    { at: "0:00", title: "Zeta bloom", detail: "Pour 45 g" },
+                    { at: "0:45", title: "Zeta main pour", detail: "To 240 g" },
+                  ],
+                  createdAt: now, updatedAt: now,
+                },
+              ]),
+            );
+          }
+        },
+        [locale, returning, withMine] as const,
+      );
+    }
+
+    test("returning user: Start and the top of the recipe card are in the first screen", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      const heads = [msg["brew.yourCoffee"], msg["brew.kitchen"], msg["brew.cup"]];
+      for (const name of heads) {
+        await expect(page.getByRole("heading", { name }).getByRole("button")).toHaveAttribute("aria-expanded", "false");
+      }
+      // On phones the sticky bar carries Start (the heading's own Start is for md and up).
+      const bar = page.getByTestId("brew-start-bar");
+      const start = bar.getByRole("button", { name: new RegExp(msg["timer.start"]) });
+      await expect(start).toBeVisible();
+      const s = (await start.boundingBox())!;
+      expect(s.y + s.height, "Start inside the first screen").toBeLessThanOrEqual(height);
+      // The recipe heading, the chips and the numbers block (ratio .. grind) sit above the sticky bar.
+      const panel = page.getByRole("tabpanel");
+      const numbers = panel.locator("> div").first().locator("> div").nth(0);
+      const nb = (await numbers.boundingBox())!;
+      const barTop = (await bar.boundingBox())!.y;
+      console.log(`phases ${width}x${height} ${locale}: numbers block bottom ${Math.round(nb.y + nb.height)}, bar top ${Math.round(barTop)}`);
+      expect(nb.y + nb.height, "numbers block above the sticky bar").toBeLessThanOrEqual(barTop + 1);
+    });
+
+    if (width === 375) {
+      test("a built-in recipe can be duplicated into My recipes", async ({ page }) => {
+        await seedBrew(page, true);
+        await page.goto("/");
+        const tab = page.getByRole("tablist", { name: msg["common.recipe"] }).getByRole("tab").nth(2);
+        await tab.click();
+        const name = ((await tab.innerText()) || "").replace(/[★\n]/g, "").replace(msg["brew.forYourCoffee"], "").trim();
+        await page.getByRole("button", { name: msg["brew.duplicate"] }).click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        await dialog.getByRole("button", { name: msg["common.create"], exact: true }).click();
+        await expect(dialog).toHaveCount(0);
+        await page.getByRole("button", { name: msg["brew.seeAll"] }).click();
+        const mineGroup = page.locator("#recipe-grid > div").filter({ hasText: msg["brew.mine"] });
+        await expect(mineGroup.locator("[data-recipe-card]")).toHaveCount(1);
+        expect(name.length).toBeGreaterThan(0);
+      });
+    }
+
+    test("recipe chips switch the card and the sticky label", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      const tabs = page.getByRole("tablist", { name: msg["common.recipe"] }).getByRole("tab");
+      expect(await tabs.count()).toBeGreaterThan(2);
+      await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+      const names = (await tabs.allInnerTexts()).map((n) => n.replace(msg["brew.forYourCoffee"], "").replace(/[★\n]/g, "").trim());
+      const bar = page.getByTestId("brew-start-bar");
+      await tabs.nth(2).click();
+      await expect(tabs.nth(2)).toHaveAttribute("aria-selected", "true");
+      await expect(bar).toContainText(names[2]);
+      // Arrow keys move between tabs.
+      await page.keyboard.press("ArrowRight");
+      await expect(tabs.nth(3)).toHaveAttribute("aria-selected", "true");
+      await expect(bar).toContainText(names[3]);
+      // The card is not a swipe target: there is no horizontal scroller around it.
+      const hscroll = await page.getByRole("tabpanel").evaluate((el) => {
+        for (let n: HTMLElement | null = el; n && n !== document.body; n = n.parentElement) {
+          if (getComputedStyle(n).overflowX === "auto" || getComputedStyle(n).overflowX === "scroll") return true;
+        }
+        return false;
+      });
+      expect(hscroll).toBe(false);
+    });
+
+    test("my recipes live in the picker: chip, grid, edit on the card, no block below", async ({ page }) => {
+      await seedBrew(page, true, true);
+      await page.goto("/");
+      await expect(page.getByRole("heading", { name: msg["brew.mine"] })).toHaveCount(0);
+      const chip = page.getByRole("tab", { name: /Zeta Test Brew/ });
+      await expect(chip).toBeVisible();
+      await page.getByRole("button", { name: msg["brew.seeAll"] }).click();
+      const panel = page.locator("#recipe-grid");
+      await expect(panel.getByRole("button", { name: /Zeta Test Brew/ })).toBeVisible();
+      await expect(panel.locator("[data-new-recipe]")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await chip.click();
+      await expect(page.getByTestId("brew-start-bar")).toContainText("Zeta Test Brew");
+      const card = page.getByRole("tabpanel");
+      await expect(card.getByText("Zeta bloom")).toBeVisible();
+      await expect(page.getByRole("button", { name: msg["common.edit"] })).toBeVisible();
+      await page.getByRole("button", { name: msg["common.edit"] }).click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+    });
+
+    test("style switch is visible and the steps sit right under the numbers", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      const group = page.getByRole("radiogroup", { name: msg["brew.style.label"] });
+      await expect(group).toBeVisible();
+      const panel = page.getByRole("tabpanel");
+      const gap = async () =>
+        panel.evaluate((el) => {
+          const card = el.children[0];
+          const [a, b] = [card.children[0], card.children[1]].map((c) => c.getBoundingClientRect());
+          return { gap: b.top - a.bottom, steps: card.children[1].textContent ?? "" };
+        });
+      const before = await gap();
+      expect(before.gap, "steps directly under the numbers").toBeLessThan(24);
+      await panel.getByText(msg["common.ratio"]).first().waitFor();
+      await group.getByRole("radio", { name: msg["brew.style.everyday"] }).click();
+      await page.waitForTimeout(500);
+      const after = await gap();
+      expect(after.gap).toBeLessThan(24);
+      expect(after.steps, "the steps change with the style").not.toEqual(before.steps);
+    });
+    test("first run: Coffee is open and Next advances to Kitchen", async ({ page }) => {
+      await seedBrew(page, false);
+      await page.goto("/");
+      const coffee = page.getByRole("heading", { name: msg["brew.yourCoffee"] }).getByRole("button");
+      const kitchen = page.getByRole("heading", { name: msg["brew.kitchen"] }).getByRole("button");
+      await expect(coffee).toHaveAttribute("aria-expanded", "true");
+      await expect(kitchen).toHaveAttribute("aria-expanded", "false");
+      await page.getByRole("button", { name: msg["brew.phase.next"] }).filter({ visible: true }).click();
+      await expect(kitchen).toHaveAttribute("aria-expanded", "true");
+      await expect(coffee).toHaveAttribute("aria-expanded", "false");
+    });
+
+    test("see-all grid lists every recipe and picks without scrolling across", async ({ page }) => {
+      await seedBrew(page, true);
+      await page.goto("/");
+      const tabs = page.getByRole("tablist", { name: msg["common.recipe"] }).getByRole("tab");
+      const total = await tabs.count();
+      const toggle = page.getByRole("button", { name: msg["brew.seeAll"] });
+      await page.evaluate(() => {
+        (window as unknown as { __long: number[] }).__long = [];
+        new PerformanceObserver((l) => l.getEntries().forEach((e) => (window as unknown as { __long: number[] }).__long.push(e.duration))).observe({ entryTypes: ["longtask"] });
+      });
+      await toggle.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      const panel = page.locator("#recipe-grid");
+      await expect(panel).toBeVisible();
+      await page.waitForTimeout(300);
+      const cards = panel.locator("[data-recipe-card]");
+      expect(await cards.count(), "every recipe is listed").toBe(total);
+      const box = (await panel.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      // Escape closes without a change.
+      await page.keyboard.press("Escape");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true");
+      // Pick the last one.
+      await toggle.click();
+      await page.waitForTimeout(250);
+      const last = cards.last();
+      const lastName = ((await last.locator("span").first().innerText()) ?? "").trim();
+      await last.scrollIntoViewIfNeeded();
+      await last.click();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      await expect(tabs.nth(total - 1)).toHaveAttribute("aria-selected", "true", { timeout: 3000 });
+      await expect(page.getByTestId("brew-start-bar")).toContainText(lastName);
+      const long = await page.evaluate(() => (window as unknown as { __long: number[] }).__long);
+      console.log(`grid pick ${width}px ${locale}: long tasks over 50 ms: ${long.filter((d) => d > 50).length} (${long.map((d) => Math.round(d)).join(", ") || "none"})`);
+    });
+  });
+}
+
+test.describe("brew page at 1440 x 900", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("two columns: inputs left, the recipe and Start in the first screen on the right", async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem("kaffe.mode", "brew");
+      localStorage.setItem("kaffe.locale", "en");
+      localStorage.setItem(
+        "kaffe.brew.bag.v1",
+        JSON.stringify({ roastStyle: "light", process: "washed", flavors: [], originId: "ethiopia" }),
+      );
+    });
+    await page.goto("/");
+    const panel = page.getByRole("tabpanel");
+    await expect(panel).toBeVisible();
+    const p = (await panel.boundingBox())!;
+    expect(p.y + p.height, "recipe card inside the first screen").toBeLessThanOrEqual(900);
+    const phase = page.getByRole("heading", { name: en["brew.yourCoffee"] });
+    const ph = (await phase.boundingBox())!;
+    expect(ph.x + ph.width, "inputs are the left column").toBeLessThan(p.x);
+    const start = page.getByRole("button", { name: new RegExp(en["timer.start"]) }).filter({ visible: true }).first();
+    await expect(start).toBeVisible();
+    const s = (await start.boundingBox())!;
+    expect(s.y + s.height).toBeLessThanOrEqual(900);
+    await expect(page.getByTestId("brew-start-bar")).toBeHidden();
+    // No carousel controls: chips wrap, nothing to scroll or open.
+    await expect(page.getByRole("button", { name: en["brew.seeAll"] })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: en["brew.brewerMore"] })).toHaveCount(0);
+    const tile = page.getByRole("button", { name: "V60", exact: true });
+    const t = (await tile.boundingBox())!;
+    expect(t.height, "compact brewer tiles").toBeLessThan(100);
+    console.log(`desktop 1440x900: card bottom ${Math.round(p.y + p.height)}, Start bottom ${Math.round(s.y + s.height)}, tile ${Math.round(t.height)} px`);
+  });
+});

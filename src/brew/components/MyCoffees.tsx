@@ -12,6 +12,7 @@ import { lotOf, type Coffee } from "../lib/coffees";
 import { dialSeries, journalForLot, type JournalEntry } from "../lib/journal";
 import { drawdownHint } from "../lib/drawdownHint";
 import { formatTimer } from "../lib/brewTimer";
+import { Short } from "../../shared/components/Short";
 
 // Recharts only loads when a coffee's dial-in is opened.
 const DialInChart = lazy(() => import("./DialInChart"));
@@ -53,7 +54,7 @@ function Goals({ coffee, tasted, onGoals }: { coffee: Coffee; tasted: Set<Flavor
               );
             })}
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("journal.goalsHelp")}</p>
+          <div className="mt-1 text-[11px] leading-relaxed text-muted"><Short text={t("journal.goalsHelp")} /></div>
         </>
       ) : aim.length ? (
         <div className="flex flex-wrap gap-1.5">
@@ -153,7 +154,7 @@ function Detail({
           <DialInChart points={points} grindUnit={grindUnit} next={next} band={band} sweet={sweet} />
         </Suspense>
       )}
-      <p className="text-[11px] leading-relaxed text-muted">{t("journal.chartHelp")}</p>
+      <div className="text-[11px] leading-relaxed text-muted"><Short text={t("journal.chartHelp")} /></div>
       <ul className="space-y-2">
         {rows.map((e) => (
           <li key={e.at} className="rounded-xl bg-card2/60 p-2.5 text-[12px] leading-relaxed text-label">
@@ -168,6 +169,11 @@ function Detail({
             <div className="text-muted">
               <TasteSummary entry={e} withFlavors={false} />
             </div>
+            {e.extract && (
+              <div className="text-label" data-testid="journal-extract">
+                {t("journal.extract", { ey: e.extract.ey.toFixed(1), tds: e.extract.tds.toFixed(2) })}
+              </div>
+            )}
             {e.taste?.flavors?.length ? (
               <div className="mt-1 flex flex-wrap gap-1">
                 {e.taste.flavors.map((f) => (
@@ -330,7 +336,7 @@ export function MyCoffees({
           {showArchived && <Card className="mt-1">{archived.map(render)}</Card>}
         </div>
       )}
-      <p className="mt-2 px-1 text-[12px] leading-relaxed text-muted">{t("coffees.help")}</p>
+      <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted"><Short text={t("coffees.help")} /></div>
     </div>
   );
 }
