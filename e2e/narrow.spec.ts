@@ -78,21 +78,21 @@ test.describe("Live roast", () => {
   test("keeps a bar to return or stop while another screen is open", async ({ page }) => {
     await seed(page, "roast");
     await page.goto("/");
-    await page.getByRole("button", { name: es["nav.live"], exact: true }).first().click();
+    await page.getByRole("button", { name: es["nav.roastMode"], exact: true }).first().click();
     await page.getByRole("button", { name: es["live.start"], exact: true }).click();
     await expect(page.getByRole("button", { name: es["live.stopListening"] })).toBeVisible();
 
-    await page.getByRole("button", { name: es["nav.library"], exact: true }).first().click();
+    await page.getByRole("button", { name: es["nav.plan"], exact: true }).first().click();
     const bar = page.getByRole("status").filter({ hasText: es["live.listeningAway"] });
     await expect(bar).toBeVisible();
     await bar.getByRole("button", { name: es["live.open"] }).click();
     await expect(bar).toHaveCount(0);
     await expect(page.getByRole("button", { name: es["live.stopListening"] })).toBeVisible();
 
-    await page.getByRole("button", { name: es["nav.library"], exact: true }).first().click();
+    await page.getByRole("button", { name: es["nav.plan"], exact: true }).first().click();
     await bar.getByRole("button", { name: es["live.stopListening"] }).click();
     await expect(bar).toHaveCount(0);
-    await page.getByRole("button", { name: es["nav.live"], exact: true }).first().click();
+    await page.getByRole("button", { name: es["nav.roastMode"], exact: true }).first().click();
     await expect(page.getByRole("button", { name: es["live.start"], exact: true })).toBeVisible();
   });
 });
