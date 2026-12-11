@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
+import { Sheet } from "../../shared/components/Sheet";
 import type { MessageKey } from "../../i18n/en";
 import { grindTipLabel } from "../../i18n/labels";
 import {
@@ -222,14 +223,6 @@ function ExtractChart({
   const [compare, setCompare] = useState<{ tds: number; ey: number } | null>(null);
   const [grabbing, setGrabbing] = useState(false);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   if (!reading?.window) return null;
   const plot = reading.window;
 
@@ -334,12 +327,12 @@ function ExtractChart({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-      <button type="button" className="absolute inset-0 bg-black/60" onClick={onClose} aria-label={t("common.close")} />
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-xl flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-1">
+    <Sheet onClose={onClose} labelledBy="extract-chart-title" z="z-40" className="max-h-[92vh] max-w-xl bg-card">
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-1">
           <div>
-            <h3 className="text-[18px] font-semibold text-white">{t("extract.chartTitle")}</h3>
+            <h3 id="extract-chart-title" className="text-[18px] font-semibold text-white">{t("extract.chartTitle")}</h3>
             <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{t("extract.chartHelp")}</p>
             {reading.scale === "filter" && (
               <div className="mt-2 flex items-center gap-2">
@@ -363,7 +356,7 @@ function ExtractChart({
               <p className="mt-1 text-[11px] leading-relaxed text-muted">{t("extract.targetHelp")}</p>
             )}
           </div>
-          <button type="button" className="text-[15px] font-medium text-blue" onClick={onClose}>
+          <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
             {t("common.close")}
           </button>
         </div>
@@ -623,8 +616,9 @@ function ExtractChart({
             </p>
           ))}
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }
 

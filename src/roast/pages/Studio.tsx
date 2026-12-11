@@ -46,6 +46,7 @@ import {
   varietyLabel,
 } from "../../i18n/labels";
 import type { MessageKey } from "../../i18n/en";
+import { smoothBehavior } from "../../shared/lib/motion";
 import {
   BREWS,
   FLAVORS,
@@ -212,7 +213,7 @@ export default function Studio({
           type="button"
           onClick={() =>
             curveRef.current?.scrollIntoView({
-              behavior: "smooth",
+              behavior: smoothBehavior(),
               block: "start",
             })
           }

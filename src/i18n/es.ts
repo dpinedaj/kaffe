@@ -114,6 +114,7 @@ export const es: Record<MessageKey, string> = {
   "common.save": "Guardar",
   "common.cancel": "Cancelar",
   "common.close": "Cerrar",
+  "info.more": "Más información",
   "common.create": "Crear",
   "common.delete": "Eliminar",
   "common.edit": "Editar",

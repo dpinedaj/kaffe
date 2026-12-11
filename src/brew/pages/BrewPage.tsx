@@ -114,6 +114,7 @@ import { cardLink, recipeLink, recipeSummary } from "../lib/shareRecipe";
 import { WhyLink } from "../../shared/components/WhyLink";
 import { useSuppressCoachFab } from "../../shared/hooks/coachFabGate";
 import { publishBrewScreen } from "../lib/ai/brewContext";
+import { smoothBehavior } from "../../shared/lib/motion";
 
 // The water sheet is rarely opened; keep it out of the first load.
 const WaterTool = lazy(() => import("../components/WaterTool"));
@@ -401,7 +402,7 @@ export default function BrewPage({
     setTechnique(undefined);
     setMineId(openMine.id);
     // Show what was opened (from the coach, a shared link): the recipe card, not the top of the page.
-    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 120);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openMineKey]);
 
@@ -664,7 +665,7 @@ export default function BrewPage({
     }
     // Stay on My coffees (the saved coffee stays in use) and bring the updated recipe into view.
     setRoastTab("coffees");
-    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 80);
   }
 
   function editCoffee(c: Coffee) {
@@ -1651,7 +1652,7 @@ export default function BrewPage({
         }
         onTryTuned={() => {
           chooseStyle("tuned");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.scrollTo({ top: 0, behavior: smoothBehavior() });
         }}
         onSaved={(taste) => {
           setTastes(loadTastes());
@@ -1689,7 +1690,7 @@ export default function BrewPage({
             if (entry) setJournal(recordBrew(actual ? { ...entry, actual } : entry, journal));
             rememberLast();
             setTimerOpen(false);
-            window.setTimeout(() => tasteRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+            window.setTimeout(() => tasteRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 50);
           }}
         />
       )}

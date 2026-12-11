@@ -149,7 +149,7 @@ export function ConnectionChip({
   }, [open]);
   return (
     <div className="relative min-w-0">
-      {open && <button type="button" aria-label={t("coach.close")} tabIndex={-1} className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />}
+      {open && <button type="button" data-press="none" aria-label={t("coach.close")} tabIndex={-1} className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />}
       <button
         type="button"
         aria-expanded={open}

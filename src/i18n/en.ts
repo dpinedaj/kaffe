@@ -112,6 +112,7 @@ export const en = {
   "common.save": "Save",
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "info.more": "More info",
   "common.create": "Create",
   "common.delete": "Delete",
   "common.edit": "Edit",

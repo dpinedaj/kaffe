@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-2xl bg-card ${className}`}>{children}</div>;
@@ -151,5 +151,35 @@ export function Field({
         {value}
       </span>
     </div>
+  );
+}
+
+const BUTTON_VARIANT = {
+  primary: "bg-blue font-semibold text-white",
+  secondary: "bg-card2 font-medium text-blue",
+  ghost: "font-medium text-blue",
+} as const;
+const BUTTON_SIZE = {
+  sm: "rounded-xl px-4 py-2 text-[13px]",
+  md: "min-h-11 rounded-xl px-5 py-3 text-[15px]",
+} as const;
+
+/** Shared button: primary (filled blue), secondary (grey card), ghost (text only). `md` keeps a 44px touch target. */
+export function Button({
+  variant = "primary",
+  size = "md",
+  type = "button",
+  className = "",
+  ...rest
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: keyof typeof BUTTON_VARIANT;
+  size?: keyof typeof BUTTON_SIZE;
+}) {
+  return (
+    <button
+      type={type}
+      className={`${BUTTON_VARIANT[variant]} ${BUTTON_SIZE[size]} disabled:opacity-50 ${className}`}
+      {...rest}
+    />
   );
 }

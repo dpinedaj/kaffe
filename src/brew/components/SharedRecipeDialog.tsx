@@ -1,4 +1,6 @@
 import { useI18n } from "../../i18n/LocaleContext";
+import { Button } from "../../shared/components/ui";
+import { Sheet } from "../../shared/components/Sheet";
 import type { UserBrewRecipe } from "../lib/brewRecipes";
 import { recipeSummary } from "../lib/shareRecipe";
 
@@ -15,15 +17,16 @@ export function SharedRecipeDialog({
   const { t } = useI18n();
   const timed = recipe?.steps.filter((s) => s.title.trim()) ?? [];
   return (
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center">
-      <button type="button" className="absolute inset-0 bg-black/70" onClick={onClose} aria-label={t("common.close")} />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="shared-recipe-title"
-        className="relative z-10 flex max-h-[88vh] w-full max-w-md flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] sm:rounded-3xl"
-      >
-        <div className="px-5 pt-5 pb-3">
+    <Sheet
+      onClose={onClose}
+      labelledBy="shared-recipe-title"
+      z="z-[80]"
+      scrimClassName="bg-black/70"
+      className="max-h-[88vh] max-w-md bg-card"
+    >
+      {(close) => (
+        <>
+        <div data-sheet-drag className="px-5 pt-3 pb-3">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{t("share.incomingTitle")}</p>
           {recipe ? (
             <>
@@ -53,20 +56,17 @@ export function SharedRecipeDialog({
           </ol>
         )}
         <div className="flex gap-2 px-5 pt-3 pb-4">
-          <button type="button" className="flex-1 rounded-xl bg-card2 py-3 text-[15px] font-medium text-blue" onClick={onClose}>
+          <Button variant="secondary" className="flex-1" onClick={close}>
             {recipe ? t("share.notNow") : t("common.close")}
-          </button>
+          </Button>
           {recipe && (
-            <button
-              type="button"
-              className="flex-1 rounded-xl bg-blue py-3 text-[15px] font-semibold text-white"
-              onClick={() => onAdd(recipe)}
-            >
+            <Button className="flex-1" onClick={() => onAdd(recipe)}>
               {t("share.add")}
-            </button>
+            </Button>
           )}
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }

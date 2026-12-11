@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { Card, DraftNumber, Row } from "../../shared/components/ui";
+import { Sheet } from "../../shared/components/Sheet";
 import {
   DEFAULT_BOTTLES,
   WATER_PRESETS,
@@ -26,14 +26,6 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
   const [source, setSource] = useState<MineralSource>("salts");
   const [hardG, setHardG] = useState(DEFAULT_BOTTLES.hardnessGPerKg);
   const [bufG, setBufG] = useState(DEFAULT_BOTTLES.bufferGPerKg);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
 
   function pick(id: WaterPresetId | "custom") {
     setPreset(id);
@@ -62,26 +54,23 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
     `flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${on ? "bg-blue text-white" : "text-muted"}`;
   const big = "text-[22px] font-semibold tabular-nums text-white";
 
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("water.title")}
+  return (
+    <Sheet
+      onClose={onClose}
+      label={t("water.title")}
+      z="z-[80]"
+      scrimClassName="bg-black/70"
+      padBottom="pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+      className="max-h-[92vh] max-w-lg space-y-3 overflow-y-auto bg-ink p-4"
     >
-      <button
-        type="button"
-        aria-label={t("water.close")}
-        className="absolute inset-0 bg-black/70"
-        onClick={onClose}
-      />
-      <div className="relative max-h-[92vh] w-full max-w-lg space-y-3 overflow-y-auto rounded-t-3xl bg-ink p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
-        <div className="flex items-center justify-between">
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-center justify-between">
           <h3 className="text-[18px] font-semibold">{t("water.title")}</h3>
           <button
             type="button"
             className="rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-blue"
-            onClick={onClose}
+            onClick={close}
           >
             {t("water.close")}
           </button>
@@ -230,8 +219,8 @@ export default function WaterTool({ onClose }: { onClose: () => void }) {
         <p className="px-1 text-[11px] leading-relaxed text-muted">
           {t("water.sources")}
         </p>
-      </div>
-    </div>,
-    document.body,
+        </>
+      )}
+    </Sheet>
   );
 }

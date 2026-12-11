@@ -16,6 +16,8 @@ import { actualFromTrace, hasDrawdown, type TraceSample } from "../lib/scale/dra
 import type { JournalActual } from "../lib/journal";
 import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
 import { cancelSpeech, cueHaptic, primeSpeech, cueText, isIos, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
+import { Sheet } from "../../shared/components/Sheet";
+import { smoothBehavior } from "../../shared/lib/motion";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -201,11 +203,11 @@ export function BrewTimer({
     if (!running) return;
     setToggled({});
     const key = idx >= 0 ? `t${idx}` : "prep";
-    cards.current[key]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    cards.current[key]?.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
   }, [idx, running]);
 
   useEffect(() => {
-    if (done) cards.current.after?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (done) cards.current.after?.scrollIntoView({ behavior: smoothBehavior(), block: "center" });
   }, [done]);
 
   useEffect(() => {
@@ -379,7 +381,7 @@ export function BrewTimer({
   }, [warnLeft, sound]);
 
   useEffect(() => {
-    if (upcomingKey) cards.current[upcomingKey]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (upcomingKey) cards.current[upcomingKey]?.scrollIntoView({ behavior: smoothBehavior(), block: "nearest" });
   }, [upcomingKey]);
 
   return createPortal(
@@ -1028,15 +1030,22 @@ function AddVoicesSheet({
     });
   const done = () => onDone(voices.map(id).filter((u) => picked.has(u)));
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center text-left sm:items-center" role="dialog" aria-modal="true" aria-label={t("timer.voiceAddTitle")}>
-      <button type="button" className="absolute inset-0 bg-black/60" aria-label={t("common.close")} onClick={done} />
-      <div className="relative z-10 flex max-h-[80vh] w-full max-w-md flex-col rounded-t-3xl bg-card pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-3xl">
-        <div className="flex items-start gap-3 px-5 pt-5 pb-2">
+    // z-[90] stacks above the full-screen timer (z-[70]).
+    <Sheet
+      onClose={done}
+      label={t("timer.voiceAddTitle")}
+      z="z-[90]"
+      padBottom="pb-[max(1rem,env(safe-area-inset-bottom))]"
+      className="max-h-[80vh] max-w-md bg-card"
+    >
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-start gap-3 px-5 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <h3 className="text-[17px] font-semibold text-white">{t("timer.voiceAddTitle")}</h3>
             <p className="mt-0.5 text-[12px] leading-snug text-muted">{t("timer.voiceAddHelp")}</p>
           </div>
-          <button type="button" className="text-[15px] font-semibold text-blue" onClick={done}>
+          <button type="button" className="text-[15px] font-semibold text-blue" onClick={close}>
             {t("coffees.done")}
           </button>
         </div>
@@ -1067,8 +1076,9 @@ function AddVoicesSheet({
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }
 

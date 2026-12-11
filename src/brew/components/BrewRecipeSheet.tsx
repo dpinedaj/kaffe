@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { grindLabel } from "../../i18n/labels";
 import { DraftNumber } from "../../shared/components/ui";
+import { Sheet } from "../../shared/components/Sheet";
+import { smoothBehavior } from "../../shared/lib/motion";
 import { TechniqueMotion } from "./TechniqueMotion";
 import { BREW_METHODS, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
 import {
@@ -31,14 +33,6 @@ export default function BrewRecipeSheet({
     setRec(draft);
   }, [draft]);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   function patch(partial: Partial<UserBrewRecipe>) {
     setRec((prev) => ({ ...prev, ...partial }));
   }
@@ -59,7 +53,7 @@ export default function BrewRecipeSheet({
     const dir = to < from ? "up" : "down";
     requestAnimationFrame(() => {
       const card = listRef.current?.querySelector<HTMLElement>(`[data-step="${to}"]`);
-      card?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      card?.scrollIntoView({ block: "nearest", behavior: smoothBehavior() });
       const button = card?.querySelector<HTMLButtonElement>(`[data-move="${dir}"]`);
       (button && !button.disabled ? button : card?.querySelector<HTMLButtonElement>("[data-move]"))?.focus();
     });
@@ -79,12 +73,12 @@ export default function BrewRecipeSheet({
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center">
-      <button type="button" className="absolute inset-0 bg-black/60" onClick={onClose} aria-label="Close" />
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-lg flex-col rounded-t-3xl bg-card pb-[env(safe-area-inset-bottom)] sm:rounded-3xl">
-        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
+    <Sheet onClose={onClose} labelledBy="recipe-sheet-title" z="z-40" className="max-h-[92vh] max-w-lg bg-card">
+      {(close) => (
+        <>
+        <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">
           <div>
-            <h3 className="text-[18px] font-semibold text-white">{saved ? t("sheet.edit") : t("sheet.new")}</h3>
+            <h3 id="recipe-sheet-title" className="text-[18px] font-semibold text-white">{saved ? t("sheet.edit") : t("sheet.new")}</h3>
             <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
               {saved
                 ? t("sheet.savedHelp")
@@ -93,7 +87,7 @@ export default function BrewRecipeSheet({
                   : t("sheet.blankHelp")}
             </p>
           </div>
-          <button type="button" className="text-[15px] font-medium text-blue" onClick={onClose}>
+          <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
             {t("common.close")}
           </button>
         </div>
@@ -281,7 +275,7 @@ export default function BrewRecipeSheet({
             <span />
           )}
           <div className="flex gap-2">
-            <button type="button" className="rounded-xl px-3 py-2 text-[14px] text-muted" onClick={onClose}>
+            <button type="button" className="rounded-xl px-3 py-2 text-[14px] text-muted" onClick={close}>
               {t("common.cancel")}
             </button>
             <button
@@ -293,8 +287,9 @@ export default function BrewRecipeSheet({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+        </>
+      )}
+    </Sheet>
   );
 }
 
