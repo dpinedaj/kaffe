@@ -1,5 +1,5 @@
 import { BLOCK_TAGS, type CoachSkill } from "./types";
-import { extractBlocks, hasBlockFence } from "./blocks";
+import { countBlockFences, extractBlocks, hasBlockFence } from "./blocks";
 import { sanitizeSources } from "./sources";
 
 export type RepairDecision = "ok" | "repair" | "note";
@@ -33,7 +33,7 @@ export function routeFromReply(
   area: { skills: CoachSkill[]; countValid(text: string, opts?: { requireSources?: boolean }): number; requireSources?: boolean },
 ): ReplyRoute {
   const tags = BLOCK_TAGS.filter((t) => hasBlockFence(text, t));
-  const fenced = tags.reduce((n, t) => n + (text.match(new RegExp("```" + t + "\\b", "g"))?.length ?? 0), 0);
+  const fenced = tags.reduce((n, t) => n + countBlockFences(text, t), 0);
   const valid = fenced === 0 ? 0 : area.countValid(text, { requireSources: area.requireSources === true });
   let skill: CoachSkill | null = null;
   if (valid > 0) {

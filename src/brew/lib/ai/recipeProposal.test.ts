@@ -249,3 +249,24 @@ describe("flavour goals", () => {
     expect(recipeToUser(p, "es", "x").flavor).toBe("Acidez jugosa, Acidez brillante");
   });
 });
+
+describe("a Gemini reply with a ``json fence", () => {
+  const recipe = {
+    v: 1, name: "Hedrick V60 Double Bloom", method: "v60", doseG: 15, ratio: 16.7, tempC: 93, grind: "medium-coarse",
+    flavour: ["clean", "balance"], timeS: 150, about: "Adapted double bloom.", prep: "Rinse the paper.",
+    steps: [
+      { atS: 0, kind: "bloom", toG: 45, endS: 15, title: "First Bloom", detail: "Pour 45 g.", motion: "spiral" },
+      { atS: 45, kind: "bloom", toG: 100, endS: 60, title: "Second Bloom", detail: "Pour to 100 g.", motion: "center" },
+      { atS: 90, kind: "pour", toG: 251, endS: 110, title: "Final Pour", detail: "Pour to 251 g.", motion: "spiral" },
+      { atS: 110, kind: "wait", toG: 251, endS: 150, title: "Drawdown", detail: "Let it drain." },
+    ],
+    tips: ["Coarser if bitter."],
+  };
+  const reply = "Here is your recipe card for the Hedrick V60 Double Bloom.\n\n``json " + JSON.stringify(recipe) + " ``";
+  it("becomes a recipe card routed to design-recipe", () => {
+    expect(parseRecipeBlocks(reply)).toHaveLength(1);
+    const r = routeFromReply(reply, BREW_AREA);
+    expect(r.skill?.id).toBe("design-recipe");
+    expect(r.valid).toBe(1);
+  });
+});

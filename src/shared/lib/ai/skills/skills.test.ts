@@ -40,6 +40,26 @@ describe("extractBlocks", () => {
     expect(extractBlocks(many, "kaffe-recipe")).toHaveLength(3);
     expect(extractBlocks(many, "kaffe-recipe", 5)).toHaveLength(5);
   });
+  it("reads a block under a generic fence by its fields (models often write ```json)", () => {
+    const recipe = '{"v":1,"method":"v60","doseG":15}';
+    expect(extractBlocks(fence("json", recipe), "kaffe-recipe")).toHaveLength(1);
+    expect(extractBlocks(fence("", recipe), "kaffe-recipe")).toHaveLength(1);
+    expect(extractBlocks("``json " + recipe + " ``", "kaffe-recipe")).toHaveLength(1);
+    expect(extractBlocks("~~~kaffe_recipe\n" + recipe + "\n~~~", "kaffe-recipe")).toHaveLength(1);
+    expect(extractBlocks(fence("json", '{"v":1,"diagnosis":"sour","change":{"field":"grind","to":"fine"}}'), "kaffe-check")).toHaveLength(1);
+    expect(extractBlocks(fence("json", '{"v":1,"originId":"ethiopia","level":"light"}'), "kaffe-profile")).toHaveLength(1);
+    expect(extractBlocks(fence("json", recipe), "kaffe-check")).toEqual([]);
+    expect(extractBlocks(fence("python", recipe), "kaffe-recipe")).toEqual([]);
+  });
+  it("reads a bare object with v when the reply has no fence at all", () => {
+    const text = 'Here it is:\n{"v":1,"method":"v60","doseG":15,"steps":[{"atS":0,"detail":"say \\"}\\" here"}]}\nEnjoy.';
+    expect(extractBlocks(text, "kaffe-recipe")).toHaveLength(1);
+    expect(stripBlocks(text)).toBe("Here it is:\n\nEnjoy.");
+  });
+  it("leaves code that is not a Kaffe block in the prose", () => {
+    const text = `Try:\n${fence("json", '{"ppm":70}')}`;
+    expect(stripBlocks(text)).toBe(text);
+  });
   it("removes every Kaffe block from the prose", () => {
     const text = `Before.\n${fence("kaffe-recipe", '{"v":1}')}\n${fence("kaffe-check", '{"v":1}')}\nAfter.`;
     expect(stripBlocks(text)).toBe("Before.\n\nAfter.");

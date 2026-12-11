@@ -5,7 +5,7 @@ import type { CoachSkill } from "./types";
 export const CONTRACT_TEXT = [
   "Reply format: write short markdown prose first (paragraphs, bullet lists, bold).",
   "You can act in the ways listed under Skills below. Decide yourself which one fits the request, if any; most questions need none.",
-  'When you act, add exactly one fenced code block after the prose, tagged with the block name of that skill, containing a single JSON object with "v": 1.',
+  'When you act, add exactly one fenced code block after the prose, tagged with the block name of that skill, containing a single JSON object with "v": 1. Open the block with three backticks and the block name (```kaffe-recipe, not ```json) and close it with three backticks.',
   "Never emit more than one block. Do not emit a block when you are only answering a question. A block with any other version number is ignored.",
   "Only the fields listed for the block are read; unknown fields are dropped and numbers are clamped to physical ranges.",
 ].join("\n");
