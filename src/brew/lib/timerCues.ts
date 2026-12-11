@@ -241,12 +241,46 @@ export function speechText(text: string, locale: "en" | "es"): string {
     .trim();
 }
 
+let primed = false;
+/** The utterance being spoken: Safari and Chrome can garbage-collect an unreferenced one mid-sentence and go silent. */
+let current: SpeechSynthesisUtterance | null = null;
+
+/**
+ * Unlock speech for later cues. iOS Safari only lets a page speak once speech has started inside a user gesture; the
+ * timer's cues fire from the clock, not from a tap, so they stay silent unless a silent utterance is spoken during a
+ * tap first. Call it from a tap handler; it does something only the first time.
+ */
+export function primeSpeech(): void {
+  const synth = synthOf();
+  if (primed || !synth || typeof SpeechSynthesisUtterance === "undefined") return;
+  try {
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    synth.speak(u);
+    primed = true;
+  } catch {
+    /* speech is a nicety */
+  }
+}
+
+/** For tests only: forget the unlock. */
+export function resetSpeechPrimeForTest(): void {
+  primed = false;
+  current = null;
+}
+
 /** Speak one cue (with `voiceURI`, that voice: a preview). No-op when the browser has no speech synthesis. Replaces anything still being spoken. */
 export function speak(text: string, locale: "en" | "es", voiceURI?: string): void {
   if (!synthOf() || typeof SpeechSynthesisUtterance === "undefined") return;
   try {
     const synth = window.speechSynthesis;
+    // iOS leaves the engine paused after the app was in the background or the screen locked; nothing plays until resumed.
+    if (synth.paused) synth.resume();
     const u = new SpeechSynthesisUtterance(speechText(text, locale));
+    current = u;
+    u.onend = () => {
+      if (current === u) current = null;
+    };
     u.lang = speechLang(locale);
     const voice = pickVoice(locale, currentVoices(), voiceURI ?? loadVoicePrefs()[locale]);
     if (voice) {

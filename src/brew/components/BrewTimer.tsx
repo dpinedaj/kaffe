@@ -15,7 +15,7 @@ import { retargetDetail } from "../lib/scale/detailGrams";
 import { actualFromTrace, hasDrawdown, type TraceSample } from "../lib/scale/drawdown";
 import type { JournalActual } from "../lib/journal";
 import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
-import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
+import { cancelSpeech, cueHaptic, primeSpeech, cueText, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -232,9 +232,16 @@ export function BrewTimer({
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
+    // iOS Safari speaks only after speech started inside a tap: the first tap or key anywhere in the timer unlocks the cues.
     window.addEventListener("keydown", onKey);
+    window.addEventListener("touchend", primeSpeech, true);
+    window.addEventListener("click", primeSpeech, true);
+    window.addEventListener("keydown", primeSpeech, true);
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchend", primeSpeech, true);
+      window.removeEventListener("click", primeSpeech, true);
+      window.removeEventListener("keydown", primeSpeech, true);
       void wake.current?.release().catch(() => {});
       void audio.current?.close().catch(() => {});
       cancelSpeech();
@@ -242,6 +249,7 @@ export function BrewTimer({
   }, [onClose]);
 
   function start() {
+    primeSpeech();
     if (!audio.current) {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       audio.current = Ctx ? new Ctx() : null;
@@ -596,9 +604,12 @@ export function BrewTimer({
               style={{ width: `${progress * 100}%` }}
             />
           </div>
-          <div className="flex items-center gap-3 pt-2.5">
+          {/* A container, so narrow phones and a narrow floating panel both drop the Start label before anything overlaps. */}
+          <div className="@container">
+          <div className="flex items-center gap-3 pt-2.5" data-testid="timer-footer">
             <div className="min-w-0 flex-1">
-              <div className="flex items-baseline gap-2">
+              {/* "de 2:30" stays on one line and moves under the clock when the row has no room for it. */}
+              <div className="flex flex-wrap items-baseline gap-x-2">
                 <span
                   role="timer"
                   aria-label={t("timer.clock", { t: formatTimer(elapsed) })}
@@ -608,7 +619,7 @@ export function BrewTimer({
                 >
                   {formatTimer(elapsed)}
                 </span>
-                <span className={`${large ? "text-[16px]" : "text-[12px]"} tabular-nums text-muted`}>{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
+                <span className={`${large ? "text-[16px]" : "text-[12px]"} whitespace-nowrap tabular-nums text-muted`}>{t("timer.of", { total: formatTimer(timeline.totalS) })}</span>
               </div>
               {!done && next && untilNext != null && (
                 <div
@@ -642,8 +653,11 @@ export function BrewTimer({
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
                 {running ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.5v13l10.5-6.5z" />}
               </svg>
-              {running ? t("timer.pause") : notStarted ? t("timer.start") : done ? t("timer.again") : t("timer.resume")}
+              <span className={large ? "@max-[24rem]:hidden" : "@max-[20rem]:hidden"}>
+                {running ? t("timer.pause") : notStarted ? t("timer.start") : done ? t("timer.again") : t("timer.resume")}
+              </span>
             </button>
+          </div>
           </div>
         </div>
       </div>

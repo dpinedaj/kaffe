@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { translate } from "../../i18n/translate";
 import type { BrewStep } from "./brewCatalogue";
-import { cueHaptic, cueText, pickVoice, rankVoices, speak, speechLang, speechText, numberWords, pickerVoices, suggestedVoices } from "./timerCues";
+import { cueHaptic, cueText, pickVoice, rankVoices, primeSpeech, resetSpeechPrimeForTest, speak, speechLang, speechText, numberWords, pickerVoices, suggestedVoices } from "./timerCues";
 
 const step = (over: Partial<BrewStep>): BrewStep => ({ at: "0:00", title: "Stir", detail: "", ...over });
 const say = (locale: "en" | "es") => (key: "cue.pour" | "cue.wait" | "cue.done", vars?: Record<string, string | number>) => translate(locale, key, vars);
@@ -145,5 +145,46 @@ describe("picker voices", () => {
       "Paulina",
       "Mónica",
     ]);
+  });
+});
+
+describe("speech on iOS Safari", () => {
+  class FakeUtterance {
+    text: string;
+    volume = 1;
+    lang = "";
+    voice: unknown = null;
+    onend: (() => void) | null = null;
+    constructor(text: string) {
+      this.text = text;
+    }
+  }
+  function fakeSynth(paused = false) {
+    const synth = { paused, speaking: false, pending: false, spoken: [] as FakeUtterance[], speak(u: FakeUtterance) { this.spoken.push(u); }, resume: vi.fn(), cancel: vi.fn(), getVoices: () => [] };
+    vi.stubGlobal("window", { speechSynthesis: synth });
+    vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
+    return synth;
+  }
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    resetSpeechPrimeForTest();
+  });
+
+  it("primes once with a silent utterance, so cues from the clock may speak later", () => {
+    const synth = fakeSynth();
+    primeSpeech();
+    primeSpeech();
+    expect(synth.spoken).toHaveLength(1);
+    expect(synth.spoken[0].volume).toBe(0);
+  });
+  it("resumes an engine iOS left paused before speaking a cue", () => {
+    const synth = fakeSynth(true);
+    speak("Vierte hasta 45 g", "es");
+    expect(synth.resume).toHaveBeenCalled();
+    expect(synth.spoken.map((u) => u.text)).toEqual(["Vierte hasta cuarenta y cinco g"]);
+  });
+  it("does nothing without speech synthesis", () => {
+    expect(() => primeSpeech()).not.toThrow();
   });
 });
