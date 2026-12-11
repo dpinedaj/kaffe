@@ -21,6 +21,19 @@ export interface JournalTaste {
   flavors?: FlavorId[];
 }
 
+/** What a connected scale saw during the brew (absent without a scale). */
+export interface JournalActual {
+  /** Weighed dose (the recipe's when it was not weighed). */
+  doseG: number;
+  /** Water that ended up on the scale. */
+  waterG: number;
+  ratio: number;
+  /** Seconds from the start to the end of the drawdown, else to when the brew was closed. */
+  timeS: number;
+  /** Seconds from the last pour's scheduled end to the end of the drawdown (pour-over / hybrid only). */
+  drawdownS?: number;
+}
+
 export interface JournalEntry {
   /** ISO date-time the brew finished. */
   at: string;
@@ -49,11 +62,23 @@ export interface JournalEntry {
   modelAt?: number;
   /** The bag's flavour goals when it was brewed. */
   goals?: FlavorId[];
+  /** Numbers measured with a scale, when one was connected. */
+  actual?: JournalActual;
 }
 
 const GRIND_LIST: Grind[] = ["coarse", "medium-coarse", "medium", "medium-fine", "fine"];
 const BALANCES: TasteBalance[] = ["sour", "balanced", "bitter"];
 const STRENGTHS: TasteStrength[] = ["weak", "right", "strong"];
+
+function normalizeActual(raw: unknown): JournalActual | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const a = raw as Partial<JournalActual>;
+  const pos = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n > 0;
+  if (!pos(a.doseG) || !pos(a.waterG) || !pos(a.ratio) || !pos(a.timeS)) return undefined;
+  const out: JournalActual = { doseG: a.doseG, waterG: a.waterG, ratio: a.ratio, timeS: a.timeS };
+  if (typeof a.drawdownS === "number" && Number.isFinite(a.drawdownS) && a.drawdownS >= 0) out.drawdownS = a.drawdownS;
+  return out;
+}
 
 function normalizeEntry(raw: unknown): JournalEntry | null {
   if (!raw || typeof raw !== "object") return null;
@@ -99,6 +124,8 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
     if (g.length) out.goals = g;
   }
   if (typeof e.timeS === "number" && Number.isFinite(e.timeS)) out.timeS = e.timeS;
+  const actual = normalizeActual(e.actual);
+  if (actual) out.actual = actual;
   return out;
 }
 

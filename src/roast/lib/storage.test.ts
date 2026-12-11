@@ -3,6 +3,7 @@ import { defaultIntent, generateProfile } from "./generate";
 import {
   daysSinceRoast,
   intentFromSaved,
+  mergeResave,
   newSavedId,
   savedFromGenerated,
   loadLibrary,
@@ -145,5 +146,45 @@ describe("roast dates", () => {
     expect(roastDateFor(5, now)).toBe("2026-06-10");
     expect(roastDateFor(-3, now)).toBe("2026-06-15");
     expect(daysSinceRoast(roastDateFor(12, now), now)).toBe(12);
+  });
+});
+
+describe("re-saving from Studio (mergeResave)", () => {
+  beforeEach(() => installStorage());
+
+  it("keeps notes, roast date, favorite, colours, measured, lot and batch across save, edit, re-save", () => {
+    const g = generateProfile(defaultIntent());
+    const first = savedFromGenerated(g.kproText, defaultIntent(), g.curveName, g.profile);
+    upsertProfile(first);
+    // The user edits the entry in the Library.
+    const edited: SavedProfile = {
+      ...first,
+      favorite: true,
+      notes: "Bright, a bit grassy",
+      roastedOn: "2026-01-05",
+      colors: [{ id: "c1", scale: "agtron-ground", value: 62, measuredOn: "2026-01-06" }],
+      measured: { fcS: 540, dropS: 640 },
+      lotId: "lot-1",
+      batchG: 120,
+    };
+    upsertProfile(edited);
+    // Studio regenerates and re-saves the same id.
+    const fresh = savedFromGenerated(g.kproText, defaultIntent(), g.curveName, g.profile, first.id);
+    upsertProfile(mergeResave(fresh, loadLibrary().find((p) => p.id === first.id)));
+    const back = loadLibrary().find((p) => p.id === first.id)!;
+    expect(back.favorite).toBe(true);
+    expect(back.notes).toBe("Bright, a bit grassy");
+    expect(back.roastedOn).toBe("2026-01-05");
+    expect(back.createdAt).toBe(first.createdAt);
+    expect(back.lotId).toBe("lot-1");
+    expect(back.batchG).toBe(120);
+    expect(back.colors?.length).toBe(1);
+    expect(back.kproText).toBe(fresh.kproText);
+  });
+
+  it("returns the fresh entry when nothing was saved before", () => {
+    const g = generateProfile(defaultIntent());
+    const fresh = savedFromGenerated(g.kproText, defaultIntent(), g.curveName, g.profile);
+    expect(mergeResave(fresh, undefined)).toBe(fresh);
   });
 });

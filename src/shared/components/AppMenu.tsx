@@ -4,6 +4,7 @@ import type { MessageKey } from "../../i18n/en";
 import { applyUpdate, installHelp, promptInstall, pwaState, subscribePwa, type PwaState } from "../lib/pwa";
 import type { RoasterId } from "../lib/roasters";
 import { openScience } from "../lib/science";
+import { BackupDialog } from "./BackupDialog";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
 import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
@@ -23,6 +24,7 @@ export function AppMenu({
   const [pwa, setPwa] = useState<PwaState>(() => pwaState());
   const [howTo, setHowTo] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [backup, setBackup] = useState(false);
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => subscribePwa(setPwa), []);
@@ -144,6 +146,21 @@ export function AppMenu({
             {t("menu.welcome")}
             <span className="text-muted" aria-hidden="true">→</span>
           </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setBackup(true);
+            }}
+            className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
+          >
+            <span className="min-w-0">
+              <span className="block text-[14px] text-white">{t("backup.title")}</span>
+              <span className="block text-[12px] text-muted">{t("backup.menuBody")}</span>
+            </span>
+            <span className="text-muted" aria-hidden="true">→</span>
+          </button>
           <a
             role="menuitem"
             href={KOFI_URL}
@@ -191,6 +208,7 @@ export function AppMenu({
           </div>
         </div>
       )}
+      {backup && <BackupDialog onClose={() => setBackup(false)} />}
       {guide && <InstallGuide kind={help} onClose={() => setGuide(false)} />}
     </div>
   );

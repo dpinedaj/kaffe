@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { InteractiveCurve } from "../components/InteractiveCurve";
 import { OverlayChart, type OverlayRightAxis } from "../components/RoastChart";
@@ -6,7 +6,8 @@ import { OverlayTrackDetails } from "../components/OverlayTrackDetails";
 import { Card } from "../../shared/components/ui";
 import { expandCurve, formatClock, formatClockFine, rebuildFromAnchors, rorSeries, timeAtValue } from "../lib/curve";
 import { defaultIntent, downloadText, YELLOW_TEMP, type RoastIntent } from "../lib/generate";
-import { buildOverlayReviewContext } from "../lib/ai/overlayCoach";
+import { overlayAttachment } from "../lib/ai/attachments";
+import type { CoachAttachment } from "../../shared/lib/ai/chatStore";
 import { detectRorEvents } from "../lib/rorEvents";
 import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastTimes } from "../lib/crackListen/session";
 import { parseAlog } from "../lib/alog";
@@ -29,7 +30,6 @@ async function readFile(file: File): Promise<string> {
   return file.text();
 }
 
-const AiPanel = lazy(() => import("../components/AiPanel").then((m) => ({ default: m.AiPanel })));
 
 export default function OverlayPage({
   library,
@@ -42,6 +42,7 @@ export default function OverlayPage({
   onSaveToLibrary,
   onOpenInGenerate,
   studioIntent,
+  onAskCoach,
 }: {
   library: SavedProfile[];
   tracks: OverlayTrack[];
@@ -53,11 +54,11 @@ export default function OverlayPage({
   onSaveToLibrary: (item: SavedProfile) => void;
   onOpenInGenerate: (intent: RoastIntent, existingId?: string) => void;
   studioIntent: RoastIntent;
+  /** Open a new Coach chat with this comparison attached. */
+  onAskCoach: (attachment: CoachAttachment) => void;
 }) {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
-  const [aiOpen, setAiOpen] = useState(false);
-  const [aiMounted, setAiMounted] = useState(false);
   const [rightAxis, setRightAxis] = useState<OverlayRightAxis>("ror");
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -200,12 +201,10 @@ export default function OverlayPage({
           <button
             type="button"
             className="rounded-lg bg-card2 px-3 py-2 text-[13px]"
-            onClick={() => {
-              setAiMounted(true);
-              setAiOpen(true);
-            }}
+            disabled={tracks.length === 0}
+            onClick={() => onAskCoach(overlayAttachment(tracks, t("coach.label.overlay", { n: tracks.length })))}
           >
-            {t("coach.open")}
+            {t("coach.askOverlay")}
           </button>
           {tracks.length > 0 && (
             <button
@@ -437,24 +436,6 @@ export default function OverlayPage({
             />
           ))}
         </>
-      )}
-
-      {aiMounted && (
-        <Suspense fallback={null}>
-          <AiPanel
-            open={aiOpen}
-            onClose={() => setAiOpen(false)}
-            getContext={() => buildOverlayReviewContext(tracks)}
-            hasContext={tracks.length > 0}
-            baseIntent={editLibraryItem?.intent ?? studioIntent}
-            onOpenInGenerate={(next) => onOpenInGenerate(next)}
-            onAddGeneratedTrack={(track) => {
-              setTracks((prev) => [...prev, track]);
-              setSelectedId(track.id);
-              if (track.kind === "profile") setEditId(track.id);
-            }}
-          />
-        </Suspense>
       )}
     </div>
   );

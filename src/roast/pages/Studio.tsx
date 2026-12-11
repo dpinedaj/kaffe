@@ -29,6 +29,8 @@ import {
   type RoastIntent,
   type ZoneRole,
 } from "../lib/generate";
+import { studioAttachment } from "../lib/ai/attachments";
+import type { CoachAttachment } from "../../shared/lib/ai/chatStore";
 import { activeZones } from "../../shared/lib/kpro";
 import type { RoasterInfo } from "../../shared/lib/roasters";
 import { useI18n } from "../../i18n/LocaleContext";
@@ -57,6 +59,7 @@ import {
   varietyById,
   type FlavorId,
 } from "../../shared/lib/knowledge";
+
 
 type StudioTab = "parameters" | "flavor" | "curve";
 type DensityEntry = "altitude" | "gl" | "vessel";
@@ -96,6 +99,7 @@ export default function Studio({
   onSave,
   onBrew,
   onRoastNow,
+  onAskCoach,
   roaster,
   roasterSelect,
 }: {
@@ -109,6 +113,8 @@ export default function Studio({
   onSave: () => void;
   onBrew: () => void;
   onRoastNow: () => void;
+  /** Open a new Coach chat with this design attached. */
+  onAskCoach: (attachment: CoachAttachment) => void;
 }) {
   const { t, locale } = useI18n();
   const zoneRole = (role: ZoneRole) => t(`boost.role.${role}` as MessageKey);
@@ -1274,6 +1280,13 @@ export default function Studio({
             className="rounded-xl bg-orange px-4 py-3 text-[15px] font-semibold text-black"
           >
             {t("studio.roastNow")}
+          </button>
+          <button
+            type="button"
+            onClick={() => onAskCoach(studioAttachment(intent, t("coach.label.studio", { name: generated.curveName })))}
+            className="rounded-xl bg-card2 px-4 py-3 text-[15px] font-semibold text-white"
+          >
+            {t("coach.askStudio")}
           </button>
         </div>
       </div>

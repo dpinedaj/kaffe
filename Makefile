@@ -10,7 +10,7 @@ PREVIEW_LOG  := $(RUN_DIR)/preview.log
 DEV_PORT     := 5173
 PREVIEW_PORT := 4173
 
-.PHONY: help install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch sync-status sync-watch typecheck build check e2e clean
+.PHONY: help install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch sync-status sync-watch mcp typecheck build check e2e clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -83,6 +83,9 @@ sync-status: node_modules ## Roaster sync: summarize the Studio sync folder + ch
 
 sync-watch: node_modules ## Roaster sync: stream sync-folder changes to stdout + local/sync/journal.jsonl (Ctrl+C to stop)
 	npx vite-node services/roaster-sync/cli.ts watch
+
+mcp: node_modules ## Local read-only MCP server over stdio (files limited to $$KAFFE_MCP_ROOT or the current dir); see docs/AI-COACH.md
+	npx vite-node services/kaffe-mcp/index.ts
 
 typecheck: node_modules ## TypeScript check
 	npx tsc -b

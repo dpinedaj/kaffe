@@ -53,3 +53,10 @@ describe("profile description", () => {
     expect(g.profile.description).toMatch(/DTR \d+\.\d % \(for "Dial in using DTR"\)/);
   });
 });
+
+describe("profile short name", () => {
+  it("keeps accented letters as plain letters", () => {
+    const g = generateProfile({ ...defaultIntent(), name: "Etiopía lavado claro" });
+    expect(g.kproText).toMatch(/profile_short_name:Etiopia_lavado_cl/);
+  });
+});

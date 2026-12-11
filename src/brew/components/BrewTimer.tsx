@@ -9,8 +9,12 @@ import { firstMentions } from "../lib/glossary";
 import { PourScale, PrepWeigh, ScaleButton, ScaleTareStrip, WaitScale } from "./ScalePanels";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
-import { autoStartStep, detectFirstPour, pourCoach } from "../lib/scale/pourCoach";
-import { formatRate, pourRate } from "../lib/pourRate";
+import { autoStartStep, detectFirstPour, pourCoach, retarget, type Retarget } from "../lib/scale/pourCoach";
+import { doseRescale, rescaleSteps } from "../lib/scale/doseRescale";
+import { retargetDetail } from "../lib/scale/detailGrams";
+import { actualFromTrace, hasDrawdown, type TraceSample } from "../lib/scale/drawdown";
+import type { JournalActual } from "../lib/journal";
+import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
 import { cancelSpeech, cueHaptic, cueText, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
@@ -83,6 +87,7 @@ export function BrewTimer({
   steps,
   totalS,
   doseG,
+  waterG,
   onClose,
   onDone,
 }: {
@@ -94,14 +99,36 @@ export function BrewTimer({
   totalS: number;
   /** Coffee dose, shown as "Weigh {dose} g" in Prep when a scale is connected. */
   doseG?: number;
+  /** Total water (with any bypass), to show the ratio kept when the weighed dose rescales the pours. */
+  waterG?: number;
   onClose: () => void;
-  onDone: () => void;
+  /** `actual`: what the scale measured, only with a scale connected. */
+  onDone: (actual?: JournalActual) => void;
 }) {
   const { t, locale } = useI18n();
   const scale = useScale();
   const scaleOn = scaleConnected(scale);
   const scaleG = scaleOn ? (scale.reading?.grams ?? null) : null;
-  const timeline = useMemo(() => buildTimeline(steps, totalS), [steps, totalS]);
+  const family = BREW_METHODS.find((m) => m.id === method)?.family ?? "pour";
+  /** Dose weighed at prep (scale only): pour targets follow it, the ratio stays. */
+  const [weighed, setWeighed] = useState<number | null>(null);
+  const rescale = useMemo(
+    () => (scaleOn && weighed != null && doseG != null && waterG != null ? doseRescale(doseG, waterG, weighed, family) : null),
+    [scaleOn, weighed, doseG, waterG, family],
+  );
+  const baseSteps = useMemo(() => (rescale ? rescaleSteps(steps, rescale.factor, family) : steps), [steps, rescale, family]);
+  /** Remaining pours the user chose to shift after an overshoot / undershoot (null = the planned ones). */
+  const [shift, setShift] = useState<{ idx: number; steps: BrewStep[] } | null>(null);
+  const liveSteps = shift?.steps ?? baseSteps;
+  const timeline = useMemo(() => buildTimeline(liveSteps, totalS), [liveSteps, totalS]);
+  /** Scale readings on the brew clock, for the numbers saved to the brew log. */
+  const trace = useRef<TraceSample[]>([]);
+  const startPerf = useRef<number | null>(null);
+  /** Brew-clock seconds at the "Drawdown done" tap (pour-over / hybrid), else null. */
+  const [drawTap, setDrawTap] = useState<number | null>(null);
+  const lastPourEndS = useMemo(() => timeline.timed.reduce((m, item) => Math.max(m, item.step.pourEndS ?? 0), 0), [timeline]);
+  /** The text of a step with its gram amounts following the live targets (rescaled dose, shifted pours). */
+  const detailOf = (step: BrewStep) => retargetDetail(step.detail, steps, liveSteps, liveSteps.indexOf(step));
   // Glossary words are explained at their first mention across the recipe, in reading order.
   const gloss = useMemo(() => {
     const marks = firstMentions(
@@ -118,7 +145,6 @@ export function BrewTimer({
   const [contrast, setContrast] = useState(loadContrast);
   /** Latest cue text for the screen-reader live region (independent of the voice toggle). */
   const [announce, setAnnounce] = useState("");
-  const family = BREW_METHODS.find((m) => m.id === method)?.family ?? "pour";
   const startedAt = useRef<number | null>(null);
   const banked = useRef(0);
   const audio = useRef<AudioContext | null>(null);
@@ -223,6 +249,7 @@ export function BrewTimer({
     void audio.current?.resume();
     if (done) reset();
     startedAt.current = performance.now();
+    startPerf.current = startedAt.current - banked.current * 1000;
     setRunning(true);
     // Brewing: fold the options and notes away so the steps and the clock have the screen.
     aboutPinned.current = false;
@@ -249,6 +276,25 @@ export function BrewTimer({
     }
   }, [scaleG, running, elapsed]);
 
+  // Every reading from the first start on (also after the clock ends, the drawdown goes on) joins the trace.
+  useEffect(() => {
+    const r = scale.reading;
+    // Paused: the clock is stopped, so these readings have no place on it (resume re-bases the clock).
+    if (!scaleOn || !r || startPerf.current == null || trace.current.length > 20000 || (!running && !done)) return;
+    trace.current.push({ tS: (r.at - startPerf.current) / 1000, g: r.grams });
+  }, [scaleOn, scale.reading]);
+
+  function finish() {
+    const dose = weighed ?? doseG;
+    const samples = trace.current.slice().sort((a, b) => a.tS - b.tS);
+    onDone(dose != null && samples.length ? actualFromTrace(samples, { doseG: dose, family, lastPourEndS, elapsedS: elapsed, tappedS: drawTap }) : undefined);
+  }
+
+  function markDrawdown() {
+    if (startPerf.current == null) return;
+    setDrawTap(Math.round(((performance.now() - startPerf.current) / 1000) * 10) / 10);
+  }
+
   function pause() {
     banked.current = elapsed;
     startedAt.current = null;
@@ -257,7 +303,11 @@ export function BrewTimer({
 
   function reset() {
     banked.current = 0;
+    trace.current = [];
     startedAt.current = running ? performance.now() : null;
+    startPerf.current = startedAt.current;
+    setShift(null);
+    setDrawTap(null);
     lastIdx.current = -1;
     lastPhase.current = "";
     setAnnounce("");
@@ -401,7 +451,21 @@ export function BrewTimer({
               at={timeline.prep[0].at}
               title={timeline.prep.map((p) => p.title).join(" · ")}
             >
-              {doseG != null && <PrepWeigh doseG={doseG} />}
+              {doseG != null && (
+                <PrepWeigh
+                  doseG={doseG}
+                  rescale={rescale}
+                  locked={!notStarted}
+                  onUse={(g) => {
+                    setWeighed(g);
+                    setShift(null);
+                  }}
+                  onUndo={() => {
+                    setWeighed(null);
+                    setShift(null);
+                  }}
+                />
+              )}
               {timeline.prep.map((p, pi) => (
                 <div key={p.title} className="mt-2 first:mt-0">
                   {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-white">{p.title}</div>}
@@ -424,7 +488,7 @@ export function BrewTimer({
                   state={state}
                   warn={warn}
                   text={t("timer.event", { at: item.step.at, title: item.step.title })}
-                  why={<GlossText text={item.step.detail} terms={gloss.timed[i]} />}
+                  why={<GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />}
                   badge={state === "next" && !notStarted ? t("timer.in", { t: formatTimer(startsIn) }) : undefined}
                 />
               );
@@ -450,9 +514,23 @@ export function BrewTimer({
                 }
               >
                 {phase && phase.phase !== "other" && phase.phase !== "instant" && (
-                  <PhaseBlock phase={phase} step={item.step} startS={item.s} elapsed={elapsed} scaleG={scaleG} flowGps={scale.flowGps} family={family} large={large} />
+                  <PhaseBlock
+                    phase={phase}
+                    step={item.step}
+                    startS={item.s}
+                    elapsed={elapsed}
+                    scaleG={scaleG}
+                    flowGps={scale.flowGps}
+                    family={family}
+                    large={large}
+                    retarget={phase.phase === "wait" && scaleG != null ? retarget(liveSteps, liveSteps.indexOf(item.step), scaleG) : undefined}
+                    onDrawdown={hasDrawdown(family) && item.step.pourEndS != null && item.step.pourEndS >= lastPourEndS ? markDrawdown : undefined}
+                    drawdownAt={drawTap}
+                    shifted={shift?.idx === liveSteps.indexOf(item.step)}
+                    onShift={(r) => setShift({ idx: liveSteps.indexOf(item.step), steps: r.steps })}
+                  />
                 )}
-                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}><GlossText text={item.step.detail} terms={gloss.timed[i]} /></p>
+                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}><GlossText text={detailOf(item.step)} terms={gloss.timed[i]} /></p>
                 {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
                 {state !== "now" && !warn && (
                   <button
@@ -485,12 +563,15 @@ export function BrewTimer({
                 <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.after[ai]} /></p>
               </div>
             ))}
+            {hasDrawdown(family) && (running || done) && elapsed >= lastPourEndS && (
+              <DrawdownTap at={drawTap} onTap={markDrawdown} />
+            )}
             <button
               type="button"
               className="mt-1 w-full rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
               onClick={(e) => {
                 e.stopPropagation();
-                onDone();
+                finish();
               }}
             >
               {t("timer.taste")}
@@ -581,6 +662,11 @@ function PhaseBlock({
   flowGps,
   family,
   large,
+  retarget: suggestion,
+  shifted,
+  onShift,
+  onDrawdown,
+  drawdownAt,
 }: {
   phase: ReturnType<typeof stepPhase>;
   step: BrewStep;
@@ -590,9 +676,16 @@ function PhaseBlock({
   flowGps: number;
   family: Parameters<typeof pourRate>[1];
   large: boolean;
+  retarget?: Retarget;
+  shifted: boolean;
+  onShift: (r: Retarget) => void;
+  /** Set on the last pour's wait phase of pour-over / hybrid: records when the bed finished draining. */
+  onDrawdown?: () => void;
+  drawdownAt?: number | null;
 }) {
   const { t } = useI18n();
   const rate = pourRate(step, family);
+  const slow = scaleG != null && rate != null && step.toG != null && scaleG < step.toG - 1 && isSlowPour(flowGps, rate.mlPerS, elapsed - startS);
   if (phase.phase === "pour") {
     const endS = phase.pourEndS ?? startS;
     const frac = Math.min(1, Math.max(0, 1 - phase.remainingS / Math.max(1, endS - startS)));
@@ -603,6 +696,11 @@ function PhaseBlock({
           <div className="mt-1 text-[13px] tabular-nums text-label" title={t("timer.rateHint")} data-testid="pour-rate">
             {t("timer.rate", { r: formatRate(rate.mlPerS), s: rate.windowS })}
             {scaleG != null && <span className="block">{t("timer.rateFlow", { f: (Math.round(flowGps * 10) / 10).toFixed(1), r: formatRate(rate.mlPerS) })}</span>}
+          </div>
+        )}
+        {slow && rate && (
+          <div className="mt-1 text-[13px] leading-snug text-orange" role="status" data-testid="slow-pour">
+            {t("scale.slowPour", { f: (Math.round(flowGps * 10) / 10).toFixed(1), r: formatRate(rate.mlPerS) })}
           </div>
         )}
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card2">
@@ -624,7 +722,28 @@ function PhaseBlock({
     <div className="mb-2 rounded-xl bg-card2/70 p-3">
       <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-white`}>{t("timer.wait")}</div>
       <div className="mt-1 text-[14px] tabular-nums text-label">{t("timer.waitLeft", { t: formatTimer(phase.remainingS) })}</div>
-      {scaleG != null && step.toG != null && <WaitScale grams={scaleG} toG={step.toG} />}
+      {scaleG != null && step.toG != null && <WaitScale grams={scaleG} toG={step.toG} retarget={suggestion} shifted={shifted} onShift={onShift} />}
+      {onDrawdown && <DrawdownTap at={drawdownAt ?? null} onTap={onDrawdown} />}
+    </div>
+  );
+}
+
+/** "Drawdown done": the one tap that times the drain when the scale cannot see it (brewer and server both on it). */
+function DrawdownTap({ at, onTap }: { at: number | null; onTap: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue"
+        data-testid="drawdown-done"
+        onClick={(e) => {
+          e.stopPropagation();
+          onTap();
+        }}
+      >
+        {at == null ? t("timer.drawdownDone") : t("timer.drawdownAt", { t: formatTimer(at) })}
+      </button>
     </div>
   );
 }

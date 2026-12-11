@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { buildInput, buildInstructions } from "../src/roast/lib/ai/coachPrompt";
+import { buildChatInput } from "../src/shared/lib/ai/coachChat";
 import {
   MAX_BODY_BYTES,
   checkChatRequest,
@@ -14,7 +15,8 @@ import { resolveAiConfig } from "../src/shared/lib/ai/providers/config";
 
 const STATUS_PATH = "/api/overlay-coach/status";
 const CHAT_PATH = "/api/overlay-coach";
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = 120_000;
+const FALLBACK_SYSTEM = "You are Kaffe's coffee coach. Answer in short markdown and talk about coffee only.";
 
 export function overlayCoachPlugin(env: Record<string, string>): Plugin {
   return {
@@ -29,7 +31,13 @@ export function overlayCoachPlugin(env: Record<string, string>): Plugin {
           return;
         }
         if (req.method === "POST" && url === CHAT_PATH) {
-          void handleChat(req, res, env);
+          // A failure inside a request must answer that request, never become an unhandled rejection (Node exits on those).
+          handleChat(req, res, env).catch((err: unknown) => {
+            // Name only: an error message can carry a provider URL, and some carry the key as a query parameter.
+            console.error("[overlay-coach] request failed:", err instanceof Error ? err.name : "unknown error");
+            if (res.headersSent) res.end();
+            else void writeJson(res, 500, { error: "The coach request failed." }).catch(() => res.end());
+          });
           return;
         }
         next();
@@ -49,6 +57,7 @@ function statusPayload(env: Record<string, string>) {
     provider: cfg.provider.id,
     model: cfg.model,
     reason: cfg.problem,
+    webSearch: cfg.provider.webSearch === true,
   };
 }
 
@@ -74,6 +83,9 @@ async function handleChat(
     history?: unknown;
     intent?: unknown;
     task?: unknown;
+    chat?: unknown;
+    system?: unknown;
+    webSearch?: unknown;
   };
   try {
     body = JSON.parse(await readBody(req)) as typeof body;
@@ -97,6 +109,7 @@ async function handleChat(
     return;
   }
 
+  const chat = body.chat === true;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -104,14 +117,17 @@ async function handleChat(
       cfg.provider,
       { apiKey: cfg.apiKey, model: cfg.model, baseUrl: cfg.baseUrl },
       {
-        instructions: buildInstructions(),
-        input: buildInput(
-          question.slice(0, 8_000),
-          clampContext(body.context),
-          clampHistory(body.history),
-          clampContext(body.intent),
-        ),
-        json: cfg.jsonMode,
+        instructions: chat ? (typeof body.system === "string" && body.system ? body.system.slice(0, 12_000) : FALLBACK_SYSTEM) : buildInstructions(),
+        input: chat
+          ? buildChatInput(question.slice(0, 8_000), clampContext(body.context), clampHistory(body.history))
+          : buildInput(
+              question.slice(0, 8_000),
+              clampContext(body.context),
+              clampHistory(body.history),
+              clampContext(body.intent),
+            ),
+        json: chat ? false : cfg.jsonMode,
+        webSearch: chat && body.webSearch === true && cfg.provider.webSearch === true,
       },
       { signal: controller.signal },
     );
@@ -121,7 +137,7 @@ async function handleChat(
       });
       return;
     }
-    await writeJson(res, 200, { text: result.text, provider: cfg.provider.id, model: cfg.model });
+    await writeJson(res, 200, { text: result.text, sources: result.sources ?? [], provider: cfg.provider.id, model: cfg.model });
   } finally {
     clearTimeout(timer);
   }

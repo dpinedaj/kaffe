@@ -1,3 +1,4 @@
+import { capWords } from "../../../shared/lib/ai/skills/blocks";
 import {
   FLAVORS,
   ORIGINS,
@@ -12,10 +13,10 @@ import type { DrinkPlan, FlavorPick, RoastIntent } from "../generate";
 import { computeDeviationSummary, computePhases, DIFF_FIELDS, summarizeOverlayTrack, type OverlayTrack } from "../overlay";
 
 export const FLAVOR_IDS: FlavorId[] = FLAVORS.map((f) => f.id);
-const PROCESS_IDS: ProcessId[] = ["natural", "washed", "honey", "anaerobic", "other"];
-const BREW_IDS: BrewId[] = ["filter", "espresso", "omni", "cupping"];
-const STYLE_IDS: RoastStyleId[] = ["light", "medium", "dark"];
-const DRINK_IDS: DrinkPlan[] = ["rest", "rtd"];
+export const PROCESS_IDS: ProcessId[] = ["natural", "washed", "honey", "anaerobic", "other"];
+export const BREW_IDS: BrewId[] = ["filter", "espresso", "omni", "cupping"];
+export const STYLE_IDS: RoastStyleId[] = ["light", "medium", "dark"];
+export const DRINK_IDS: DrinkPlan[] = ["rest", "rtd"];
 
 export interface OverlayCoachReply {
   feedback: string;
@@ -143,13 +144,13 @@ export function applyIntentPatch(base: RoastIntent, patch: Partial<RoastIntent> 
   if (isStyle(patch.roastStyle)) next.roastStyle = patch.roastStyle;
   if (typeof patch.autoLevel === "boolean") next.autoLevel = patch.autoLevel;
   if (isFiniteNumber(patch.level)) next.level = clamp(patch.level, 0, 6);
-  if (typeof patch.name === "string" && patch.name.trim()) next.name = patch.name.trim().slice(0, 40);
+  if (typeof patch.name === "string" && patch.name.trim()) next.name = capWords(patch.name, 40);
   if (Array.isArray(patch.flavors)) next.flavors = sanitizeFlavors(patch.flavors);
 
   return next;
 }
 
-function sanitizeIntentPatch(raw: unknown): Partial<RoastIntent> | null {
+export function sanitizeIntentPatch(raw: unknown): Partial<RoastIntent> | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
   const applied = applyIntentPatch(
     {

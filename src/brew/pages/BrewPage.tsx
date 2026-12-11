@@ -112,6 +112,8 @@ import { daysSinceRoast, roastDateFor, type SavedProfile } from "../../shared/li
 import { RoastDateField } from "../components/RoastDateField";
 import { cardLink, recipeLink, recipeSummary } from "../lib/shareRecipe";
 import { WhyLink } from "../../shared/components/WhyLink";
+import { useSuppressCoachFab } from "../../shared/hooks/coachFabGate";
+import { publishBrewScreen } from "../lib/ai/brewContext";
 
 // The water sheet is rarely opened; keep it out of the first load.
 const WaterTool = lazy(() => import("../components/WaterTool"));
@@ -312,6 +314,12 @@ export default function BrewPage({
   const lotKey = activeCoffee && usingBag ? lotOf(activeCoffee.id) : usingBag ? `bag:${bag.originId ?? "-"}:${bag.varietyId ?? "-"}:${bag.roastStyle}` : attachKeyOf(attach);
   const lotLabel = activeCoffee && usingBag ? activeCoffee.name : usingBag ? bagFields.varietyName ?? t("brew.thisBag") : snap?.label;
   const shown = mine ? viewUserRecipe(mine, kitchenM, locale) : recipe;
+  // The floating coach button reads this when it opens, and steps aside while the timer is up.
+  useSuppressCoachFab(timerOpen);
+  useEffect(() => {
+    publishBrewScreen(() => ({ recipe: shown, coffee: activeCoffee, journal }));
+  });
+  useEffect(() => () => publishBrewScreen(null), []);
   const otherWarnings = shown.warnings.filter(
     (w) =>
       w !== recipe.restWarn &&
@@ -392,6 +400,8 @@ export default function BrewPage({
     setMethod(openMine.method);
     setTechnique(undefined);
     setMineId(openMine.id);
+    // Show what was opened (from the coach, a shared link): the recipe card, not the top of the page.
+    window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openMineKey]);
 
@@ -1672,10 +1682,11 @@ export default function BrewPage({
           steps={steps}
           totalS={shown.timeS}
           doseG={shown.coffeeG}
+          waterG={shown.waterG + (shown.bypassG ?? 0)}
           onClose={() => setTimerOpen(false)}
-          onDone={() => {
+          onDone={(actual) => {
             const entry = journalEntry();
-            if (entry) setJournal(recordBrew(entry, journal));
+            if (entry) setJournal(recordBrew(actual ? { ...entry, actual } : entry, journal));
             rememberLast();
             setTimerOpen(false);
             window.setTimeout(() => tasteRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);

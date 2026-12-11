@@ -10,7 +10,7 @@ export type ExtractUnit = "brix" | "tds";
 export type EyBand = "under" | "ok" | "over";
 export type TdsBand = "weak" | "ok" | "strong";
 export type ExtractVerdict = EyBand | "out";
-export type ExtractScale = "filter" | "espresso" | "moka" | "coldbrew";
+export type ExtractScale = "filter" | "espresso" | "moka" | "coldbrew" | "phin";
 /**
  * What the extraction is computed on.
  * `immersion`: liquid left in the grounds is as strong as the cup, so use total water (Liang 2021; Barista Hustle).
@@ -125,6 +125,7 @@ export function scaleFor(method: BrewMethod, technique?: string): ExtractScale {
   if (method === "espresso") return "espresso";
   if (method === "moka") return "moka";
   if (method === "coldbrew") return "coldbrew";
+  if (method === "phin") return "phin";
   return "filter";
 }
 
@@ -137,6 +138,7 @@ export function ratioIsolines(scale: ExtractScale): number[] {
   if (scale === "espresso") return [1.5, 2, 2.5, 3];
   if (scale === "moka") return [7, 8, 10, 12];
   if (scale === "coldbrew") return [8, 10, 13, 16];
+  if (scale === "phin") return [5, 6, 8, 10, 12];
   return [10, 12, 14, 16, 18, 20];
 }
 
@@ -265,6 +267,10 @@ function scaleWindow(scale: ExtractScale, target: ExtractTarget): ExtractWindow 
   }
   if (scale === "moka") {
     return { tdsMin: 2.4, tdsMax: 4.2, eyMin: 18, eyMax: 22, tdsLo: 1.6, tdsHi: 5.5, eyLo: 14, eyHi: 26 };
+  }
+  if (scale === "phin") {
+    // Kaffe heuristic: the 18-22% PE goal divided by the plotted ratio of a 1:6.25 phin (6.25 - 2 retained = 4.25) gives 4.2-5.2% TDS.
+    return { tdsMin: 4.2, tdsMax: 5.2, eyMin: 18, eyMax: 22, tdsLo: 2.5, tdsHi: 8, eyLo: 14, eyHi: 26 };
   }
   if (scale === "coldbrew") {
     return { tdsMin: 1.25, tdsMax: 2.1, eyMin: 16, eyMax: 21, tdsLo: 0.8, tdsHi: 2.8, eyLo: 12, eyHi: 24 };

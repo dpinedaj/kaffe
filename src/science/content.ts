@@ -157,6 +157,15 @@ const BREW_EN: ScienceTab = {
       refs: ["hoffmann-v60"],
     },
     {
+      id: "scale-brew",
+      title: "Scale: weighed dose, retargeting and the drawdown hint",
+      body: [
+        "With a scale, **Use {g} g** in Prep rescales every pour target to the dose you weighed, keeping the ratio; a dose more than **10 %** off the recipe gets a warning, and one under half or over double the recipe is refused (both Kaffe heuristics); the button is locked once the timer starts. If a pour ends further than that same tolerance from its target, Kaffe *suggests* shifting the remaining pours so the total stays (never automatic), and a flow under half the target pour speed is flagged as slow (a Kaffe heuristic).",
+        "The scale also fills the brew log with your real dose, water, ratio and time. For pour-over the drawdown is only timed when it can be seen: with the dripper alone on the scale the weight must fall (at least **2 g**) after the last pour, and it counts as over once it falls by less than **0.3 g/s for 3 s** (a Kaffe heuristic). With brewer and server both on the scale the weight stays flat, so nothing is guessed: tap **Drawdown done** in the timer instead. If the measured brew time ran more than **20 %** (and 20 s) longer than the recipe's total time, My coffees adds a second line next to the taste-based suggestion, “a click or two coarser”; clearly shorter, “finer”. These thresholds are Kaffe heuristics, not published constants, and the hint is never applied for you.",
+      ],
+      refs: [],
+    },
+    {
       id: "rest",
       title: "Rest, ready-to-drink and degassing",
       body: [
@@ -172,7 +181,7 @@ const BREW_EN: ScienceTab = {
       body: [
         "If you own a refractometer, After brew takes your measured Brix or TDS and places the cup on the brewing control chart. Kaffe never invents a TDS for you. Extraction = TDS × liquid ÷ dose, where the liquid depends on the brewer.",
         "For immersion (French press, Clever, AeroPress, cupping, cold brew, siphon) that is all the water, because the liquid left in the grounds is as strong as the cup. For pour-over it is the drained cup — about the water minus **2 g per gram** of coffee unless you weigh it. For espresso it is the weighed shot.",
-        "The chart shows the SCA box (**1.15–1.35%** TDS) or the European one (**1.20–1.45%**), both at **18–22%** extraction; recipes that aim higher on purpose, like Rao’s spin V60, get their own window. Measure at room temperature, zero the meter with your brew water and filter espresso samples; Brix × 0.85 is only an approximation.",
+        "The chart shows the SCA box (**1.15–1.35%** TDS) or the European one (**1.20–1.45%**), both at **18–22%** extraction; recipes that aim higher on purpose, like Rao’s spin V60, get their own window, and so does the phin (**4.2–5.2%** TDS, a Kaffe heuristic: the same 18–22% goal over its much tighter ratio). Measure at room temperature, zero the meter with your brew water and filter espresso samples; Brix × 0.85 is only an approximation.",
       ],
       refs: ["sca-golden-cup", "liang-2021", "barista-hustle", "rao-v60"],
     },
@@ -581,6 +590,15 @@ const BREW_ES: ScienceTab = {
       refs: ["hoffmann-v60"],
     },
     {
+      id: "scale-brew",
+      title: "Báscula: dosis pesada, reajuste de vertidos y pista de drenado",
+      body: [
+        "Con una báscula, **Usar {g} g** en Prep reescala cada objetivo de vertido a la dosis que pesaste, manteniendo la proporción; una dosis más de **10 %** fuera de la receta recibe una advertencia, y una menor a la mitad o mayor al doble de la receta se rechaza (ambas heurísticas de Kaffe); el botón se bloquea cuando arranca el temporizador. Si un vertido termina más lejos que esa misma tolerancia de su objetivo, Kaffe *sugiere* ajustar los vertidos que faltan para que el total se mantenga (nunca automático), y un flujo menor a la mitad de la velocidad objetivo se marca como lento (heurística de Kaffe).",
+        "La báscula también llena la bitácora con tu dosis, agua, proporción y tiempo reales. En pour-over el drenado solo se mide cuando se puede ver: con el gotero solo sobre la báscula el peso debe bajar (al menos **2 g**) después del último vertido, y se da por terminado cuando baja menos de **0,3 g/s durante 3 s** (heurística de Kaffe). Con el gotero y la jarra juntos sobre la báscula el peso se queda plano, así que no se adivina nada: toca **Terminó el drenado** en el temporizador. Si el tiempo medido de la preparación superó en más de **20 %** (y 20 s) el tiempo total de la receta, Mis cafés agrega una segunda línea junto a la sugerencia basada en el sabor, “un clic o dos más grueso”; claramente más corto, “más fino”. Estos umbrales son heurísticas de Kaffe, no constantes publicadas, y la pista nunca se aplica sola.",
+      ],
+      refs: [],
+    },
+    {
       id: "rest",
       title: "Rest, listo para tomar y desgasificación",
       body: [
@@ -596,7 +614,7 @@ const BREW_ES: ScienceTab = {
       body: [
         "Si tienes refractómetro, Después del brew toma tu Brix o TDS medido y ubica la taza en la carta de control de brew. Kaffe nunca inventa un TDS por ti. Extracción = TDS × líquido ÷ dosis, donde el líquido depende del método.",
         "En inmersión (prensa francesa, Clever, AeroPress, cupping, cold brew, sifón) es toda el agua, porque el líquido que queda en el café molido es tan fuerte como la taza. En pour-over es la taza drenada — cerca del agua menos **2 g por gramo** de café si no la pesas. En espresso es el shot pesado.",
-        "La carta muestra la caja SCA (**1,15–1,35%** TDS) o la europea (**1,20–1,45%**), ambas con **18–22%** de extracción; las recetas que buscan más a propósito, como el V60 con spin de Rao, tienen su propia ventana. Mide a temperatura ambiente, pon el medidor en cero con tu agua de brew y filtra las muestras de espresso; Brix × 0,85 es solo una aproximación.",
+        "La carta muestra la caja SCA (**1,15–1,35%** TDS) o la europea (**1,20–1,45%**), ambas con **18–22%** de extracción; las recetas que buscan más a propósito, como el V60 con spin de Rao, tienen su propia ventana, igual que el phin (**4,2–5,2%** de TDS, heurística de Kaffe: la misma meta de 18–22% sobre una proporción mucho más corta). Mide a temperatura ambiente, pon el medidor en cero con tu agua de brew y filtra las muestras de espresso; Brix × 0,85 es solo una aproximación.",
       ],
       refs: ["sca-golden-cup", "liang-2021", "barista-hustle", "rao-v60"],
     },
