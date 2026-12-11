@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
-import { KOFI_URL } from "../src/lib/sponsor";
+import { KOFI_URL } from "../src/shared/lib/sponsor";
 
-/** localStorage keys read by src/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
+/** localStorage keys read by src/shared/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
 async function seedMode(page: Page, mode: "brew" | "roast") {
   await page.addInitScript((m) => localStorage.setItem("kaffe.mode", m), mode);
 }
@@ -24,6 +24,9 @@ test("loads, shows the Brew | Roast switch and dismisses the welcome screen", as
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(en["sponsor.cta"]) })).toHaveAttribute("href", KOFI_URL);
   await page.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) }).click();
+  // New brewers then pick a recipe style; the sponsor link moves to the top bar once the welcome is done.
+  await expect(page.getByRole("heading", { name: en["welcome.style.title"] })).toBeVisible();
+  await page.getByRole("button", { name: new RegExp(en["welcome.style.tuned.title"]) }).click();
   await expect(page.getByRole("link", { name: en["sponsor.aria"] }).first()).toHaveAttribute("href", KOFI_URL);
   await expect(page.getByRole("heading", { name: en["welcome.title"] })).toHaveCount(0);
   const switcher = page.getByRole("tablist", { name: en["mode.label"] }).filter({ visible: true });
@@ -39,7 +42,8 @@ test("Brew: V60 recipe timer shows a pour phase, then the wait phase", async ({ 
   // Open the timer for the suggested V60 recipe.
   await page.getByRole("button", { name: /Start/ }).first().click();
   await page.getByRole("button", { name: en["timer.start"], exact: true }).click();
-  const pour = page.getByRole("status").filter({ hasText: /^Pour to \d+ g — finish by/ });
+  // The live region speaks "Pour to 45 grams"; the step card shows the pour window.
+  const pour = page.getByText(/Pour to \d+ g — finish by/).first();
   await expect(pour).toBeVisible();
   // Past the first pour window but before the next step: the wait phase.
   await page.clock.fastForward(25_000);
@@ -75,7 +79,7 @@ test("Overlay: load an example profile and roast log", async ({ page }) => {
   await seedMode(page, "roast");
   await page.goto("/");
   await page.getByRole("button", { name: en["nav.overlay"], exact: true }).first().click();
-  const input = page.locator('input[type="file"][accept=".kpro,.klog"]');
+  const input = page.locator('input[type="file"][accept=".kpro,.klog,.alog"]');
   await input.setInputFiles(["public/examples/example-profile-a.kpro", "public/examples/example-align-a.klog"]);
   await expect(page.getByRole("button", { name: en["common.clear"] })).toBeVisible();
   await expect(page.locator(".recharts-wrapper").first()).toBeVisible();

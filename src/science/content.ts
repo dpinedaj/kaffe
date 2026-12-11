@@ -10,6 +10,9 @@ export interface ScienceTab { intro: string; sections: ScienceSection[]; groups:
 const REF_URL: Record<string, string> = {
   // Brew
   "sca-golden-cup": "https://sca.coffee/certified-home-brewer",
+  "scaa-water-2009": "https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf",
+  "rao-water": "https://www.scottrao.com/blog/lotus-water-drops",
+  "hendon-2014": "https://doi.org/10.1021/jf501687c",
   "batali-2020": "https://doi.org/10.1038/s41598-020-73341-4",
   "frost-2020": "https://doi.org/10.1111/1750-3841.15326",
   "liang-2021": "https://doi.org/10.1038/s41598-021-85787-1",
@@ -67,6 +70,7 @@ const REF_URL: Record<string, string> = {
   "kl-ref-load": "https://kaffelogic.atlassian.net/wiki/spaces/RWK/pages/11698443/Reference+load+size",
   "kl-fan-community": "https://community.kaffelogic.com/viewtopic.php?t=196",
   "kl-profiles-census": "https://kl-profiles.com/",
+  "sca-cva": "https://sca.coffee/value-assessment",
 };
 
 function ref(id: string, text: string): ScienceRef {
@@ -120,7 +124,17 @@ const BREW_EN: ScienceTab = {
         "Café recipes were added only when a primary source gives the numbers; ones whose numbers disagree across sources were left out. The Hario Switch gets several named valve patterns, because the same dose and water can be a steep, a pour-over or a hybrid.",
         "Many recipes say “just off boil” for Light roasts. That is a sea-level instruction; at altitude Kaffe turns it into a rolling boil.",
       ],
-      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+    },
+    {
+      id: "everyday",
+      title: "Everyday vs tuned",
+      body: [
+        "Competition scripts can be a lot for a Tuesday morning. Every brewer has one simple **Everyday** routine — a bloom and a pour or two, one temperature, no bypass, valve moves or timed swirls — and the card header switches between it and the recipe **tuned** for your coffee. Everyday only changes the routine: the dose, ratio, temperature and grind still come from your coffee, roast, rest days and altitude.",
+        "Each recipe also gets an **Easy / Medium / Advanced** badge, counted from its steps (pours beyond two, swirls and stirs, valve moves, a bypass, a second temperature). Those thresholds are a Kaffe heuristic, not a published scale. Where a daily routine has no published recipe (AeroPress, Origami, OREA) it is a Kaffe heuristic too, in the Hoffmann style.",
+        "If a cup on Everyday tastes sour, bitter or flat and the tuned recipe differs, Kaffe suggests trying it. Everyday is the default only if you pick **Quick & easy** on first run; existing users stay on Tuned.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
     },
     {
       id: "grind",
@@ -131,6 +145,25 @@ const BREW_EN: ScienceTab = {
         "Bright, fruity or floral flavors do **not** grind finer: finer raises extraction, and higher extraction lowers perceived sourness. Hard or small beans move only half a grind word, and on filter methods the total finer shift is capped at one word. If your mill always tastes too sour or too bitter, set **My grinder offset** in Kitchen (−3 to +3, half a grind word per step, positive = coarser); it is saved per grinder. Clicks are a place to start, not a lock — burr wear and bean density move the number.",
       ],
       refs: ["honest-coffee-guide", "liang-2021"],
+    },
+    {
+      id: "pour-timer",
+      title: "Pour windows, wait phases and pour speed",
+      body: [
+        "In the timer each pour has a **window**: how long you have to get the water in. When a recipe publishes the time (Hoffmann’s V60: 60% by 1:15, 100% by 1:45), Kaffe uses it. Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (never under 5 s), cut short so at least 5 s are left before the next step. After the window the card says **Wait** and counts down to the next step.",
+        "On pour steps the timer also shows a **target pour speed**: grams to pour divided by the window, rounded to **0.5 ml/s**, taking 1 g of water as 1 ml. This is also a Kaffe heuristic, not a published constant. It is hidden for immersion, cold brew, espresso, moka and cupping. With a Bluetooth scale connected you also see your live flow beside the target, and the “pour faster / slow down” hint uses a Kaffe tolerance of max(**8 g**, **6%** of the pour) around the expected scale line.",
+        "Voice cues, vibration and screen-reader announcements fire once per step change (“Pour to 150 grams”, “Wait”, “Done”); the timer also offers large type and a high-contrast mode that follows your system’s contrast setting.",
+      ],
+      refs: ["hoffmann-v60"],
+    },
+    {
+      id: "scale-brew",
+      title: "Scale: weighed dose, retargeting and the drawdown hint",
+      body: [
+        "With a scale, **Use {g} g** in Prep rescales every pour target to the dose you weighed, keeping the ratio; a dose more than **10 %** off the recipe gets a warning, and one under half or over double the recipe is refused (both Kaffe heuristics); the button is locked once the timer starts. If a pour ends further than that same tolerance from its target, Kaffe *suggests* shifting the remaining pours so the total stays (never automatic), and a flow under half the target pour speed is flagged as slow (a Kaffe heuristic).",
+        "The scale also fills the brew log with your real dose, water, ratio and time. For pour-over the drawdown is only timed when it can be seen: with the dripper alone on the scale the weight must fall (at least **2 g**) after the last pour, and it counts as over once it falls by less than **0.3 g/s for 3 s** (a Kaffe heuristic). With brewer and server both on the scale the weight stays flat, so nothing is guessed: tap **Drawdown done** in the timer instead. If the measured brew time ran more than **20 %** (and 20 s) longer than the recipe's total time, My coffees adds a second line next to the taste-based suggestion, “a click or two coarser”; clearly shorter, “finer”. These thresholds are Kaffe heuristics, not published constants, and the hint is never applied for you.",
+      ],
+      refs: [],
     },
     {
       id: "rest",
@@ -148,7 +181,7 @@ const BREW_EN: ScienceTab = {
       body: [
         "If you own a refractometer, After brew takes your measured Brix or TDS and places the cup on the brewing control chart. Kaffe never invents a TDS for you. Extraction = TDS × liquid ÷ dose, where the liquid depends on the brewer.",
         "For immersion (French press, Clever, AeroPress, cupping, cold brew, siphon) that is all the water, because the liquid left in the grounds is as strong as the cup. For pour-over it is the drained cup — about the water minus **2 g per gram** of coffee unless you weigh it. For espresso it is the weighed shot.",
-        "The chart shows the SCA box (**1.15–1.35%** TDS) or the European one (**1.20–1.45%**), both at **18–22%** extraction; recipes that aim higher on purpose, like Rao’s spin V60, get their own window. Measure at room temperature, zero the meter with your brew water and filter espresso samples; Brix × 0.85 is only an approximation.",
+        "The chart shows the SCA box (**1.15–1.35%** TDS) or the European one (**1.20–1.45%**), both at **18–22%** extraction; recipes that aim higher on purpose, like Rao’s spin V60, get their own window, and so does the phin (**4.2–5.2%** TDS, a Kaffe heuristic: the same 18–22% goal over its much tighter ratio). Measure at room temperature, zero the meter with your brew water and filter espresso samples; Brix × 0.85 is only an approximation.",
       ],
       refs: ["sca-golden-cup", "liang-2021", "barista-hustle", "rao-v60"],
     },
@@ -157,10 +190,20 @@ const BREW_EN: ScienceTab = {
       title: "Taste: sour or bitter, weak or strong",
       body: [
         "No refractometer? Two taps work too, after Barista Hustle’s Coffee Compass. **Sour ↔ bitter** is extraction: sour means grind finer or brew a little longer; bitter means go coarser or shorter. **Weak ↔ strong** is strength: tighten the ratio for a fuller cup, loosen it for a lighter one.",
-        "That split follows the research: ratio sets strength, while grind and time set extraction. Your taste is always the final check — the card is only a preview.",
+        "That split follows the research: ratio sets strength, while grind and time set extraction. Your taste is always the final check — the card is only a preview. In **My coffees**, the latest tasted brew becomes a **next-brew suggestion**: sour moves the grinder one step finer, bitter one step coarser, weak or strong moves the ratio by about **7 %** (**10 %** for espresso), and a balanced cup keeps everything. If you have a sour and a bitter cup on the same grinder, the suggestion is the **midpoint** between those two settings. That bracketing, and the step sizes, are Kaffe heuristics, not published constants. What you learn about a coffee is kept as an **offset against Kaffe’s own grind proposal**, so it carries over when you change the recipe or flavour goals on the same grinder and grind band (never across bands, e.g. V60 to espresso); a weak or strong cup scales the new recipe’s ratio. Brew temperature is left to the recipe, since at matched strength and extraction it barely changes the cup (Batali, Ristenpart and Guinard, 2020). The offset carry-over is a Kaffe heuristic. You can also tag a cup with up to three flavours from the same list the roast side uses, and compare them with what the bag is aiming for.",
         "Water matters too. SCA’s standard targets about **40 mg/L** alkalinity; hard, alkaline tap water buffers acids and flattens Light, bright cups, so the card warns you when that is likely.",
       ],
       refs: ["frost-2020", "liang-2021", "sca-golden-cup"],
+    },
+    {
+      id: "water",
+      title: "Brewing water you can make",
+      body: [
+        "Water is most of the cup, and its minerals matter. **GH** (general hardness, mostly magnesium and calcium) and **KH** (alkalinity, mostly bicarbonate) are both counted in mg/L as CaCO₃. Hendon, Colonna-Dashwood and Colonna-Dashwood (2014) found that the ions in the water, not just the total dissolved solids, change how much of the coffee ends up in the cup, with magnesium-rich water extracting more. Their paper gives no recipe, so Kaffe does not turn it into a preset.",
+        "The Water tool turns a target into grams. Epsom salt (MgSO₄·7H₂O, 246.47 g/mol) adds hardness; baking soda (NaHCO₃, 84.01 g/mol) adds alkalinity; calcium chloride (CaCl₂·2H₂O, 147.01 g/mol) is the optional calcium. One mmol/L of Mg²⁺ or Ca²⁺ is **100.09 mg/L** of GH; bicarbonate counts **half** a mole of CaCO₃ per mole, so 1 mmol/L of NaHCO₃ is about **50 mg/L** of KH. Dose into **distilled** water: tap water already holds minerals, and the grams would add to them.",
+        "Targets: the **SCAA standard (2009)** asks for **68 mg/L** calcium hardness (17–85) and **40 mg/L** alkalinity, with **150 mg/L** TDS (75–250), pH 7.0 and sodium near 10 mg/L. It names calcium hardness, so its preset is made with calcium chloride. **Rao / Perger** is **90 GH / 42 KH** and **Hedrick’s Light & Bright** is **60 / 25**, both as listed on Scott Rao’s site. The two-bottle option uses bottle strengths that are a Kaffe heuristic, not a published recipe. Check the result with a GH / KH drop test.",
+      ],
+      refs: ["scaa-water-2009", "rao-water", "hendon-2014"],
     },
     {
       id: "your-coffee",
@@ -173,6 +216,14 @@ const BREW_EN: ScienceTab = {
     },
   ],
   groups: [
+    {
+      title: "Brewing water",
+      refs: [
+        ref("scaa-water-2009", "Specialty Coffee Association of America (2009). Water for Brewing Specialty Coffee, standard v. 21 Nov 2009 — TDS 150 mg/L (75–250), calcium hardness 68 mg/L (17–85), alkalinity 40 mg/L, pH 7.0 (6.5–7.5), sodium 10 mg/L."),
+        ref("rao-water", "Rao, S. Lotus water drops (blog) — the Rao / Perger recipe at 90 GH / 42 KH and Lance Hedrick’s Light & Bright at 60 GH / 25 KH."),
+        ref("hendon-2014", "Hendon, C.H., Colonna-Dashwood, L. & Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. Journal of Agricultural and Food Chemistry 62(21), 4947–4950."),
+      ],
+    },
     {
       title: "Research: extraction, temperature, cupping",
       refs: [
@@ -226,6 +277,7 @@ const BREW_EN: ScienceTab = {
         ref("wibawa-switch", "Wibawa, R. Double immersion on a Switch — 15 g / 220 g, 86 °C then 92 °C (WBrC 2024, 3rd). Hario Asia / competitor recaps."),
         ref("hoffmann-french-press", "Hoffmann, J. The Ultimate French Press Technique — 30 g / 500 g, break the crust, settle, plunge to the surface."),
         ref("hoffmann-moka", "Hoffmann, J. Moka — hot water to the valve, no tamp, off at the first blonde."),
+        ref("coava-phin", "Coava Coffee Roasters. Phin brew guide — 16 g / 100 g, 202–205 °F, 30 g at 0:00, to 100 g at 0:45, first drip 2:00–2:30, done 5:00–6:00 (coavacoffee.com/brew-methods/phin)."),
         ref("hoffmann-cold-brew", "Hoffmann, J. Cold brew — ~75 g / 1 L, fridge ~12 h, finer than “boulders.”"),
         ref("ccc-cold-brew", "Counter Culture Coffee. Guide to cold brew — 1:8 concentrate."),
       ],
@@ -296,8 +348,8 @@ const ROAST_EN: ScienceTab = {
       title: "Development and DTR",
       body: [
         "DTR = time after first crack ÷ total time to drop. Münchow and colleagues found roast **colour** predicts flavor most, but at the same colour, **development time** moved the cup more than time-to-crack. Holding Agtron 76 and changing only post-crack time, short development tasted fruitier, sweeter and more acidic; long development roastier, nuttier and more bitter.",
-        "The familiar **20–25%** is Scott Rao’s craft band for loaded drum roasters, and he notes high-energy roasters develop well nearer **15%**. The Nano is a high-power fluid bed, so Kaffe works in **15–27%** for Medium and Dark (at least **60 s** of development), adding a little for espresso. **Light is designed by RoR, not DTR.** A Light drop sits only ~4 °C above crack, so a DTR floor used to stall development at 2–3 °C/min and bake the bean. Kaffe now keeps the average development RoR at **≥ 5 °C/min** (and ≥ 0.55 × the RoR at crack), with a **36 s** minimum; DTR is just reported (~8–15% on this fluid bed). The whole curve is built RoR-first: one smooth RoR that peaks early and only declines (Newtonian heating, no crash, no flick), integrated to the yellow, crack and drop pins.",
-        "Kaffelogic’s roast level (0.1–5.9) is a stop on the profile’s temperature table, not a colour and not DTR. Kaffe’s Light is **1.6** (~209 °C), Medium **3.2** (~212 °C), Dark **4.6** (~215 °C): style sets the drop temperature, and the curve is reshaped so DTR stays in band.",
+        "The familiar **20–25%** is Scott Rao’s craft band for loaded drum roasters, and he notes high-energy roasters develop well nearer **15%**. The Nano is a high-power fluid bed, so Kaffe works in **15–27%** for Medium and Dark as a target (at least **75 s** / **90 s** of development), adding a little for espresso where the RoR floor allows it. **Light is designed by RoR, not DTR.** A Light drop sits only ~4 °C above crack, so a DTR floor used to stall development at 2–3 °C/min and bake the bean. Kaffe now keeps the average development RoR at **≥ 5 °C/min** (and ≥ 0.55 × the RoR at crack), with a **36 s** minimum; DTR is just reported (~8–15% on this fluid bed). **Medium and Dark use the same floor as a cap:** the DTR target only stretches development while the average RoR stays at **≥ 5 °C/min** (Kaffelogic’s own medium and dark profiles hold 5.4–8.9 °C/min; Kaffe logs of medium-range plans developed at only 1.6–4.3 °C/min, the stall Rao warns about). Medium also keeps at least **75 s** of development and Dark **90 s** (Kaffe heuristics; Kaffelogic’s dark profiles in our logs developed 95–173 s). If the drop sits too close to crack for both, Kaffe raises the drop a little instead of cutting development (Medium stops at about 213.8 °C; past that development shortens, down to 60 s, to keep the RoR up, and Studio says so). Where the cap binds, the realised DTR comes out below the 15–27% target (Medium 10–21%, Dark 14–24% on our test lots). The 5 °C/min value is a Kaffe heuristic. The whole curve is built RoR-first: one smooth RoR that peaks early and only declines (Newtonian heating, no crash, no flick), integrated to the yellow, crack and drop pins.",
+        "Kaffelogic’s roast level (0.1–5.9) is a stop on the profile’s temperature table, not a colour and not DTR. Kaffe’s Light is **1.6** (~209 °C), Medium **3.2** (~212 °C), Dark **4.6** (~215 °C): style sets the starting drop temperature (Medium and Dark may raise it slightly to keep development at ≥ 5 °C/min), and the curve is reshaped around it.",
       ],
       refs: ["munchow-2020", "alstrup-2020", "rao-2014", "rao-dtr-2016", "rao-espresso-2017", "hilder-dta", "ribes-2020"],
     },
@@ -342,7 +394,7 @@ const ROAST_EN: ScienceTab = {
       id: "flavor",
       title: "Flavor goals",
       body: [
-        "You can pick up to two flavor goals; two picks split one budget. Floral, fruity, bright and juicy lean on steeper drying and Maillard with shorter development, because volatile aromas and acids are lost with heat and time. Deep sweet and body lean on a longer Maillard and more development, since browning compounds need time.",
+        "You can pick up to two flavor goals; two picks split one budget. Floral, fruity, bright and juicy lean on steeper drying and Maillard with shorter development, because volatile aromas and acids are lost with heat and time. Deep sweet and body lean on a longer Maillard and more development, since browning compounds need time. In 12 of 16 Kaffe logs the realised Maillard ran shorter than designed (median −18 s) whatever the flavor: a machine trait, not a flavor effect.",
         "These are craft rules from roasting practice, not a published map from a flavor word to a curve. A roast can’t create notes the bean doesn’t have — colour and time move a shared acid-and-browning space; they don’t rewrite origin. That is why a Dark style marks floral and fruit as ones to avoid, and why variety and process nudge the suggestions.",
       ],
       refs: ["rao-2014", "kornman-2017", "yeretzian-2002", "van-boekel-2006", "munchow-2020"],
@@ -360,7 +412,7 @@ const ROAST_EN: ScienceTab = {
       id: "live-roast",
       title: "Live roast and first-crack listening",
       body: [
-        "The Live screen shows a roast clock against the profile’s plan: drying until yellow (**150 °C**), Maillard until the expected crack, then development, with live DTR against the designed target. It has no live temperature; the curve is the plan, not a measurement.",
+        "The Live screen shows a roast clock against the profile’s plan: drying until yellow (**150 °C**), Maillard until the expected crack, then development, with live DTR against the designed target. The screen itself has no live temperature; the curve is the plan, not a measurement. A built-in monitor (replay of a saved log, dev/demo only) computes a **15 s trailing RoR**, flags drift beyond the Overlay’s **±3 °C** band held for **10 s** (clearing at ±2 °C), and predicts first crack from the current RoR averaged with the design RoR at crack; a warning shows when the planned end leaves under **60 s** of development. All of these are Kaffe heuristics. After the roast you can import the roaster’s .klog and compare plan and actual in the Overlay.",
         "Optionally the microphone listens for first crack. The signal is high-passed at **2.5 kHz** and a crack is a short pop well above the noise baseline (peak ≥ 5× the 30 s median level); an alert needs **3 pops in 10 s** together with a sustained rise in that band (≥ 3 dB for 4 s), or 5 pops, and only from about 90 s before the expected crack. Every threshold is a Kaffe heuristic, not a published constant. Audio is analysed on the device and never stored or sent. Kaffe does not control the roaster: you press first crack on the roaster, and with firmware DTR dial-in that press sets development.",
       ],
       refs: ["rao-2014"],
@@ -375,8 +427,23 @@ const ROAST_EN: ScienceTab = {
       ],
       refs: ["rao-2014"],
     },
+    {
+      id: "colour-cupping",
+      title: "Colour and cupping logs",
+      body: [
+        "Library keeps roast colour readings (Agtron, ground or whole bean) and cupping forms per roast. Ground and whole-bean Agtron are different scales (whole bean reads higher), so Kaffe stores them apart. The readings do not change the roast model yet; they are collected, with profile, level and measured crack and drop, so colour can be calibrated later.",
+        "The cupping form follows the SCA Coffee Value Assessment: a descriptive form (intensity 0–15 per attribute plus descriptors) and an affective form (9-point liking per attribute). Kaffe could not verify SCA’s affective score formula from an SCA document, so it shows the raw ratings and their sum and does not compute a score; use SCA’s calculator for that. The descriptor list is a Kaffe simplification of the SCA flavor wheel.",
+      ],
+      refs: ["sca-cva"],
+    },
   ],
   groups: [
+    {
+      title: "Colour and cupping",
+      refs: [
+        ref("sca-cva", "Specialty Coffee Association. The Coffee Value Assessment (CVA), 2024 — descriptive, affective, physical and extrinsic assessments; affective score calculator at sca.coffee/cuppingscore."),
+      ],
+    },
     {
       title: "Heat, mass, Maillard",
       refs: [
@@ -490,7 +557,17 @@ const BREW_ES: ScienceTab = {
         "Las recetas de cafetería entraron solo cuando una fuente primaria da los números; las que no coinciden entre fuentes se dejaron fuera. La Hario Switch tiene varios patrones de válvula con nombre, porque la misma dosis y agua puede ser una infusión, un pour-over o un híbrido.",
         "Muchas recetas dicen “recién hervida” para tuestes Light. Es una instrucción a nivel del mar; en altura Kaffe la convierte en hervor fuerte.",
       ],
-      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+      refs: ["hoffmann-v60", "hoffmann-french-press", "hoffmann-chemex", "hoffmann-moka", "coava-phin", "hoffmann-switch", "fukahori-switch", "kasuya-super-hybrid", "hoffmann-cold-brew", "rao-v60", "hedrick-bloom", "sca-cupping", "cafe-recipes"],
+    },
+    {
+      id: "everyday",
+      title: "Diaria vs afinada",
+      body: [
+        "Los guiones de competencia pueden ser demasiado para un martes por la mañana. Cada método tiene una rutina **Diaria** simple — un bloom y uno o dos vertidos, una sola temperatura, sin agua de dilución, movimientos de válvula ni giros cronometrados — y el encabezado de la receta cambia entre ella y la receta **afinada** para tu café. La diaria solo cambia la rutina: la dosis, la proporción, la temperatura y la molienda siguen saliendo de tu café, tu tueste, los días de reposo y la altitud.",
+        "Cada receta también lleva una insignia **Fácil / Intermedia / Avanzada**, contada a partir de sus pasos (vertidos más allá de dos, giros y revueltas, movimientos de válvula, agua de dilución, una segunda temperatura). Esos umbrales son una heurística de Kaffe, no una escala publicada. Donde una rutina diaria no tiene receta publicada (AeroPress, Origami, OREA) también es una heurística de Kaffe, al estilo Hoffmann.",
+        "Si una taza con la diaria sale ácida, amarga o plana y la receta afinada es distinta, Kaffe sugiere probarla. La diaria es la opción por defecto solo si eliges **Rápido y fácil** en el primer uso; quien ya usaba Kaffe sigue con la afinada.",
+      ],
+      refs: ["hoffmann-v60", "sca-golden-cup"],
     },
     {
       id: "grind",
@@ -501,6 +578,25 @@ const BREW_ES: ScienceTab = {
         "Los sabores brillantes, frutales o florales **no** muelen más fino: más fino sube la extracción, y más extracción baja la acidez percibida. Los granos duros o pequeños mueven solo media palabra de molienda, y en métodos de filtro el total hacia más fino se limita a una palabra. Si tu molino siempre sabe muy ácido o muy amargo, usa **Ajuste personal del molino** en Cocina (−3 a +3, media palabra por paso, positivo = más grueso); se guarda por molino. Los clicks son un punto de partida, no un candado — el desgaste de los burrs y la densidad del grano mueven el número.",
       ],
       refs: ["honest-coffee-guide", "liang-2021"],
+    },
+    {
+      id: "pour-timer",
+      title: "Ventanas de vertido, fases de espera y velocidad de vertido",
+      body: [
+        "En el temporizador cada vertido tiene una **ventana**: el tiempo que tienes para echar el agua. Cuando la receta publica la hora (V60 de Hoffmann: 60% a 1:15, 100% a 1:45), Kaffe la usa. Si no, la ventana son los gramos a verter a **5 g/s, una heurística de Kaffe para un hervidor de cuello de cisne** (nunca menos de 5 s), recortada para dejar al menos 5 s antes del siguiente paso. Al terminar la ventana la carta dice **Espera** y cuenta hacia atrás hasta el siguiente paso.",
+        "En los pasos de vertido el temporizador también muestra una **velocidad objetivo**: gramos a verter divididos entre la ventana, redondeados a **0,5 ml/s**, tomando 1 g de agua como 1 ml. Es otra heurística de Kaffe, no una constante publicada. Se oculta en inmersión, cold brew, espresso, moka y cupping. Con una báscula Bluetooth conectada ves además tu flujo en vivo junto al objetivo, y el aviso “vierte más rápido / más despacio” usa una tolerancia de Kaffe de max(**8 g**, **6%** del vertido) alrededor de la línea de báscula esperada.",
+        "Los avisos de voz, la vibración y los anuncios para lector de pantalla suenan una vez por cambio de paso (“Vierte hasta 150 gramos”, “Espera”, “Listo”); el temporizador también ofrece letra grande y un modo de alto contraste que sigue el ajuste de contraste de tu sistema.",
+      ],
+      refs: ["hoffmann-v60"],
+    },
+    {
+      id: "scale-brew",
+      title: "Báscula: dosis pesada, reajuste de vertidos y pista de drenado",
+      body: [
+        "Con una báscula, **Usar {g} g** en Prep reescala cada objetivo de vertido a la dosis que pesaste, manteniendo la proporción; una dosis más de **10 %** fuera de la receta recibe una advertencia, y una menor a la mitad o mayor al doble de la receta se rechaza (ambas heurísticas de Kaffe); el botón se bloquea cuando arranca el temporizador. Si un vertido termina más lejos que esa misma tolerancia de su objetivo, Kaffe *sugiere* ajustar los vertidos que faltan para que el total se mantenga (nunca automático), y un flujo menor a la mitad de la velocidad objetivo se marca como lento (heurística de Kaffe).",
+        "La báscula también llena la bitácora con tu dosis, agua, proporción y tiempo reales. En pour-over el drenado solo se mide cuando se puede ver: con el gotero solo sobre la báscula el peso debe bajar (al menos **2 g**) después del último vertido, y se da por terminado cuando baja menos de **0,3 g/s durante 3 s** (heurística de Kaffe). Con el gotero y la jarra juntos sobre la báscula el peso se queda plano, así que no se adivina nada: toca **Terminó el drenado** en el temporizador. Si el tiempo medido de la preparación superó en más de **20 %** (y 20 s) el tiempo total de la receta, Mis cafés agrega una segunda línea junto a la sugerencia basada en el sabor, “un clic o dos más grueso”; claramente más corto, “más fino”. Estos umbrales son heurísticas de Kaffe, no constantes publicadas, y la pista nunca se aplica sola.",
+      ],
+      refs: [],
     },
     {
       id: "rest",
@@ -518,7 +614,7 @@ const BREW_ES: ScienceTab = {
       body: [
         "Si tienes refractómetro, Después del brew toma tu Brix o TDS medido y ubica la taza en la carta de control de brew. Kaffe nunca inventa un TDS por ti. Extracción = TDS × líquido ÷ dosis, donde el líquido depende del método.",
         "En inmersión (prensa francesa, Clever, AeroPress, cupping, cold brew, sifón) es toda el agua, porque el líquido que queda en el café molido es tan fuerte como la taza. En pour-over es la taza drenada — cerca del agua menos **2 g por gramo** de café si no la pesas. En espresso es el shot pesado.",
-        "La carta muestra la caja SCA (**1,15–1,35%** TDS) o la europea (**1,20–1,45%**), ambas con **18–22%** de extracción; las recetas que buscan más a propósito, como el V60 con spin de Rao, tienen su propia ventana. Mide a temperatura ambiente, pon el medidor en cero con tu agua de brew y filtra las muestras de espresso; Brix × 0,85 es solo una aproximación.",
+        "La carta muestra la caja SCA (**1,15–1,35%** TDS) o la europea (**1,20–1,45%**), ambas con **18–22%** de extracción; las recetas que buscan más a propósito, como el V60 con spin de Rao, tienen su propia ventana, igual que el phin (**4,2–5,2%** de TDS, heurística de Kaffe: la misma meta de 18–22% sobre una proporción mucho más corta). Mide a temperatura ambiente, pon el medidor en cero con tu agua de brew y filtra las muestras de espresso; Brix × 0,85 es solo una aproximación.",
       ],
       refs: ["sca-golden-cup", "liang-2021", "barista-hustle", "rao-v60"],
     },
@@ -527,10 +623,20 @@ const BREW_ES: ScienceTab = {
       title: "Cata: ácida o amarga, débil o fuerte",
       body: [
         "¿Sin refractómetro? Dos toques también sirven, según el Coffee Compass de Barista Hustle. **Ácida ↔ amarga** es extracción: ácida pide moler más fino o preparar un poco más largo; amarga, más grueso o más corto. **Débil ↔ fuerte** es fuerza: cierra el ratio para una taza más llena, ábrelo para una más suave.",
-        "Esa división sigue la investigación: el ratio fija la fuerza, y la molienda y el tiempo fijan la extracción. Tu paladar siempre es la prueba final — la carta es solo un adelanto.",
+        "Esa división sigue la investigación: el ratio fija la fuerza, y la molienda y el tiempo fijan la extracción. Tu paladar siempre es la prueba final — la carta es solo un adelanto. En **Mis cafés**, la última taza catada se convierte en una **sugerencia para la próxima preparación**: ácida mueve el molino un paso más fino, amarga uno más grueso, débil o fuerte mueve la proporción cerca de **7 %** (**10 %** en espresso) y una taza balanceada lo deja todo igual. Si tienes una taza ácida y una amarga con el mismo molino, la sugerencia es el **punto medio** entre esos dos ajustes. Ese método de acotar y el tamaño de los pasos son heurísticas de Kaffe, no constantes publicadas. Lo que aprendes de un café se guarda como un **desfase respecto a la propuesta de molienda de Kaffe**, así que se mantiene si cambias la receta o los sabores buscados con el mismo molino y la misma banda de molienda (nunca entre bandas, por ejemplo de V60 a espresso); una taza débil o fuerte ajusta la proporción de la nueva receta. La temperatura se deja a la receta, porque con fuerza y extracción iguales casi no cambia la taza (Batali, Ristenpart y Guinard, 2020). El desfase es una heurística de Kaffe. También puedes marcar una taza con hasta tres sabores de la misma lista del lado de tostado y compararlos con lo que busca la bolsa.",
         "El agua también cuenta. El estándar SCA apunta a cerca de **40 mg/L** de alcalinidad; el agua de la llave dura y alcalina amortigua los ácidos y aplana las tazas Light y brillantes, así que la carta te avisa cuando es probable.",
       ],
       refs: ["frost-2020", "liang-2021", "sca-golden-cup"],
+    },
+    {
+      id: "water",
+      title: "Agua para preparar que puedes hacer",
+      body: [
+        "El agua es casi toda la taza y sus minerales importan. **GH** (dureza general, sobre todo magnesio y calcio) y **KH** (alcalinidad, sobre todo bicarbonato) se cuentan en mg/L como CaCO₃. Hendon, Colonna-Dashwood y Colonna-Dashwood (2014) encontraron que los iones del agua, y no solo los sólidos disueltos totales, cambian cuánto del café llega a la taza, y que el agua rica en magnesio extrae más. Su artículo no da una receta, así que Kaffe no lo convierte en un preset.",
+        "La herramienta de agua convierte un objetivo en gramos. La sal de Epsom (MgSO₄·7H₂O, 246,47 g/mol) aporta dureza; el bicarbonato (NaHCO₃, 84,01 g/mol) aporta alcalinidad; el cloruro de calcio (CaCl₂·2H₂O, 147,01 g/mol) es el calcio opcional. 1 mmol/L de Mg²⁺ o Ca²⁺ son **100,09 mg/L** de GH; el bicarbonato cuenta **medio** mol de CaCO₃ por mol, así que 1 mmol/L de NaHCO₃ son unos **50 mg/L** de KH. Dosifica en agua **destilada**: la de la llave ya trae minerales y los gramos se sumarían.",
+        "Objetivos: el **estándar SCAA (2009)** pide **68 mg/L** de dureza de calcio (17–85) y **40 mg/L** de alcalinidad, con **150 mg/L** de TDS (75–250), pH 7,0 y sodio cerca de 10 mg/L. Nombra la dureza de calcio, por eso su preset se hace con cloruro de calcio. **Rao / Perger** es **90 GH / 42 KH** y **Light & Bright de Hedrick** es **60 / 25**, ambos según el sitio de Scott Rao. La opción de dos botellas usa concentraciones que son una heurística de Kaffe, no una receta publicada. Verifica el resultado con un kit de gotas de GH / KH.",
+      ],
+      refs: ["scaa-water-2009", "rao-water", "hendon-2014"],
     },
     {
       id: "your-coffee",
@@ -543,6 +649,14 @@ const BREW_ES: ScienceTab = {
     },
   ],
   groups: [
+    {
+      title: "Agua para preparar",
+      refs: [
+        ref("scaa-water-2009", "Specialty Coffee Association of America (2009). Water for Brewing Specialty Coffee, estándar v. 21 nov 2009 — TDS 150 mg/L (75–250), dureza de calcio 68 mg/L (17–85), alcalinidad 40 mg/L, pH 7,0 (6,5–7,5), sodio 10 mg/L."),
+        ref("rao-water", "Rao, S. Lotus water drops (blog) — la receta Rao / Perger a 90 GH / 42 KH y Light & Bright de Lance Hedrick a 60 GH / 25 KH."),
+        ref("hendon-2014", "Hendon, C.H., Colonna-Dashwood, L. y Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. Journal of Agricultural and Food Chemistry 62(21), 4947–4950."),
+      ],
+    },
     {
       title: "Investigación: extracción, temperatura, cupping",
       refs: [
@@ -596,6 +710,7 @@ const BREW_ES: ScienceTab = {
         ref("wibawa-switch", "Wibawa, R. Doble inmersión en una Switch — 15 g / 220 g, 86 °C y luego 92 °C (WBrC 2024, 3.º). Hario Asia / resúmenes de competidores."),
         ref("hoffmann-french-press", "Hoffmann, J. The Ultimate French Press Technique — 30 g / 500 g, romper la costra, dejar asentar, bajar el émbolo hasta la superficie."),
         ref("hoffmann-moka", "Hoffmann, J. Moka — agua caliente hasta la válvula, sin compactar, apagar en el primer chorro rubio."),
+        ref("coava-phin", "Coava Coffee Roasters. Guía del phin — 16 g / 100 g, 202–205 °F, 30 g en 0:00, hasta 100 g en 0:45, primera gota 2:00–2:30, listo 5:00–6:00 (coavacoffee.com/brew-methods/phin)."),
         ref("hoffmann-cold-brew", "Hoffmann, J. Cold brew — ~75 g / 1 L, refrigerador ~12 h, más fino que “piedras.”"),
         ref("ccc-cold-brew", "Counter Culture Coffee. Guía de cold brew — concentrado 1:8."),
       ],
@@ -666,8 +781,8 @@ const ROAST_ES: ScienceTab = {
       title: "Development y DTR",
       body: [
         "DTR = tiempo después del first crack ÷ tiempo total hasta el drop. Münchow y colegas encontraron que el **color** del tueste predice más el sabor, pero con el mismo color el **tiempo de development** movió la taza más que el tiempo hasta el crack. Con Agtron 76 fijo y cambiando solo el tiempo después del crack, el development corto supo más frutal, dulce y ácido; el largo, más tostado, a nuez y amargo.",
-        "El conocido **20–25%** es la banda de oficio de Scott Rao para tambores cargados, y él mismo nota que las tostadoras de mucha energía desarrollan bien cerca de **15%**. El Nano es un lecho fluido de mucha potencia, así que Kaffe trabaja en **15–27%** para Medium y Dark (al menos **60 s** de development), sumando un poco para espresso. **El Light se diseña por RoR, no por DTR.** Un drop Light queda solo ~4 °C sobre el crack, así que un piso de DTR estancaba el development en 2–3 °C/min y horneaba el grano. Kaffe ahora mantiene el RoR promedio de development en **≥ 5 °C/min** (y ≥ 0,55 × el RoR en el crack), con un mínimo de **36 s**; el DTR solo se reporta (~8–15% en este lecho fluido). Toda la curva se construye primero como RoR: un RoR suave que sube pronto y solo desciende (calentamiento newtoniano, sin desplome ni latigazo), integrado hasta los puntos de amarillo, crack y drop.",
-        "El nivel de tueste de Kaffelogic (0,1–5,9) es una parada en la tabla de temperaturas del perfil, no un color ni un DTR. El Light de Kaffe es **1,6** (~209 °C), Medium **3,2** (~212 °C), Dark **4,6** (~215 °C): el estilo fija la temperatura de drop y la curva se rehace para que el DTR quede en banda.",
+        "El conocido **20–25%** es la banda de oficio de Scott Rao para tambores cargados, y él mismo nota que las tostadoras de mucha energía desarrollan bien cerca de **15%**. El Nano es un lecho fluido de mucha potencia, así que Kaffe trabaja en **15–27%** para Medium y Dark como meta (al menos **75 s** / **90 s** de development), sumando un poco para espresso donde el piso de RoR lo permite. **El Light se diseña por RoR, no por DTR.** Un drop Light queda solo ~4 °C sobre el crack, así que un piso de DTR estancaba el development en 2–3 °C/min y horneaba el grano. Kaffe ahora mantiene el RoR promedio de development en **≥ 5 °C/min** (y ≥ 0,55 × el RoR en el crack), con un mínimo de **36 s**; el DTR solo se reporta (~8–15% en este lecho fluido). **Medium y Dark usan el mismo piso como tope:** la meta de DTR solo alarga el development mientras el RoR promedio se mantenga en **≥ 5 °C/min** (los perfiles medium y dark de Kaffelogic mantienen 5,4–8,9 °C/min; los logs de Kaffe con planes de rango medio desarrollaron a solo 1,6–4,3 °C/min, el estancamiento contra el que advierte Rao). Medium además conserva al menos **75 s** de development y Dark **90 s** (heurísticas de Kaffe; los perfiles dark de Kaffelogic en nuestros logs desarrollaron 95–173 s). Si el drop queda demasiado cerca del crack para ambas cosas, Kaffe sube un poco el drop en vez de recortar el development. (Medium se detiene cerca de 213,8 °C; más allá el development se acorta, hasta 60 s, para mantener el RoR, y Studio lo avisa). Donde el tope aplica, el DTR real queda bajo la meta de 15–27% (Medium 10–21%, Dark 14–24% en nuestros lotes de prueba). El valor de 5 °C/min es una heurística de Kaffe. Toda la curva se construye primero como RoR: un RoR suave que sube pronto y solo desciende (calentamiento newtoniano, sin desplome ni latigazo), integrado hasta los puntos de amarillo, crack y drop.",
+        "El nivel de tueste de Kaffelogic (0,1–5,9) es una parada en la tabla de temperaturas del perfil, no un color ni un DTR. El Light de Kaffe es **1,6** (~209 °C), Medium **3,2** (~212 °C), Dark **4,6** (~215 °C): el estilo fija la temperatura de drop inicial (Medium y Dark pueden subirla un poco para mantener el development en ≥ 5 °C/min) y la curva se rehace en torno a ella.",
       ],
       refs: ["munchow-2020", "alstrup-2020", "rao-2014", "rao-dtr-2016", "rao-espresso-2017", "hilder-dta", "ribes-2020"],
     },
@@ -712,7 +827,7 @@ const ROAST_ES: ScienceTab = {
       id: "flavor",
       title: "Metas de sabor",
       body: [
-        "Puedes elegir hasta dos metas de sabor; dos elecciones se reparten un mismo presupuesto. Floral, frutal, brillante y jugoso se apoyan en un drying y un Maillard más empinados con development más corto, porque los aromas volátiles y los ácidos se pierden con calor y tiempo. Dulce profundo y cuerpo se apoyan en un Maillard más largo y más development, porque los compuestos del dorado necesitan tiempo.",
+        "Puedes elegir hasta dos metas de sabor; dos elecciones se reparten un mismo presupuesto. Floral, frutal, brillante y jugoso se apoyan en un drying y un Maillard más empinados con development más corto, porque los aromas volátiles y los ácidos se pierden con calor y tiempo. Dulce profundo y cuerpo se apoyan en un Maillard más largo y más development, porque los compuestos del dorado necesitan tiempo. En 12 de 16 logs de Kaffe el Maillard real salió más corto que el diseñado (mediana −18 s) sin importar el sabor: es un rasgo de la máquina, no un efecto del sabor.",
         "Son reglas de oficio de la práctica de tueste, no un mapa publicado de una palabra de sabor a una curva. Un tueste no puede crear notas que el grano no tiene — el color y el tiempo mueven un espacio compartido de acidez y dorado; no reescriben el origen. Por eso un estilo Dark marca floral y frutal como a evitar, y por eso la variedad y el proceso ajustan las sugerencias.",
       ],
       refs: ["rao-2014", "kornman-2017", "yeretzian-2002", "van-boekel-2006", "munchow-2020"],
@@ -730,7 +845,7 @@ const ROAST_ES: ScienceTab = {
       id: "live-roast",
       title: "Tueste en vivo y escucha del primer crack",
       body: [
-        "La pantalla En vivo muestra el reloj del tueste frente al plan del perfil: secado hasta el amarillo (**150 °C**), Maillard hasta el crack esperado y luego desarrollo, con el DTR en vivo frente al objetivo de diseño. No hay temperatura en vivo; la curva es el plan, no una medición.",
+        "La pantalla En vivo muestra el reloj del tueste frente al plan del perfil: secado hasta el amarillo (**150 °C**), Maillard hasta el crack esperado y luego desarrollo, con el DTR en vivo frente al objetivo de diseño. La pantalla en sí no tiene temperatura en vivo; la curva es el plan, no una medición. Un monitor integrado (reproducción de un log guardado, solo dev/demo) calcula un **RoR con ventana móvil de 15 s**, avisa si te desvías más de la banda de **±3 °C** del Overlay durante **10 s** (se limpia a ±2 °C) y predice el primer crack con el RoR actual promediado con el RoR de diseño en el crack; se muestra una advertencia si el final planeado deja menos de **60 s** de desarrollo. Todo esto son heurísticas de Kaffe. Tras el tueste puedes importar el .klog de la tostadora y comparar plan y real en el Overlay.",
         "Opcionalmente el micrófono escucha el primer crack. La señal pasa por un filtro pasa-altos a **2,5 kHz** y un crack es un chasquido corto muy por encima del ruido de base (pico ≥ 5× el nivel mediano de 30 s); una alerta requiere **3 chasquidos en 10 s** junto con un aumento sostenido en esa banda (≥ 3 dB durante 4 s), o 5 chasquidos, y solo desde unos 90 s antes del crack esperado. Todos los umbrales son heurísticas de Kaffe, no constantes publicadas. El audio se analiza en el dispositivo y nunca se guarda ni se envía. Kaffe no controla la tostadora: tú marcas el primer crack en la tostadora, y con el DTR del firmware esa marca fija el desarrollo.",
       ],
       refs: ["rao-2014"],
@@ -745,8 +860,23 @@ const ROAST_ES: ScienceTab = {
       ],
       refs: ["rao-2014"],
     },
+    {
+      id: "colour-cupping",
+      title: "Registros de color y cata",
+      body: [
+        "La Biblioteca guarda por tueste lecturas de color (Agtron, molido o grano entero) y formularios de cata. El Agtron molido y el de grano entero son escalas distintas (el entero marca más alto), así que Kaffe las guarda por separado. Las lecturas aún no cambian el modelo de tueste; se reúnen, junto con perfil, nivel y crack y descarga medidos, para calibrar el color más adelante.",
+        "El formulario de cata sigue el Coffee Value Assessment de SCA: uno descriptivo (intensidad 0–15 por atributo y descriptores) y uno afectivo (agrado de 9 puntos por atributo). Kaffe no pudo verificar la fórmula del puntaje afectivo de SCA en un documento de SCA, así que muestra las calificaciones y su suma y no calcula un puntaje; para eso usa la calculadora de SCA. La lista de descriptores es una simplificación de Kaffe de la rueda de sabores de SCA.",
+      ],
+      refs: ["sca-cva"],
+    },
   ],
   groups: [
+    {
+      title: "Color y cata",
+      refs: [
+        ref("sca-cva", "Specialty Coffee Association. The Coffee Value Assessment (CVA), 2024 — evaluaciones descriptiva, afectiva, física y extrínseca; calculadora del puntaje afectivo en sca.coffee/cuppingscore."),
+      ],
+    },
     {
       title: "Calor, masa, Maillard",
       refs: [

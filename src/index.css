@@ -146,3 +146,15 @@ input[type="range"] {
   .kaffe-live { display: none; }
   .kaffe-static { display: inline; }
 }
+
+/* Timer high-contrast mode: prefers-contrast: more by default, or the manual toggle (data-contrast on the timer root). */
+[data-contrast="high"] {
+  --color-card: #0a0a0a;
+  --color-card2: #3a3a3c;
+  --color-line: #ffffff;
+  --color-muted: #e5e5ea;
+  --color-label: #ffffff;
+  --color-blue: #5ac8fa;
+  --color-green: #66e68a;
+  --color-red: #ff7a72;
+}

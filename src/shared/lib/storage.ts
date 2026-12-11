@@ -1,0 +1,181 @@
+import { defaultIntent, type RoastIntent } from "./roastIntent";
+import { parseKpro, type KproProfile } from "./kpro";
+import { sanitizeMeasured, sanitizeReadings, type ColorReading, type RoastMeasured } from "./roastColor";
+
+export interface SavedProfile {
+  id: string;
+  name: string;
+  favorite: boolean;
+  createdAt: string;
+  kproText: string;
+  intent: RoastIntent;
+  curveName: string;
+  /** Roast day (YYYY-MM-DD). Brew counts rest days from it. */
+  roastedOn?: string;
+  /** Free tasting / roast notes. */
+  notes?: string;
+  /** Roast colour readings (Agtron ground / whole), newest last. Absent on older entries. */
+  colors?: ColorReading[];
+  /** Measured first crack / drop, when known, to interpret colour readings. */
+  measured?: RoastMeasured;
+  /** Green-coffee lot this roast was made from, and the batch weight taken from it (g). */
+  lotId?: string;
+  batchG?: number;
+  /** Roasts run from the Live screen with this profile (newest last, capped). */
+  roasts?: RoastRecord[];
+}
+
+/** What the Live screen stored about one roast: your first-crack mark (mic alert or button), not audio. */
+export interface RoastRecord {
+  /** Live session id; the same roast is updated when its log is imported. */
+  id: string;
+  /** ISO time of Start. */
+  at: string;
+  /** First crack as you marked it, roast seconds. */
+  fcS?: number;
+  fcSource?: "mic" | "manual";
+  /** Colour change as you marked it, roast seconds. */
+  ccS?: number;
+  /** Roast time at Done, seconds. */
+  endS?: number;
+  /** Development time ratio at Done (from your mark). */
+  dtr?: number;
+  /** Imported log: file name and its own marked first crack. */
+  logName?: string;
+  logFcS?: number;
+}
+
+export const MAX_ROAST_RECORDS = 20;
+
+/** Add or replace a roast record (by id) on a library item, keeping the newest MAX_ROAST_RECORDS. */
+export function withRoastRecord(item: SavedProfile, rec: RoastRecord): SavedProfile {
+  const rest = (item.roasts ?? []).filter((r) => r.id !== rec.id);
+  const prev = (item.roasts ?? []).find((r) => r.id === rec.id);
+  return { ...item, roasts: [...rest, { ...prev, ...rec }].slice(-MAX_ROAST_RECORDS) };
+}
+
+/**
+ * Bring an entry read from storage or an import up to the current shape without losing data:
+ * every existing field is kept; only the newer optional fields are validated when present.
+ */
+export function migrateProfile(item: SavedProfile): SavedProfile {
+  const out: SavedProfile = { ...item };
+  if ("colors" in out) out.colors = sanitizeReadings(out.colors);
+  if ("measured" in out) {
+    const m = sanitizeMeasured(out.measured);
+    if (m) out.measured = m;
+    else delete out.measured;
+  }
+  if (out.batchG !== undefined && !(typeof out.batchG === "number" && out.batchG > 0)) delete out.batchG;
+  if (out.lotId !== undefined && typeof out.lotId !== "string") delete out.lotId;
+  return out;
+}
+
+/** Whole days from a YYYY-MM-DD roast date to today (local time). */
+export function daysSinceRoast(roastedOn: string | undefined, now = new Date()): number | undefined {
+  if (!roastedOn || !/^\d{4}-\d{2}-\d{2}$/.test(roastedOn)) return undefined;
+  const [y, m, d] = roastedOn.split("-").map(Number);
+  const start = new Date(y, m - 1, d);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((today.getTime() - start.getTime()) / 86_400_000);
+  return days >= 0 ? days : undefined;
+}
+
+/** The YYYY-MM-DD roast day that is `days` whole days before today (local time). */
+export function roastDateFor(days: number, now = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - Math.max(0, Math.round(days)));
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+const KEY = "kaffe.library.v1";
+
+export function loadLibrary(): SavedProfile[] {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SavedProfile[];
+    return Array.isArray(parsed)
+      ? parsed.filter((p) => p && typeof p === "object" && typeof p.id === "string").map(migrateProfile)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLibrary(items: SavedProfile[]): void {
+  localStorage.setItem(KEY, JSON.stringify(items));
+}
+
+export function upsertProfile(item: SavedProfile): SavedProfile[] {
+  const items = loadLibrary();
+  const idx = items.findIndex((p) => p.id === item.id);
+  if (idx >= 0) items[idx] = item;
+  else items.unshift(item);
+  saveLibrary(items);
+  return items;
+}
+
+export function removeProfile(id: string): SavedProfile[] {
+  const items = loadLibrary().filter((p) => p.id !== id);
+  saveLibrary(items);
+  return items;
+}
+
+export function newSavedId(): string {
+  return crypto.randomUUID();
+}
+
+export function savedFromGenerated(
+  kproText: string,
+  intent: RoastIntent,
+  curveName: string,
+  profile: KproProfile,
+  existingId?: string,
+): SavedProfile {
+  return {
+    id: existingId ?? newSavedId(),
+    name: profile.name,
+    favorite: false,
+    createdAt: new Date().toISOString(),
+    kproText,
+    intent,
+    curveName,
+  };
+}
+
+/**
+ * Re-saving a roast from Studio: take the regenerated curve (name, kpro, intent, curve name) and keep every
+ * field the user entered on the existing entry (notes, roast date, favorite, colours, measured, lot, batch, roasts).
+ */
+export function mergeResave(fresh: SavedProfile, prior: SavedProfile | undefined): SavedProfile {
+  if (!prior) return fresh;
+  return {
+    ...prior,
+    name: fresh.name,
+    kproText: fresh.kproText,
+    intent: fresh.intent,
+    curveName: fresh.curveName,
+  };
+}
+
+/** Restore bean settings and the exact saved curve so Generate can edit or fork it. */
+export function intentFromSaved(item: SavedProfile): RoastIntent {
+  const fallback = defaultIntent();
+  const intent: RoastIntent = {
+    ...fallback,
+    ...item.intent,
+    originId: item.intent?.originId || fallback.originId,
+    varietyId: item.intent?.varietyId || fallback.varietyId,
+    flavors: item.intent?.flavors ?? [],
+  };
+  try {
+    const profile = parseKpro(item.kproText, `${item.name}.kpro`);
+    if (profile.roast.anchors.length >= 3) {
+      intent.manualAnchors = profile.roast.anchors.map((p) => ({ t: p.t, v: p.v }));
+    }
+  } catch {
+    /* keep whatever anchors were stored on the intent */
+  }
+  return intent;
+}

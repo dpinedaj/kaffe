@@ -15,4 +15,4 @@ One **Connect scale** button (brew timer header or Kitchen card) works with seve
 - Needs Web Bluetooth: **Chrome or Edge on desktop or Android** only (not iOS Safari, not Firefox). Elsewhere the button explains this and the timer works as before.
 - Privacy: readings go from the scale to the page and nowhere else. Nothing leaves the device.
 
-Protocol code lives in `src/lib/scale/` (one file per brand, each with tests).
+Protocol code lives in `src/brew/lib/scale/` (one file per brand, each with tests).

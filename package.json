@@ -2,7 +2,7 @@
   "name": "kaffe",
   "private": true,
   "license": "MIT",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "coverage": "vitest run --coverage --coverage.include='src/**' --coverage.include='vite/**'"
+    "coverage": "vitest run --coverage --coverage.include='src/**' --coverage.include='vite/**'",
+    "build:mcp": "node services/kaffe-mcp/build.mjs"
   },
   "dependencies": {
     "react": "^19.1.1",
@@ -19,16 +20,20 @@
     "recharts": "^2.15.4"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@playwright/test": "^1.65.2",
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.1.13",
     "@types/node": "^22.20.7",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^5.0.2",
     "@vitest/coverage-v8": "^3.2.7",
+    "fake-indexeddb": "^6.2.9",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
     "vite": "^7.1.5",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "zod": "^4.6.7"
   }
 }

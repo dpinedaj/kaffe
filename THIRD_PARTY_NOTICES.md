@@ -1,6 +1,6 @@
 # Third-party notices
 
-Kaffe's Bluetooth scale drivers (`src/lib/scale/`) implement protocols documented by the projects below. Only protocol facts (UUIDs, byte layouts, command bytes) were taken, re-expressed as TypeScript. No code from GPL or AGPL projects was used.
+Kaffe's Bluetooth scale drivers (`src/brew/lib/scale/`) implement protocols documented by the projects below. Only protocol facts (UUIDs, byte layouts, command bytes) were taken, re-expressed as TypeScript. No code from GPL or AGPL projects was used.
 
 ## Decent Scale
 
@@ -12,43 +12,43 @@ Each of the following is licensed under the MIT License. The notice below applie
 
 ### BOOKOO Themis protocol documents (bookoo_mini_scale_protocols.md, bookoo_ultra_scale_protocols.md)
 
-Used in `src/lib/scale/bookoo.ts`.
+Used in `src/brew/lib/scale/bookoo.ts`.
 
 Copyright (c) 2024 BooKoo
 
 ### aioacaia, https://github.com/zweckj/aioacaia
 
-Used in `src/lib/scale/acaia.ts`.
+Used in `src/brew/lib/scale/acaia.ts`.
 
 Copyright (c) 2026 Josef Zweck
 
 ### AcaiaEspressoIOT, https://github.com/FelixMau/AcaiaEspressoIOT
 
-Used in `src/lib/scale/acaia.ts`.
+Used in `src/brew/lib/scale/acaia.ts`.
 
 Copyright (c) 2023 Tate Mazer
 
 ### ha-difluid-microbalance, https://github.com/radecke/ha-difluid-microbalance
 
-Used in `src/lib/scale/difluid.ts`.
+Used in `src/brew/lib/scale/difluid.ts`.
 
 Copyright (c) 2026 radecke
 
 ### difluid-ble-guide, https://github.com/difluid-korea/difluid-ble-guide
 
-Used in `src/lib/scale/difluid.ts`.
+Used in `src/brew/lib/scale/difluid.ts`.
 
 Copyright (c) 2026 Vidastech Inc. (DiFluid Korea)
 
 ### DiFluid SDK demo, https://github.com/DiFluid/difluid-sdk-demo (docs/protocolMicrobalance.md)
 
-Used in `src/lib/scale/difluid.ts`.
+Used in `src/brew/lib/scale/difluid.ts`.
 
 Copyright (c) 2023 Shenzhen Digitizing Fluid Technology Co., Ltd.
 
 ### homeassistant_felicita_scale, https://github.com/miguelangel-nubla/homeassistant_felicita_scale
 
-Used in `src/lib/scale/felicita.ts`.
+Used in `src/brew/lib/scale/felicita.ts`.
 
 Copyright (c) 2025 Miguel Ángel Nubla
 

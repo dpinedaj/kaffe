@@ -5,6 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 import { overlayCoachPlugin } from "./vite/overlay-coach";
 import { pwaPlugin } from "./vite/pwa";
+import { recipePagesPlugin } from "./vite/recipe-pages";
 import { roasterSyncPlugin } from "./vite/roaster-sync";
 import { readFileSync } from "node:fs";
 
@@ -14,7 +15,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     base: "./",
-    plugins: [react(), tailwindcss(), overlayCoachPlugin(env), roasterSyncPlugin(), pwaPlugin()],
+    plugins: [react(), tailwindcss(), overlayCoachPlugin(env), roasterSyncPlugin(), pwaPlugin(), recipePagesPlugin()],
     define: {
       __APP_VERSION__: JSON.stringify(pkg.version),
     },
@@ -29,7 +30,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "node",
-      include: ["src/**/*.test.ts"],
+      include: ["src/**/*.test.ts", "services/**/*.test.ts"],
       // Variety/flavor sweeps take ~5 s locally; CI runners are slower.
       testTimeout: 60_000,
     },

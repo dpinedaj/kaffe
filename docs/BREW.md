@@ -12,7 +12,7 @@ The card is built from three corpora, in this order:
 
 Brew is its own section, the same page whether you roast or not. It does not depend on a roaster.
 
-Implementation: `src/lib/brew.ts` (`recommendBrew`, `snapshotFromKpro`, `boilingPointC`). Farm altitude stays on the lot (This bag or the roast). **Kitchen** altitude is a separate, persisted input.
+Implementation: `src/brew/lib/brewRecommend.ts` (`recommendBrew`) and `src/brew/lib/brewCatalogue.ts` (`snapshotFromKpro`, `boilingPointC`, methods and techniques). Farm altitude stays on the lot (This bag or the roast). **Kitchen** altitude is a separate, persisted input.
 
 **Your coffee** has two tabs. **This bag** (the default) is for a bought coffee: origin, variety, style, process, farm metres, and up to two flavor icons. **Profile** attaches a Generate / library / .kpro roast; Generate’s **Brew →** and Library’s **Brew recipe** open Brew on this tab with that roast attached. Origin / variety move **density**, **seed size**, and a **flavor lean** (when you have not picked I want) — not a separate origin-indexed recipe table. Same `recommendBrew` path; no .kpro required.
 
@@ -21,6 +21,8 @@ Implementation: `src/lib/brew.ts` (`recommendBrew`, `snapshotFromKpro`, `boiling
 ## 1. What the literature actually says
 
 Lockhart’s brewing control chart, still the SCA Golden Cup spine, defines a cup by **strength** (TDS) and **extraction** (PE), not by dripper brand. The usual certification band is about **55 g/L** (~1:18) and **18–22%** PE, with water at the grounds **90–96 °C**. SCA-certified auto drippers must hit **92 °C in the first minute**, hold at least that, and **never exceed 96 °C**.
+
+**Phin chart scale (Kaffe heuristic).** A phin cup (~1:6.25) is far stronger than the filter plot. After brew uses its own window: the same 18–22% PE goal divided by the plotted ratio (6.25 − 2 g/g retained = 4.25) gives **4.2–5.2% TDS**, plotted on a 2.5–8% TDS axis with cup-ratio isolines 1:5 to 1:12.
 
 UC Davis (Batali, Ristenpart & Guinard, 2020, *Sci. Rep.*, drip, trained panel of 12): 87 vs 90 vs 93 °C barely moved descriptive sensory **once PE was matched** — and they matched it by changing grind and time. So temperature matters mostly through extraction; it does not prove you never compensate. One coffee, one roast, no consumer test.
 
@@ -82,7 +84,41 @@ Championship chips stay **cited and read-only**. A user card is a **clone**, nev
 
 Kitchen boil still caps an open-kettle Mine card. The roast attach is unchanged.
 
-Implementation: `src/lib/brewRecipes.ts`, sheet `src/components/BrewRecipeSheet.tsx`.
+Implementation: `src/brew/lib/brewRecipes.ts`, sheet `src/brew/components/BrewRecipeSheet.tsx`.
+
+---
+
+## 2c. My coffees and the brew journal (this device)
+
+- The Brew "Your coffee" selector reads **My coffees / This bag / Profile**. Save a configured bag under **This bag** with a name; it gets a stable lot id (`coffee:<id>`), so taste cups attach to that coffee.
+- **My coffees** lists saved coffees (name, origin, variety, days since roast). **Use** loads the bag and brings back the method, recipe (My recipe or technique) and kitchen grinder last used with it; you can change any of them. **Edit** opens the bag form for that coffee (changes save to it). **Archive** is manual only; archived coffees sit in a collapsed list. **Delete** also removes its journal; cup notes stay.
+- Picking a coffee with tasted cups shows the **last cup** (date, method, sour / balanced / bitter, strength, stars, note) and the same next-cup tips as the taste card (`tasteTips`), computed on the current card. No tastes, no notice.
+- **Journal:** when the timer finishes, or a cup is saved, an entry is stored for the active coffee: date, lot, method, recipe, dose, water, ratio, grind word, grinder and setting, and the taste summary. A cup saved within 3 h of a finished brew joins that entry; otherwise it records a new one. The newest **20 per coffee** are kept. The coffee detail draws grind and ratio over the brews as a small chart, each dot coloured sour / balanced / bitter. The grind axis is the grinder dial when every brew used the same grinder with a setting; otherwise a 1 (fine) to 5 (coarse) step.
+- **Dial-in panel (coffee detail), top to bottom:** a **Next brew** box, **Aiming for** (the bag's flavours; tasted flavours that match are highlighted), the chart, then each brew (date, recipe, dose : water, grind; taste, flavour chips and note; **Brew this again**). The chart shades the grinder's range for the method, shades the **sweet spot** between the latest bitter and sour cups on the same grinder, labels each dot with its setting, and draws a hollow **Next** point for the suggestion.
+- **Taste cup:** besides balance, strength, stars and a note, a cup can carry up to **3 flavours** from the same `FLAVORS` list as the roast side (`flavor.<id>` labels). The journal entry keeps the note, the flavours and a recipe snapshot (technique or My recipe id, kettle temperature, time) so a brew can be reopened. Dial settings are stored snapped to the grinder's own notch.
+- **Next-brew suggestion (`nextDial`, `src/brew/lib/dialIn.ts`)** reads the latest *tasted* brew: balanced keeps the grind; **sour goes one step finer, bitter one step coarser** (a step is `stepGrindSetting`: about 0.14 of the method band, at least one notch; with no grinder setting, one named grind word). **Weak / strong** multiplies the ratio by **0.93 / 1.07** (espresso **0.9 / 1.1**), shared with the taste tips. When an earlier cup on the same grinder had the opposite verdict (sour at A, bitter at B, A coarser than B), the suggestion is the **midpoint** of the two settings, snapped to the notch. The midpoint, like the step sizes, is a **Kaffe heuristic** (bracketing a target from both sides), not a published constant. With no tasted brew there is no suggestion.
+- **Applying it (calibration carry-over):** a coffee's learning is stored as an offset against Kaffe's model, not as absolute clicks. Each journal entry keeps `modelAt` (the dial position the card proposed for that brew) and `goals` (the bag's flavour goals). From the latest tasted brew, `coffeeCalibration` computes `grindBias` = suggested next setting − `modelAt` (old entries without `modelAt` use the plain band position). With a saved coffee active on the same grinder, the card's grind is its own proposal + `grindBias`, snapped and clamped to the band and the burr-safe stop, for any technique, flavour goal or dose, but **only within the same grind band** (V60 does not carry to espresso). A weak / strong last cup scales the new recipe's own ratio by the same 0.93 / 1.07 (espresso 0.9 / 1.1) factor. Brew temperature is left to the recipe: at matched strength and extraction it barely changes the cup (Batali, Ristenpart & Guinard 2020, *Sci. Rep.* 10, 16450), so grind and ratio carry the dial-in. The card says "tuned from your cups of this coffee (+2 vs Kaffe)" and offers an undo link. The offset carry-over is a **Kaffe heuristic**. **Use suggestion** in the panel loads the coffee, method, recipe and dose from that brew; **Brew this again** restores a brew's own recipe, dose, ratio and the grinder offset whose setting lands nearest its setting.
+- Storage: `kaffe.coffees.v1`, `kaffe.journal.v1` (`localStorage`). **Export all** adds `coffees` and `journal` to the `kaffe.brew-recipe-pack` file; **Import** merges them by id (journal by lot and time).
+
+Implementation: `src/brew/lib/coffees.ts`, `journal.ts`, `dialIn.ts`, `brewPack.ts`; UI `src/brew/components/MyCoffees.tsx`, `DialInChart.tsx`.
+
+---
+
+## 2d. Water recipe calculator
+
+A sheet opened from the Brew page header. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
+
+Maths (`src/brew/lib/waterRecipe.ts`): molar masses CaCO₃ 100.09, MgSO₄·7H₂O 246.47, NaHCO₃ 84.01, CaCl₂·2H₂O 147.01 g/mol. GH = mmol/L (Mg + Ca) × 100.09. KH = 0.5 × mmol/L HCO₃⁻ × 100.09 (CaCO₃ neutralises two H⁺, bicarbonate one). The two-bottle mode divides the salt mass by the bottle strength (default 100 g Epsom and 40 g baking soda per kg of solution — a **Kaffe heuristic**, editable; not a published recipe).
+
+Presets, each checked against the primary source:
+
+| Preset | GH | KH | Source |
+|---|---|---|---|
+| SCA standard (2009) | 68 (calcium hardness, so dosed as CaCl₂) | 40 | SCAA, *Water for Brewing Specialty Coffee*, v. 21 Nov 2009 (TDS 150, range 75–250; calcium hardness 68, range 17–85; alkalinity 40; pH 7.0, 6.5–7.5; sodium 10). [PDF](https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf) |
+| Rao / Perger | 90 | 42 | Scott Rao, [Lotus water drops](https://www.scottrao.com/blog/lotus-water-drops) |
+| Hedrick Light & Bright | 60 | 25 | same Rao page |
+
+Not preset, on purpose: Barista Hustle's recipes and "Pretty Good Water", and Hendon's ideal zone. Barista Hustle's pages were not readable (HTTP 402) and secondary sources disagree on their GH / KH, so no number is shown. Hendon, Colonna-Dashwood and Colonna-Dashwood (2014), *The role of dissolved cations in coffee extraction*, J. Agric. Food Chem. 62(21), 4947–4950, [doi:10.1021/jf501687c](https://doi.org/10.1021/jf501687c), reports that the water's ions (not only TDS) change extraction, with magnesium-rich water extracting more; it gives no recipe. The same authors' book *Water for Coffee* was not checked, and its GH / KH units are disputed. Any of these can be typed in as **Custom**.
 
 ---
 
@@ -159,12 +195,13 @@ Used where the academic paper does not name a dripper and the competition winner
 | V60 | Hoffmann *Ultimate V60 Technique* | 60 g/L idea; bloom ~2×; 60% of the water in by the 1:15 mark; stir N–S / E–W; finish ~3:30 |
 | Chemex | Hoffmann V60 adaptation | 30 g : 500 g (1:16.7), 95–100 °C, ~4:10; 3-ply to the spout; rinse hard |
 | Hario Switch | Four valve patterns — see §4b | 15 g : 250 g card; mode sets the clock and the open/close script |
-| French press | Hoffmann *Ultimate French Press* | 30 g : 500 g; medium (not boulders); break/skim at 4:00; settle; plunge **to the surface** |
+| French press | Hoffmann *Ultimate French Press* | 30 g : 500 g; medium (not boulders); break/skim at 4:00; settle ~5–8 min; plunge **to the surface** ([source](https://secure.lamose.com/blogs/recipes/james-hoffmanns-french-press-method-the-better-way), secondary). The classic card's skim at 3:30 before the 4:00 press is a **Kaffe heuristic** |
 | Clever | Same hybrid idea as Switch | Fill, steep ~2:00, set on the cup to drain |
 | Kalita Wave | Café / older WBrC flat-bottom | Centre pulses, flat bed, slightly longer than a V60 |
 | OREA | Wölfl WBrC 2024 + official V4 pulses | 17 g / 270 g, 93 °C, four pours, ~2:20, fast flat bed |
 | Cold brew | Hoffmann fridge steep; CCC concentrate | ~1:13, 12–16 h fridge, medium grind; no kettle |
-| Moka | Hoffmann moka | Hot fill to the valve, no tamp, medium heat, **off at first blonde** |
+| Moka | Hoffmann moka | Hot fill to the valve, no tamp, medium heat, **off at first blonde** (the ~1:15 time to blonde is a Kaffe heuristic) |
+| Phin | Coava | 16 g / 100 g, 202–205 °F (94–96 °C), 30 g at 0:00, to 100 g at 0:45, gravity press on the bed, offset lid, first drip 2:00–2:30 (lift the press gently if nothing by 2:30), done 5:00–6:00, ~68 g in the cup. Grind uses the pour-over band (Kaffe choice) | [Coava](https://coavacoffee.com/brew-methods/phin) |
 | Cupping | SCA protocol | 8.25 g / 150 g, 93 °C, 4 min, break and skim |
 
 Hoffmann often says “off boil” for Light. That is a **sea-level** instruction. At altitude it becomes “rolling boil.”
@@ -179,11 +216,11 @@ Chosen for wide adoption and a primary source with numbers. Recipes whose number
 |---|---|---|---|
 | V60 | Hoffmann *A Better 1-Cup V60* (2023) | 15 g / 250 g, freshly boiled, 50 g bloom + four 50 g pours by 2:00, ~3:00 | Hario USA |
 | Kalita / flat | April two pours (Patrik Rolf, WBrC 2019 2nd) | 13 g / 200 g, 94 °C, 2 × 100 g (30 g circles + 70 g centre) | April Coffee Roasters |
-| Kalita / pour-over | Tim Wendelboe | 65 g/L, ~60 g stirred bloom, to 200 g by 0:30, done ~3:00–3:30 | timwendelboe.no |
+| Kalita / pour-over | Tim Wendelboe | 65 g/L, ~60 g stirred bloom; from ~0:30 pour on to ~200 g, keep circling to the full weight (pouring 2–2.5 min), ~1 min drawdown, stir the brew; done ~3:00–3:30. His page is a generic pour-over guide (32.5 g / 500 g, no temperature given), not Wave-specific; the Wave mapping is Kaffe's | [timwendelboe.no](https://timwendelboe.no/pages/how-to-brew-pourover-and-filter-coffee) |
 | Chemex | Stumptown | 42 g / 700 g, ~96 °C, 150 g bloom → 450 → 700 g, ~4:00 | stumptowncoffee.com |
-| French press | Tim Wendelboe | 65–70 g/L boiling, 4–5 min, stir + skim, press, settle 1–5 min | timwendelboe.no |
-| Cold brew | Kyoto slow drip | 60 g to ~500 g ice + water, ~1 drop / 2 s, 5 h+, dilute | Hario / Coffee Circle |
-| Espresso | Rao allongé | 18 g → ~90 g, ~92 °C, 8–9 bar, 4–4.5 ml/s, no pre-infusion, 30–60 s, ~22–23% PE | Decent docs |
+| French press | Tim Wendelboe | 65–70 g/L boiling, 4–5 min, stir + skim, press, settle 1–5 min | [timwendelboe.no](https://www.timwendelboe.no/brewing-guides/french-press) |
+| Cold brew | Kyoto slow drip | 60 g to ~500 g ice + water (~2/3 ice), ~1 drop / 2 s, 5 h+, dilute. The 120 s load and the valve-open order in the steps are a **Kaffe heuristic**. Hario's own page says 1–3 h, so the 5 h+ comes from the retailer guide | [Coffee Circle](https://coffeecircle.com/en/e/step-by-step-iced-coffee-preparation-with-the-hario-water-dripper) |
+| Espresso | Rao allongé | 18 g → ~90 g, ~92 °C, 8–9 bar, 4–4.5 ml/s, no pre-infusion, 30–60 s, ~22–23% PE (the 2 ml/s figure belongs to Decent's Adaptive v2 profile, not the allongé) | [Decent docs](https://decentespresso.com/docs/all_about_rao_allong) |
 | Siphon | Sprudge | 35 g / 560 g (1:16), ~93 °C held, stir 0:00 / 0:30, off at 2:00, ~3:30 | Sprudge |
 | Siphon | Blue Bottle | 24 g / 300 g, 90 °C, grounds at 0:40, 70 s, 10 stirs, ~3:10 | Blue Bottle via Gota (secondary) |
 | Batch brew | SCA Golden Cup | 55 g/L ±10%, 92–96 °C at the grounds, 4–8 min, 2.5–5 cm bed | SCA certified brewer / Moccamaster |
@@ -247,7 +284,7 @@ Light Rest is still blooming through day 10. Championship no-bloom / turbo cards
 | Method | Still blooming (Light ≤10 d, Medium ≤6 d) | Degassed Light + juicy / floral |
 |---|---|---|
 | V60 | Hedrick (45 s + 45 s bloom when gassy) | 4:6 acid / Peng / Rao |
-| Switch | Super Hybrid (60 s closed bloom) | Fukahori (washed acid) or Bull (acid natural) |
+| Switch | Super Hybrid (40 s closed bloom; 60 s while still degassing is a Kaffe heuristic) | Fukahori (washed acid) or Bull (acid natural) |
 | Origami | Medina five pulses | Du (no bloom) |
 | Espresso | Blooming | Extractamundo turbo / Adaptive Light |
 | OREA | Hsu if the process clogs; else Wölfl | Hsu (natural / floral / winey) or Wölfl |
@@ -266,6 +303,39 @@ Fewer championship scripts, still a real fork: Hoffmann settle vs classic 4:00; 
 ### Chemex / Moka / cupping
 
 One cited skeleton each — Hoffmann Chemex, Hoffmann moka, SCA cupping. The card still shows so you can see the credit and clone it. We do not invent a second fork.
+
+---
+
+## 4d. Everyday vs tuned
+
+Competition scripts are the wrong default for a daily cup, so every method with techniques has exactly one **Everyday** technique (`everyday: true` in `brewCatalogue.ts`) and the recipe card switches between it and the **Tuned** pick (`suggestedTechniqueId(..., mode)`).
+
+- **Tuned** is the logic in §4c, unchanged.
+- **Everyday** keeps the coffee-specific numbers from `recommendBrew`: dose, cup ratio, grind, and a single kettle temperature (with the usual acid / heavy nudges and the altitude cap). The daily technique contributes its steps and its time only; any dose, ratio, grind or temperature profile it might carry is ignored. An explicitly picked technique always wins over the mode.
+- A saved coffee stores its own choice (`Coffee.techniqueMode`, included in the export / import pack); otherwise the global `kaffe.brewStyle` preference applies. Unset means Tuned, so existing users see no change. The first-run welcome asks "How do you like to brew?" and sets the global value.
+- After a sour, bitter or weak cup on Everyday, when the tuned technique is a different one, the taste card offers to switch back.
+
+| Method | Everyday technique | Source |
+|---|---|---|
+| V60 | Hoffmann Ultimate (bloom, 60%, finish, stir) | Hoffmann, Ultimate V60 |
+| Hario Switch | Steep + release (daily driver) | Hoffmann, Switch |
+| Kalita | Café pulses | Café / common practice (existing card) |
+| Chemex | Hoffmann Chemex | Hoffmann, Chemex |
+| Clever | Steep then drain | Hoffmann / Clever hybrid (existing card) |
+| French press | Classic 4:00 | Community (existing card) |
+| Cold brew | Fridge ready | Hoffmann, fridge steep |
+| Espresso | Stock 9 bar | SproFiler stock profile |
+| Siphon | Sprudge siphon | Sprudge siphon guide |
+| Batch brew | SCA Golden Cup | SCA Golden Cup |
+| Moka | Hoffmann moka | Hoffmann, moka |
+| Cupping | SCA cupping | SCA protocol (a reference cup, not a drink) |
+| AeroPress | Standard upright (pour, 10 s stir, press at 1:00) | **Kaffe heuristic** — the common upright routine; no single primary source |
+| Origami | Bloom + two pours | **Kaffe heuristic**, Hoffmann-style pattern (bloom 2x dose, pour to 60%, finish) |
+| OREA | Bloom + two pours | **Kaffe heuristic**, same as Origami |
+
+### Difficulty badge
+
+`techniqueDifficulty(steps)` (`src/brew/lib/techniqueDifficulty.ts`) reads the built steps. **Kaffe heuristic** — there is no published scale. Points: one per bloom/pour beyond two, one per separate swirl / stir card, one per valve action (open, close, flip), two for a bypass (a pour after the press or valve opens), two for a second kettle temperature (measured from the temperatures named in the setup and action cards). **Easy** is up to 2 points, **Medium** up to 5, **Advanced** more. `everydaySkips` compares the tuned and Everyday steps to say what Everyday leaves out (second temperature, bypass, valve moves, extra swirls / stirs, extra pours).
 
 ---
 
@@ -295,13 +365,20 @@ Steps are in `buildSteps`. They scale bloom and pour weights with the dose.
 
 ## 5b. Pour window, instant actions and motions (timer)
 
-Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/lib/brew.ts`). They are not part of a shared link or an imported recipe; those carry text only.
+Each built-in step can carry optional timer fields (`kind`, `fromG`, `toG`, `pourEndS`, `motion`; see `BrewStep` in `src/brew/lib/brewCatalogue.ts`). They are not part of a shared link or an imported recipe; those carry text only.
 
 - **Pour window.** When a recipe publishes when a pour must be done, that time is used (Hoffmann Ultimate V60: 60% by 1:15, 100% by 1:45; Wölfl-style "in 10 s" AeroPress pours; Wendelboe Kalita "done pouring by ~2:15"). Otherwise the window is the grams to pour at **5 g/s, a Kaffe heuristic for a gooseneck kettle** (minimum 5 s), cut so at least 5 s are left before the next card. The timer shows "Pour to X g, finish by m:ss", a live scale target (linear from the previous reading to X g) and, after the window, "Wait" with a countdown to the next step.
+- **Pour rate indicator (Kaffe heuristic).** On pour and bloom steps of pour-over and hybrid methods the timer shows "Pour speed ≈ X ml/s · about N s for this pour": grams to pour divided by the pour window, rounded to **0.5 ml/s** (minimum 0.5). **1 g of brewing water is taken as 1 ml**, so the number is the same in g/s and ml/s; the default 5 g/s above is the same heuristic. It is shown to every user, scale or not, and hidden for immersion, cold brew, pressure (espresso, moka) and cupping, and on instant actions. With a scale connected the live flow (the scale's smoothed 1 s window) is shown beside the target; the on-pace / faster / slower verdict is the existing pour-coach hint (above), not a second cue.
+- **Timer cues and accessibility.** Once per step change (and once at pour-to-wait and at the end) the timer vibrates and updates a polite `aria-live` region ("Pour to 150 grams", "Wait", "Done"); the opt-in **Voice** toggle (default off, saved in the browser) also speaks the same text with the Web Speech API in the app language (`en-US`, `es-419` where a voice is installed; silent where speech is missing). The voice picker lists the voices of the person's own device. It suggests Google's voices first when the device has them (Chrome desktop, Android; Spanish: "Google español de Estados Unidos" first), since some other engines read Spanish text with English number rules; elsewhere (Safari, iOS) it suggests the region's standard voices (Paulina, Mónica, Samantha…), Latin American Spanish first. **＋ Add voices…** at the end of the list opens a checklist of every other voice installed on the device (Apple's character and classic voices included; only macOS sound-effect voices such as Bubbles or Zarvox are hidden), each with a ▶ sample: tick one, a few or all and they join the list. Added voices and the chosen voice are remembered per language; removing the voice in use falls back to the first suggested one. Labels read "Name — Region" (Apple's "Reed (Spanish (Mexico))" shows as "Reed — México"). Numbers are spelled out in the app language before speaking; a picker with a Test button saves your choice per language, and a hint explains how to install a Latin American voice when none exists. **Large type** and **High contrast** toggles are saved too; high contrast starts on when the system asks for `prefers-contrast: more`.
 - **Instant actions** (lift the dripper, open or close the Switch valve, heat off, flip, set the Clever on the cup) are shown as one event row, not a card with a countdown.
 - **Technique motions** (swirl, N-S then E-W stir, spiral, centre pour, press, flip) show a small animation of the brewer; with reduced-motion enabled a static arrow diagram is shown.
 
 - **Scale sync (BOOKOO Themis, Decent, Acaia, DiFluid Microbalance, Felicita).** BOOKOO is built from the official spec; the other four are community-tested (protocols from open-source community notes and the Decent Scale API doc, not yet confirmed on hardware; reports welcome as GitHub issues; sources in `THIRD_PARTY_NOTICES.md`). With a scale connected over Web Bluetooth (Chrome/Edge, desktop or Android; BOOKOO service 0x0FFE), the pour window shows live grams against the linear target above. A Kaffe heuristic: on track is within max(8 g, 6% of that pour) of the target; beyond it the hint says pour faster or slow down, and at the target it says stop. "Start timer on first pour" starts the clock when more than 2 g land after a tare. All local; nothing is sent anywhere.
+- **Rescale to the weighed dose (scale only).** In Prep, "Use {g} g" takes the dose on the scale. Every pour and bloom target (and so the live scale line) is multiplied by weighed ÷ recipe dose, so the ratio is kept ("15 g → 16.2 g · pours rescaled, 1:16.7 kept"); times and the text of the steps stay as written. Pour-over, hybrid, immersion, cold and cupping round to whole grams; espresso keeps 0.1 g. Without a scale nothing changes. A weighed dose more than **10 % off the recipe** shows a warning (**Kaffe heuristic**: grind and timing were set for the recipe dose). A weighed dose under **0.5×** or over **2×** the recipe's is refused with an explanation (**Kaffe heuristic**: a wrong reading or the wrong recipe), and "Use" is disabled once the timer has started. The step text follows too: gram amounts in the written detail that match the recipe's pour amounts or targets are rewritten to the live (rescaled or shifted) ones (`src/brew/lib/scale/detailGrams.ts`). `doseRescale` / `rescaleSteps` in `src/brew/lib/scale/doseRescale.ts`.
+- **Re-target after a pour (scale only, suggestion).** When a pour ends (the wait phase) more than the coach tolerance (max(8 g, 6% of the pour), the same **Kaffe heuristic** as above) away from its target, the timer offers "Shift remaining pours": the next pour starts from the grams you have and the pours still to come are scaled together so the total stays. Past the total, or on the last pour, nothing can be re-aimed (the former only warns). It is never applied without a tap. `retarget` in `src/brew/lib/scale/pourCoach.ts`.
+- **Slow-pour warning (scale only, Kaffe heuristic).** In a pour-over / hybrid pour, three seconds in, a measured flow under **half** of the target rate above ("Pouring slowly: 1.5 ml/s against a target of 4") is flagged. `isSlowPour` in `src/brew/lib/pourRate.ts`.
+- **Actual numbers in the brew log (scale only).** The timer keeps the scale readings on the brew clock. On "Taste" the journal entry gets `actual`: the weighed dose (the recipe's if not weighed), the water that ended on the scale, the ratio and the time. For pour-over and hybrid brews the drawdown is only recorded when it can be seen. **Automatic** (dripper alone on the scale): after the last pour's scheduled end the weight must fall at least **2 g** below its peak, and the **drawdown ends** when it falls by less than **0.3 g/s for 3 s** (flow measured over 1.5 s of readings, so 0.1 g resolution and ~10 Hz jitter do not matter; a gap in readings restarts the count; **Kaffe heuristic**). With brewer and server both on the scale the weight stays flat after the last pour, so nothing is detected and no `drawdownS` is stored. **Manual:** the timer's last wait phase (and the final card) has a "Drawdown done" button for pour-over and hybrid; the tap wins over detection. `drawdownS` is the time from the last pour's end to the end of the drawdown and `timeS` the time from the start at that moment. Other methods use the time the brew was closed. My coffees shows "On the scale" beside the recipe. Old entries and brews without a scale have no `actual`. `src/brew/lib/scale/drawdown.ts`.
+- **Drawdown grind hint (pour-over only, Kaffe heuristic).** Next to the taste-based "Next brew" suggestion, the newest brew's end time from the start (`actual.timeS`, only when a drawdown was measured or tapped) is compared with the recipe's total time: more than **20 %** and at least **20 s** long → "a click or two coarser", the same amount short → "a click or two finer". Hybrids, immersion, espresso, cold brew, batch and phin are ignored. No published threshold backs these numbers; draw time is also moved by dose, agitation, filter and bean age, so it is a second opinion, never applied for you. `src/brew/lib/drawdownHint.ts`.
 
 ## 6. Extrapolation from the roast (honest, small)
 
@@ -403,6 +480,12 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 4. Liang, J., Chan, K.C. & Ristenpart, W.D. (2021). An equilibrium desorption model for the strength and extraction yield of full immersion brewed coffee. *Scientific Reports*, 11, 6904. Equilibrium PE ~21%; $K$ insensitive to roast, grind, and 80–99 °C; ratio sets TDS. [https://doi.org/10.1038/s41598-021-85787-1](https://doi.org/10.1038/s41598-021-85787-1) · [SCA write-up](https://sca.coffee/sca-news/25/issue-17/how-strong-is-the-coffee-youre-cupping-new-model-captures-the-equilibrium-extraction-nature-of-full-immersion-brewing-992ht)
 5. Specialty Coffee Association. Cupping protocol: 8.25 g / 150 mL, 93 °C, 4 min, break and skim. [SCA cupping standards](https://sca.coffee/research/coffee-standards)
 
+### Water
+
+- SCAA (2009). *Water for Brewing Specialty Coffee*, standard v. 21 Nov 2009. [PDF](https://cdn.shopify.com/s/files/1/0561/9102/5336/files/water-standards.pdf)
+- Rao, S. Lotus water drops: Rao / Perger 90 GH / 42 KH; Hedrick Light & Bright 60 / 25. [https://www.scottrao.com/blog/lotus-water-drops](https://www.scottrao.com/blog/lotus-water-drops)
+- Hendon, C.H., Colonna-Dashwood, L. & Colonna-Dashwood, M. (2014). The role of dissolved cations in coffee extraction. *J. Agric. Food Chem.* 62(21), 4947–4950. [https://doi.org/10.1021/jf501687c](https://doi.org/10.1021/jf501687c)
+
 ### Altitude
 
 6. Boiling point vs elevation, barometric table (e.g. 1 800 m → 94.0 °C). [Deleze table](https://www.deleze.name/marcel/en/physique/TemperaturesEbullition/table_temperature-en.html). ISA + Antoine fit $T_{\mathrm{boil}}\approx 100-h/300$.
@@ -412,7 +495,7 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 
 8. Medina, C. (2023). World Brewers Cup. Origami, ~16 g / 250 g, 91 °C, five 50 g pulses. Recap: [Slow Pour Supply](https://www.slowpoursupply.co/blogs/brew-recipes/recipe-recap-carlos-medina-s-representing-chile-world-brewers-cup-champion-recipe) · [Cup Timer](https://www.cup-timer.com/en/recipe/carlos-medina-wbrc-2023)
 9. Wölfl, M. (2024). World Brewers Cup. OREA V4, 17 g / 270 g, 93 °C, ~2:20. [Cup Timer](https://www.cup-timer.com/en/recipe/martin-wolfl-wbrc-2024) · [OREA V4 guides](https://www.orea.uk/guides-v4)
-10. Peng, G. (2025). World Brewers Cup. SOLO, 15 g / 210 g, 96 °C then 80 °C, 1:45. [Slow Pour Supply](https://www.slowpoursupply.co/blogs/journal/2025-world-brewers-cup-champion-george-pengs-solo-dripper-recipe)
+10. Peng, G. (2025). World Brewers Cup. SOLO, 15 g / 210 g, 96 °C then 80 °C, pours at 0:00 (30 g) / 0:30 (to 120 g) / 1:10 (to 210 g), drawdown to 1:45. All secondary write-ups, none Peng's own post: [Slow Pour Supply](https://www.slowpoursupply.co/blogs/journal/2025-world-brewers-cup-champion-george-pengs-solo-dripper-recipe) · [Sprudge](https://sprudge.com/how-to-brew-coffee-like-the-2025-world-brewers-cup-champion-338576.html) · [Honest Coffee Guide](https://honestcoffeeguide.com/brew-recipes/george-jinyang-peng-2025-wbc/)
 11. Stanica, G. (2024). World AeroPress Championship. Inverted, 18 g / 100 g at 96 °C, dilute. [WAC recipe](https://worldaeropresschampionship.com/pages/1st-george-stanica-romania-2024)
 12. Pop, N. (2025). World AeroPress Championship. Upright, 18 g / 100 g at 84 °C + 70 g bypass at 50 °C. [WAC recipe](https://worldaeropresschampionship.com/pages/1st-nemo-pop-australia-2025)
 12b. Merikanto, T. (2021). World AeroPress Championship. Inverted, 18 g / 200 g at **80 °C**, gentle agitation. [WAC / AeroPress](https://aeropress.com/blogs/blog/wac)
@@ -431,15 +514,16 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 
 14. Hoffmann, J. *The Ultimate V60 Technique*. Bloom, 60% pour, stir. [YouTube](https://www.youtube.com/watch?v=AI4ynXzkSQo)
 14b. Rao, S. V60: bloom spin, two pours, 20 g / 330 g, ~97 °C, 4:00–4:30. [Hario UK](https://www.hario.co.uk/blogs/hario-ambassadors/hario-v60-recipe-interview-with-hario-ambassador-scott-rao)
-14c. Hedrick, L. Double bloom then one fast centre pour (gassy lots). [YouTube](https://www.youtube.com/watch?v=PNFVCmxBjQQ)
+14c. Hedrick, L. *The Last V60 Recipe You'll Ever Need*: 15 g / 225 g, ~92–93 °C, 45 g bloom, +45 g at 0:30, +135 g fast centre pour at 1:00, drawdown 2:00–2:30. [YouTube](https://www.youtube.com/watch?v=PNFVCmxBjQQ) (numbers checked against secondary write-ups: [A Cup of Stories](https://acupofstories.com/brew/v60/hedrick), [Pourist](https://pourist.app/en/recipes/lance-hedrick-one-and-done)). The longer 45 s / 90 s waits on a gassy lot are a **Kaffe heuristic**, not Hedrick's.
 14d. Hoffmann, J. Japanese iced filter: 65 g/L, 60% hot / 40% ice in the server. [YouTube](https://www.youtube.com/watch?v=PApBycDrPo0)
 15. Hoffmann, J. Chemex as a V60 adaptation, 30 g / 500 g, ~4:10. Write-up: [timer.coffee](https://www.timer.coffee/recipes/chemex/james-hoffmann-chemex-recipe/)
 16. Hoffmann, J. Hario Switch daily driver, 15 g / 250 g, ~2:00 steep, open ~2:15. [YouTube](https://www.youtube.com/watch?v=QjIvN8mlK9Y)
-16b. Fukahori, E. Switch shop recipe (MAME): closed bloom, then open centre pour. Her WBrC 2018 routine was different — a GINA at 17 g / 220 g, 80 / 95 / 80 °C (the Clever card here). Recap: [European Coffee Trip](https://europeancoffeetrip.com/emi-fukahori-world-brewers-cup-2018-champion/)
-16c. Kasuya, T. Super Hybrid 2025: 20 g / 300 g, closed bloom, open mid pours, closed cool last 70–80 °C, open ~3:30. [YouTube / 4:6 Switch notes](https://www.youtube.com/results?search_query=tetsu+kasuya+super+hybrid+2025)
-16d. Wibawa, R. Double immersion on a Switch, 15 g / 220 g, 86 °C then 92 °C. WBrC 2024 3rd. Hario Asia / competitor recaps.
+16b. Fukahori, E. Switch shop recipe (MAME): closed bloom, then open centre pour, 14 g / 200 g at ~93 °C, pour ends ~1:10, total ~2:20 ([coffeenotes](https://www.coffeenotes.fyi/recipe/hario-switch-emi-fukahori), secondary). Her WBrC 2018 routine was different — a GINA at 17 g / 220 g, 80 / 95 / 80 °C (the Clever card here). Recap: [European Coffee Trip](https://europeancoffeetrip.com/emi-fukahori-world-brewers-cup-2018-champion/)
+16c. Kasuya, T. Super Hybrid 2025: 20 g / 300 g, ~40 s closed bloom, open mid pours, closed ~45 s cool (70–80 °C) last steep, open ~2:55, done ~3:30. [RoastAroma write-up](https://roastaroma.com/blog/tetsu-kasayas-evolved-hybrid-recipe-v2-super-hybrid-sneaky-recipe) (secondary; Kasuya's own video not checked). The 60 s closed bloom on a still-degassing lot is a Kaffe heuristic.
+16d. Wibawa, R. Double immersion on a Switch, 15 g / 220 g, 100 g at 86 °C (40 s closed), then 120 g at 92 °C. WBrC 2024 3rd. [Hario Europe interview](https://hario-europe.com/blogs/hario-community/interview-with-ryan-wibawa-switch-recipe)
 17. Hoffmann, J. *The Ultimate French Press Technique*, 30 g / 500 g, break crust, settle, plunge to the surface. [YouTube](https://www.youtube.com/watch?v=st571DYYTR8)
-18. Hoffmann, J. Moka: hot fill to the valve, no tamp, off at first blonde.
+18. Hoffmann, J. Moka: hot fill to the valve, no tamp, off at first blonde. Secondary: [Blue Bottle](https://blog.bluebottlecoffee.com/posts/bialetti-moka-pot), [Open Culture summary](https://www.openculture.com/2022/12/how-to-make-coffee-in-the-bialetti-moka-pot-the-ultimate-techique.html). The ~1:15 time to blonde is a **Kaffe heuristic** (hot-fill estimate); no source gives it. Primary video link not verified.
+18c. Coava. Phin brew guide: 16 g / 100 g, 202–205 °F, 30 g at 0:00 and to 100 g at 0:45, first drip 2:00–2:30, done 5:00–6:00. [Coava](https://coavacoffee.com/brew-methods/phin)
 18b. Hoffmann, J. Cold brew: ~75 g / 1 L, fridge ~12 h, finer than “boulders.” [Facebook/recipe notes](https://www.facebook.com/jameshoffmanncoffee/videos/everything-i-learned-about-cold-brew-coffeehere-is-the-recipe-if-youd-like-to-gi/2009932969795608/) · Counter Culture 1:8 concentrate. [CCC guide](https://counterculturecoffee.com/blogs/counter-culture-coffee/guide-to-cold-brew)
 
 ### Rest / RTD (roast side, used for drink day)
@@ -447,3 +531,5 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 19. Kaffelogic. Rest (peak 3–5 days). [https://kaffelogicjp.com/en/pages/rest](https://kaffelogicjp.com/en/pages/rest) · RTD (drink 1–3 days). [https://kaffelogicjp.com/en/pages/kl-rtd](https://kaffelogicjp.com/en/pages/kl-rtd)
 20. Green Coffee Collective. *Kaffelogic Nano 7* — community advice that Nano roasts want **more** rest than drum. Treat as craft: Wang & Lim (2014, *Food Res. Int.*) found fast, hot roasts degas *faster* at equal roast degree. [https://greencoffeecollective.com/blogs/learn/kaffelogic-nano-7-guide](https://greencoffeecollective.com/blogs/learn/kaffelogic-nano-7-guide)
 21. Rao, S. *Resting roasts: is fresher better?* Air / fluid-bed: often **1–4 weeks**, not 3–5 days. [https://www.scottrao.com/blog/restingbeans](https://www.scottrao.com/blog/restingbeans)
+
+**Coach recipe check (Kaffe heuristic).** A recipe proposed by the AI coach is checked against the spread of the method's own starting cards (`BASE`, above) widened by a margin (ratio ±12%, water −5 / +4 °C, dose ×0.5 to ×2.5, one grind word either side) and clamped to hard limits (dose 5–80 g, water 60–100 °C, cold brew 2–25 °C). Outside the window it gets a warning, never a silent change. Details: `docs/AI-COACH.md`.

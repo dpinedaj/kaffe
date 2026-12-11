@@ -1,0 +1,155 @@
+import { describe, expect, it } from "vitest";
+import { BREW_METHODS, INSTANT_KINDS, techniquesFor, type BrewStep } from "./brewCatalogue";
+import { recommendBrew } from "./brewRecommend";
+import { stepSeconds } from "./brewTimer";
+
+/** Every method x technique x language the app can build, for a fresh light roast and a rested dark one. */
+function allRecipes(): { id: string; steps: BrewStep[] }[] {
+  const out: { id: string; steps: BrewStep[] }[] = [];
+  for (const m of BREW_METHODS) {
+    const techs = techniquesFor(m.id).map((t) => t.id);
+    for (const technique of [undefined, ...techs]) {
+      for (const locale of ["en", "es"] as const) {
+        for (const [roastStyle, daysSinceRoast] of [["light", 4], ["dark", 20]] as const) {
+          const card = recommendBrew({ method: m.id, roastStyle, drinkPlan: "rest", daysSinceRoast, technique, locale });
+          out.push({ id: `${m.id}/${technique ?? "default"}/${locale}/${roastStyle}`, steps: card.steps });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/** m:ss clocks written inside a step's text ("flip at 1:30"). */
+function clocksIn(text: string): number[] {
+  return [...text.matchAll(/(?<![\d:])(\d{1,2}):([0-5]\d)(?![\d:])/g)].map((m) => Number(m[1]) * 60 + Number(m[2]));
+}
+
+describe("built-in recipe steps", () => {
+  const recipes = allRecipes();
+
+  it("never mention a time earlier than the card they sit on", () => {
+    for (const { id, steps } of recipes) {
+      for (const step of steps) {
+        const start = stepSeconds(step.at);
+        if (start == null) continue;
+        for (const s of clocksIn(step.detail)) {
+          expect(s, `${id} · ${step.at} ${step.title}: "${step.detail}"`).toBeGreaterThanOrEqual(start);
+        }
+      }
+    }
+  });
+
+  it("keep pour fields off instant actions and give every pour a window inside its card", () => {
+    let pours = 0;
+    for (const { id, steps } of recipes) {
+      steps.forEach((step, i) => {
+        const where = `${id} · ${step.at} ${step.title}`;
+        if (step.kind && INSTANT_KINDS.includes(step.kind)) {
+          expect(step.toG, where).toBeUndefined();
+          expect(step.fromG, where).toBeUndefined();
+          expect(step.pourEndS, where).toBeUndefined();
+          return;
+        }
+        if (step.toG == null) return;
+        pours++;
+        const start = stepSeconds(step.at)!;
+        expect(step.fromG, where).toBeDefined();
+        expect(step.toG, where).toBeGreaterThan(step.fromG!);
+        expect(step.pourEndS, where).toBeGreaterThan(start);
+        const next = steps.slice(i + 1).map((s) => stepSeconds(s.at)).find((s) => s != null && s > start);
+        if (next != null) expect(step.pourEndS!, where).toBeLessThanOrEqual(next);
+      });
+    }
+    expect(pours).toBeGreaterThan(100);
+  });
+
+  it("uses the published end times on the Hoffmann V60", () => {
+    const card = recommendBrew({ method: "v60", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, technique: "hoffmann", locale: "en" });
+    const main = card.steps.find((s) => s.title === "Main pour")!;
+    const finish = card.steps.find((s) => s.title === "Finish pour")!;
+    expect(main.pourEndS).toBe(75);
+    expect(finish.pourEndS).toBe(105);
+    expect(finish.toG).toBe(card.waterG);
+    expect(main.motion).toBe("spiral");
+  });
+
+  it("agree between card time and text for the reported mismatches", () => {
+    const find = (method: Parameters<typeof recommendBrew>[0]["method"], technique: string, title: RegExp) =>
+      recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, technique, locale: "en" }).steps.find((s) => title.test(s.title))!;
+    expect(find("aeropress", "little", /flip/i).at).toBe("1:30");
+    expect(find("clever", "gina", /drain/i).detail).not.toMatch(/cut drips/i);
+    expect(find("switch", "double", /drain/i).detail).not.toMatch(/1:05/);
+  });
+
+  const SERVE_EN = /\b(serve|lift|remove|decant|pour (it |everything )?(into|off)|drink|slurp)\b/i;
+  const SERVE_ES = /\b(sirve|servir|levanta|levántalo|retira|retíralo|decanta|bebe|beber|sorbe)\b/i;
+
+  it("keep the author out of step text", () => {
+    for (const { id, steps } of recipes) {
+      for (const step of steps) {
+        const text = `${step.title} ${step.detail}`;
+        expect(text, `${id} · ${step.at} ${step.title}`).not.toMatch(/\b(he|she) (was|uses|aims)\b/i);
+        expect(text, `${id} · ${step.at} ${step.title}`).not.toMatch(/\b(él|ella) (usa|busca|apunta|era)\b|\ba (él|ella) le toma/i);
+      }
+    }
+  });
+
+  it("never print a temperature twice in a row or leave a placeholder behind", () => {
+    for (const { id, steps } of recipes) {
+      for (const step of steps) {
+        const where = `${id} · ${step.at} ${step.title}: "${step.detail}"`;
+        expect(step.detail, where).not.toMatch(/\((\d+) °C\)\s*\(\1 °C\)/);
+        expect(step.detail, where).not.toMatch(/(\d+) °C\s*\(\1 °C\)/);
+        expect(step.detail, where).not.toMatch(/\{\w+\}/);
+      }
+    }
+  });
+
+  it("end every recipe on a serve / lift / remove action", () => {
+    for (const { id, steps } of recipes) {
+      const timed = steps.filter((s) => stepSeconds(s.at) != null);
+      const last = timed.reduce((a, b) => (stepSeconds(b.at)! >= stepSeconds(a.at)! ? b : a));
+      const words = id.includes("/es/") ? SERVE_ES : SERVE_EN;
+      const ok = last.kind === "remove" || last.kind === "serve" || words.test(last.detail);
+      expect(ok, `${id} · ${last.at} ${last.title}: "${last.detail}"`).toBe(true);
+    }
+  });
+
+  it("give every pour a window at a speed a kettle can do (2-10 g/s)", () => {
+    for (const { id, steps } of recipes) {
+      for (const step of steps) {
+        if (step.toG == null) continue;
+        const where = `${id} · ${step.at} ${step.title}`;
+        expect(step.pourEndS, where).toBeDefined();
+        const start = stepSeconds(step.at)!;
+        const rate = (step.toG - (step.fromG ?? 0)) / (step.pourEndS! - start);
+        expect(rate, where).toBeGreaterThanOrEqual(2);
+        expect(rate, where).toBeLessThanOrEqual(10);
+      }
+    }
+  });
+
+  it("label cold brew in hours, not as mm:ss over an hour", () => {
+    let cold = 0;
+    for (const { id, steps } of recipes.filter((r) => r.id.startsWith("coldbrew/"))) {
+      for (const step of steps) {
+        expect(step.at, id).not.toMatch(/^\d{3,}:\d{2}/);
+        if (/ h$/.test(step.at)) cold++;
+      }
+    }
+    expect(cold).toBeGreaterThan(0);
+    expect(stepSeconds("16 h")).toBe(57600);
+    expect(stepSeconds("5 h")).toBe(18000);
+  });
+
+  it("put clocks on the lever espresso phases and give Stanica a flip and Kyoto a valve step", () => {
+    const find = (method: Parameters<typeof recommendBrew>[0]["method"], technique: string) =>
+      recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, technique, locale: "en" }).steps;
+    for (const title of ["3 bar until drips", "To ~8.5 bar", "Spring"]) {
+      expect(stepSeconds(find("espresso", "londinium").find((s) => s.title === title)!.at), title).not.toBeNull();
+    }
+    expect(find("aeropress", "stanica").some((s) => s.kind === "flip")).toBe(true);
+    expect(find("coldbrew", "kyoto").some((s) => s.kind === "open")).toBe(true);
+  });
+});
