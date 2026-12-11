@@ -23,3 +23,11 @@ describe("coach markdown", () => {
     ]);
   });
 });
+
+describe("links", () => {
+  it("shows a markdown link as its label", () => {
+    expect(parseCoachMarkdown("See ([youtube.com](https://www.youtube.com/watch?v=1&utm_source=openai)) now")).toEqual([
+      { type: "p", text: "See (youtube.com) now" },
+    ]);
+  });
+});

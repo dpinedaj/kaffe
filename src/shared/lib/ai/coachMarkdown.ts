@@ -7,7 +7,12 @@ const UL = /^[-*]\s+(.*)$/;
 const OL = /^\d+\.\s+(.*)$/;
 
 export function parseCoachMarkdown(text: string): CoachMdBlock[] {
-  const lines = text.replace(/\r\n/g, "\n").split("\n");
+  // Links are not rendered (no clickable model text): "[label](url)" shows as its label. Cited links appear under the
+  // reply as sources, where only http(s) URLs pass.
+  const lines = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\[([^\]\n]+)\]\((?:[^()\s]|\([^()\s]*\))+\)/g, "$1")
+    .split("\n");
   const blocks: CoachMdBlock[] = [];
   let para: string[] = [];
   let ul: string[] = [];

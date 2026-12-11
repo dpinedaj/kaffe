@@ -4,7 +4,7 @@ import { capWords, extractBlocks } from "../../../shared/lib/ai/skills/blocks";
 import { sanitizeSources } from "../../../shared/lib/ai/skills/sources";
 import type { CoachSource } from "../../../shared/lib/ai/skills/types";
 import { FLAVORS, type FlavorId } from "../../../shared/lib/knowledge";
-import { BASE, BREW_METHODS, GRINDS, formatBrewTime, type BrewMethod, type Grind } from "../brewCatalogue";
+import { BASE, BREW_METHODS, GRINDS, formatBrewTime, type BrewMethod, type BrewStep, type Grind } from "../brewCatalogue";
 import { clampDose, clampRatio } from "../brewRecommend";
 import { blankRecipe, youOrigin, type UserBrewRecipe } from "../brewRecipes";
 
@@ -26,7 +26,7 @@ export interface RecipeProposal {
   flavours: FlavorId[];
   timeS?: number;
   /** Cumulative scale targets: pour until the scale reads `toG` at `atS` seconds. */
-  pours: { atS: number; toG: number }[];
+  pours: { atS: number; toG: number; note?: string }[];
   sources: CoachSource[];
   adjusted: string[];
 }
@@ -95,7 +95,9 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
       const atS = num((p as { atS?: unknown })?.atS);
       const toG = num((p as { toG?: unknown })?.toG);
       if (atS === undefined || toG === undefined || atS < 0 || toG <= 0) continue;
-      pours.push({ atS: Math.round(clamp(atS, 0, sHi)), toG: Math.round(clamp(toG, 1, maxG)) });
+      const rawNote = (p as { note?: unknown })?.note;
+      const note = typeof rawNote === "string" ? capWords(rawNote, 160) : "";
+      pours.push({ atS: Math.round(clamp(atS, 0, sHi)), toG: Math.round(clamp(toG, 1, maxG)), ...(note ? { note } : {}) });
     }
     pours.sort((a, b) => a.atS - b.atS);
   }
@@ -170,9 +172,31 @@ export function validateRecipe(p: RecipeProposal): Validation {
 export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): UserBrewRecipe {
   const base = blankRecipe(p.method, p.name || name);
   const waterG = Math.round(p.doseG * p.ratio);
-  const steps = p.pours.length
-    ? p.pours.map((pour) => ({ at: formatBrewTime(pour.atS), title: translate(locale, "coach.recipe.pourStep", { g: pour.toG }), detail: "" }))
-    : [{ at: "0:00", title: translate(locale, "coach.recipe.allStep", { g: waterG }), detail: "" }];
+  const endS = p.timeS ?? BASE[p.method].medium.timeS;
+  const end = formatBrewTime(endS);
+  // Every step says what to do: the model's note for that pour, else a plain default. Pour targets (toG / fromG) and
+  // the step kind are kept so the scale, the voice and the timer treat it like any other recipe.
+  const steps: BrewStep[] = p.pours.length
+    ? p.pours.map((pour, i) => {
+        const fromG = i === 0 ? 0 : p.pours[i - 1].toG;
+        const next = p.pours[i + 1];
+        const last = i === p.pours.length - 1;
+        const bloom = i === 0 && p.pours.length > 1 && pour.toG <= p.doseG * 3.5;
+        const fallback = bloom
+          ? translate(locale, "coach.recipe.bloomDetail", { g: pour.toG, next: formatBrewTime(next.atS) })
+          : last
+            ? translate(locale, "coach.recipe.lastDetail", { d: pour.toG - fromG, g: pour.toG, end })
+            : translate(locale, "coach.recipe.pourDetail", { d: pour.toG - fromG, g: pour.toG, next: formatBrewTime(next.atS) });
+        return {
+          at: formatBrewTime(pour.atS),
+          title: translate(locale, bloom ? "coach.recipe.bloomStep" : "coach.recipe.pourStep", { g: pour.toG }),
+          detail: pour.note || fallback,
+          kind: bloom ? ("bloom" as const) : ("pour" as const),
+          toG: pour.toG,
+          ...(fromG > 0 ? { fromG } : {}),
+        };
+      })
+    : [{ at: "0:00", title: translate(locale, "coach.recipe.allStep", { g: waterG }), detail: translate(locale, "coach.recipe.allDetail", { g: waterG, end }), toG: waterG }];
   return {
     ...base,
     flavor: p.flavours.length ? p.flavours.map((id) => translate(locale, `flavor.${id}` as MessageKey)).join(", ") : p.flavour,

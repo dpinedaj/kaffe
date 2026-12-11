@@ -69,7 +69,7 @@ describe("kaffe-recipe", () => {
     const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...good, name: "Sweet", pours: [{ atS: 0, toG: 45 }] }));
     const r = recipeToUser(p, "en", "Coach recipe");
     expect(r).toMatchObject({ name: "Sweet", method: "v60", coffeeG: 15, ratioN: 16, wantedC: 94, grind: "medium", flavor: "sweet" });
-    expect(r.steps).toEqual([{ at: "0:00", title: "Pour to 45 g", detail: "" }]);
+    expect(r.steps).toEqual([{ at: "0:00", title: "Pour to 45 g", detail: expect.stringMatching(/Pour the last 45 g/), kind: "pour", toG: 45 }]);
     expect(recipeToUser({ ...p, pours: [] }, "es", "x").steps[0].title).toContain("Prepara con 240 g");
   });
   it("has a window for every method", () => {
@@ -106,6 +106,27 @@ describe("kaffe-check (brew)", () => {
     expect(applyBrewCheck(base, dose)?.coffeeG).toBe(5);
     const [info] = parseBrewChecks(fence("kaffe-check", { ...check, change: { field: "water", to: 3 } }));
     expect(applyBrewCheck(base, info)).toBeNull();
+  });
+});
+
+describe("recipe steps", () => {
+  it("every step has a description, a pour target and a kind; a pour note wins over the default", () => {
+    const [p] = parseRecipeBlocks(
+      fence("kaffe-recipe", { ...good, method: "kalita", pours: [{ atS: 0, toG: 45 }, { atS: 45, toG: 150, note: "Spiral out from the centre" }, { atS: 90, toG: 248 }] }),
+    );
+    const r = recipeToUser(p, "en", "x");
+    expect(r.steps.map((s) => s.kind)).toEqual(["bloom", "pour", "pour"]);
+    expect(r.steps.map((s) => s.toG)).toEqual([45, 150, 248]);
+    expect(r.steps[1].fromG).toBe(45);
+    expect(r.steps[1].detail).toBe("Spiral out from the centre");
+    expect(r.steps[0].detail).toMatch(/bloom until 0:45/);
+    expect(r.steps[2].detail).toMatch(/last 98 g/);
+    expect(r.steps.every((s) => s.detail.length > 10)).toBe(true);
+  });
+  it("a recipe without pours still gets one described step", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", good));
+    const [step] = recipeToUser(p, "es", "x").steps;
+    expect(step.detail).toMatch(/Agrega los \d+ g de agua/);
   });
 });
 

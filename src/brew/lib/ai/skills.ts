@@ -6,7 +6,7 @@ import { parseBrewChecks } from "./checkProposal";
 import { BREW_METHOD_IDS, parseRecipeBlocks } from "./recipeProposal";
 
 const RECIPE_FIELDS = [
-  `Block "kaffe-recipe" fields (all others are ignored): name (short text), method (one of: ${BREW_METHOD_IDS.join(", ")}), doseG (grams of coffee), ratio (water grams per gram of coffee, e.g. 16), tempC (water temperature in C), grind (one of: ${GRINDS.join(", ")}), flavour (the flavour goal: one or two of fruity, lightSweet, deepSweet, bright, juicy, winey, floral, body, clean, balance), timeS (optional total brew time in seconds), pours (optional list of { "atS": seconds, "toG": cumulative scale grams }), sources (optional list of { "title", "url" }).`,
+  `Block "kaffe-recipe" fields (all others are ignored): name (short text), method (one of: ${BREW_METHOD_IDS.join(", ")}), doseG (grams of coffee), ratio (water grams per gram of coffee, e.g. 16), tempC (water temperature in C), grind (one of: ${GRINDS.join(", ")}), flavour (the flavour goal: one or two of fruity, lightSweet, deepSweet, bright, juicy, winey, floral, body, clean, balance), timeS (optional total brew time in seconds), pours (optional list of { "atS": seconds, "toG": cumulative scale grams, "note": one short instruction for that pour in the user's language, e.g. how to pour, where, how fast, swirl or stir }; give a note for every pour), sources (optional list of { "title", "url" }).`,
   "Quote numbers as estimates when you are not sure. Do not claim a measured value you were not given.",
 ].join("\n");
 
