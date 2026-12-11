@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.3.0 — 2026-12-11
+
+A smoother, app-like feel on phones, a Brew page that gets you to your recipe with less scrolling, and one Roast workspace where planning, roasting and reviewing share the same chart. Detail you don't need every day now sits behind an ⓘ.
+
+### Feel
+- **Native-feeling touch**: press feedback on buttons, sheets you can drag down to close, smooth scrolling, and reduced motion respected
+- **Short screens**: long explanations moved behind ⓘ (or shown inline in Learning mode)
+
+### Brew
+- **Phases**: Your coffee, Kitchen and Cup fold into short summaries, so the recipe comes up first. On desktop everything stays open in a two-column layout with the recipe beside its steps
+- **Recipe picker**: recipe chips under the methods, expandable into a grid; your own recipes sit in the same panel
+- **Everyday = each brewer's standard routine** (Hario, Kalita, Chemex, AeroPress and Bialetti guides, with sources), tuned with your coffee's grind, temperature and pour sizes
+- **Timer**: ends on one Finish card with ★ Rate and ◎ Measure; the clock stops at the recipe time and shows any overtime; prep reads as a checklist
+- **After the brew**: rate the taste or log a refractometer reading; both go to the coffee's journal
+- **Save to My coffees** from the bag you are brewing, and from your own roasts
+
+### Roast
+- **One workspace, three modes: Plan | Live | Review** on the same chart, with no screen jumps when you switch. A calmer chart with stacked bean / RoR / fan panes and a right-click to add a point
+- **Live** runs on the main chart and keeps going while you look at Plan or Review
+- **Library** opens as a panel: Roasts and Green lots tabs, search, favourites first, a detail view with journal, colour and cupping, and a menu per roast (Edit in Plan, Compare, Roast now, Brew recipe, Add to My coffees, Download, Rename, Delete)
+- **Green lots**: after saving a roast from a lot, Kaffe asks how many grams to take off, then offers to add the roast to My coffees
+- **Profile picker** sheet in Live, and in-app confirms for rename and delete
+
 ## 1.2.0 — 2026-12-10
 
 An AI coach on every screen, a dial-in journal that tunes your next cup, a live roast screen, and a roast library that keeps colour, green coffee and cupping notes. Everything still runs on your device, offline, with no account. The coach is optional: it uses your own key, or hands the prompt to ChatGPT, Claude or Gemini.
