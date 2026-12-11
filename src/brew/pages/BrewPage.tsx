@@ -11,6 +11,7 @@ import { fitChips, limitChips } from "../lib/chipLimit";
 import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
 import { MyCoffees } from "../components/MyCoffees";
 import {
+  findSameCoffee,
   lastTasteFor,
   loadCoffees,
   lotOf,
@@ -53,6 +54,7 @@ import {
   hasSavedBrewBag,
   leanFlavorsForVariety,
   loadBrewBag,
+  defaultBrewBag,
   loadKitchenAltitudeM,
   saveBrewBag,
   saveKitchenAltitudeM,
@@ -212,6 +214,7 @@ export default function BrewPage({
   const [coffeeId, setCoffeeId] = useState<string | undefined>();
   const [editingCoffee, setEditingCoffee] = useState(false);
   const [newName, setNewName] = useState("");
+  const [justSaved, setJustSaved] = useState(false);
   const [journal, setJournal] = useState<JournalEntry[]>(() => loadJournal());
   const [tastes, setTastes] = useState<TasteEntry[]>(() => loadTastes());
   const [waterOpen, setWaterOpen] = useState(false);
@@ -733,6 +736,17 @@ export default function BrewPage({
     window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 80);
   }
 
+  /** Start a new coffee: nothing selected, the bag back to its defaults. */
+  function newCoffee() {
+    const b = defaultBrewBag();
+    setCoffeeId(undefined);
+    setBag(b);
+    saveBrewBag(b);
+    setNewName("");
+    setEditingCoffee(false);
+    setRoastTab("bag");
+  }
+
   function editCoffee(c: Coffee) {
     pickCoffee(c);
     setEditingCoffee(true);
@@ -762,16 +776,22 @@ export default function BrewPage({
   }
 
   function saveAsCoffee() {
-    const name =
-      newName.trim() ||
-      (bag.originId ? originLabel(bag.originId, t, originById(bag.originId).name) : bagFields.varietyName) ||
-      t("brew.thisBag");
-    const c: Coffee = { id: newCoffeeId(), name, bag, createdAt: new Date().toISOString(), last: lastUsed() };
-    setCoffees(upsertCoffee(c, coffees));
+    const name = newName.trim() || defaultCoffeeName;
+    const same = findSameCoffee(coffees, name, bag);
+    const c: Coffee = same ?? { id: newCoffeeId(), name, bag, createdAt: new Date().toISOString(), last: lastUsed() };
+    if (!same) setCoffees(upsertCoffee(c, coffees));
     setCoffeeId(c.id);
     setNewName("");
-    setRoastTab("coffees");
+    setJustSaved(true);
+    window.setTimeout(() => setJustSaved(false), 2000);
   }
+  const defaultCoffeeName =
+    (bag.originId ? originLabel(bag.originId, t, originById(bag.originId).name) : bagFields.varietyName) || t("brew.thisBag");
+  // A loose bag with something filled in can be kept; the default process alone is not enough.
+  const canSaveBag =
+    roastTab === "bag" &&
+    !activeCoffee &&
+    !!(bag.originId || (bag.varietyId && bag.varietyId !== "unknown") || bag.roastedOn || bag.process !== "washed");
 
   const pendingEntry = pending ? loadJournal().find((e) => e.at === pending.at && (!pending.lot || e.lot === pending.lot)) : undefined;
   const pa = pendingEntry?.actual;
@@ -1189,6 +1209,18 @@ export default function BrewPage({
             ),
           }}
           footer={phaseNext("coffee")}
+          actions={
+            (lg || openPhases.includes("coffee")) && (canSaveBag || (justSaved && activeCoffee)) ? (
+              <button
+                type="button"
+                disabled={!canSaveBag}
+                className="shrink-0 rounded-full bg-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue disabled:bg-green/15 disabled:text-green"
+                onClick={saveAsCoffee}
+              >
+                {canSaveBag ? t("coffees.saveChip") : t("coffees.saved")}
+              </button>
+            ) : undefined
+          }
         >
           <div className="mb-2 flex rounded-lg bg-card2 p-0.5">
             {(
@@ -1208,8 +1240,6 @@ export default function BrewPage({
                   setRoastTab(id);
                   setTechnique(undefined);
                   setEditingCoffee(false);
-                  // "This bag" is a loose bag again, not the saved coffee.
-                  if (id === "bag") setCoffeeId(undefined);
                 }}
               >
                 {label}
@@ -1306,6 +1336,7 @@ export default function BrewPage({
               activeId={coffeeId}
               journal={withTasteNotes(journal, tastes)}
               onPick={pickCoffee}
+              onNew={newCoffee}
               onApply={applyDial}
               onGoals={setCoffeeGoals}
               onEdit={editCoffee}
@@ -1458,23 +1489,24 @@ export default function BrewPage({
                   })}
                 </div>
               </div>
-              {!activeCoffee && (
-                <Card className="mt-2 p-4">
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.saveAs")}</div>
-                  <div className="flex gap-2">
-                    <input
-                      value={newName}
-                      onChange={(e) => setNewName(e.target.value)}
-                      placeholder={t("coffees.namePh")}
-                      aria-label={t("coffees.name")}
-                      className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
-                    />
-                    <button type="button" className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white" onClick={saveAsCoffee}>
-                      {t("coffees.save")}
-                    </button>
-                  </div>
-                </Card>
-              )}
+              {canSaveBag ? (
+                <div className="mt-3 space-y-2">
+                  <input
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder={defaultCoffeeName}
+                    aria-label={t("coffees.name")}
+                    className="w-full rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
+                  />
+                  <Button className="w-full" onClick={saveAsCoffee}>
+                    {t("coffees.saveTo")}
+                  </Button>
+                </div>
+              ) : activeCoffee && roastTab === "bag" ? (
+                <p className="mt-3 text-[13px] text-green">
+                  {justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name })}
+                </p>
+              ) : null}
             </>
           )}
           {lastCup && (

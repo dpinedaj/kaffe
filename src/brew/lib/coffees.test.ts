@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { TasteEntry } from "../../shared/lib/tasteLog";
 import {
+  addCoffeeFromRoast,
+  findSameCoffee,
   loadCoffees,
   lastTasteFor,
   lotOf,
@@ -189,5 +191,72 @@ describe("journal", () => {
     const mixed = dialSeries([entry("coffee:a", "2026-01-03T00:00:00Z"), newest[1]]);
     expect(mixed.grindUnit).toBe("step");
     expect(mixed.points[0].grind).toBe(2);
+  });
+});
+
+describe("addCoffeeFromRoast", () => {
+  const input = {
+    roastId: "r1",
+    name: "Guji lot",
+    roastedAt: "2026-03-05T12:00:00",
+    originId: "ethiopia",
+    varietyId: "heirloom",
+    process: "natural" as const,
+    altitudeM: 2000,
+    roastStyle: "light" as const,
+  };
+
+  it("maps a roast onto the bag", () => {
+    const { items, coffee, existed } = addCoffeeFromRoast(input, []);
+    expect(existed).toBe(false);
+    expect(items[0]).toBe(coffee);
+    expect(coffee.fromRoast).toBe("r1");
+    expect(coffee.name).toBe("Guji lot");
+    expect(coffee.bag).toMatchObject({
+      originId: "ethiopia",
+      varietyId: "heirloom",
+      process: "natural",
+      farmAltitudeM: 2000,
+      roastStyle: "light",
+      roastedOn: "2026-03-05",
+    });
+  });
+
+  it("is idempotent by roastId and only fills empty fields", () => {
+    const first = addCoffeeFromRoast(input, []);
+    const again = addCoffeeFromRoast({ ...input, name: "Other" }, first.items);
+    expect(again.existed).toBe(true);
+    expect(again.items).toHaveLength(1);
+    expect(again.coffee.id).toBe(first.coffee.id);
+    expect(again.coffee.name).toBe("Guji lot");
+    const blank: Coffee = { ...first.coffee, name: "", bag: { ...first.coffee.bag, roastedOn: undefined } };
+    const filled = addCoffeeFromRoast(input, [blank]);
+    expect(filled.coffee.name).toBe("Guji lot");
+    expect(filled.coffee.bag.roastedOn).toBe("2026-03-05");
+    expect(filled.items).toHaveLength(1);
+  });
+
+  it("keeps fromRoast through normalize and merge; old coffees load unchanged", () => {
+    const { coffee } = addCoffeeFromRoast(input, []);
+    const round = normalizeCoffee(JSON.parse(JSON.stringify(coffee)));
+    expect(round?.fromRoast).toBe("r1");
+    expect(mergeCoffees([], [coffee]).items[0].fromRoast).toBe("r1");
+    const old = normalizeCoffee({ id: "x", name: "Old", bag: { roastStyle: "dark", process: "washed", flavors: [] }, createdAt: "2026-01-01T00:00:00Z" });
+    expect(old).not.toBeNull();
+    expect(old && "fromRoast" in old).toBe(false);
+  });
+});
+
+describe("findSameCoffee", () => {
+  const bag = { roastStyle: "light" as const, process: "natural" as const, flavors: [], originId: "ethiopia", roastedOn: "2026-03-05" };
+  const c: Coffee = { id: "a", name: "Guji", bag, createdAt: "2026-03-06T00:00:00.000Z" };
+  it("matches the same name and bag, ignoring case", () => {
+    expect(findSameCoffee([c], " guji ", { ...bag })).toBe(c);
+  });
+  it("does not match a different name, bag field or archived coffee", () => {
+    expect(findSameCoffee([c], "Other", bag)).toBeUndefined();
+    expect(findSameCoffee([c], "Guji", { ...bag, process: "washed" })).toBeUndefined();
+    expect(findSameCoffee([c], "Guji", { ...bag, roastedOn: "2026-03-06" })).toBeUndefined();
+    expect(findSameCoffee([{ ...c, archived: true }], "Guji", bag)).toBeUndefined();
   });
 });

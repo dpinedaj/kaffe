@@ -29,7 +29,7 @@ export function Phase({
   needs?: string;
   /** Explanation: an (i) at the top of the open body, or inline there in Learning mode. Never on the collapsed row. */
   explain?: { title: string; body: ReactNode };
-  /** Controls beside the header (outside the toggle button). */
+  /** Controls beside the header (outside the toggle button; at the end of the title row when fixed). */
   actions?: ReactNode;
   /** Pinned at the bottom of the body, e.g. a Next button. */
   footer?: ReactNode;
@@ -90,6 +90,7 @@ export function Phase({
                 {explain.body}
               </Info>
             ))}
+          {actions && <div className="ml-auto">{actions}</div>}
         </div>
         {explain && learning && <div className="mb-3 px-1 text-[12px] leading-relaxed text-muted">{explain.body}</div>}
         {children}

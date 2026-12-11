@@ -237,7 +237,12 @@ function Item({
     <div className="border-b border-line last:border-b-0">
       <div className="flex items-center gap-3 px-4 py-3">
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onToggle} aria-expanded={open}>
-          <div className="truncate text-[15px] font-medium text-white">{coffee.name || t("brew.thisBag")}</div>
+          <div className="flex items-center gap-1.5">
+            <span className="truncate text-[15px] font-medium text-white">{coffee.name || t("brew.thisBag")}</span>
+            {coffee.fromRoast && (
+              <span className="shrink-0 rounded-full bg-card2 px-2 py-0.5 text-[10px] font-medium text-label">{t("coffees.fromRoast")}</span>
+            )}
+          </div>
           <div className="truncate text-[12px] text-muted">{sub}</div>
         </button>
         {active ? (
@@ -274,6 +279,7 @@ export function MyCoffees({
   activeId,
   journal,
   onPick,
+  onNew,
   onApply,
   onGoals,
   onEdit,
@@ -284,6 +290,7 @@ export function MyCoffees({
   activeId?: string;
   journal: JournalEntry[];
   onPick: (c: Coffee) => void;
+  onNew: () => void;
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
   onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: (c: Coffee) => void;
@@ -316,6 +323,9 @@ export function MyCoffees({
   );
   return (
     <div>
+      <button type="button" className="mb-2 rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-blue" onClick={onNew}>
+        {t("coffees.new")}
+      </button>
       {coffees.length === 0 ? (
         <Card className="p-4">
           <p className="text-[13px] leading-relaxed text-muted">{t("coffees.empty")}</p>
