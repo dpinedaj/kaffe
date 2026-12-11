@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Short } from "./Short";
 import { byokProblem, type ByokConfig } from "../lib/ai/byok";
 import { AI_PROVIDER_IDS, AI_PROVIDERS, type AiProviderId } from "../lib/ai/providers";
 import { useI18n } from "../../i18n/LocaleContext";
@@ -68,7 +69,7 @@ export function ByokSetup({
         <label className="block">
           <span className="mb-1 block text-muted">{t("coach.baseUrl")}</span>
           <input className={field} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="http://localhost:11434/v1" />
-          <span className="mt-1 block text-[12px] text-muted">{t("coach.corsNote")}</span>
+          <span className="mt-1 block text-[12px] text-muted"><Short text={t("coach.corsNote")} title={t("coach.baseUrl")} max={80} /></span>
         </label>
       )}
       <label className="block">

@@ -2,8 +2,9 @@ import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { Info } from "../../shared/components/Info";
-import { Phase } from "../../shared/components/Phase";
 import { Short } from "../../shared/components/Short";
+import { ProfilePicker } from "../components/ProfilePicker";
+import { Phase } from "../../shared/components/Phase";
 import { Button, Card } from "../../shared/components/ui";
 import { useIsLg } from "../../shared/hooks/useMediaQuery";
 import { isReplayEnabled, LiveMonitorPanel } from "../components/LiveMonitorPanel";
@@ -27,12 +28,12 @@ export interface CoffeesBridge {
 const pct = (x: number | null) => (x == null ? "—" : `${(x * 100).toFixed(1)}%`);
 
 const MIC_TEXT: Record<MicState, MessageKey> = {
-  off: "live.micOff",
-  on: "live.micOff",
-  denied: "live.micDenied",
-  nomic: "live.micNone",
-  unsupported: "live.micUnsupported",
-  other: "live.micOff",
+  off: "live.chipOff",
+  on: "live.chipOff",
+  denied: "live.chipDenied",
+  nomic: "live.chipNone",
+  unsupported: "live.chipUnsupported",
+  other: "live.chipOff",
 };
 
 function StripTile({ value, label, className = "" }: { value: string; label: string; className?: string }) {
@@ -185,9 +186,9 @@ function RunControls() {
       )}
       {stage !== "idle" && (
         <div className="flex justify-end">
-          <button type="button" onClick={s.abort} className="min-h-11 rounded-lg px-4 text-[14px] font-semibold text-red ring-1 ring-red/60">
+          <Button variant="ghost" onClick={s.abort} className="text-red! ring-1 ring-red/60">
             {t("live.stopListening")}
-          </button>
+          </Button>
         </div>
       )}
     </div>
@@ -222,8 +223,11 @@ function MicStatus() {
           ? t("live.statusArmed", { t: formatClock(Math.max(0, det.armAt - clockOffset)), b })
           : t("live.statusWaiting", { t: formatClock(Math.max(0, det.armAt - clockOffset)) });
   return (
-    <div className="text-[13px] text-muted">
-      {t("live.mic")} · {s.running && s.mic === "on" ? status : t(MIC_TEXT[s.mic])}{" "}
+    <div className="flex items-center gap-2 text-[13px] text-muted">
+      {t("live.mic")}
+      <span className="min-w-0 truncate rounded-full bg-card2 px-2 py-0.5 text-[12px] text-label" data-testid="mic-chip">
+        {s.running && s.mic === "on" ? status : t(MIC_TEXT[s.mic])}
+      </span>
       <Info title={t("live.mic")}>
         <p>{t("live.tip")}</p>
       </Info>
@@ -285,6 +289,7 @@ export function useRoastMode({
   const setup = (
     <Phase
       fixed={lg && !s.running}
+      inlineInfo
       title={t("live.phaseSetup")}
       summary={s.profile ? s.profileName : t("live.noProfile")}
       explain={{ title: t("live.title"), body: t("live.blurb") }}
@@ -292,23 +297,16 @@ export function useRoastMode({
       onToggle={() => setSetupOpen((o) => !o)}
     >
       <div className="space-y-3">
-        <label className="block text-[13px] text-muted">
-          {t("live.profile")}
-          <select
-            value={s.profileId}
-            disabled={s.running}
-            onChange={(e) => s.setProfileId(e.target.value)}
-            className="mt-1 block min-h-11 w-full rounded-lg bg-card2 px-3 text-[15px] text-white disabled:opacity-60"
-          >
-            <option value={NONE_ID}>{t("live.noProfile")}</option>
-            {s.preset && <option value={STUDIO_ID}>{t("live.fromStudio", { name: s.preset.name })}</option>}
-            {s.library.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.curveName || p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ProfilePicker
+          label={t("live.profile")}
+          value={s.profileId}
+          noneId={NONE_ID}
+          noneLabel={t("live.noProfile")}
+          extra={s.preset ? { id: STUDIO_ID, label: t("live.fromStudio", { name: s.preset.name }) } : undefined}
+          library={s.library}
+          disabled={s.running}
+          onPick={s.setProfileId}
+        />
         {plan?.fcS != null && (
           <p className="text-[13px] text-label" data-testid="live-expected">
             {t("live.expected", { t: formatClock(plan.fcS), c: plan.fcTemp?.toFixed(0) ?? "—" })}
@@ -323,7 +321,7 @@ export function useRoastMode({
             <input type="checkbox" className="mt-1" checked={s.commentaryOn} onChange={(e) => s.setCommentaryOn(e.target.checked)} />
             <span>
               {t("live.ai.toggle")}
-              <span className="block text-[12px] text-muted">{t("live.ai.hint")}</span>
+              <span className="block text-[12px] text-muted"><Short text={t("live.ai.hint")} title={t("live.ai.toggle")} /></span>
             </span>
           </label>
         )}
@@ -424,7 +422,7 @@ export function useRoastMode({
           {t("coach.open")}
         </Button>
       )}
-      <p className="px-1 text-[12px] text-muted">{t("live.privacy")}</p>
+      <div className="px-1 text-[12px] text-muted"><Short text={t("live.privacy")} title={t("live.mic")} /></div>
     </div>
   );
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Short } from "./Short";
 import { useI18n } from "../../i18n/LocaleContext";
 import { allSkillsMarkdown, skillFileName, skillMarkdown, skillPlainText, type ExportableSkill } from "../lib/ai/skills/skillExport";
 import type { CoachAreaConfig } from "../lib/ai/skills/types";
@@ -44,7 +45,7 @@ export function SkillExport({ configs }: { configs: CoachAreaConfig[] }) {
   return (
     <details className="mt-3 text-[12px]">
       <summary className="cursor-pointer text-blue underline">{t("coach.skillsExportTitle")}</summary>
-      <p className="mt-2 text-muted">{t("coach.skillsExportBlurb")}</p>
+      <div className="mt-2 text-muted"><Short text={t("coach.skillsExportBlurb")} title={t("coach.skillsExportTitle")} max={80} /></div>
       <ul className="mt-2 space-y-2">
         {list.map((e) => (
           <li key={e.skill.id} className="rounded-lg bg-card px-2.5 py-2">

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Card } from "../../shared/components/ui";
+import { Short } from "../../shared/components/Short";
+import { Button, Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import { formatClock } from "../lib/curve";
 import { parseKlog, type RoastLog } from "../lib/klog";
@@ -90,7 +91,7 @@ export function LiveImport({
   return (
     <Card className="space-y-3 p-4">
       <h3 className="text-[15px] font-semibold">{t("live.import.title")}</h3>
-      <p className="text-[12px] text-muted">{t("live.import.blurb")}</p>
+      <div className="text-[12px] text-muted"><Short text={t("live.import.blurb")} title={t("live.import.title")} max={80} /></div>
       <div className="flex flex-wrap gap-2">
         <label className="cursor-pointer rounded-lg bg-card2 px-3 py-2 text-[13px]">
           <input
@@ -106,9 +107,9 @@ export function LiveImport({
           {t("live.import.file")}
         </label>
         {picker && (
-          <button type="button" onClick={() => void fromFolder()} className="rounded-lg bg-card2 px-3 py-2 text-[13px]">
+          <Button variant="secondary" size="sm" onClick={() => void fromFolder()}>
             {t("live.import.folder")}
-          </button>
+          </Button>
         )}
       </div>
       {error && <p className="text-[13px] text-orange">{error}</p>}
@@ -135,13 +136,9 @@ export function LiveImport({
               </div>
             ))}
           </dl>
-          <button
-            type="button"
-            onClick={() => onCompare(log)}
-            className="min-h-12 w-full rounded-xl bg-blue px-4 text-[15px] font-semibold text-white"
-          >
+          <Button onClick={() => onCompare(log)} className="w-full">
             {t("live.import.compare")}
-          </button>
+          </Button>
         </div>
       )}
     </Card>

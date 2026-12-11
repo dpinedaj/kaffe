@@ -869,6 +869,7 @@ export function usePlanMode({
                 {t("studio.curveHint")}
               </span>
             </div>
+            {generated.roastPoly.length < 2 && <p className="mb-2 text-[13px] text-muted">{t("plan.noCurve")}</p>}
             <InteractiveCurve
               fill={lg}
               ghost={ghost}

@@ -3,7 +3,7 @@ import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { Short } from "../../shared/components/Short";
 import { Info } from "../../shared/components/Info";
-import { Card, Row, Toggle } from "../../shared/components/ui";
+import { Button, Card, Row, Toggle } from "../../shared/components/ui";
 import { formatClock } from "../lib/curve";
 import {
   formatZoneSummary,
@@ -97,36 +97,27 @@ export function BoostZones({
                     <div className="text-[11px] text-muted">{on ? formatZoneSummary(z, roleLabel) : t("common.off")}</div>
                   </div>
                   {on && (
-                    <button type="button" className="text-[12px] font-medium text-orange sm:hidden" onClick={() => removeZone(id)}>
+                    <Button variant="ghost" size="sm" className="text-orange! sm:hidden" onClick={() => removeZone(id)}>
                       {t("common.remove")}
-                    </button>
+                    </Button>
                   )}
                 </div>
                 {on ? (
-                  <button type="button" className="hidden text-[12px] font-medium text-orange sm:inline" onClick={() => removeZone(id)}>
+                  <Button variant="ghost" size="sm" className="hidden text-orange! sm:inline-block" onClick={() => removeZone(id)}>
                     {t("common.remove")}
-                  </button>
+                  </Button>
                 ) : adding === id ? (
                   <div className="grid grid-cols-2 gap-1 sm:flex sm:flex-wrap sm:justify-end">
                     {ROLES.map((role) => (
-                      <button
-                        key={role}
-                        type="button"
-                        className="rounded-lg bg-card2 px-2 py-2 text-[11px] font-medium text-blue sm:py-1"
-                        onClick={() => addZone(id, role)}
-                      >
+                      <Button key={role} variant="secondary" size="sm" className="px-2! text-[11px]!" onClick={() => addZone(id, role)}>
                         {roleLabel(role)}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    className="self-start rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-blue sm:self-auto"
-                    onClick={() => setAdding(id)}
-                  >
+                  <Button variant="secondary" size="sm" className="self-start sm:self-auto" onClick={() => setAdding(id)}>
                     {t("boost.add")}
-                  </button>
+                  </Button>
                 )}
               </div>
               {on && (

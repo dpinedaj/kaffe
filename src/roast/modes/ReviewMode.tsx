@@ -50,6 +50,7 @@ export function useReviewMode({
   studioIntent,
   onAskCoach,
   ghost,
+  onOpenLibrary,
 }: {
   library: SavedProfile[];
   tracks: OverlayTrack[];
@@ -64,6 +65,8 @@ export function useReviewMode({
   /** Open a new Coach chat with this comparison attached. */
   onAskCoach: (attachment: CoachAttachment) => void;
   ghost?: Point[] | null;
+  /** Opens the Library layer (empty state). */
+  onOpenLibrary: () => void;
 }): ModeSlots {
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
@@ -183,9 +186,9 @@ export function useReviewMode({
   const [openPhase, setOpenPhase] = useState<"load" | "tracks" | "edit" | "compare" | "logs" | null>(() =>
     tracks.length === 0 ? "load" : null,
   );
-  const [view, setView] = useState<"overlay" | "edit">("overlay");
+  const [tab, setTab] = useState<"tracks" | "edit" | "compare">("tracks");
   const toggle = (id: NonNullable<typeof openPhase>) => setOpenPhase((cur) => (cur === id ? null : id));
-  const showEdit = view === "edit" && editTrack != null;
+  const showEdit = tab === "edit" && editTrack != null;
   const summaries = tracks.map((tr) => summarizeOverlayTrack(tr));
   const plannedStats = summaries.find((_, i) => !tracks[i].log)?.stats ?? null;
   const actualStats = summaries.find((_, i) => tracks[i].log)?.stats ?? null;
@@ -200,20 +203,13 @@ export function useReviewMode({
     <Card className={`flex flex-col p-3 ${lg ? "min-h-0 flex-1" : ""}`}>
       {tracks.length === 0 ? (
         <div className="flex min-h-48 flex-1 flex-col items-center justify-center text-center">
-          <div className="text-[15px] font-medium">{t("overlay.drop")}</div>
-          <div className="mt-1 text-[13px] text-muted">{t("overlay.orClick")}</div>
+          <div className="text-[15px] font-medium">{t("review.pickFromLibrary")}</div>
+          <Button type="button" variant="secondary" size="sm" className="mt-3" onClick={onOpenLibrary}>
+            {t("review.openLibrary")}
+          </Button>
         </div>
       ) : (
         <>
-          {editTrack && (
-            <Segmented
-              size="sm"
-              className="mb-2 self-start"
-              value={showEdit ? "edit" : "overlay"}
-              options={[["overlay", t("nav.review")], ["edit", t("overlay.editDesign")]] as const}
-              onChange={(id) => setView(id)}
-            />
-          )}
           {showEdit && editTrack ? (
               <InteractiveCurve
                 fill={lg}
@@ -242,8 +238,25 @@ export function useReviewMode({
     </Card>
   );
 
+  const tabs = tracks.length > 0 && (
+    <Segmented
+      size="sm"
+      className="mb-3"
+      value={tab === "edit" && !editTrack ? "tracks" : tab}
+      options={[
+        ["tracks", t("review.tabTracks")],
+        ...(editTrack ? ([["edit", t("review.tabEdit")]] as const) : []),
+        ["compare", t("review.tabCompare")],
+      ]}
+      onChange={setTab}
+    />
+  );
+  const curTab = tab === "edit" && !editTrack ? "tracks" : tab;
+
   const side = (
     <>
+      {tabs}
+      {(tracks.length === 0 || curTab === "tracks") && (
       <Phase
         fixed={lg}
         title={t("overlay.phaseLoad")}
@@ -340,9 +353,11 @@ export function useReviewMode({
         {error && <p className="mt-2 text-[13px] text-orange">{error}</p>}
         </div>
       </Phase>
+      )}
 
       {tracks.length > 0 && (
         <>
+          {curTab === "tracks" && (
           <Phase
             fixed={lg}
             title={t("overlay.onBoard")}
@@ -395,15 +410,16 @@ export function useReviewMode({
               </Card>
             </div>
           </Phase>
+          )}
 
-          {editTrack && (
+          {editTrack && curTab === "edit" && (
             <Phase
-              fixed={lg}
+              fixed
               title={t("overlay.editDesign")}
               summary={editTrack.name}
               explain={{ title: t("overlay.editDesign"), body: t("overlay.editHelp") }}
-              open={lg || openPhase === "edit"}
-              onToggle={() => toggle("edit")}
+              open
+              onToggle={() => {}}
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
@@ -465,32 +481,29 @@ export function useReviewMode({
                   </Button>
                 </div>
               {notice && <div className="mb-2 text-[12px] text-blue"><Short text={notice} title={t("overlay.editDesign")} max={60} /></div>}
-                {!showEdit && (
-                  <Button type="button" variant="primary" size="sm" onClick={() => setView("edit")}>
-                    {t("overlay.editDesign")}
-                  </Button>
-                )}
               </div>
             </Phase>
           )}
 
+          {curTab === "compare" && (
           <Phase
-            fixed={lg}
+            fixed
             title={t("overlay.compare")}
             explain={{ title: t("overlay.compare"), body: t("overlay.compareHelp") }}
-            open={lg || openPhase === "compare"}
-            onToggle={() => toggle("compare")}
+            open
+            onToggle={() => {}}
           >
             <DiffTable tracks={tracks} />
           </Phase>
+          )}
 
-          {logs.length > 0 && (
+          {logs.length > 0 && curTab === "compare" && (
             <Phase
-              fixed={lg}
+              fixed
               title={t("overlay.phaseLogs")}
               summary={logs.map((l) => l.name).join(" · ")}
-              open={lg || openPhase === "logs"}
-              onToggle={() => toggle("logs")}
+              open
+              onToggle={() => {}}
             >
           {logs.map((log) => (
             <LogPanels
@@ -625,13 +638,9 @@ function LogPanels({ log, onUseCrack }: { log: RoastLog; onUseCrack: (fcTemp: nu
         {log.firstCrack != null && (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
             <p className="text-[12px] text-muted">{t("overlay.crackAt", { c: align.toFixed(1) })}</p>
-            <button
-              type="button"
-              className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-blue"
-              onClick={() => onUseCrack(align)}
-            >
+            <Button variant="secondary" size="sm" onClick={() => onUseCrack(align)}>
               {t("overlay.useCrack")}
-            </button>
+            </Button>
           </div>
         )}
       </Card>

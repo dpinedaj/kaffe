@@ -75,24 +75,23 @@ test("Language switch to Español changes visible copy", async ({ page }) => {
   await expect(page.getByRole("menuitem", { name: es["menu.welcome"] })).toBeVisible();
 });
 
-test("Overlay: load an example profile and roast log", async ({ page }) => {
+test("Review: load an example profile and roast log", async ({ page }) => {
   await seedMode(page, "roast");
   await page.goto("/");
-  await page.getByRole("button", { name: en["nav.overlay"], exact: true }).first().click();
+  await page.getByRole("tab", { name: en["nav.review"], exact: true }).filter({ visible: true }).click();
   const input = page.locator('input[type="file"][accept=".kpro,.klog,.alog"]');
   await input.setInputFiles(["public/examples/example-profile-a.kpro", "public/examples/example-align-a.klog"]);
   await expect(page.getByRole("button", { name: en["common.clear"] })).toBeVisible();
-  await expect(page.locator(".recharts-wrapper").first()).toBeVisible();
-  await expect(page.getByText(en["overlay.solidDashed"].split("{")[0].trim(), { exact: false }).first()).toBeVisible();
+  await expect(page.locator("svg").filter({ has: page.locator("path") }).first()).toBeVisible();
 });
 
-test("No console errors while navigating Brew, Roast and Overlay", async ({ page }) => {
+test("No console errors while navigating Brew, Roast and Review", async ({ page }) => {
   const errors = collectErrors(page);
   await seedMode(page, "brew");
   await page.goto("/");
   await page.getByRole("button", { name: "V60", exact: true }).click();
   await page.getByRole("tab", { name: en["mode.roast"] }).filter({ visible: true }).click();
-  await page.getByRole("button", { name: en["nav.overlay"], exact: true }).first().click();
+  await page.getByRole("tab", { name: en["nav.review"], exact: true }).filter({ visible: true }).click();
   await page.getByRole("button", { name: en["nav.library"], exact: true }).first().click();
   await page.getByRole("tab", { name: en["mode.brew"] }).filter({ visible: true }).click();
   await page.waitForLoadState("networkidle");

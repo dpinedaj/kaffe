@@ -13,7 +13,7 @@ import { usePlanMode } from "./modes/PlanMode";
 import { useReviewMode } from "./modes/ReviewMode";
 
 type PlanProps = Omit<Parameters<typeof usePlanMode>[0], "active" | "stageRef" | "ghost" | "pinMini">;
-type ReviewProps = Omit<Parameters<typeof useReviewMode>[0], "ghost">;
+type ReviewProps = Omit<Parameters<typeof useReviewMode>[0], "ghost" | "onOpenLibrary">;
 type Mode = "plan" | "roast" | "review";
 
 /**
@@ -73,7 +73,7 @@ export default function RoastWorkspace({
   const live = useLiveSession();
   // While a roast runs, "Roast this now" returns to it instead of replacing the session.
   const planSlots = usePlanMode({ ...plan, onRoastNow: live.running ? async () => go("roast") : plan.onRoastNow, active: stageMode === "plan", stageRef, ghost, pinMini: libraryOpen && !lg });
-  const reviewSlots = useReviewMode({ ...review, ghost });
+  const reviewSlots = useReviewMode({ ...review, ghost, onOpenLibrary: () => go("library") });
   // Test hook: counts workspace renders on the stage node (the clock tick must not re-render the workspace).
   useEffect(() => {
     const el = stageRef.current;

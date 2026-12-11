@@ -53,4 +53,4 @@ CI (`.github/workflows/pages.yml`) runs all three and the build on every push to
 
 ## Optional: AI overlay coach
 
-The dev server can run an AI coach on the Overlay page. See [AI-COACH.md](AI-COACH.md).
+The dev server can run an AI coach in the roast workspace. See [AI-COACH.md](AI-COACH.md).

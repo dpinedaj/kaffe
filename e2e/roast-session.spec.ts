@@ -148,4 +148,22 @@ test.describe("Roast session on a phone", () => {
     await shot(page, "roast-375");
     expect(await gum(page)).toBe(1);
   });
+
+  test("the profile picker is a sheet, and picking a Library roast shows its name", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "Save to library" }).first().click();
+    const nav = page.locator("nav").filter({ hasText: "Library" });
+    await nav.getByRole("button", { name: "Roast", exact: true }).click();
+    const picker = page.getByTestId("profile-picker");
+    await expect(picker).toContainText("No profile (clock only)");
+    await expect(page.locator("select:visible")).toHaveCount(0);
+    await picker.click();
+    const options = page.getByTestId("profile-option");
+    await expect(options.first()).toContainText("No profile (clock only)");
+    const name = (await options.last().locator("span > span").first().innerText()).replace(/^★\s*/, "");
+    await options.last().click();
+    await expect(options).toHaveCount(0);
+    await expect(picker).toContainText(name);
+    await expect(picker).not.toContainText("No profile");
+  });
 });

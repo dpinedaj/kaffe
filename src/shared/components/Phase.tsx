@@ -19,6 +19,7 @@ export function Phase({
   level = 3,
   className = "",
   fixed = false,
+  inlineInfo = false,
   children,
 }: {
   title: string;
@@ -37,6 +38,8 @@ export function Phase({
   className?: string;
   /** Wide screens: always open, a static title (no chevron, summary or toggle), laid out like a Studio section. */
   fixed?: boolean;
+  /** Collapsible mode: the (i) sits in the title row instead of a row of its own inside the body. */
+  inlineInfo?: boolean;
   children: ReactNode;
 }) {
   const [learning] = useLearningMode();
@@ -138,6 +141,11 @@ export function Phase({
             </svg>
           </button>
         </Heading>
+        {inlineInfo && explain && !learning && (
+          <Info title={explain.title} align="end">
+            {explain.body}
+          </Info>
+        )}
         {actions}
       </div>
       <div
@@ -158,11 +166,13 @@ export function Phase({
               (learning ? (
                 <div className="mb-3 text-[12px] leading-relaxed text-muted">{explain.body}</div>
               ) : (
-                <div className="mb-1 flex justify-end">
-                  <Info title={explain.title} align="end">
-                    {explain.body}
-                  </Info>
-                </div>
+                !inlineInfo && (
+                  <div className="mb-1 flex justify-end">
+                    <Info title={explain.title} align="end">
+                      {explain.body}
+                    </Info>
+                  </div>
+                )
               ))}
             {children}
             {footer && <div className="mt-4 flex justify-end">{footer}</div>}

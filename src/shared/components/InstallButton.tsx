@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { shortLine } from "../lib/shortText";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import {
@@ -82,10 +83,10 @@ export function InstallButton() {
               {t("common.close")}
             </button>
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-label">
-            {t(`install.${installHelp()}` as MessageKey)}
-          </p>
-          <p className="mt-2 text-[12px] leading-relaxed text-muted">{t("install.offline")}</p>
+          <div className="mt-1 text-[13px] leading-relaxed text-label">
+            {shortLine(t(`install.${installHelp()}` as MessageKey), 80).short}
+          </div>
+          <div className="mt-2 text-[12px] leading-relaxed text-muted">{shortLine(t("install.offline")).short}</div>
           <p className="mt-2 text-[11px] text-muted">{t("install.version", { v: __APP_VERSION__ })}</p>
         </div>
       )}
