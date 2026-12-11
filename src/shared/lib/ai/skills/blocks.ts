@@ -2,24 +2,121 @@ import { BLOCK_TAGS, type BlockTag } from "./types";
 
 export const MAX_BLOCKS = 3;
 
-const fence = (tag: string) => new RegExp("```" + tag + "[^\\S\\n]*\\n?([\\s\\S]*?)```", "g");
+/**
+ * Any fenced block: three or more backticks or tildes (some models, e.g. Gemini flash-lite, emit two backticks), an
+ * optional info tag, the body, and the same fence again.
+ */
+const ANY_FENCE = /(`{2,}|~{3,})[^\S\n]*([\w.-]*)[^\S\n]*\n?([\s\S]*?)\1/g;
+
+/** Info tags under which a JSON object may still be a Kaffe block: models often write ```json instead of the tag. */
+const GENERIC_INFO = new Set(["", "json", "json5", "jsonc", "js", "javascript"]);
 
 /**
- * Parsed JSON objects of every fenced `tag` block. A block is dropped when it is not valid JSON,
+ * Fields that tell the block kinds apart when a model used a generic fence. Kept to fields only one kind has; shared
+ * code cannot import the areas, so the validators there still decide what is valid.
+ */
+const SIGNATURE: Record<BlockTag, readonly string[]> = {
+  "kaffe-recipe": ["method", "doseG", "ratio", "steps"],
+  "kaffe-check": ["diagnosis", "change"],
+  "kaffe-profile": ["originId", "varietyId", "roastStyle", "level", "drinkPlan", "flavors", "expectFc", "densityGL", "altitudeM"],
+};
+
+interface Found {
+  tag: BlockTag;
+  /** The exact text of the block, fence included, to strip it from the prose. */
+  raw: string;
+  body: string;
+}
+
+function parseObject(body: string): Record<string, unknown> | null {
+  try {
+    const raw = JSON.parse(body.trim()) as unknown;
+    return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Which block an untagged JSON object is: the kind with the most signature fields, or null when it has none. */
+function classify(obj: Record<string, unknown>): BlockTag | null {
+  let best: BlockTag | null = null;
+  let score = 0;
+  for (const tag of BLOCK_TAGS) {
+    const n = SIGNATURE[tag].filter((k) => k in obj).length;
+    if (n > score) [best, score] = [tag, n];
+  }
+  return best;
+}
+
+/** "kaffe-recipe", "kaffe_recipe", "Kaffe Recipe" → the block tag, or null. */
+function tagFromInfo(info: string): BlockTag | null {
+  const norm = info.toLowerCase().replace(/[_.\s]+/g, "-");
+  return (BLOCK_TAGS as readonly string[]).includes(norm) ? (norm as BlockTag) : null;
+}
+
+/** The end index of the balanced JSON object starting at `start` (a "{"), or -1. Strings and escapes are respected. */
+function objectEnd(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (c === "\\") i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+/**
+ * Every Kaffe block in a reply, in order. A fence tagged with a block name is that block whatever its body; a generic
+ * fence (```json, ``` or none) counts only when its body is a JSON object that looks like one block kind. A reply with
+ * no fences at all may still carry a bare object with "v": 1, which is read the same way.
+ */
+function findBlocks(text: string): Found[] {
+  const out: Found[] = [];
+  let fences = 0;
+  for (const m of text.matchAll(ANY_FENCE)) {
+    fences++;
+    const [raw, , info, body] = m;
+    const named = tagFromInfo(info);
+    if (named) {
+      out.push({ tag: named, raw, body });
+      continue;
+    }
+    if (!GENERIC_INFO.has(info.toLowerCase()) && !info.toLowerCase().startsWith("kaffe")) continue;
+    const obj = parseObject(body);
+    const tag = obj && classify(obj);
+    if (tag) out.push({ tag, raw, body });
+  }
+  if (fences > 0) return out;
+  let after = 0;
+  for (const m of text.matchAll(/\{\s*"v"\s*:/g)) {
+    if (m.index < after) continue;
+    const end = objectEnd(text, m.index);
+    if (end < 0) continue;
+    after = end;
+    const raw = text.slice(m.index, end);
+    const obj = parseObject(raw);
+    const tag = obj && classify(obj);
+    if (tag) out.push({ tag, raw, body: raw });
+  }
+  return out;
+}
+
+/**
+ * Parsed JSON objects of every `tag` block. A block is dropped when it is not valid JSON,
  * not a plain object, or its `v` is not exactly 1 (a missing version counts as wrong).
  */
 export function extractBlocks(text: string, tag: BlockTag, max = MAX_BLOCKS): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = [];
-  for (const m of text.matchAll(fence(tag))) {
+  for (const f of findBlocks(text)) {
     if (out.length >= max) break;
-    try {
-      const raw = JSON.parse(m[1].trim()) as unknown;
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
-      if ((raw as { v?: unknown }).v !== 1) continue;
-      out.push(raw as Record<string, unknown>);
-    } catch {
-      /* not JSON: ignore the block */
-    }
+    if (f.tag !== tag) continue;
+    const raw = parseObject(f.body);
+    if (raw && raw.v === 1) out.push(raw);
   }
   return out;
 }
@@ -27,12 +124,17 @@ export function extractBlocks(text: string, tag: BlockTag, max = MAX_BLOCKS): Re
 /** The reply without any of its Kaffe blocks (they are shown as cards). */
 export function stripBlocks(text: string, tags: readonly BlockTag[] = BLOCK_TAGS): string {
   let out = text;
-  for (const tag of tags) out = out.replace(fence(tag), "");
+  for (const f of findBlocks(text)) if (tags.includes(f.tag)) out = out.replace(f.raw, "");
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
 
+/** How many `tag` blocks the reply carries, readable or not. */
+export function countBlockFences(text: string, tag: BlockTag): number {
+  return findBlocks(text).filter((f) => f.tag === tag).length;
+}
+
 export function hasBlockFence(text: string, tag: BlockTag): boolean {
-  return fence(tag).test(text);
+  return countBlockFences(text, tag) > 0;
 }
 
 /** Trimmed to `max` characters, cut back to the last whole word ("…chocolate y cuer" → "…chocolate y"). */
