@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.2.0 — 2026-12-10
+
+An AI coach on every screen, a dial-in journal that tunes your next cup, a live roast screen, and a roast library that keeps colour, green coffee and cupping notes. Everything still runs on your device, offline, with no account. The coach is optional: it uses your own key, or hands the prompt to ChatGPT, Claude or Gemini.
+
+### Coach (new)
+- **Corner coach button** on every Brew and Roast screen. It opens as a sheet on phones and a side panel on desktop, and expands to a full view with **saved chats** (stored in this browser, filter by Brew / Roast). It hides while a brew timer or live roast is running
+- **Designs recipes and roast profiles as cards** you can open straight in Brew or Generate. Every card gets a **Kaffe check** (✅ / ⚠️ with reasons) against Kaffe's own ranges, and Kaffe's engines build the final recipe or `.kpro`
+- **Research-backed recipes**: with web search on (OpenAI, Anthropic), ask for a champion or published recipe adapted to your coffee. The card keeps the source's structure and detail (prep, water, a description for every pour, taste-and-adjust tips) and cites its sources
+- **Fix my cup**: attach a journal brew and get one change for the next cup; **Apply to next brew** rescales the pours too
+- **Compare roasts**: ask about an Overlay comparison, a Library roast, a Live session or an uploaded `.kpro` / `.klog` / `.alog`
+- **Free ways in**: a guided free Gemini key, or **Open in ChatGPT / Claude / Gemini** with the prompt copied (prefilled where the site allows). **✨ Make it a card** turns a prose answer into a card
+- **Your key stays in this browser** (OpenAI, Anthropic, Gemini, OpenAI-compatible). Export the coach's skills as a `SKILL.md` for your own agent
+
+### Brew
+- **My coffees**: save a bag, pick it again later and get its recipe, grinder and offset back
+- **Dial-in journal**: every finished brew of a saved coffee is logged with its taste. A **Next brew** box suggests one grind step finer or coarser (or the midpoint between a sour and a bitter cup), and the recipe card follows it, with undo. Chart of grind and ratio over time, coloured by taste
+- **Everyday mode** beside the tuned recipe: simple daily routines that keep your coffee's dose, ratio, temperature and grind, with an Easy / Medium / Advanced badge. New brewers choose a style on the welcome screen
+- **Water recipe calculator**: mineral salts or two concentrate bottles, with SCA, Rao/Perger and Hedrick presets
+- **Timer**: target pour speed for each pour, opt-in **voice cues** (Latin American Spanish voices first), large type, high contrast and screen-reader announcements
+- **Scale-aware brewing**: rescale the dose from what the scale reads, shift the remaining pours when you run late, drawdown detected from the scale (or tap it), slow-pour hint, and live gram targets in the step text
+- **New brewer: Phin** (Coava's recipe), with its own extraction chart. Several recipe sources corrected
+- **Community packs**: recipes and grinders contributed under `community/`, validated in CI. Every built-in recipe now has its own **shareable page** with a preview image
+
+### Roast
+- **Live roast screen**: planned colour-change / first-crack / drop timeline, your own marks, a warning when the plan leaves under 60 s of development, and plan-vs-actual in Overlay. Import the `.klog` afterwards or watch a sync folder
+- **Medium and dark development** now holds at least 5 °C/min, with a minimum development time per style, so medium roasts no longer stall after first crack. Light plans are unchanged
+- **Library**: Agtron colour readings, **green coffee lots** with weight left (deducted when you roast), **cupping forms** (CVA descriptive + affective), and CSV exports. Re-saving a roast keeps its notes, colours and lot
+- **Artisan `.alog` import** in Overlay
+
+### App
+- **One-file backup and restore** of everything (recipes, coffees, journal, library, chats), downloaded or saved to a folder
+- Kaffe ships in English and Latin American Spanish
+- **`kaffe-mcp`**: a read-only MCP server (parse `.kpro` / `.klog`, compare tracks, generate a profile, recommend a brew) for your own AI agent. See `services/kaffe-mcp/README.md`
+
+### Docs
+- [docs/AI-COACH.md](docs/AI-COACH.md) (new), [docs/CUPPING.md](docs/CUPPING.md) (new); [docs/BREW.md](docs/BREW.md), [docs/ROAST-MODEL.md](docs/ROAST-MODEL.md) and [docs/LIVE-ROAST.md](docs/LIVE-ROAST.md) updated, with the science page in step
+
 ## 1.1.0 — 2026-12-06
 
 Beginner-friendly brewing, a smoother and lighter roast model, and Bluetooth scales. Everything still runs on your device, offline, with no account.
