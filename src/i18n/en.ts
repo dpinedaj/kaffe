@@ -695,6 +695,9 @@ export const en = {
   "coffees.next": "Next time",
   "coffees.imported": "Added {coffees} coffees and {journal} journal entries.",
   "coffees.saveTo": "Save to My coffees",
+  "coffees.inMine": "In My coffees ✓",
+  "coffees.open": "Open",
+  "coffees.linkHint": "Save the profile to your Library to link this coffee to the roast.",
   "coffees.saveChip": "Save",
   "coffees.saved": "Saved ✓",
   "coffees.savedAs": "Saved as {name}",
@@ -865,8 +868,6 @@ export const en = {
   "brew.myName": "My {name}",
 
   "timer.start": "Start",
-  "timer.taste": "How did it taste?",
-  "timer.finish": "Finish",
   "share.button": "Share",
   "share.text": "{summary}\nOpen it in Kaffe to brew along:",
   "share.copied": "Link copied. Paste it in any chat.",

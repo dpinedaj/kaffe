@@ -130,6 +130,8 @@ export interface BrewStep {
   toG?: number;
   fromG?: number;
   motion?: StepMotion;
+  /** Longer "why" text behind the (i) of the card; the visible `detail` stays one short line. */
+  note?: string;
 }
 
 /** Kinds that are a single action, not a stretch of time: shown as a compact event row. */

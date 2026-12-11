@@ -856,7 +856,76 @@ function batchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
 }
 
 export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
-  return finalizeSteps(ctx, buildRawSteps(ctx));
+  return finishSteps(ctx, finalizeSteps(ctx, buildRawSteps(ctx)));
+}
+
+const LIFT_METHODS: readonly BrewMethod[] = ["v60", "kalita", "origami", "orea", "chemex", "switch", "clever"];
+
+/** The one-line "what to do" of the closing step, by brewer. */
+function finishLine(ctx: BrewStepCtx, last: BrewStep): RecipeKey {
+  switch (ctx.method) {
+    case "chemex":
+      return "step.finish.filter";
+    case "clever":
+      return "step.finish.clever";
+    case "aeropress":
+      return last.kind === "press" ? "step.finish.press" : "step.finish.stir";
+    case "frenchpress":
+      return "step.finish.press";
+    case "espresso":
+      return last.kind === "pour" ? "step.finish.serve" : "step.finish.shot";
+    case "moka":
+      return "step.finish.heat";
+    case "siphon":
+      return "step.finish.siphon";
+    case "phin":
+      return "step.finish.phin";
+    case "batch":
+      return "step.finish.carafe";
+    case "coldbrew":
+      return "step.finish.cold";
+    case "cupping":
+      return "step.finish.cup";
+    default:
+      return "step.finish.dripper";
+  }
+}
+
+/** "5 h" for a long steep, else m:ss. */
+function endClock(sec: number): string {
+  return sec >= 3600 ? `${Math.round((sec / 3600) * 10) / 10} h` : clock(sec);
+}
+
+/**
+ * Every recipe ends with exactly one "Finish" step, last in the list. If the recipe already closes with a lift, press,
+ * serve or stop action, that step becomes the Finish (same time, same cue kind; its long text moves to `note`).
+ * Otherwise a Finish is added at the end of the brew. Untimed closing cards ("Taste", "Decant"…) fold into the note.
+ */
+function finishSteps(ctx: BrewStepCtx, steps: BrewStep[]): BrewStep[] {
+  let lastIdx = -1;
+  let lastS = -1;
+  steps.forEach((st, i) => {
+    const s = stepSeconds(st.at);
+    if (s != null && s >= lastS) {
+      lastS = s;
+      lastIdx = i;
+    }
+  });
+  if (lastIdx < 0) return steps;
+  const last = steps[lastIdx];
+  const tail = steps.slice(lastIdx + 1);
+  const endS = Math.max(ctx.timeS, lastS, ...steps.map((st) => st.pourEndS ?? 0));
+  const kind: StepKind = LIFT_METHODS.includes(ctx.method) ? "remove" : "serve";
+  const line = tx(ctx, finishLine(ctx, last));
+  const title = tx(ctx, "step.finish.title");
+  const folded = tail.map((st) => `${st.title}: ${st.detail}`);
+  const merge = last.kind === "remove" || last.kind === "serve" || last.kind === "press" || (!last.kind && lastS >= endS);
+  if (merge) {
+    const note = [last.note, last.detail, ...folded].filter(Boolean).join(" ");
+    return [...steps.slice(0, lastIdx), { ...last, kind: last.kind ?? kind, title, detail: line, ...(note ? { note } : {}) }];
+  }
+  const note = folded.join(" ");
+  return [...steps.slice(0, lastIdx + 1), { at: endClock(endS), title, detail: line, kind, ...(note ? { note } : {}) }];
 }
 
 function buildRawSteps(ctx: BrewStepCtx): BrewStep[] {

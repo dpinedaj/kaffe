@@ -1,0 +1,41 @@
+import { expect, test, type Page } from "@playwright/test";
+import { en } from "../src/i18n/en";
+
+/** The timer ends like the recipe card: a Finish step, then the Rate / Measure pair (no "How did it taste?"). */
+async function runToEnd(page: Page) {
+  await page.addInitScript(() => localStorage.setItem("kaffe.mode", "brew"));
+  await page.clock.install();
+  await page.goto("/");
+  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await page.getByRole("button", { name: /Start/ }).first().click();
+  await page.getByRole("button", { name: en["timer.start"], exact: true }).click();
+  await page.clock.fastForward(300_000);
+}
+
+for (const viewport of [{ width: 375, height: 720 }, { width: 1440, height: 900 }]) {
+  test.describe(`${viewport.width}px`, () => {
+    test.use({ viewport });
+
+    test("timer end offers Rate and Measure, not the old taste prompt", async ({ page }) => {
+      await runToEnd(page);
+      const timer = page.getByRole("dialog");
+      await expect(timer.getByRole("button", { name: `★ ${en["after.rate"]}` })).toBeVisible();
+      await expect(timer.getByRole("button", { name: `◎ ${en["after.measure"]}` })).toBeVisible();
+      await expect(page.getByText("How did it taste?")).toHaveCount(0);
+      // The recipe's own last step is the single Finish.
+      await expect(timer.getByText(/At \d+:\d\d — Finish/)).toBeVisible();
+    });
+
+    test("Rate opens the Taste tab", async ({ page }) => {
+      await runToEnd(page);
+      await page.getByRole("dialog").getByRole("button", { name: `★ ${en["after.rate"]}` }).click();
+      await expect(page.getByRole("tab", { name: en["after.taste"] })).toHaveAttribute("aria-selected", "true");
+    });
+
+    test("Measure opens the Refractometer tab", async ({ page }) => {
+      await runToEnd(page);
+      await page.getByRole("dialog").getByRole("button", { name: `◎ ${en["after.measure"]}` }).click();
+      await expect(page.getByRole("tab", { name: en["after.extract"] })).toHaveAttribute("aria-selected", "true");
+    });
+  });
+}

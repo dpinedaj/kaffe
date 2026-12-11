@@ -288,6 +288,7 @@ function stepMeta(step: Record<string, unknown>): Partial<BrewStep> {
   const out: Partial<BrewStep> = {};
   if (typeof step.kind === "string" && STEP_KINDS.includes(step.kind)) out.kind = step.kind as BrewStep["kind"];
   if (typeof step.motion === "string" && STEP_MOTIONS.includes(step.motion)) out.motion = step.motion as BrewStep["motion"];
+  if (typeof step.note === "string" && step.note.trim()) out.note = step.note.slice(0, 600);
   const pourEndS = num(step.pourEndS);
   const toG = num(step.toG);
   const fromG = num(step.fromG);

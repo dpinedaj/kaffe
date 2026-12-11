@@ -10,13 +10,17 @@ import { loadExtractHistory } from "../lib/extract";
 import { fitChips, limitChips } from "../lib/chipLimit";
 import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
 import { MyCoffees } from "../components/MyCoffees";
+import { SaveCoffee } from "../components/SaveCoffee";
 import {
+  addCoffeeFromRoast,
+  bagFromFields,
   findSameCoffee,
   lastTasteFor,
   loadCoffees,
   lotOf,
   newCoffeeId,
   removeCoffee,
+  roastedAtFor,
   setCoffeeArchived,
   upsertCoffee,
   type Coffee,
@@ -41,6 +45,7 @@ import { Phase } from "../../shared/components/Phase";
 import { nextTab } from "../../shared/lib/tabs";
 import { Carousel } from "../../shared/components/Carousel";
 import { Short } from "../../shared/components/Short";
+import { Info } from "../../shared/components/Info";
 import { Explain } from "../../shared/components/Explain";
 import { Sheet } from "../../shared/components/Sheet";
 import { useLearningMode } from "../../shared/hooks/useLearningMode";
@@ -785,6 +790,62 @@ export default function BrewPage({
     setJustSaved(true);
     window.setTimeout(() => setJustSaved(false), 2000);
   }
+  /** The attached library roast, when there is one, and the coffee already saved from it. */
+  const profileItem = attach.kind === "library" ? library.find((p) => p.id === attach.id) : undefined;
+  const profileCoffee = profileItem ? coffees.find((c) => c.fromRoast === profileItem.id) : undefined;
+  /** The bag the Profile tab's roast stands for: the library item's or Generate's intent, else the imported profile. */
+  const profileBag: BrewBag | undefined = (() => {
+    const intent = profileItem?.intent ?? (attach.kind === "generate" ? studioIntent : undefined);
+    if (intent) {
+      return bagFromFields({
+        roastStyle: intent.roastStyle,
+        process: intent.process,
+        farmAltitudeM: intent.altitudeM,
+        originId: intent.originId,
+        varietyId: intent.varietyId,
+        roastedOn: profileItem?.roastedOn,
+      });
+    }
+    return snap
+      ? bagFromFields({ roastStyle: snap.roastStyle, process: snap.process, farmAltitudeM: snap.farmAltitudeM, roastedOn: snap.roastedOn })
+      : undefined;
+  })();
+  const profileDefaultName = profileItem ? profileItem.name || profileItem.curveName : snap?.label || t("brew.thisBag");
+  function openCoffeeFromProfile(c: Coffee) {
+    pickCoffee(c);
+    setRoastTab("coffees");
+  }
+  function saveFromProfile() {
+    if (!profileBag) return;
+    const name = newName.trim() || profileDefaultName;
+    let c: Coffee;
+    if (profileItem) {
+      const i = profileBag;
+      const added = addCoffeeFromRoast(
+        {
+          roastId: profileItem.id,
+          name,
+          roastedAt: roastedAtFor(profileItem),
+          originId: i.originId,
+          varietyId: i.varietyId,
+          process: i.process,
+          altitudeM: i.farmAltitudeM,
+          roastStyle: i.roastStyle,
+        },
+        coffees,
+      );
+      c = added.existed ? added.coffee : { ...added.coffee, last: lastUsed() };
+      setCoffees(upsertCoffee(c, added.items));
+    } else {
+      const same = findSameCoffee(coffees, name, profileBag);
+      c = same ?? { id: newCoffeeId(), name, bag: profileBag, createdAt: new Date().toISOString(), last: lastUsed() };
+      if (!same) setCoffees(upsertCoffee(c, coffees));
+    }
+    setNewName("");
+    openCoffeeFromProfile(c);
+    setJustSaved(true);
+    window.setTimeout(() => setJustSaved(false), 2000);
+  }
   const defaultCoffeeName =
     (bag.originId ? originLabel(bag.originId, t, originById(bag.originId).name) : bagFields.varietyName) || t("brew.thisBag");
   // A loose bag with something filled in can be kept; the default process alone is not enough.
@@ -1240,6 +1301,7 @@ export default function BrewPage({
                   setRoastTab(id);
                   setTechnique(undefined);
                   setEditingCoffee(false);
+                  setNewName("");
                 }}
               >
                 {label}
@@ -1329,6 +1391,16 @@ export default function BrewPage({
                 <div className="mt-0.5 text-[12px] text-muted">{t("brew.orImport")}</div>
               </label>
               {importError && <p className="mt-2 px-1 text-[12px] text-red">{importError}</p>}
+              {attach.kind !== "none" && profileBag && (
+                <SaveCoffee
+                  name={newName}
+                  onName={setNewName}
+                  placeholder={profileDefaultName}
+                  onSave={saveFromProfile}
+                  existing={profileCoffee ? { onOpen: () => openCoffeeFromProfile(profileCoffee) } : undefined}
+                  hint={profileItem ? undefined : t("coffees.linkHint")}
+                />
+              )}
             </>
           ) : roastTab === "coffees" ? (
             <MyCoffees
@@ -1490,18 +1562,7 @@ export default function BrewPage({
                 </div>
               </div>
               {canSaveBag ? (
-                <div className="mt-3 space-y-2">
-                  <input
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder={defaultCoffeeName}
-                    aria-label={t("coffees.name")}
-                    className="w-full rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
-                  />
-                  <Button className="w-full" onClick={saveAsCoffee}>
-                    {t("coffees.saveTo")}
-                  </Button>
-                </div>
+                <SaveCoffee name={newName} onName={setNewName} placeholder={defaultCoffeeName} onSave={saveAsCoffee} />
               ) : activeCoffee && roastTab === "bag" ? (
                 <p className="mt-3 text-[13px] text-green">
                   {justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name })}
@@ -2083,7 +2144,10 @@ export default function BrewPage({
               if (lg) {
                 return (
                   <div key={k} className="px-4 py-2.5">
-                    <div className="flex items-center gap-2">{row}</div>
+                    <div className="flex items-center gap-2">
+                      {row}
+                      {step.note && <Info title={step.title}>{step.note}</Info>}
+                    </div>
                     {step.detail && (
                       <p
                         title={step.detail}
@@ -2108,7 +2172,12 @@ export default function BrewPage({
                       <path d="m6 3 5 5-5 5" />
                     </svg>
                   </button>
-                  {open && <p className="px-4 pb-2.5 pl-[3.75rem] text-[12px] lg:pl-[5rem] leading-relaxed text-muted">{step.detail}</p>}
+                  {open && (
+                    <p className="px-4 pb-2.5 pl-[3.75rem] text-[12px] lg:pl-[5rem] leading-relaxed text-muted">
+                      {step.detail}
+                      {step.note && <> <Info title={step.title}>{step.note}</Info></>}
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div key={k} className="flex min-h-10 items-center gap-2 px-4 py-2">
@@ -2295,7 +2364,7 @@ export default function BrewPage({
           doseG={shown.coffeeG}
           waterG={shown.waterG + (shown.bypassG ?? 0)}
           onClose={() => setTimerOpen(false)}
-          onDone={(actual) => {
+          onDone={(actual, tab) => {
             const entry = journalEntry();
             if (entry) setJournal(recordBrew(actual ? { ...entry, actual } : entry, journal));
             rememberLast();
@@ -2303,7 +2372,7 @@ export default function BrewPage({
             const next: PendingRate = { at: entry?.at ?? new Date().toISOString(), lot: entry?.lot };
             setPending(next);
             savePendingRate(next);
-            openAfter();
+            openAfter(tab);
           }}
         />
       )}

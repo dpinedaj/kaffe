@@ -697,6 +697,9 @@ export const es: Record<MessageKey, string> = {
   "coffees.next": "La próxima vez",
   "coffees.imported": "Se agregaron {coffees} cafés y {journal} entradas de bitácora.",
   "coffees.saveTo": "Guardar en Mis cafés",
+  "coffees.inMine": "En Mis cafés ✓",
+  "coffees.open": "Abrir",
+  "coffees.linkHint": "Guarda el perfil en tu Biblioteca para vincular este café con el tostado.",
   "coffees.saveChip": "Guardar",
   "coffees.saved": "Guardado ✓",
   "coffees.savedAs": "Guardado como {name}",
@@ -867,8 +870,6 @@ export const es: Record<MessageKey, string> = {
   "brew.myName": "Mi {name}",
 
   "timer.start": "Iniciar",
-  "timer.taste": "¿Cómo supo?",
-  "timer.finish": "Final",
   "share.button": "Compartir",
   "share.text": "{summary}\nÁbrela en Kaffe para prepararla:",
   "share.copied": "Enlace copiado. Pégalo en cualquier chat.",

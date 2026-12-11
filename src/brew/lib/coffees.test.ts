@@ -8,6 +8,7 @@ import {
   lotOf,
   mergeCoffees,
   normalizeCoffee,
+  roastedAtFor,
   removeCoffee,
   setCoffeeArchived,
   upsertCoffee,
@@ -258,5 +259,20 @@ describe("findSameCoffee", () => {
     expect(findSameCoffee([c], "Guji", { ...bag, process: "washed" })).toBeUndefined();
     expect(findSameCoffee([c], "Guji", { ...bag, roastedOn: "2026-03-06" })).toBeUndefined();
     expect(findSameCoffee([{ ...c, archived: true }], "Guji", bag)).toBeUndefined();
+  });
+});
+
+describe("roastedAtFor", () => {
+  const now = new Date("2026-05-01T09:00:00Z");
+  it("prefers the roast day, then the newest record, then today", () => {
+    const roasts = [{ at: "2026-03-01T08:00:00Z" }, { at: "2026-04-10T08:00:00Z" }, { at: "2026-02-01T08:00:00Z" }];
+    expect(roastedAtFor({ roastedOn: "2026-03-05", roasts }, now)).toBe("2026-03-05T12:00:00");
+    expect(roastedAtFor({ roasts }, now)).toBe("2026-04-10T08:00:00Z");
+    expect(roastedAtFor({}, now)).toBe(now.toISOString());
+    expect(roastedAtFor({ roastedOn: "soon", roasts: [] }, now)).toBe(now.toISOString());
+  });
+  it("lands on the same calendar day when added as a coffee", () => {
+    const { coffee } = addCoffeeFromRoast({ roastId: "x", name: "n", roastedAt: roastedAtFor({ roastedOn: "2026-03-05" }) }, []);
+    expect(coffee.bag.roastedOn).toBe("2026-03-05");
   });
 });

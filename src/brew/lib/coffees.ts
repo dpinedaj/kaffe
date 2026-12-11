@@ -153,6 +153,22 @@ function localDay(iso: string): string | undefined {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+/** A valid bag from loose fields (unknown origin / variety ids dropped), for coffees that do not come from a roast record. */
+export function bagFromFields(raw: Partial<BrewBag>): BrewBag {
+  return cleanBag({ flavors: [], ...raw }) as BrewBag;
+}
+
+/**
+ * When a library roast was roasted, as an ISO time: its roast day, else its newest Live roast record, else `now`.
+ * Local noon for a bare day, so the calendar day survives any time zone.
+ */
+export function roastedAtFor(item: { roastedOn?: string; roasts?: { at: string }[] }, now = new Date()): string {
+  if (item.roastedOn && /^\d{4}-\d{2}-\d{2}$/.test(item.roastedOn)) return `${item.roastedOn}T12:00:00`;
+  const times = (item.roasts ?? []).map((r) => r.at).filter((at) => !Number.isNaN(new Date(at).getTime()));
+  if (times.length) return times.reduce((a, b) => (new Date(b).getTime() > new Date(a).getTime() ? b : a));
+  return now.toISOString();
+}
+
 /**
  * Add a roast as a coffee (an open bag). Pure: nothing is saved. Idempotent by roastId: when that roast is already
  * there it is returned as it is, only filling an empty name or roast date.

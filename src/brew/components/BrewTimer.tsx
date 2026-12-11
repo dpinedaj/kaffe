@@ -17,6 +17,8 @@ import type { JournalActual } from "../lib/journal";
 import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
 import { cancelSpeech, cueHaptic, primeSpeech, cueText, isIos, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 import { Sheet } from "../../shared/components/Sheet";
+import { Info } from "../../shared/components/Info";
+import type { AfterTab } from "../lib/afterBrew";
 import { smoothBehavior } from "../../shared/lib/motion";
 import { Short } from "../../shared/components/Short";
 
@@ -106,7 +108,7 @@ export function BrewTimer({
   waterG?: number;
   onClose: () => void;
   /** `actual`: what the scale measured, only with a scale connected. */
-  onDone: (actual?: JournalActual) => void;
+  onDone: (actual?: JournalActual, tab?: AfterTab) => void;
 }) {
   const { t, locale } = useI18n();
   const scale = useScale();
@@ -295,10 +297,10 @@ export function BrewTimer({
     trace.current.push({ tS: (r.at - startPerf.current) / 1000, g: r.grams });
   }, [scaleOn, scale.reading]);
 
-  function finish() {
+  function finish(tab: AfterTab) {
     const dose = weighed ?? doseG;
     const samples = trace.current.slice().sort((a, b) => a.tS - b.tS);
-    onDone(dose != null && samples.length ? actualFromTrace(samples, { doseG: dose, family, lastPourEndS, elapsedS: elapsed, tappedS: drawTap }) : undefined);
+    onDone(dose != null && samples.length ? actualFromTrace(samples, { doseG: dose, family, lastPourEndS, elapsedS: elapsed, tappedS: drawTap }) : undefined, tab);
   }
 
   function markDrawdown() {
@@ -500,6 +502,7 @@ export function BrewTimer({
                   warn={warn}
                   text={t("timer.event", { at: item.step.at, title: item.step.title })}
                   why={<GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />}
+                  note={item.step.note ? { title: item.step.title, text: item.step.note } : undefined}
                   badge={state === "next" && !notStarted ? t("timer.in", { t: formatTimer(startsIn) }) : undefined}
                 />
               );
@@ -541,7 +544,10 @@ export function BrewTimer({
                     onShift={(r) => setShift({ idx: liveSteps.indexOf(item.step), steps: r.steps })}
                   />
                 )}
-                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}><GlossText text={detailOf(item.step)} terms={gloss.timed[i]} /></p>
+                <p className={`${large && state === "now" ? "text-[19px]" : "text-[15px]"} leading-relaxed text-label`}>
+                  <GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />
+                  {item.step.note && <> <Info title={item.step.title}>{item.step.note}</Info></>}
+                </p>
                 {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
                 {state !== "now" && !warn && (
                   <button
@@ -565,7 +571,7 @@ export function BrewTimer({
             open={isOpen("after")}
             onToggle={() => toggle("after")}
             at={formatTimer(timeline.totalS)}
-            title={done ? t("timer.done") : t("timer.finish")}
+            title={t("timer.done")}
             badge={!done && !notStarted ? t("timer.in", { t: formatTimer(timeline.totalS - elapsed) }) : undefined}
           >
             {timeline.after.map((p, ai) => (
@@ -577,16 +583,21 @@ export function BrewTimer({
             {hasDrawdown(family) && (running || done) && elapsed >= lastPourEndS && (
               <DrawdownTap at={drawTap} onTap={markDrawdown} />
             )}
-            <button
-              type="button"
-              className="mt-1 w-full rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
-              onClick={(e) => {
-                e.stopPropagation();
-                finish();
-              }}
-            >
-              {t("timer.taste")}
-            </button>
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {(["taste", "extract"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  className="rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    finish(tab);
+                  }}
+                >
+                  {tab === "taste" ? `★ ${t("after.rate")}` : `◎ ${t("after.measure")}`}
+                </button>
+              ))}
+            </div>
           </StepCard>
         </ol>
       </div>
@@ -771,6 +782,7 @@ function EventRow({
   warn,
   text,
   why,
+  note,
   badge,
   refFn,
 }: {
@@ -778,6 +790,7 @@ function EventRow({
   warn?: boolean;
   text: string;
   why: React.ReactNode;
+  note?: { title: string; text: string };
   badge?: string;
   refFn: (el: HTMLLIElement | null) => void;
 }) {
@@ -788,7 +801,10 @@ function EventRow({
         <span className="min-w-0 flex-1 text-[14px] font-semibold text-white">⚡ {text}</span>
         {badge && <span className={`shrink-0 text-[12px] tabular-nums ${warn ? "animate-pulse font-bold text-red" : "text-muted"}`}>{badge}</span>}
       </div>
-      <p className="text-[13px] leading-snug text-label">{why}</p>
+      <p className="text-[13px] leading-snug text-label">
+        {why}
+        {note && <> <Info title={note.title}>{note.text}</Info></>}
+      </p>
     </li>
   );
 }

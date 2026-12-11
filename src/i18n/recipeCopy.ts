@@ -303,7 +303,7 @@ const en = {
   "step.v60.iced.bloom.detail": "{bloom} g hot, 45 s.",
   "step.v60.iced.pour.title": "Hot pour",
   "step.v60.iced.pour.detail": "Pour the rest to {w} g at {temp}. Stretch the brew toward {t}.",
-  "step.v60.iced.serve.title": "Let the ice melt, then serve",
+  "step.v60.iced.serve.title": "Melt the ice, then serve",
   "step.v60.iced.serve.detail":
     "Swirl the server until the ice has melted into the coffee (this is the last bit of dilution). Serve over fresh ice.",
 
@@ -395,7 +395,7 @@ const en = {
   "step.french.break.detail": "Spoon off the crust (the floating grounds) and the foam.",
   "step.french.classic.title": "Plunge to surface",
   "step.french.classic.detail": "Press the plunger down gently, only until it touches the liquid; do not push the grounds down hard. Then pour everything into cups right away.",
-  "step.french.settle.title": "Settle, then plunge to surface",
+  "step.french.settle.title": "Settle, then plunge",
   "step.french.settle.detail": "Wait ~5 more minutes. Then lower the plunger only until it touches the liquid, and pour slowly, leaving the silt behind. Pour everything into cups; do not leave coffee sitting in the pot.",
 
   "step.kalita.mccarthy.prep.title": "Rinse & seat",
@@ -451,7 +451,7 @@ const en = {
   "step.orea.wolfl.second.detail": "Top up to {g} g.",
   "step.orea.wolfl.third.title": "Third",
   "step.orea.wolfl.third.detail": "Top up to {g} g.",
-  "step.orea.wolfl.finish.title": "Finish",
+  "step.orea.wolfl.finish.title": "Last pour",
   "step.orea.wolfl.finish.detail":
     "Pour the rest to {w} g. Drawdown ends around {t}, when the drips nearly stop. Flat-bottom brewers stall less than a V60. Remove the brewer and serve.{stall}",
 
@@ -813,7 +813,7 @@ const en = {
   "step.daily.bloom.detail": "Pour {bloom} g, wetting all the grounds. Wait about {wait} s for the gas to escape.",
   "step.daily.main.title": "Main pour",
   "step.daily.main.detail": "Pour in slow circles to {pour60} g at {temp}.",
-  "step.daily.finish.title": "Finish",
+  "step.daily.finish.title": "Last pour",
   "step.daily.finish.detail": "Pour to {w} g. Drawdown ends around {t}, when the drips nearly stop: remove the filter and serve.{stall}",
   "tech.v60.standard.name": "Standard V60",
   "tech.v60.standard.flavor": "Easy / balanced",
@@ -886,6 +886,20 @@ const en = {
   "step.aero.standard.vacuum.detail": "Insert the plunger about half an inch, then pull up slightly to create a vacuum that stops drip-through. Wait about 60 s.",
   "step.aero.standard.press.title": "Press",
   "step.aero.standard.press.detail": "Press down with gentle, constant pressure until you hear the hiss begin and end (about 30 s), then serve.",
+  "step.finish.title": "Finish",
+  "step.finish.dripper": "Lift the dripper and serve",
+  "step.finish.filter": "Lift the filter and serve",
+  "step.finish.clever": "Lift it off and serve",
+  "step.finish.press": "Press and serve",
+  "step.finish.stir": "Stir the cup and serve",
+  "step.finish.shot": "Stop the shot",
+  "step.finish.heat": "Turn off the heat",
+  "step.finish.siphon": "Let it draw down and serve",
+  "step.finish.phin": "Lift off the phin and serve",
+  "step.finish.carafe": "Stir the carafe and serve",
+  "step.finish.cold": "Strain and serve",
+  "step.finish.cup": "Slurp and score",
+  "step.finish.serve": "Serve",
 } as const;
 
 export type RecipeKey = keyof typeof en;
@@ -1079,7 +1093,7 @@ const es: Record<RecipeKey, string> = {
   "step.at.stop": "Parar",
   "step.at.fridge": "Nevera",
 
-  "step.switch.bull.prep.title": "Enjuagar, válvula abierta",
+  "step.switch.bull.prep.title": "Enjuaga, válv. abierta",
   "step.switch.bull.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Deja la válvula abierta. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.bull.pour.title": "Vertido abierto",
   "step.switch.bull.pour.detail": "Válvula abierta. Vierte en círculos hasta {g} g a {temp}.",
@@ -1089,7 +1103,7 @@ const es: Record<RecipeKey, string> = {
   "step.switch.bull.drain.detail":
     "Gira la válvula a ABIERTO para que drene. Listo cuando las gotas paren (hacia {t}). El polvo fino que se asienta sobre la cama es normal y hace de filtro extra. Retira el gotero y sirve.{stall}",
 
-  "step.switch.fukahori.prep.title": "Enjuagar, válvula cerrada",
+  "step.switch.fukahori.prep.title": "Enjuaga, válv. cerrada",
   "step.switch.fukahori.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Cierra la válvula. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.fukahori.bloom.title": "Bloom · cerrado",
   "step.switch.fukahori.bloom.detail": "{bloom} g a {temp}; gira suave para mojar todo el café. {wait} s.",
@@ -1099,7 +1113,7 @@ const es: Record<RecipeKey, string> = {
   "step.switch.fukahori.cut.title": "Cortar gotas",
   "step.switch.fukahori.cut.detail": "Cuando las gotas se vuelvan un hilito (hacia {t}), levanta el gotero de la jarra. Las últimas gotas son aguadas y amargas. Descarta el papel y sirve.{stall}",
 
-  "step.switch.hybrid.prep.title": "Enjuagar, válvula cerrada",
+  "step.switch.hybrid.prep.title": "Enjuaga, válv. cerrada",
   "step.switch.hybrid.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Cierra la válvula. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.hybrid.bloom.title": "Bloom · cerrado",
   "step.switch.hybrid.bloom.detail": "{bloom} g a {temp} para mojar todo el café. {wait} s. Si la espuma sigue subiendo al terminar el tiempo, espera 10 s más.",
@@ -1114,7 +1128,7 @@ const es: Record<RecipeKey, string> = {
   "step.switch.hybrid.drain.detail":
     "Gira la válvula a ABIERTO para que drene; listo cuando las gotas paren (hacia {t}). Retira el gotero y sirve.",
 
-  "step.switch.hold.prep.title": "Enjuagar, válvula cerrada",
+  "step.switch.hold.prep.title": "Enjuaga, válv. cerrada",
   "step.switch.hold.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Cierra la válvula. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.hold.bloom.title": "Bloom · cerrado",
   "step.switch.hold.bloom.detail": "{bloom} g a {temp}. {wait} s.",
@@ -1125,7 +1139,7 @@ const es: Record<RecipeKey, string> = {
   "step.switch.hold.draw.title": "Drenaje",
   "step.switch.hold.draw.detail": "El agua debería drenar del café hacia {t}; listo cuando las gotas paren. Retira el gotero y sirve.{stall}",
 
-  "step.switch.double.prep.title": "Enjuagar, válvula cerrada",
+  "step.switch.double.prep.title": "Enjuaga, válv. cerrada",
   "step.switch.double.prep.detail": "Calienta el agua a {temp} (o, con dos teteras, una a unos 86 °C para el primer pulso y otra a 92 °C para el segundo). Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Cierra la válvula. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.double.first.title": "Primera · cerrada",
   "step.switch.double.first.detail": "{first} g a {temp} (o ~86 °C con dos teteras). 40 s.",
@@ -1136,7 +1150,7 @@ const es: Record<RecipeKey, string> = {
   "step.switch.double.drain2.title": "Drenar",
   "step.switch.double.drain2.detail": "Abre la válvula para que drene todo hasta que las gotas paren. Luego gira la jarra, retira el gotero y sirve. Total alrededor de {t}.{stall}",
 
-  "step.switch.steep.prep.title": "Enjuagar, válvula cerrada",
+  "step.switch.steep.prep.title": "Enjuaga, válv. cerrada",
   "step.switch.steep.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Cierra la válvula. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.steep.bloom.title": "Bloom · cerrado",
   "step.switch.steep.bloom.detail": "{bloom} g, gira suave.",
@@ -1160,7 +1174,7 @@ const es: Record<RecipeKey, string> = {
   "step.v60.kasuya.lift.title": "Levantar",
   "step.v60.kasuya.lift.detail": "Levanta el gotero de la jarra cuando las gotas se vuelvan un hilito (hacia {t}). Las gotas que caen después salen amargas. Descarta el papel y sirve.{stall}",
 
-  "step.v60.chad.prep.title": "Enjuagar, sin precalentar",
+  "step.v60.chad.prep.title": "Enjuaga, sin precalentar",
   "step.v60.chad.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel, descarta el agua y deja que el cono se enfríe un momento — esta receta no lo precalienta. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.v60.chad.bloom.title": "Bloom",
   "step.v60.chad.bloom.detail": "{bloom} g. 30 s.",
@@ -1169,7 +1183,7 @@ const es: Record<RecipeKey, string> = {
   "step.v60.chad.draw.title": "Drenaje",
   "step.v60.chad.draw.detail": "Listo hacia {t}, cuando la cama quede plana y las gotas hayan bajado de ritmo. Levanta el gotero, descarta el papel y sirve.{stall}",
 
-  "step.v60.rao.prep.title": "Enjuagar y hacer un hueco",
+  "step.v60.rao.prep.title": "Enjuaga y haz un hueco",
   "step.v60.rao.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel en el V60 de plástico (el plástico guarda el calor, basta un enjuague rápido) y descarta el agua. Agrega el café, sacude para nivelar la cama y tara la báscula. Haz un pequeño hueco en el centro.",
   "step.v60.rao.bloom.title": "Bloom + giro",
   "step.v60.rao.bloom.detail": "{first} g a {temp}. Sostén el gotero y hazlo girar con fuerza para que el café y el agua den vueltas como un remolino; así se moja todo el café y la cama queda plana. 40 s.",
@@ -1195,7 +1209,7 @@ const es: Record<RecipeKey, string> = {
   "step.v60.iced.bloom.detail": "{bloom} g de agua caliente, 45 s.",
   "step.v60.iced.pour.title": "Vertido caliente",
   "step.v60.iced.pour.detail": "Vierte el resto hasta {w} g a {temp}. Alarga la preparación hasta {t}.",
-  "step.v60.iced.serve.title": "Deja derretir el hielo y sirve",
+  "step.v60.iced.serve.title": "Derrite el hielo y sirve",
   "step.v60.iced.serve.detail":
     "Gira la jarra hasta que el hielo se derrita en el café (es el último toque de dilución). Sirve sobre hielo nuevo.",
 
@@ -1244,7 +1258,7 @@ const es: Record<RecipeKey, string> = {
   "step.aero.merikanto.press.title": "Voltear + prensar",
   "step.aero.merikanto.press.detail": "Tapa, voltea y presiona ~20 s. Gira la taza para enfriar y sirve. Sin agua de dilución: el agua a 80 °C es la clave de la receta.",
 
-  "step.aero.tay.prep.title": "Invertir y dividir la dosis",
+  "step.aero.tay.prep.title": "Invierte y divide dosis",
   "step.aero.tay.prep.detail": "Calienta el agua a {temp}. Muele {coffee} g {grind}: {first} g van ahora y {extra} g se guardan para 0:45. Enjuaga un papel en la tapa. Pon la AeroPress invertida sobre la báscula, con el émbolo más o menos en la marca 4. Agrega los {first} g y tara. Aparta ~{room} g de agua a temperatura ambiente y ~{hot} g de agua caliente ({temp}) para el final.",
   "step.aero.tay.pour.title": "Verter",
   "step.aero.tay.pour.detail": "{w} g a {temp}.",
@@ -1285,9 +1299,9 @@ const es: Record<RecipeKey, string> = {
   "step.french.pour.detail": "Todos los {w} g a {temp}. Revuelve para que no queden bolsas secas.",
   "step.french.break.title": "Romper + retirar espuma",
   "step.french.break.detail": "Retira con una cuchara la costra (el café que flota) y la espuma.",
-  "step.french.classic.title": "Émbolo hasta la superficie",
+  "step.french.classic.title": "Émbolo a la superficie",
   "step.french.classic.detail": "Baja el émbolo suave, solo hasta que toque el líquido; no empujes el café con fuerza. Luego sirve todo en las tazas enseguida.",
-  "step.french.settle.title": "Reposar y bajar el émbolo",
+  "step.french.settle.title": "Reposa y baja el émbolo",
   "step.french.settle.detail": "Espera ~5 minutos más. Luego baja el émbolo solo hasta que toque el líquido y sirve despacio, dejando el sedimento. Sirve todo en las tazas; no dejes café en la prensa.",
 
   "step.kalita.mccarthy.prep.title": "Enjuagar y asentar",
@@ -1343,7 +1357,7 @@ const es: Record<RecipeKey, string> = {
   "step.orea.wolfl.second.detail": "Completa hasta {g} g.",
   "step.orea.wolfl.third.title": "Tercer vertido",
   "step.orea.wolfl.third.detail": "Completa hasta {g} g.",
-  "step.orea.wolfl.finish.title": "Vertido final",
+  "step.orea.wolfl.finish.title": "Último vertido",
   "step.orea.wolfl.finish.detail":
     "Vierte el resto hasta {w} g. El drenaje termina hacia {t}, cuando las gotas casi paren. Un gotero de fondo plano se atasca menos que un V60. Retira el gotero y sirve.{stall}",
 
@@ -1390,7 +1404,7 @@ const es: Record<RecipeKey, string> = {
   "step.espresso.turbo.soak.title": "Remojo",
   "step.espresso.turbo.soak.detail":
     "Baja el flujo casi a cero. Espera hasta tener ~6 g en la taza (unos segundos). La pastilla de café debe quedar mojada por completo.",
-  "step.espresso.turbo.extract.title": "Extracción con tope de flujo",
+  "step.espresso.turbo.extract.title": "Extracción, flujo tope",
   "step.espresso.turbo.extract.detail":
     "Ajusta a ~3 ml/s y no dejes que la presión pase de 6 bar. Si tiende a subir a 9 bar, abre más la palanca o muele más grueso.",
   "step.espresso.turbo.cut.title": "Cortar",
@@ -1466,7 +1480,7 @@ const es: Record<RecipeKey, string> = {
   "step.espresso.light.dial.detail":
     "Ácido → más fino o un llenado más largo. Plano / amargo → más grueso o un pico más bajo (7,5 bar).",
 
-  "step.cold.prep.title": "Moler y preparar el frasco",
+  "step.cold.prep.title": "Muele y prepara frasco",
   "step.cold.prep.detail": "Pesa {coffee} g y muele {grind}: más grueso que para espresso, pero sin trozos grandes. Ponlo en un frasco o botella limpia sobre la báscula y tara. Ten lista agua filtrada fría o a temperatura ambiente.",
   "step.cold.fill.title": "Llenar",
   "step.cold.fill.detail": "Agrega {w} g de agua fría o a temperatura ambiente. Revuelve bien para que no queden grumos secos. Tapa.",
@@ -1554,7 +1568,7 @@ const es: Record<RecipeKey, string> = {
   "tech.batch.wendelboe.flavor": "Limpio / más fuerte",
   "tech.batch.wendelboe.mechanic": "65 g/L en un filtro enjuagado, revuelve cuando empiece a gotear, revuelve la jarra",
   "tech.batch.wendelboe.blurb": "El método de Tim Wendelboe para cafetera de filtro en casa. 32,5 g / 500 g, ~3:00–3:30. Una taza más fuerte que el estándar SCA, al estilo nórdico.",
-  "step.switch.jaafar.prep.title": "Enjuagar, válvula abierta",
+  "step.switch.jaafar.prep.title": "Enjuaga, válv. abierta",
   "step.switch.jaafar.prep.detail": "Calienta el agua a {temp}. Pesa {coffee} g y muele {grind}. Enjuaga el papel con la válvula abierta para que el agua pase y caliente la jarra, y luego descártala. Deja la válvula abierta. Agrega el café, sacude para nivelar la cama y tara la báscula.",
   "step.switch.jaafar.open.title": "Espiral abierta",
   "step.switch.jaafar.open.detail": "{half} g a {temp} en círculos, listo hacia {pourEnd}. Deja gotear hasta 1:00 y entonces cierra la válvula.",
@@ -1678,7 +1692,7 @@ const es: Record<RecipeKey, string> = {
   "step.aero.stanica.flip.detail": "Sujeta la tapa y la cámara juntas y voltea la AeroPress sobre la jarra de una sola vez.",
   "step.aero.stanica.bypass.title": "Diluir",
   "step.aero.stanica.bypass.detail": "Tara la taza y agrega {bypass} g de agua ({total} g de agua en total, contando la infusión). Revuelve la taza y sirve.",
-  "step.cold.kyoto.open.title": "Abrir la válvula de goteo",
+  "step.cold.kyoto.open.title": "Abre la válvula de goteo",
   "step.cold.kyoto.open.detail": "Gira la válvula de goteo hasta que gotee una vez cada ~2 s. Revísala al minuto y ajusta.",
   "step.aero.stanica.press.serve": " Revuelve la taza y sirve.",
   "tech.aeropress.classic.flavor": "Fácil / equilibrada",
@@ -1706,7 +1720,7 @@ const es: Record<RecipeKey, string> = {
   "step.daily.bloom.detail": "Vierte {bloom} g, mojando todo el café. Espera unos {wait} s a que escape el gas.",
   "step.daily.main.title": "Vertido principal",
   "step.daily.main.detail": "Vierte en círculos lentos hasta {pour60} g a {temp}.",
-  "step.daily.finish.title": "Final",
+  "step.daily.finish.title": "Último vertido",
   "step.daily.finish.detail": "Vierte hasta {w} g. El drenaje termina cerca de {t}, cuando casi no caen gotas: retira el filtro y sirve.{stall}",
   "tech.v60.standard.name": "Estándar V60",
   "tech.v60.standard.flavor": "Fácil / equilibrada",
@@ -1779,6 +1793,20 @@ const es: Record<RecipeKey, string> = {
   "step.aero.standard.vacuum.detail": "Mete el émbolo unos 1,5 cm y tira un poco hacia arriba para crear un vacío que frene el goteo. Espera cerca de 60 s.",
   "step.aero.standard.press.title": "Presionar",
   "step.aero.standard.press.detail": "Presiona con una fuerza suave y constante hasta que el siseo empiece y termine (unos 30 s) y sirve.",
+  "step.finish.title": "Terminar",
+  "step.finish.dripper": "Retira el gotero y sirve",
+  "step.finish.filter": "Retira el filtro y sirve",
+  "step.finish.clever": "Retira el Clever y sirve",
+  "step.finish.press": "Presiona y sirve",
+  "step.finish.stir": "Revuelve la taza y sirve",
+  "step.finish.shot": "Detén la extracción",
+  "step.finish.heat": "Apaga el fuego",
+  "step.finish.siphon": "Deja que baje y sirve",
+  "step.finish.phin": "Retira el phin y sirve",
+  "step.finish.carafe": "Revuelve la jarra y sirve",
+  "step.finish.cold": "Cuela y sirve",
+  "step.finish.cup": "Sorbe y puntúa",
+  "step.finish.serve": "Sirve",
 };
 
 export function recipeText(
