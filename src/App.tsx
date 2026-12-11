@@ -432,6 +432,8 @@ export default function App() {
                 if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
               }}
               onAlert={() => go("roast", "live")}
+              visible={roast && roastRoute === "live"}
+              onShow={() => go("roast", "live")}
               onSnapshot={setLiveSnapshot}
               onContinueInCoach={askCoach}
             />

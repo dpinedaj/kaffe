@@ -26,7 +26,8 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
-      allowedHosts: [".trycloudflare.com", "localhost"],
+      // Tunnels to the dev server: Cloudflare quick tunnels and Tailscale (`tailscale serve`, MagicDNS *.ts.net).
+      allowedHosts: [".trycloudflare.com", ".ts.net", "localhost"],
     },
     test: {
       environment: "node",

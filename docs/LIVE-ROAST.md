@@ -1,6 +1,6 @@
 # Live roast and first-crack listening
 
-The **Live** screen (Roast section) is a glanceable roast companion. Pick a profile (from the library, or "Roast this now" in Studio or Library) and step through one primary button: **Start** (session, optional mic) → **Charge** (clock starts) → **Mark first crack** → **Done** (summary). The clock and plan work without a microphone.
+The **Live** screen (Roast section) is a glanceable roast companion. Pick a profile (from the library, or "Roast this now" in Studio or Library) and step through one primary button: **Start** (session, optional mic) → **Charge** (clock starts) → **Mark first crack** → **Done** (summary). The clock and plan work without a microphone. **Stop listening** ends the session at any point and turns the mic off. The session keeps running while another screen is open (so an alert can bring Live back); meanwhile a bar at the bottom says the roast is listening, with **Open** and **Stop listening**.
 
 ## Plan
 From the profile curve: yellow = time the roast curve reaches 150 °C; expected first crack = time it reaches `expect_fc`; planned end = `designEndTime` at `recommended_level`. Target DTR = (end − crack) / end. After you mark crack, live DTR = (now − mark) / now and the "end about" time = mark / (1 − target DTR). The curve is the plan; the Live screen itself has no live temperature (see Live monitor below).

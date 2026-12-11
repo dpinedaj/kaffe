@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSuppressCoachFab } from "../../shared/hooks/coachFabGate";
 import { Card } from "../../shared/components/ui";
@@ -82,6 +83,8 @@ export default function LivePage({
   onAlert,
   onSnapshot,
   onContinueInCoach,
+  visible = true,
+  onShow,
 }: {
   library: SavedProfile[];
   preset: LivePreset | null;
@@ -96,6 +99,10 @@ export default function LivePage({
   onSnapshot?: (attachment: CoachAttachment) => void;
   /** Save the live thread and a live snapshot as a Coach chat and open it. */
   onContinueInCoach?: (attachments: CoachAttachment[], messages: CoachMessage[]) => void;
+  /** False while another screen is in front: the page stays mounted (and listening), so it shows a bar to return or stop. */
+  visible?: boolean;
+  /** Bring the Live screen to the front (from the listening bar). */
+  onShow?: () => void;
 }) {
   const { t, locale } = useI18n();
   const onAlertRef = useRef(onAlert);
@@ -417,6 +424,26 @@ export default function LivePage({
   const roastS = r.chargeMs != null && stage !== "done" ? Math.max(0, (now - r.chargeMs) / 1000) : 0;
   const markS = r.fcMarkMs != null && r.chargeMs != null ? (r.fcMarkMs - r.chargeMs) / 1000 : null;
   const charged = stage === "charged" || stage === "marked";
+  // Hidden behind another screen while a roast runs: the mic is still on, so say so and offer a way back or out.
+  const awayBar =
+    !visible && stage !== "idle" && stage !== "done"
+      ? createPortal(
+          <div
+            role="status"
+            className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card2 px-3 py-2 text-[13px] text-white shadow-lg ring-1 ring-line"
+          >
+            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red" aria-hidden="true" />
+            <span className="min-w-0 flex-1 truncate">{t("live.listeningAway")}</span>
+            <button type="button" onClick={() => onShow?.()} className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-blue">
+              {t("live.open")}
+            </button>
+            <button type="button" onClick={abort} className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-red">
+              {t("live.stopListening")}
+            </button>
+          </div>,
+          document.body,
+        )
+      : null;
 
   let phaseKey: MessageKey = "live.phase.preheat";
   if (charged) {
@@ -454,6 +481,7 @@ export default function LivePage({
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4 px-4 py-5">
+      {awayBar}
       {stage === "idle" || stage === "done" ? (
         <Card className="space-y-3 p-4">
           <h2 className="text-[17px] font-semibold">{t("live.title")}</h2>
@@ -566,8 +594,12 @@ export default function LivePage({
           )}
           {stage !== "idle" && (
             <div className="flex justify-end">
-              <button type="button" onClick={abort} className="min-h-11 rounded-lg px-4 text-[13px] text-muted">
-                {t("live.stop")}
+              <button
+                type="button"
+                onClick={abort}
+                className="min-h-11 rounded-lg px-4 text-[14px] font-semibold text-red ring-1 ring-line"
+              >
+                {t("live.stopListening")}
               </button>
             </div>
           )}
