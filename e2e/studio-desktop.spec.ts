@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { shot } from "./shots";
 
-const SHOTS = process.env.KAFFE_SHOTS ?? "test-results/shots";
 
 async function openStudio(page: Page) {
   await page.addInitScript(() => {
@@ -38,8 +38,8 @@ for (const vp of [
       const fan = (await page.getByText("Fan RPM", { exact: true }).boundingBox())!;
       expect(fan.y + fan.height).toBeLessThanOrEqual(vp.height);
       expect(bean.y).toBeGreaterThan(s.y);
-      if (vp.width === 1440) await page.screenshot({ path: `${SHOTS}/studio-desktop-new.png` });
-      if (vp.width === 1440 || vp.width === 1600) await page.screenshot({ path: `${SHOTS}/studio-${vp.width}.png` });
+      if (vp.width === 1440) await shot(page, `studio-desktop-new`);
+      if (vp.width === 1440 || vp.width === 1600) await shot(page, `studio-${vp.width}`);
       // The chart is viewport-fit: nothing of it sits below the fold.
       const card = (await chart.boundingBox())!;
       expect(card.y + card.height).toBeLessThanOrEqual(vp.height);
@@ -70,7 +70,7 @@ for (const vp of [
       await page.getByRole("button", { name: "Add point" }).click();
       await expect(handles.first()).toBeAttached();
       await page.mouse.move(vp.width / 2, 300);
-      if (vp.width === 1440) await page.screenshot({ path: `${SHOTS}/studio-desktop-edit.png` });
+      if (vp.width === 1440) await shot(page, `studio-desktop-edit`);
     });
 
     test("series stay inside their panes", async ({ page }) => {
@@ -126,7 +126,7 @@ for (const vp of [
       await expect(handles).toHaveCount(n0 + 1);
       await page.mouse.move(x, y + 1);
       expect(Math.abs((await beanAt()) - before)).toBeLessThan(0.5);
-      if (vp.width === 1440) await page.screenshot({ path: `${SHOTS}/studio-desktop-rightclick.png` });
+      if (vp.width === 1440) await shot(page, `studio-desktop-rightclick`);
       // Right-click on the new handle removes it.
       const sel = handles.nth(
         await handles.evaluateAll((els, px) => {
@@ -153,5 +153,5 @@ test("phone chart gets the calm theme", async ({ page }) => {
   await openStudio(page);
   const svg = page.locator("svg[role=img]").first();
   await svg.scrollIntoViewIfNeeded();
-  await svg.screenshot({ path: `${SHOTS}/studio-phone-new.png` });
+  await shot(svg, `studio-phone-new`);
 });

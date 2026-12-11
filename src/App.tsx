@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useCollapseOnScroll } from "./shared/hooks/useCollapseOnScroll";
 import BrewPage from "./brew/pages/BrewPage";
-import type { LivePreset } from "./roast/pages/LivePage";
+import { LiveSessionProvider, useLiveSession, type LivePreset } from "./roast/lib/live/LiveSessionProvider";
 import type { CoachRequest } from "./shared/components/CoachHost";
 import type { CoachAttachment, CoachMessage } from "./shared/lib/ai/chatStore";
 import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
@@ -41,13 +41,10 @@ import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from ".
 
 const RoastWorkspace = lazy(() => import("./roast/RoastWorkspace"));
 const loadLibraryPage = () => import("./roast/pages/LibraryPage");
-const loadLivePage = () => import("./roast/pages/LivePage");
 const LibraryPage = lazy(loadLibraryPage);
-const LivePage = lazy(loadLivePage);
 /** Warm the lazy roast chunks so switching modes never shows a loading state. */
 function preloadRoastChunks() {
   void loadLibraryPage();
-  void loadLivePage();
 }
 const CoachRoot = lazy(() => import("./CoachRoot"));
 const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
@@ -61,6 +58,9 @@ export default function App() {
   const [roasterId, setRoasterId] = useState(() => loadRoaster());
   const [roastRoute, setRoastRoute] = useState<RoastRoute>("plan");
   const goRoute = useModeSwitch(roastRoute, setRoastRoute);
+  /** The mode under the Library layer (the Library is not a mode of its own). */
+  const lastRoastMode = useRef<RoastRoute>("plan");
+  if (roastRoute !== "library") lastRoastMode.current = roastRoute;
   const [studioTab, setStudioTab] = useState<StudioTab>("parameters");
   const [intent, setIntent] = useState<RoastIntent>(defaultIntent);
   const [library, setLibrary] = useState<SavedProfile[]>([]);
@@ -222,6 +222,28 @@ export default function App() {
   }
 
   return (
+    <LiveSessionProvider
+      library={library}
+      preset={livePreset}
+      onOpenReview={() => goRoute("review")}
+      onCompare={(plan, log) => {
+        setOverlayTracks([
+          ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
+          trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
+        ]);
+        setRoastRoute("review");
+        window.scrollTo({ top: 0 });
+      }}
+      onRecordRoast={(id, rec) => {
+        const item = library.find((p) => p.id === id);
+        if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+      }}
+      onAlert={() => go("roast", "roast")}
+      visible={roast && (roastRoute === "roast" || (roastRoute === "library" && lastRoastMode.current === "roast"))}
+      onShow={() => go("roast", "roast")}
+      onSnapshot={setLiveSnapshot}
+      onContinueInCoach={askCoach}
+    >
     <div className="flex min-h-dvh flex-col bg-ink">
       <header
         ref={headerRef}
@@ -352,33 +374,7 @@ export default function App() {
             studioIntent: intent,
             onAskCoach: (a) => askCoach([a]),
           }}
-            live={
-              <Suspense fallback={null}>
-                <LivePage
-              library={library}
-              preset={livePreset}
-              onOpenOverlay={() => setRoastRoute("review")}
-              onCompare={(plan, log) => {
-                setOverlayTracks([
-                  ...(plan ? [trackFromProfile("live-plan", plan, PALETTE[0])] : []),
-                  trackFromLog("live-log", log, PALETTE[plan ? 1 : 0]),
-                ]);
-                setRoastRoute("review");
-                window.scrollTo({ top: 0 });
-              }}
-              onRecordRoast={(id, rec) => {
-                const item = library.find((p) => p.id === id);
-                if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
-              }}
-              onAlert={() => go("roast", "roast")}
-              visible={roast && roastRoute === "roast"}
-              onShow={() => go("roast", "roast")}
-              onSnapshot={setLiveSnapshot}
-              onContinueInCoach={askCoach}
-                />
-              </Suspense>
-            }
-            renderLibrary={({ mode: libMode, onPreview }) => {
+            renderLibrary={({ mode: libMode, busy, onPreview }) => {
               const openFromLibrary = (item: SavedProfile, openMode: "edit" | "base") => {
                 setLotId(undefined);
                 setIntent(intentFromSaved(item));
@@ -405,6 +401,7 @@ export default function App() {
               <Suspense fallback={null}>
                 <LibraryPage
                   onPreview={onPreview}
+                  roastBusy={busy}
             items={library}
             lots={lots}
             onLotsChange={(next) => {
@@ -507,7 +504,7 @@ export default function App() {
             <TabIcon label={t("nav.plan")} active={roastRoute === "plan"} onClick={() => goRoute("plan")}>
               <path d="M4 7h16M4 12h16M4 17h16M8 4.5v5M15 9.5v5M10 14.5v5" />
             </TabIcon>
-            <TabIcon label={t("nav.roastMode")} active={roastRoute === "roast"} onClick={() => goRoute("roast")}>
+            <TabIcon label={t("nav.roastMode")} active={roastRoute === "roast"} onClick={() => goRoute("roast")} badge={<LiveBadge hide={roastRoute === "roast"} />}>
               <circle cx="12" cy="12" r="8" />
               <path d="M12 7.5V12l3 2" />
             </TabIcon>
@@ -528,6 +525,7 @@ export default function App() {
         </Suspense>
       )}
     </div>
+    </LiveSessionProvider>
   );
 }
 
@@ -574,22 +572,39 @@ function SectionSwitch({ mode, onChange, full = false }: { mode: AppMode; onChan
   );
 }
 
+/** A red dot on the Roast tab while a roast is running and another mode is in front. */
+function LiveBadge({ hide }: { hide: boolean }) {
+  const { t } = useI18n();
+  const live = useLiveSession();
+  if (!live.running || hide) return null;
+  return (
+    <span
+      data-testid="roast-pill"
+      role="img"
+      aria-label={t("live.pillLabel")}
+      className="absolute top-0.5 right-1.5 h-2.5 w-2.5 animate-pulse rounded-full bg-red"
+    />
+  );
+}
+
 function TabIcon({
   label,
   active,
   onClick,
+  badge,
   children,
 }: {
   label: string;
   active: boolean;
   onClick: () => void;
+  badge?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold ${
+      className={`relative flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold ${
         active ? "text-blue" : "text-muted"
       }`}
     >
@@ -606,6 +621,7 @@ function TabIcon({
         {children}
       </svg>
       {label}
+      {badge}
     </button>
   );
 }

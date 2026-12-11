@@ -5,6 +5,8 @@ import { parseKpro, type Point } from "../shared/lib/kpro";
 import type { SavedProfile } from "../shared/lib/storage";
 import { ChartStage } from "./components/ChartStage";
 import { ModeBar } from "./components/ModeBar";
+import { useLiveSession } from "./lib/live/LiveSessionProvider";
+import { RoastPillText, useRoastMode } from "./modes/RoastMode";
 import { expandCurve } from "./lib/curve";
 import type { RoastRoute } from "./lib/roastRoute";
 import { usePlanMode } from "./modes/PlanMode";
@@ -24,7 +26,6 @@ export default function RoastWorkspace({
   go,
   plan,
   review,
-  live,
   renderLibrary,
   onPreload,
 }: {
@@ -33,10 +34,8 @@ export default function RoastWorkspace({
   go: (r: RoastRoute) => void;
   plan: PlanProps;
   review: ReviewProps;
-  /** The Live roast page (kept mounted once seen). */
-  live: ReactNode;
   /** The Library content; `onPreview` draws a profile as a ghost curve on the chart. */
-  renderLibrary: (api: { mode: Mode; onPreview: (item: SavedProfile | null) => void; close: () => void }) => ReactNode;
+  renderLibrary: (api: { mode: Mode; busy: boolean; onPreview: (item: SavedProfile | null) => void; close: () => void }) => ReactNode;
   /** Warm the lazy chunks (Live, Library): called after first paint and when the switch is touched. */
   onPreload: () => void;
 }) {
@@ -48,7 +47,7 @@ export default function RoastWorkspace({
     if (route !== "library") setLastMode(route);
   }, [route]);
   const mode: Mode = libraryOpen ? lastMode : route;
-  const stageMode = mode === "review" ? "review" : "plan";
+  const stageMode = mode;
 
   const seen = useRef(new Set<string>());
   seen.current.add(mode);
@@ -68,10 +67,17 @@ export default function RoastWorkspace({
     if (!libraryOpen) setGhostItem(null);
   }, [libraryOpen]);
 
-  const planSlots = usePlanMode({ ...plan, active: stageMode === "plan", stageRef, ghost, pinMini: libraryOpen && !lg, rolling: mode === "roast" });
+  const live = useLiveSession();
+  // While a roast runs, "Roast this now" returns to it instead of replacing the session.
+  const planSlots = usePlanMode({ ...plan, onRoastNow: live.running ? async () => go("roast") : plan.onRoastNow, active: stageMode === "plan", stageRef, ghost, pinMini: libraryOpen && !lg });
   const reviewSlots = useReviewMode({ ...review, ghost });
-  const rolling = mode === "roast";
-  const slots = stageMode === "review" ? reviewSlots : planSlots;
+  // Test hook: counts workspace renders on the stage node (the clock tick must not re-render the workspace).
+  useEffect(() => {
+    const el = stageRef.current;
+    if (el) el.dataset.renders = String(Number(el.dataset.renders ?? 0) + 1);
+  });
+  const roastSlots = useRoastMode({ stageRef, active: mode === "roast" });
+  const slots = stageMode === "review" ? reviewSlots : stageMode === "roast" ? roastSlots : planSlots;
 
   useEffect(() => {
     const idle = (window as Window & { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback;
@@ -88,7 +94,7 @@ export default function RoastWorkspace({
     return () => window.removeEventListener("keydown", onKey);
   }, [libraryOpen, go, lastMode]);
 
-  const modeBar = <ModeBar route={libraryOpen ? "library" : mode} onChange={(r) => go(r === "library" && libraryOpen ? lastMode : r)} onPreload={onPreload} />;
+  const modeBar = <ModeBar pill={live.running && mode !== "roast" ? <RoastPillText /> : undefined} pillLabel={t("live.pillLabel")} route={libraryOpen ? "library" : mode} onChange={(r) => go(r === "library" && libraryOpen ? lastMode : r)} onPreload={onPreload} />;
 
   const keep = (id: Mode, on: boolean, node: ReactNode, display: string) =>
     seen.current.has(id) ? (
@@ -101,7 +107,7 @@ export default function RoastWorkspace({
     <>
       {keep("plan", mode === "plan", planSlots.panel, "block")}
       {keep("review", mode === "review", reviewSlots.panel, "block")}
-      {keep("roast", mode === "roast", live, "block")}
+      {keep("roast", mode === "roast", roastSlots.panel, "block")}
     </>
   );
   const chartDisplay = "flex min-h-0 flex-1 flex-col";
@@ -109,12 +115,13 @@ export default function RoastWorkspace({
     <>
       {keep("plan", stageMode === "plan", planSlots.chart, chartDisplay)}
       {keep("review", stageMode === "review", reviewSlots.chart, chartDisplay)}
+      {keep("roast", stageMode === "roast", roastSlots.chart, chartDisplay)}
     </>
   );
   const closeLibrary = () => go(lastMode);
   const library = seen.current.has("library") ? (
     <LibraryLayer open={libraryOpen} lg={lg} title={t("nav.library")} onClose={closeLibrary}>
-      {renderLibrary({ mode, onPreview: setGhostItem, close: closeLibrary })}
+      {renderLibrary({ mode, busy: live.running, onPreview: setGhostItem, close: closeLibrary })}
     </LibraryLayer>
   ) : null;
 
@@ -123,9 +130,10 @@ export default function RoastWorkspace({
       fit={lg}
       lead={modeBar}
       stageRef={stageRef}
-      tiles={rolling ? [] : slots.tiles}
-      note={rolling ? undefined : slots.note}
-      footer={lg ? <div className="h-9 shrink-0">{rolling ? null : slots.footer}</div> : undefined}
+      tiles={slots.tiles}
+      strip={slots.strip}
+      note={slots.note}
+      footer={lg ? <div className="h-9 shrink-0">{slots.footer}</div> : undefined}
     >
       {chartStack}
     </ChartStage>
@@ -150,6 +158,7 @@ export default function RoastWorkspace({
       </div>
       {library}
       {planSlots.extras}
+      {roastSlots.extras}
     </>
   );
 }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { RoastRoute } from "../lib/roastRoute";
 
@@ -8,11 +9,16 @@ export function ModeBar({
   route,
   onChange,
   onPreload,
+  pill,
+  pillLabel,
 }: {
   route: RoastRoute;
   onChange: (r: RoastRoute) => void;
   /** Called on pointer enter / focus so the next mode's code is ready before the click. */
   onPreload?: () => void;
+  /** A roast is running while another mode is open: "● 5:12" on the Roast tab, which returns to it. */
+  pill?: ReactNode;
+  pillLabel?: string;
 }) {
   const { t } = useI18n();
   const labels = { plan: t("nav.plan"), roast: t("nav.roastMode"), review: t("nav.review") };
@@ -37,6 +43,11 @@ export function ModeBar({
             className={`relative z-10 flex-1 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors duration-200 motion-reduce:transition-none ${route === id ? "text-white" : "text-muted"}`}
           >
             {labels[id]}
+            {id === "roast" && pill && (
+              <span data-testid="roast-pill" className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-red/20 px-2 py-0.5 text-[11px] text-red tabular-nums" aria-label={pillLabel}>
+                {pill}
+              </span>
+            )}
           </button>
         ))}
       </div>

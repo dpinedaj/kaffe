@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { shot } from "./shots";
 
-const SHOTS = process.env.KAFFE_SHOTS ?? "test-results/shots";
 
 async function openStudio(page: Page) {
   await page.addInitScript(() => {
@@ -21,7 +21,7 @@ for (const width of [320, 375]) {
       const box = (await svg.boundingBox())!;
       expect(box.y).toBeLessThan(812);
       expect(box.y + 60).toBeLessThan(812);
-      if (width === 375) await page.screenshot({ path: `${SHOTS}/studio-phone-top.png` });
+      if (width === 375) await shot(page, `studio-phone-top`);
 
       const bean = page.getByRole("button", { name: /^Bean info/ });
       const roast = page.getByRole("button", { name: /^Roast/ }).first();
@@ -48,7 +48,7 @@ for (const width of [320, 375]) {
       const mb = (await mini.boundingBox())!;
       expect(mb.y).toBeGreaterThanOrEqual(0);
       expect(mb.y).toBeLessThan(130);
-      if (width === 375) await page.screenshot({ path: `${SHOTS}/studio-phone-scrolled.png` });
+      if (width === 375) await shot(page, `studio-phone-scrolled`);
 
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over).toBeLessThanOrEqual(0);

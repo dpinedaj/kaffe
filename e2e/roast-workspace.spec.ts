@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { shot } from "./shots";
 
-const SHOTS = process.env.KAFFE_SHOTS ?? "test-results/shots";
 
 async function open(page: Page) {
   await page.addInitScript(() => {
@@ -77,7 +77,7 @@ for (const vp of [
       const box = (await rect.boundingBox())!;
       expect(box.height).toBeGreaterThan(phone ? 60 : 100);
       await expect(page.getByTestId("zone-chip").first()).toBeVisible();
-      await page.screenshot({ path: `${SHOTS}/studio-zones-${vp.width}.png` });
+      await shot(page, `studio-zones-${vp.width}`);
     });
 
     test("review: examples load and short text holds", async ({ page }) => {
@@ -91,12 +91,12 @@ for (const vp of [
       await expect(strip).toBeVisible();
       const svg = (await page.locator("svg[role=img]:visible").first().boundingBox())!;
       if (!phone) expect(svg.y + svg.height).toBeLessThanOrEqual(vp.height);
-      if (vp.width !== 820) await page.screenshot({ path: `${SHOTS}/review-${vp.width}.png` });
+      if (vp.width !== 820) await shot(page, `review-${vp.width}`);
     });
 
     test("plan screenshot", async ({ page }) => {
       await open(page);
-      if (vp.width !== 820) await page.screenshot({ path: `${SHOTS}/plan-${vp.width}.png` });
+      if (vp.width !== 820) await shot(page, `plan-${vp.width}`);
     });
   });
 }

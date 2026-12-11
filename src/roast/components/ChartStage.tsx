@@ -9,6 +9,7 @@ export type StageTile = readonly [label: string, value: string];
  */
 export function ChartStage({
   tiles,
+  strip,
   note,
   fit = false,
   lead,
@@ -17,6 +18,8 @@ export function ChartStage({
   children,
 }: {
   tiles: readonly StageTile[];
+  /** Replaces the tiles with custom content (Roast mode: the big clock), inside the same fixed-height strip. */
+  strip?: ReactNode;
   /** One muted line under the strip (phones: the numbers that did not fit in the tiles). */
   note?: ReactNode;
   fit?: boolean;
@@ -37,15 +40,16 @@ export function ChartStage({
       {/* Fixed height in every mode: only the tile count and widths change. */}
       <div
         data-testid="studio-stats"
-        className="grid h-[62px] gap-2"
-        style={{ gridTemplateColumns: `repeat(${Math.max(1, tiles.length)}, minmax(0, 1fr))` }}
+        className="grid h-[72px] gap-2"
+        style={{ gridTemplateColumns: strip ? "minmax(0, 1fr)" : `repeat(${Math.max(1, tiles.length)}, minmax(0, 1fr))` }}
       >
-        {tiles.map(([label, value]) => (
-          <div key={label} className="min-w-0 rounded-2xl bg-card px-3 py-2">
-            <div className={`truncate leading-none font-semibold text-white ${fit ? "text-[24px]" : "text-[22px]"}`}>{value}</div>
-            <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
-          </div>
-        ))}
+        {strip ??
+          tiles.map(([label, value]) => (
+            <div key={label} className="flex min-w-0 flex-col justify-center rounded-2xl bg-card px-3 py-2">
+              <div className={`truncate leading-none font-semibold text-white ${fit ? "text-[24px]" : "text-[22px]"}`}>{value}</div>
+              <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
+            </div>
+          ))}
       </div>
       {!fit && <div className="h-4 px-1 text-[12px] leading-4 text-muted">{note}</div>}
       {children}

@@ -29,6 +29,7 @@ export default function LibraryPage({
   onGenerateLot,
   onLibraryChange,
   onPreview,
+  roastBusy = false,
 }: {
   items: SavedProfile[];
   onOpen: (item: SavedProfile, mode: "edit" | "base") => void;
@@ -48,6 +49,8 @@ export default function LibraryPage({
   onLibraryChange: (next: SavedProfile[]) => void;
   /** Hover or focus on a row draws that profile as a ghost curve on the chart. */
   onPreview?: (item: SavedProfile | null) => void;
+  /** A roast is running: "Roast this now" is disabled so it cannot be replaced. */
+  roastBusy?: boolean;
 }) {
   const { t, locale } = useI18n();
   const sorted = [...items].sort((a, b) => Number(b.favorite) - Number(a.favorite));
@@ -106,6 +109,7 @@ export default function LibraryPage({
               <JournalRow item={item} onPatch={(partial) => onPatch(item.id, partial)} />
               <ColorLog item={item} onPatch={(partial) => onPatch(item.id, partial)} />
               <CuppingPanel roastId={item.id} entries={cuppings} onChange={updateCuppings} />
+              {roastBusy && <p className="mt-2 text-[12px] text-muted">{t("live.busy")}</p>}
               <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
                 <button
                   type="button"
@@ -116,7 +120,9 @@ export default function LibraryPage({
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg bg-orange px-3 py-2 font-medium text-black"
+                  className="rounded-lg bg-orange px-3 py-2 font-medium text-black disabled:opacity-50"
+                  disabled={roastBusy}
+                  title={roastBusy ? t("live.busy") : undefined}
                   onClick={() => onRoastNow(item)}
                 >
                   {t("library.roastNow")}

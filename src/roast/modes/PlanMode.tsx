@@ -119,7 +119,6 @@ export function usePlanMode({
   stageRef,
   ghost,
   pinMini,
-  rolling,
 }: {
   roaster: RoasterInfo;
   /** Roaster picker; the machine sets file formats today and, later, its own adjustments. */
@@ -130,8 +129,6 @@ export function usePlanMode({
   ghost?: Point[] | null;
   /** Keep the pinned mini chart showing (the Library sheet is open on a phone). */
   pinMini?: boolean;
-  /** Roast mode is showing: no edit toolbar or handles (S3 replaces this chart with the live one). */
-  rolling?: boolean;
   /** The workspace's chart stage element: the phone hero the mini chart watches and scrolls back to. */
   stageRef: RefObject<HTMLElement | null>;
   intent: RoastIntent;
@@ -874,7 +871,6 @@ export function usePlanMode({
             </div>
             <InteractiveCurve
               fill={lg}
-              readOnly={rolling}
               ghost={ghost}
               poly={generated.roastPoly}
               anchors={generated.profile.roast.anchors}

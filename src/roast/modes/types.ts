@@ -6,6 +6,8 @@ export interface ModeSlots {
   /** Left panel content (tabs and inputs on desktop, collapsible phases on phones). */
   panel: ReactNode;
   tiles: StageTile[];
+  /** Custom strip content instead of tiles (Roast mode). */
+  strip?: ReactNode;
   note?: ReactNode;
   /** The chart card shown inside the stage. */
   chart: ReactNode;
