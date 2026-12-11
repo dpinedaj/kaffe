@@ -1,6 +1,6 @@
 import { errorMessageField, type AiProvider } from "./types";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 const BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 /** Google Gemini generateContent API (key sent in a header, not the URL). */
