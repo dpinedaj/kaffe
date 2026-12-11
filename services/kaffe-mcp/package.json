@@ -1,0 +1,38 @@
+{
+  "name": "kaffe-mcp",
+  "version": "1.0.0",
+  "description": "Read-only MCP server exposing Kaffe's roast and brew models: parse .kpro/.klog files, compare roasts, generate roast profiles and recommend brew recipes.",
+  "type": "module",
+  "bin": {
+    "kaffe-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "prepack": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "coffee",
+    "roasting",
+    "kaffelogic",
+    "brewing"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dpinedaj/kaffe.git",
+    "directory": "services/kaffe-mcp"
+  },
+  "homepage": "https://github.com/dpinedaj/kaffe/tree/main/services/kaffe-mcp#readme"
+}

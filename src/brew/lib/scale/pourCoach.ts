@@ -1,3 +1,5 @@
+import type { BrewStep } from "../brewCatalogue";
+
 export type PourStatus = "behind" | "on-track" | "ahead" | "done" | "over";
 export type PourHint = "faster" | "slower" | "onTrack" | "stop" | "wait" | "over";
 
@@ -72,4 +74,55 @@ export function smoothFlow(samples: { at: number; gps: number }[], now: number, 
   const recent = samples.filter((s) => now - s.at <= windowMs);
   if (!recent.length) return 0;
   return recent.reduce((a, s) => a + s.gps, 0) / recent.length;
+}
+
+export type RetargetKind = "ok" | "overshoot" | "undershoot" | "last" | "beyondTotal";
+
+export interface Retarget {
+  kind: RetargetKind;
+  /** Measured grams − the pour's target (positive = overshoot). */
+  deltaG: number;
+  /** Same tolerance as the pour coach: max(8 g, 6% of the pour). */
+  toleranceG: number;
+  /** Where the brew ends (the last pour's target), unchanged by a shift. */
+  totalG: number;
+  /** The steps with the remaining pours re-aimed; the same steps untouched unless a shift applies (overshoot / undershoot). */
+  steps: BrewStep[];
+}
+
+const isPour = (s: BrewStep) => (s.kind === "pour" || s.kind === "bloom") && s.toG != null;
+
+/**
+ * The pour at `idx` ended with `grams` on the scale. When that misses the pour's target by more than the
+ * coach tolerance (Kaffe heuristic: max(8 g, 6%)), suggest spreading the difference over the pours still to come
+ * so the brew still ends at its total: the next pour starts from `grams`, the remaining amounts scale together.
+ * A suggestion only: the caller decides whether to use `steps`. Past the total, or on the last pour, nothing can be re-aimed.
+ */
+export function retarget(steps: BrewStep[], idx: number, grams: number): Retarget {
+  const cur = steps[idx];
+  const pours = steps.map((s, i) => (isPour(s) ? i : -1)).filter((i) => i >= 0);
+  const totalG = pours.length ? (steps[pours[pours.length - 1]].toG as number) : 0;
+  if (!cur || !isPour(cur)) return { kind: "ok", deltaG: 0, toleranceG: 8, totalG, steps };
+  const toG = cur.toG as number;
+  const tol = toleranceG(cur.fromG ?? 0, toG);
+  const deltaG = grams - toG;
+  const base = { deltaG, toleranceG: tol, totalG, steps };
+  const rest = pours.filter((i) => i > idx);
+  if (!rest.length) return { ...base, kind: "last" };
+  if (Math.abs(deltaG) <= tol) return { ...base, kind: "ok" };
+  const left = totalG - grams;
+  if (left <= 0) return { ...base, kind: "beyondTotal" };
+  const planned = rest.reduce((a, i) => a + ((steps[i].toG as number) - (steps[i].fromG ?? 0)), 0);
+  if (planned <= 0) return { ...base, kind: "ok" };
+  const k = left / planned;
+  const next = steps.slice();
+  let from = grams;
+  rest.forEach((i, n) => {
+    const s = steps[i];
+    const amount = (s.toG as number) - (s.fromG ?? 0);
+    const to = n === rest.length - 1 ? totalG : Math.round(from + amount * k);
+    next[i] = { ...s, fromG: from, toG: to };
+    from = to;
+  });
+  return { ...base, kind: deltaG > 0 ? "overshoot" : "undershoot", steps: next };
 }

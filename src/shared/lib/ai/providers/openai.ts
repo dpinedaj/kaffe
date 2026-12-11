@@ -1,3 +1,4 @@
+import { sanitizeSources } from "../skills/sources";
 import { errorMessageField, type AiProvider } from "./types";
 
 export const DEFAULT_OPENAI_MODEL = "gpt-5.4-mini";
@@ -11,6 +12,7 @@ export const openaiProvider: AiProvider = {
   requiresKey: true,
   requiresBaseUrl: false,
   browser: "yes",
+  webSearch: true,
   buildRequest(cfg, prompt) {
     return {
       url: OPENAI_URL,
@@ -22,6 +24,8 @@ export const openaiProvider: AiProvider = {
           instructions: prompt.instructions,
           input: prompt.input,
           ...(prompt.json ? { text: { format: { type: "json_object" } } } : {}),
+          // developers.openai.com/api/docs/guides/tools-web-search: tools: [{ type: "web_search" }]
+          ...(prompt.webSearch ? { tools: [{ type: "web_search" }] } : {}),
         }),
       },
     };
@@ -42,6 +46,22 @@ export const openaiProvider: AiProvider = {
       }
     }
     return out;
+  },
+  /** `url_citation` annotations on the output_text parts of message items. */
+  parseSources(data) {
+    const out: unknown[] = [];
+    const output = (data as { output?: unknown } | null)?.output;
+    if (!Array.isArray(output)) return [];
+    for (const item of output) {
+      const content = (item as { content?: unknown })?.content;
+      if (!Array.isArray(content)) continue;
+      for (const part of content) {
+        const ann = (part as { annotations?: unknown })?.annotations;
+        if (!Array.isArray(ann)) continue;
+        for (const a of ann) if ((a as { type?: unknown })?.type === "url_citation") out.push({ title: (a as { title?: unknown }).title, url: (a as { url?: unknown }).url });
+      }
+    }
+    return sanitizeSources(out);
   },
   parseError(data, status) {
     return errorMessageField(data) ?? `OpenAI request failed (HTTP ${status}).`;

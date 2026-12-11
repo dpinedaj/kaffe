@@ -35,3 +35,13 @@ export function pourRate(step: BrewStep, family: BrewMethodInfo["family"]): Pour
 export function formatRate(n: number): string {
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
+
+/** Kaffe heuristic: a pour is "slow" when the measured flow is under half the target rate. */
+export const SLOW_POUR_RATIO = 0.5;
+/** Seconds into a pour before the flow reading says anything (the stream starts from zero). */
+export const SLOW_POUR_GRACE_S = 3;
+
+/** True when the scale's flow is well under the step's target pour rate (ml/s, same number as g/s), after a short grace period. */
+export function isSlowPour(flowGps: number, targetMlPerS: number, sincePourStartS: number): boolean {
+  return targetMlPerS > 0 && sincePourStartS >= SLOW_POUR_GRACE_S && flowGps < targetMlPerS * SLOW_POUR_RATIO;
+}

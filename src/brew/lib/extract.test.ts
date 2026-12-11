@@ -11,6 +11,7 @@ import {
   nextCupPoint,
   nextGrind,
   plotRatio,
+  ratioIsolines,
   readExtract,
   shiftBrew,
   snapEyToRatio,
@@ -137,6 +138,28 @@ describe("extract", () => {
     expect(shot?.scale).toBe("espresso");
     expect(shot?.verdict).toBe("ok");
     expect(shot?.ey).toBeCloseTo(19);
+  });
+});
+
+describe("phin chart scale", () => {
+  const phin = { ...v60, method: "phin" as const, coffeeG: 16, waterG: 100, timeS: 330 };
+  it("has its own window so a 1:6.25 cup plots inside the chart", () => {
+    // 5% TDS in the 68 g cup is 21% PE: a good phin, not "off the chart".
+    const r = readExtract("tds", 5, undefined, phin);
+    expect(r?.scale).toBe("phin");
+    expect(r?.inRange).toBe(true);
+    expect(r?.verdict).toBe("ok");
+    const w = r!.window!;
+    expect(r!.tds).toBeGreaterThanOrEqual(w.tdsLo);
+    expect(r!.tds).toBeLessThanOrEqual(w.tdsHi);
+  });
+  it("keeps its cup-ratio isolines inside the plot", () => {
+    const w = extractWindow("phin");
+    for (const r of ratioIsolines("phin")) {
+      const mid = 20 / plotRatio("percolation", r);
+      expect(mid).toBeLessThanOrEqual(w.tdsHi);
+    }
+    expect(20 / plotRatio("percolation", 6.25)).toBeGreaterThanOrEqual(w.tdsLo);
   });
 });
 

@@ -10,6 +10,8 @@ import { resolveGrindSetting } from "../lib/grinders";
 import { TasteSummary, useBrewHeadline } from "./DialInParts";
 import { lotOf, type Coffee } from "../lib/coffees";
 import { dialSeries, journalForLot, type JournalEntry } from "../lib/journal";
+import { drawdownHint } from "../lib/drawdownHint";
+import { formatTimer } from "../lib/brewTimer";
 
 // Recharts only loads when a coffee's dial-in is opened.
 const DialInChart = lazy(() => import("./DialInChart"));
@@ -94,6 +96,7 @@ function Detail({
   const next = nextDial(rows);
   const sweet = sweetSpot(rows);
   const latest = rows[0];
+  const draw = drawdownHint(rows);
   const bandSetting = resolveGrindSetting(latest.grinderId, latest.method, latest.grind);
   const band = bandSetting ? { lo: bandSetting.lo, hi: bandSetting.hi } : undefined;
   const aim = coffee.bag.flavors ?? [];
@@ -130,6 +133,14 @@ function Detail({
         ) : (
           <p className="mt-1 text-[12px] leading-relaxed text-muted">{t("journal.nextNone")}</p>
         )}
+        {draw && (
+          <p className="mt-2 text-[12px] leading-relaxed text-label" data-testid="drawdown-hint">
+            {t(draw.direction === "coarser" ? "journal.drawLong" : "journal.drawShort", {
+              actual: formatTimer(draw.actualS),
+              expected: formatTimer(draw.expectedS),
+            })}
+          </p>
+        )}
       </div>
 
       <Goals coffee={coffee} tasted={tasted} onGoals={onGoals} />
@@ -147,6 +158,13 @@ function Detail({
         {rows.map((e) => (
           <li key={e.at} className="rounded-xl bg-card2/60 p-2.5 text-[12px] leading-relaxed text-label">
             <div>{headline(e)}</div>
+            {e.actual && (
+              <div className="text-label" data-testid="actual-brew">
+                {t("journal.actual", { dose: e.actual.doseG, water: e.actual.waterG, ratio: e.actual.ratio, time: formatTimer(e.actual.timeS) })}
+                {e.timeS ? t("journal.actualRecipe", { time: formatTimer(e.timeS) }) : ""}
+                {e.actual.drawdownS != null ? t("journal.actualDraw", { draw: formatTimer(e.actual.drawdownS) }) : ""}
+              </div>
+            )}
             <div className="text-muted">
               <TasteSummary entry={e} withFlavors={false} />
             </div>

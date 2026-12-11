@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSuppressCoachFab } from "../../shared/hooks/coachFabGate";
 import { Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
@@ -12,12 +13,23 @@ import {
   type ListenSession,
 } from "../lib/crackListen/session";
 import { expandCurve, formatClock } from "../lib/curve";
-import { downloadText } from "../lib/generate";
+import { defaultIntent, downloadText } from "../lib/generate";
+import { buildLiveContext, type LiveEvent, type LiveEventKind } from "../lib/ai/coachContext";
+import { isAiConfigured, resolveCoachTransport } from "../lib/ai/coachTransport";
+import { liveAttachment } from "../lib/ai/attachments";
+import type { CoachAttachment, CoachMessage } from "../../shared/lib/ai/chatStore";
+import type { OverlayCoachChatTurn } from "../lib/ai/overlayCoach";
+import { createLiveCommentary } from "../lib/ai/liveCommentary";
+import { parseCoachReply } from "../lib/ai/overlayCoach";
 import { parseKpro, type KproProfile } from "../../shared/lib/kpro";
 import type { RoastRecord, SavedProfile } from "../../shared/lib/storage";
 import type { RoastLog } from "../lib/klog";
 import { LiveImport } from "../components/LiveImport";
 import { isReplayEnabled, LiveMonitorPanel } from "../components/LiveMonitorPanel";
+
+const AiPanel = lazy(() => import("../components/AiPanel").then((m) => ({ default: m.AiPanel })));
+
+const AI_LIVE_KEY = "kaffe.ai.liveCommentary";
 
 /** A profile handed in from Studio ("Roast this now"). */
 export interface LivePreset {
@@ -68,6 +80,8 @@ export default function LivePage({
   onCompare,
   onRecordRoast,
   onAlert,
+  onSnapshot,
+  onContinueInCoach,
 }: {
   library: SavedProfile[];
   preset: LivePreset | null;
@@ -78,14 +92,22 @@ export default function LivePage({
   onRecordRoast: (libraryId: string, record: RoastRecord) => void;
   /** An alert fired: bring the Live screen to the front (it may be hidden behind another tab). */
   onAlert?: () => void;
+  /** The roast just ended: a snapshot the Coach tab can attach ("Last live session"). */
+  onSnapshot?: (attachment: CoachAttachment) => void;
+  /** Save the live thread and a live snapshot as a Coach chat and open it. */
+  onContinueInCoach?: (attachments: CoachAttachment[], messages: CoachMessage[]) => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const onAlertRef = useRef(onAlert);
   onAlertRef.current = onAlert;
+  const onSnapshotRef = useRef(onSnapshot);
+  onSnapshotRef.current = onSnapshot;
   const onRecordRef = useRef(onRecordRoast);
   onRecordRef.current = onRecordRoast;
   const [profileId, setProfileId] = useState<string>(preset ? STUDIO_ID : NONE_ID);
   const [stage, setStage] = useState<Stage>("idle");
+  // The floating coach stays out of the way while a roast is being recorded.
+  useSuppressCoachFab(stage !== "idle" && stage !== "done");
   const [mic, setMic] = useState<MicState>("off");
   const [now, setNow] = useState(() => Date.now());
   const [alertAt, setAlertAt] = useState<number | null>(null);
@@ -93,6 +115,23 @@ export default function LivePage({
   const [level, setLevel] = useState(0);
   const [popTimes, setPopTimes] = useState<number[]>([]);
   const [summary, setSummary] = useState<Summary | null>(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiMounted, setAiMounted] = useState(false);
+  const aiConfigured = isAiConfigured();
+  const [commentaryOn, setCommentaryOn] = useState(() => {
+    try {
+      return localStorage.getItem(AI_LIVE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  const [note, setNote] = useState<{ event: LiveEventKind; text: string } | null>(null);
+  const events = useRef<LiveEvent[]>([]);
+  /** The coach thread typed in the panel, and the automatic notes, kept to hand over to the Coach tab. */
+  const panelTurns = useRef<OverlayCoachChatTurn[]>([]);
+  /** When each panel turn first appeared (turns only grow), so the hand-off to Coach keeps the real order. */
+  const panelStamps = useRef<number[]>([]);
+  const notes = useRef<CoachMessage[]>([]);
 
   // When Studio hands over a new profile, select it.
   const presetKey = preset?.key;
@@ -126,6 +165,48 @@ export default function LivePage({
   });
 
   const sinceStart = () => (Date.now() - run.current.startedMs) / 1000;
+
+  const liveContext = () => {
+    const r = run.current;
+    const st: string = stageRef.current;
+    const elapsed = r.chargeMs != null && st !== "idle" ? (Date.now() - r.chargeMs) / 1000 : null;
+    return buildLiveContext({ profileName, plan, curve, stage: st, elapsedS: elapsed, events: events.current });
+  };
+  const liveContextRef = useRef(liveContext);
+  liveContextRef.current = liveContext;
+  const stageRef = useRef<Stage>(stage);
+  stageRef.current = stage;
+  const commentaryOnRef = useRef(commentaryOn);
+  commentaryOnRef.current = commentaryOn && aiConfigured;
+  const tRef = useRef({ t, locale });
+  tRef.current = { t, locale };
+  // Commentary fires only from the four event handlers below (never the per-second tick) and never throws.
+  const commentary = useRef(
+    createLiveCommentary({
+      enabled: () => commentaryOnRef.current,
+      ask: async (event) => {
+        const transport = await resolveCoachTransport();
+        if (!transport) throw new Error("no AI");
+        const { t: tr } = tRef.current;
+        const raw = await transport.ask({
+          question: tr("live.ai.ask", { event: tr(`live.ai.event.${event}` as MessageKey) }),
+          context: liveContextRef.current(),
+          intent: defaultIntent(),
+          history: [],
+          task: "commentary",
+        });
+        return parseCoachReply(raw).feedback;
+      },
+      onComment: (event, text) => {
+        notes.current.push({ role: "assistant", content: text, at: Date.now() });
+        setNote({ event, text });
+      },
+    }),
+  ).current;
+  const noteEvent = (kind: LiveEventKind, tS: number) => {
+    events.current.push({ kind, tS });
+    void commentary.fire(kind);
+  };
 
   const persist = useCallback(() => {
     const r = run.current;
@@ -184,6 +265,10 @@ export default function LivePage({
     r.fcMarkMs = null;
     setSummary(null);
     setAlertAt(null);
+    setNote(null);
+    events.current = [];
+    notes.current = [];
+    commentary.reset();
     const detector = createCrackDetector({ armAt: armAtFor(null, null) });
     r.detector = detector;
     const listener = createAudioListener((f) => {
@@ -236,6 +321,7 @@ export default function LivePage({
     r.detector?.setArmAt(armAtFor(sinceStart(), plan?.fcS ?? null));
     setNow(r.chargeMs);
     setStage("charged");
+    noteEvent("charge", 0);
     persist();
   }
 
@@ -244,6 +330,7 @@ export default function LivePage({
     if (r.chargeMs == null || r.ccMarkMs != null) return;
     r.ccMarkMs = Date.now();
     setNow(r.ccMarkMs);
+    noteEvent("dryEnd", (r.ccMarkMs - r.chargeMs) / 1000);
   }
 
   function mark(source: "alert" | "manual") {
@@ -255,6 +342,7 @@ export default function LivePage({
     if (r.chargeMs != null && r.fcMarkMs == null) {
       r.fcMarkMs = nowMs;
       setStage("marked");
+      noteEvent("firstCrack", (nowMs - r.chargeMs) / 1000);
     }
     if (r.fcMarkMs != null) r.detector?.stop();
     else if (source === "alert" || open) r.detector?.dismiss();
@@ -308,6 +396,13 @@ export default function LivePage({
     setAlertAt(null);
     setMic("off");
     setStage("done");
+    if (r.chargeMs != null) noteEvent("roastEnd", roastS);
+    onSnapshotRef.current?.(
+      liveAttachment(
+        buildLiveContext({ profileName, plan, curve, stage: "done", elapsedS: r.chargeMs != null ? roastS : null, events: events.current }),
+        tRef.current.t("coach.label.live"),
+      ),
+    );
   }
 
   function abort() {
@@ -388,6 +483,27 @@ export default function LivePage({
           )}
           {shortDev != null && <p className="text-[13px] font-semibold text-orange">{t("live.shortDev", { s: Math.round(shortDev) })}</p>}
           {profile && plan?.fcS == null && <p className="text-[13px] text-orange">{t("live.noFcPlan")}</p>}
+          {aiConfigured && (
+            <label className="flex items-start gap-2 text-[13px] text-label">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={commentaryOn}
+                onChange={(e) => {
+                  setCommentaryOn(e.target.checked);
+                  try {
+                    localStorage.setItem(AI_LIVE_KEY, e.target.checked ? "1" : "0");
+                  } catch {
+                    /* storage unavailable */
+                  }
+                }}
+              />
+              <span>
+                {t("live.ai.toggle")}
+                <span className="block text-[12px] text-muted">{t("live.ai.hint")}</span>
+              </span>
+            </label>
+          )}
         </Card>
       ) : null}
 
@@ -458,6 +574,15 @@ export default function LivePage({
         </div>
       )}
 
+      {note && (
+        <Card className="px-4 py-3">
+          <div className="text-[12px] text-muted">
+            {t("live.ai.title")} · {t(`live.ai.event.${note.event}` as MessageKey)}
+          </div>
+          <p className="mt-1 text-[14px] text-label">{note.text}</p>
+        </Card>
+      )}
+
       {stage !== "idle" && stage !== "done" && (
         <>
           {plan && <Timeline plan={plan} nowS={charged ? roastS : null} ccS={ccS} fcS={markS} />}
@@ -509,6 +634,30 @@ export default function LivePage({
           >
             {t("live.export")}
           </button>
+          {onContinueInCoach && (
+            <button
+              type="button"
+              onClick={() => {
+                // Automatic notes and questions asked mid-roast, in the order they happened.
+                const thread: CoachMessage[] = [
+                  ...notes.current,
+                  ...panelTurns.current.map((m, i) => ({ role: m.role, content: m.text, at: panelStamps.current[i] ?? Date.now() })),
+                ].sort((a, b) => a.at - b.at);
+                onContinueInCoach(
+                  [
+                    liveAttachment(
+                      buildLiveContext({ profileName, plan, curve, stage: "done", elapsedS: summary.stopS, events: events.current }),
+                      t("coach.label.live"),
+                    ),
+                  ],
+                  thread,
+                );
+              }}
+              className="min-h-11 w-full rounded-xl bg-card2 px-4 text-[14px] font-semibold text-white"
+            >
+              {t("coach.continueLive")}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -541,6 +690,38 @@ export default function LivePage({
 
       <p className="px-1 text-[12px] text-muted">{t("live.privacy")}</p>
       <p className="px-1 text-[12px] text-muted">{t("live.tip")}</p>
+
+      {/* During a roast the corner coach button is hidden (one stray tap is costly), so Live offers its own; before
+          and after, the corner button is the one way in. */}
+      {aiConfigured && stage !== "idle" && stage !== "done" && (
+        <div>
+          <button
+            type="button"
+            onClick={() => {
+              setAiMounted(true);
+              setAiOpen(true);
+            }}
+            className="min-h-11 w-full rounded-xl bg-card2 px-4 text-[14px] font-semibold text-white"
+          >
+            {t("coach.open")}
+          </button>
+        </div>
+      )}
+      {aiMounted && (
+        <Suspense fallback={null}>
+          <AiPanel
+            open={aiOpen}
+            onClose={() => setAiOpen(false)}
+            getContext={() => liveContext()}
+            hasContext
+            onTurns={(turns) => {
+              panelTurns.current = turns;
+              if (turns.length < panelStamps.current.length) panelStamps.current = panelStamps.current.slice(0, turns.length);
+              while (panelStamps.current.length < turns.length) panelStamps.current.push(Date.now());
+            }}
+          />
+        </Suspense>
+      )}
 
       {alertAt != null && (
         <div

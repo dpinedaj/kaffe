@@ -144,6 +144,21 @@ export function savedFromGenerated(
   };
 }
 
+/**
+ * Re-saving a roast from Studio: take the regenerated curve (name, kpro, intent, curve name) and keep every
+ * field the user entered on the existing entry (notes, roast date, favorite, colours, measured, lot, batch, roasts).
+ */
+export function mergeResave(fresh: SavedProfile, prior: SavedProfile | undefined): SavedProfile {
+  if (!prior) return fresh;
+  return {
+    ...prior,
+    name: fresh.name,
+    kproText: fresh.kproText,
+    intent: fresh.intent,
+    curveName: fresh.curveName,
+  };
+}
+
 /** Restore bean settings and the exact saved curve so Generate can edit or fork it. */
 export function intentFromSaved(item: SavedProfile): RoastIntent {
   const fallback = defaultIntent();

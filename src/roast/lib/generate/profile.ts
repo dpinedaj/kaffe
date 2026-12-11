@@ -13,7 +13,8 @@ import { LIGHT_HEAVY_DOSE_CAP, LightCapState, MIN_DROP_GAP_C, applyTempMorph, bu
 const KPRO_SHORT_MAX = 17;
 
 function fileSlug(name: string): string {
-  const s = name.trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9._+-]/g, "");
+  // Accents become plain letters ("Etiopía" → "Etiopia") rather than vanishing; anything else outside the set goes.
+  const s = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, "_").replace(/[^A-Za-z0-9._+-]/g, "");
   return (s || "Kaffe").slice(0, 120);
 }
 

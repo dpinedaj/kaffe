@@ -3,7 +3,7 @@
 Static, local-first React 19 + Vite 7 + Tailwind 4 PWA. Deployed free on GitHub Pages (`.github/workflows/pages.yml` runs `npm ci && npm test && npm run build`). No backend in production — keep it that way.
 
 ## Commands
-- `npm test` (vitest, node env, `src/**/*.test.ts`) · `npx tsc -b` (typecheck) · `npm run dev` · `npm run build`
+- `npm test` (vitest, node env, `src/**/*.test.ts` and `services/**/*.test.ts`) · `npx tsc -b` (typecheck) · `npm run dev` · `npm run build`
 - `make up` / `make down` / `make check` (Makefile wraps the above; background server pid/log in `.tools/`)
 - Both test and typecheck must pass before any task is called done.
 

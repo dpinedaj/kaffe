@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { useI18n } from "../../i18n/LocaleContext";
-import type { PourCoach } from "../lib/scale/pourCoach";
+import type { PourCoach, Retarget } from "../lib/scale/pourCoach";
+import { MIN_DOSE_G, rescaleInRange, type DoseRescale } from "../lib/scale/doseRescale";
 
 const fmt = (g: number) => (Math.abs(g) < 0.05 ? 0 : g).toFixed(1);
 
@@ -132,15 +133,63 @@ export function ScaleTareStrip() {
   );
 }
 
-/** Prep: weigh the dose with live grams. Renders nothing without a scale. */
-export function PrepWeigh({ doseG }: { doseG: number }) {
+/** Prep: weigh the dose with live grams; "Use" rescales the pours to it, keeping the ratio. Renders nothing without a scale. */
+export function PrepWeigh({
+  doseG,
+  rescale,
+  onUse,
+  onUndo,
+  locked = false,
+}: {
+  doseG: number;
+  rescale: DoseRescale | null;
+  onUse: (g: number) => void;
+  onUndo: () => void;
+  /** The timer has started: the pours are in motion, so the dose can no longer be applied. */
+  locked?: boolean;
+}) {
   const { t } = useI18n();
   const s = useScale();
   if (!scaleConnected(s)) return null;
+  const g = s.reading?.grams ?? 0;
+  const outOfRange = g >= MIN_DOSE_G && !rescaleInRange(doseG, g);
+  const changed = rescale != null && rescale.factor !== 1;
   return (
     <div className="mb-2 rounded-xl bg-blue/10 p-3" role="status">
       <div className="text-[15px] font-semibold text-white">{t("scale.weigh", { dose: doseG })}</div>
-      <div className="mt-1 text-[28px] font-semibold tabular-nums leading-none text-white">{t("scale.grams", { g: fmt(s.reading?.grams ?? 0) })}</div>
+      <div className="mt-1 text-[28px] font-semibold tabular-nums leading-none text-white">{t("scale.grams", { g: fmt(g) })}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={g < MIN_DOSE_G || outOfRange || locked}
+          onClick={() => onUse(g)}
+          className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue disabled:opacity-50"
+          data-testid="use-dose"
+        >
+          {t("scale.useDose", { g: fmt(g) })}
+        </button>
+        {rescale && !locked && (
+          <button type="button" onClick={onUndo} className="text-[13px] font-semibold text-muted">
+            {t("scale.rescaledUndo", { from: doseG })}
+          </button>
+        )}
+      </div>
+      {outOfRange && !locked && (
+        <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="dose-range">
+          {t("scale.doseRange", { from: doseG })}
+        </div>
+      )}
+      {changed && (
+        <div className="mt-2 text-[13px] leading-snug text-label" data-testid="dose-rescaled">
+          <div className="font-semibold text-white">{t("scale.rescaled", { from: rescale.recipeDoseG, to: rescale.doseG, ratio: rescale.ratio })}</div>
+          <div className="mt-0.5 text-muted">{t("scale.rescaledNote", { from: rescale.recipeDoseG, to: rescale.doseG })}</div>
+        </div>
+      )}
+      {rescale?.warn && (
+        <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="dose-warn">
+          {t("scale.doseWarn", { pct: Math.round(rescale.differsBy * 100), from: rescale.recipeDoseG })}
+        </div>
+      )}
     </div>
   );
 }
@@ -190,12 +239,49 @@ export function PourScale({ coach, grams, toG }: { coach: PourCoach; grams: numb
   );
 }
 
-/** Wait window: where the scale ended up vs the pour target. */
-export function WaitScale({ grams, toG }: { grams: number; toG: number }) {
+/** Wait window: where the scale ended up vs the pour target, and (a suggestion, never silent) how to re-aim the pours to come. */
+export function WaitScale({
+  grams,
+  toG,
+  retarget,
+  shifted,
+  onShift,
+}: {
+  grams: number;
+  toG: number;
+  retarget?: Retarget;
+  shifted?: boolean;
+  onShift?: (r: Retarget) => void;
+}) {
   const { t } = useI18n();
+  const r = retarget;
+  const shiftable = r != null && (r.kind === "overshoot" || r.kind === "undershoot");
   return (
     <div className="mt-1 text-[14px] tabular-nums text-label" data-testid="wait-scale">
       {t("scale.final", { g: fmt(grams), target: toG })}
+      {r && shiftable && (
+        <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="retarget">
+          {shifted ? (
+            <span className="text-green">{t("scale.retarget.done")}</span>
+          ) : (
+            <>
+              <div>{t(r.kind === "overshoot" ? "scale.retarget.over" : "scale.retarget.under", { g: fmt(Math.abs(r.deltaG)), total: r.totalG })}</div>
+              <button
+                type="button"
+                onClick={() => onShift?.(r)}
+                className="mt-1.5 rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue"
+              >
+                {t("scale.retarget.apply")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {r?.kind === "beyondTotal" && (
+        <div className="mt-2 text-[13px] leading-snug text-orange" data-testid="retarget">
+          {t("scale.retarget.beyond", { total: r.totalG })}
+        </div>
+      )}
     </div>
   );
 }

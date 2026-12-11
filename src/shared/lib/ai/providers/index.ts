@@ -33,7 +33,8 @@ export async function callProvider(
     const res = await (opts.fetchImpl ?? fetch)(url, { ...init, signal: opts.signal });
     const data: unknown = await res.json().catch(() => null);
     if (!res.ok) return { ok: false, error: provider.parseError(data, res.status), status: res.status };
-    return { ok: true, text: provider.parseText(data) };
+    const sources = prompt.webSearch ? (provider.parseSources?.(data) ?? []) : [];
+    return { ok: true, text: provider.parseText(data), ...(sources.length ? { sources } : {}) };
   } catch (err) {
     if (err instanceof Error && err.name === "AbortError") {
       return { ok: false, error: `${provider.label} request timed out.` };

@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNod
 import { useCollapseOnScroll } from "./shared/hooks/useCollapseOnScroll";
 import BrewPage from "./brew/pages/BrewPage";
 import type { LivePreset } from "./roast/pages/LivePage";
+import type { CoachRequest } from "./shared/components/CoachHost";
+import type { CoachAttachment, CoachMessage } from "./shared/lib/ai/chatStore";
 import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
 import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
 import { PALETTE, trackFromLog, trackFromProfile, type OverlayTrack } from "./roast/lib/overlay";
@@ -13,7 +15,11 @@ import { RoasterSelect } from "./shared/components/RoasterSelect";
 import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
 import { roasterById, type RoasterId } from "./shared/lib/roasters";
 import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
-import { upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
+import { cloneFromCard, upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
+import { CoachFab } from "./shared/components/CoachFab";
+import { useCoachFabSuppressed } from "./shared/hooks/coachFabGate";
+import { applyBrewCheck, type BrewCheck } from "./brew/lib/ai/checkProposal";
+import { readBrewScreen } from "./brew/lib/ai/brewContext";
 import { asReceived, decodeRecipe, sharedCodeFromHash } from "./brew/lib/shareRecipe";
 import { SharedRecipeDialog } from "./brew/components/SharedRecipeDialog";
 import {
@@ -21,6 +27,7 @@ import {
   loadLibrary,
   removeProfile,
   savedFromGenerated,
+  mergeResave,
   saveLibrary,
   type SavedProfile,
   upsertProfile,
@@ -33,6 +40,7 @@ const Studio = lazy(() => import("./roast/pages/Studio"));
 const OverlayPage = lazy(() => import("./roast/pages/OverlayPage"));
 const LibraryPage = lazy(() => import("./roast/pages/LibraryPage"));
 const LivePage = lazy(() => import("./roast/pages/LivePage"));
+const CoachRoot = lazy(() => import("./CoachRoot"));
 const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
 type RoastRoute = "studio" | "overlay" | "library" | "live";
@@ -54,6 +62,10 @@ export default function App() {
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   const [overlaySeen, setOverlaySeen] = useState(false);
   const [liveSeen, setLiveSeen] = useState(false);
+  /** The coach panel: open, with the chat an "Ask the coach" button asked for (none: the corner button). */
+  const [coach, setCoach] = useState<{ key: number; request: CoachRequest | null } | null>(null);
+  const fabSuppressed = useCoachFabSuppressed();
+  const [liveSnapshot, setLiveSnapshot] = useState<CoachAttachment | null>(null);
   const [overlayTracks, setOverlayTracks] = useState<OverlayTrack[]>([]);
   const [overlayEditId, setOverlayEditId] = useState<string | null>(null);
   const [overlaySyncLevels, setOverlaySyncLevels] = useState(false);
@@ -123,6 +135,27 @@ export default function App() {
     go("brew");
   }
 
+  /** Open the coach panel with a new chat seeded with a snapshot (and, from Live, the thread so far). Stays on the same screen. */
+  function askCoach(attachments: CoachAttachment[], messages?: CoachMessage[]) {
+    setCoach({ key: Date.now(), request: { key: String(Date.now()) + Math.random(), attachments, messages } });
+  }
+
+  /** The recipe goes through the same path as a shared link: saved under My recipes, then opened on Brew. */
+  function openRecipeInBrew(recipe: UserBrewRecipe) {
+    upsertMine(recipe);
+    setOpenMine({ id: recipe.id, method: recipe.method });
+    go("brew");
+  }
+
+  /** A "kaffe-check" change becomes a copy of the recipe on screen with that one field changed. */
+  function applyCheckToNextBrew(check: BrewCheck) {
+    const snap = readBrewScreen();
+    if (!snap) return;
+    const base = cloneFromCard(snap.recipe, t("coach.check.nextName", { name: snap.coffee?.name ?? snap.recipe.technique ?? snap.recipe.method }));
+    const next = applyBrewCheck(base, check);
+    if (next) openRecipeInBrew(next);
+  }
+
   function addShared(recipe: UserBrewRecipe) {
     const saved = asReceived(recipe);
     upsertMine(saved);
@@ -158,15 +191,13 @@ export default function App() {
   async function saveCurrent() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
-    const item = savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId);
+    const prior = library.find((p) => p.id === savedId);
+    // Re-saving a roast replaces its curve only: notes, roast date, favorite, colours, lot and live records stay.
+    const item = mergeResave(
+      savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId),
+      prior,
+    );
     const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
-    const prior = library.find((p) => p.id === item.id);
-    // Re-saving a roast replaces its entry: keep the colour readings, live roast records and lot link it already has.
-    if (prior?.colors) item.colors = prior.colors;
-    if (prior?.measured) item.measured = prior.measured;
-    if (prior?.roasts) item.roasts = prior.roasts;
-    if (prior?.lotId) item.lotId = prior.lotId;
-    if (prior?.batchG !== undefined) item.batchG = prior.batchG;
     if (lot && prior?.batchG === undefined) {
       item.lotId = lot.id;
       // The user confirms the green weight used; cancelling leaves the lot untouched.
@@ -304,6 +335,7 @@ export default function App() {
               setRoastRoute("live");
               window.scrollTo({ top: 0 });
             }}
+            onAskCoach={(a) => askCoach([a])}
             roaster={roaster}
             roasterSelect={<RoasterSelect value={roasterId} onChange={pickRoaster} className="max-w-[220px] text-right" />}
           />
@@ -326,6 +358,7 @@ export default function App() {
               setStudioTab("parameters");
             }}
             studioIntent={intent}
+            onAskCoach={(a) => askCoach([a])}
           />
         </div>
         )}
@@ -399,6 +432,8 @@ export default function App() {
                 if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
               }}
               onAlert={() => go("roast", "live")}
+              onSnapshot={setLiveSnapshot}
+              onContinueInCoach={askCoach}
             />
           </div>
         )}
@@ -416,6 +451,38 @@ export default function App() {
         </Suspense>
       </main>
       {sharedDialog}
+
+      {!coach && !fabSuppressed && <CoachFab onOpen={() => setCoach({ key: Date.now(), request: null })} />}
+      {coach && (
+        <Suspense fallback={null}>
+          <CoachRoot
+            key={coach.key}
+            mode={mode}
+            screen={roastRoute}
+            request={coach.request}
+            studioIntent={intent}
+            overlayTracks={overlayTracks}
+            library={library}
+            liveAttachment={liveSnapshot}
+            onClose={() => setCoach(null)}
+            onOpenRecipe={(recipe) => {
+              setCoach(null);
+              openRecipeInBrew(recipe);
+            }}
+            onApplyCheck={(check) => {
+              setCoach(null);
+              applyCheckToNextBrew(check);
+            }}
+            onOpenInGenerate={(next) => {
+              setCoach(null);
+              go("roast", "studio");
+              setIntent(next);
+              setSavedId(undefined);
+              setStudioTab("parameters");
+            }}
+          />
+        </Suspense>
+      )}
 
       {roast && (
         <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/95 px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
@@ -528,7 +595,7 @@ function TabIcon({
     <button
       type="button"
       onClick={onClick}
-      className={`flex min-h-11 min-w-[64px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold ${
+      className={`flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold ${
         active ? "text-blue" : "text-muted"
       }`}
     >

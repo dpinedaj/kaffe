@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { byokTransport } from "./coachTransport";
+import { byokTransport, resolveCoachTransport } from "./coachTransport";
 
 describe("byokTransport", () => {
   const ask = { question: "why?", context: { a: 1 }, intent: null, history: [] };
@@ -24,5 +24,19 @@ describe("byokTransport", () => {
   it("reports provider and model in status", async () => {
     const t = byokTransport({ provider: "gemini", model: "gemini-x", apiKey: "k", baseUrl: "" });
     expect(await t.status()).toMatchObject({ enabled: true, provider: "Google Gemini", model: "gemini-x" });
+  });
+});
+
+describe("resolveCoachTransport", () => {
+  const off = { id: "server" as const, status: async () => ({ enabled: false, reason: null, provider: "", model: "" }), ask: async () => "", askFull: async () => ({ text: "", sources: [] }) };
+  it("is null with AI off (no dev server, no key)", async () => {
+    expect(await resolveCoachTransport({ dev: false, byok: null, server: off })).toBeNull();
+    expect(await resolveCoachTransport({ dev: true, byok: null, server: off })).toBeNull();
+  });
+  it("prefers a configured dev server, else the browser key", async () => {
+    const on = { ...off, status: async () => ({ enabled: true, reason: null, provider: "x", model: "y" }) };
+    expect(await resolveCoachTransport({ dev: true, byok: null, server: on })).toBe(on);
+    const byok = { provider: "openai" as const, model: "", apiKey: "k", baseUrl: "" };
+    expect((await resolveCoachTransport({ dev: false, byok, server: on }))?.id).toBe("byok");
   });
 });
