@@ -98,7 +98,7 @@ Optional, off by default (checkbox on the Live start card, shown only when AI is
 |---|---|---|---|---|
 | `openai` (default) | Responses API | `OPENAI_API_KEY` | `gpt-5.4-mini` | yes |
 | `anthropic` | Messages API | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` | yes (needs the `anthropic-dangerous-direct-browser-access: true` header, sent automatically) |
-| `gemini` | `generateContent` | `GEMINI_API_KEY` | `gemini-2.5-flash` | yes |
+| `gemini` | `generateContent` | `GEMINI_API_KEY` | `gemini-3.5-flash-lite` | yes |
 | `nvidia` | NVIDIA NIM, OpenAI Chat Completions | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-lightning-30b-a3b` | no (see below) |
 | `openai-compatible` | Chat Completions on `AI_BASE_URL` (Ollama, LM Studio, OpenRouter) | `AI_API_KEY` (optional) | none: set `AI_MODEL` | depends on the server |
 
