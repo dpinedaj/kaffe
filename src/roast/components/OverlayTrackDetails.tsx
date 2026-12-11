@@ -1,3 +1,4 @@
+import { Info } from "../../shared/components/Info";
 import { useMemo } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { summarizeOverlayTrack, type OverlayTrack } from "../lib/overlay";
@@ -65,9 +66,15 @@ export function OverlayTrackDetails({
         <div className="mb-3">
           <h4 className="text-[15px] font-semibold">{selectedSummary.name}</h4>
           {selectedSummary.description ? (
-            <p className="mt-1 whitespace-pre-wrap text-[13px] leading-relaxed text-muted">
-              {selectedSummary.description}
-            </p>
+            // Two lines at most; a longer description sits behind the (i).
+            <div className="mt-1 flex items-start gap-1.5">
+              <p className="line-clamp-2 min-w-0 flex-1 text-[13px] leading-relaxed text-muted">{selectedSummary.description}</p>
+              {selectedSummary.description.length > 100 && (
+                <Info title={selectedSummary.name} align="end">
+                  <span className="whitespace-pre-wrap">{selectedSummary.description}</span>
+                </Info>
+              )}
+            </div>
           ) : null}
         </div>
         <div className="grid gap-3 md:grid-cols-2">

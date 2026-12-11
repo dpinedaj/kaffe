@@ -354,6 +354,7 @@ export const es: Record<MessageKey, string> = {
   "studio.bdDev": "Development {v}",
   "studio.bdFan": "Fan {v}",
   "studio.saveLibrary": "Guardar en biblioteca",
+  "studio.savedLibrary": "Guardado",
   "studio.brewThis": "Preparar este tueste",
 
   "boost.title": "Zonas de boost",

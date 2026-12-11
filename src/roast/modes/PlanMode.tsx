@@ -142,6 +142,13 @@ export function usePlanMode({
   onAskCoach: (attachment: CoachAttachment) => void;
 }): ModeSlots {
   const { t, locale } = useI18n();
+  /** Saving again changes nothing on screen: the button says so for a moment. */
+  const [savedFlash, setSavedFlash] = useState(false);
+  useEffect(() => {
+    if (!savedFlash) return;
+    const id = window.setTimeout(() => setSavedFlash(false), 1600);
+    return () => window.clearTimeout(id);
+  }, [savedFlash]);
   const zoneRole = (role: ZoneRole) => t(`boost.role.${role}` as MessageKey);
   const generated = useMemo(() => generateProfile(intent), [intent]);
   const origin = originById(intent.originId);
@@ -1168,8 +1175,16 @@ export function usePlanMode({
   );
   const actionsRow = (size: "sm" | "md", wrap: string) => (
     <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:[&>button]:whitespace-nowrap ${wrap}`} data-testid="plan-actions">
-      <Button size={size} onClick={onSave} className="col-span-2 sm:col-span-1">
-        {t("studio.saveLibrary")}
+      <Button
+        size={size}
+        onClick={() => {
+          onSave();
+          setSavedFlash(true);
+        }}
+        className="col-span-2 sm:col-span-1"
+        aria-live="polite"
+      >
+        {savedFlash ? `${t("studio.savedLibrary")} ✓` : t("studio.saveLibrary")}
       </Button>
       <Button size={size} variant="secondary" onClick={() => downloadText(generated.profile.fileName, generated.kproText)}>
         {t("studio.downloadFile", { ext: roaster.profileExt })}

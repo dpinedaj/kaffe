@@ -352,6 +352,7 @@ export const en = {
   "studio.bdDev": "Development {v}",
   "studio.bdFan": "Fan {v}",
   "studio.saveLibrary": "Save to library",
+  "studio.savedLibrary": "Saved",
   "studio.brewThis": "Brew this roast",
 
   "boost.title": "Boost zones",
