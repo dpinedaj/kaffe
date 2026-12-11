@@ -15,7 +15,7 @@ import { retargetDetail } from "../lib/scale/detailGrams";
 import { actualFromTrace, hasDrawdown, type TraceSample } from "../lib/scale/drawdown";
 import type { JournalActual } from "../lib/journal";
 import { formatRate, isSlowPour, pourRate } from "../lib/pourRate";
-import { cancelSpeech, cueHaptic, primeSpeech, cueText, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
+import { cancelSpeech, cueHaptic, primeSpeech, cueText, isIos, isLatinAmerican, loadVoicePrefs, loadAddedVoices, pickerVoices, rankVoices, saveAddedVoices, suggestedVoices, saveVoicePref, speak, voicesReady, type TimerCue } from "../lib/timerCues";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -938,6 +938,7 @@ function VoicePicker() {
   const value = listed.some((v) => id(v) === saved) ? saved : listed[0] ? id(listed[0]) : "";
   const others = ranked.filter((v) => !suggested.includes(v));
   const sample = t("cue.pour", { g: 150 });
+  const ios = typeof navigator !== "undefined" && isIos(navigator);
   if (ranked.length === 0 && locale !== "es") return null;
   return (
     <div className="mx-auto mt-1.5 w-full max-w-md">
@@ -973,6 +974,7 @@ function VoicePicker() {
         </div>
       )}
       {locale === "es" && !ranked.some(isLatinAmerican) && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceHintEs")}</p>}
+      {ios && <p className="mt-1 text-[11px] leading-snug text-label">{t("timer.voiceIosSilent")}</p>}
       {adding &&
         createPortal(
           <AddVoicesSheet

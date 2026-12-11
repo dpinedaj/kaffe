@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { CoachAttachment } from "../lib/ai/chatStore";
 import { uploadProblem } from "../lib/ai/upload";
@@ -23,6 +23,25 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
   const [error, setError] = useState<string | null>(null);
   const file = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState<AttachItem | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // Like the other menus: a tap anywhere else or Escape closes it (Escape stops here, so the coach behind stays open).
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      setOpen(false);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
   const done = (a: CoachAttachment) => {
     setOpen(false);
     setPicking(null);
@@ -41,7 +60,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
     }
   }
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <button
         type="button"
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[20px] leading-none text-label hover:text-white"
@@ -63,7 +82,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
         }}
       />
       {open && (
-        <div className="absolute bottom-full left-0 z-10 mb-1 w-64 space-y-1 rounded-xl bg-card p-2 text-[13px] shadow-2xl ring-1 ring-line">
+        <div className="absolute bottom-full left-0 z-10 mb-1 w-64 max-w-[calc(100vw-2rem)] space-y-1 rounded-xl bg-card p-2 text-[13px] shadow-2xl ring-1 ring-line">
           {items.map((it) => (
             <div key={it.key}>
               <button

@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { PourCoach, Retarget } from "../lib/scale/pourCoach";
 import { MIN_DOSE_G, rescaleInRange, type DoseRescale } from "../lib/scale/doseRescale";
+
+/** How long the "needs Web Bluetooth" note stays open on its own. */
+const INFO_MS = 8000;
 
 const fmt = (g: number) => (Math.abs(g) < 0.05 ? 0 : g).toFixed(1);
 
@@ -11,6 +14,23 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
   const { t } = useI18n();
   const s = useScale();
   const [info, setInfo] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  // The "needs Web Bluetooth" note closes by itself: on a tap anywhere else, Escape, or after a few seconds.
+  useEffect(() => {
+    if (!info) return;
+    const outside = (e: Event) => {
+      if (!wrap.current?.contains(e.target as Node)) setInfo(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setInfo(false);
+    const timer = setTimeout(() => setInfo(false), INFO_MS);
+    document.addEventListener("pointerdown", outside, true);
+    document.addEventListener("keydown", esc);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("pointerdown", outside, true);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [info]);
   const connected = scaleConnected(s);
   const busy = s.status === "connecting" || s.status === "reconnecting";
   const statusText =
@@ -30,7 +50,10 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
   const label = connected ? t("scale.disconnect") : t("scale.connect");
 
   const panel = info && !s.supported && (
-    <p role="note" className="z-10 mt-2 rounded-xl bg-card2 p-3 text-left text-[12px] leading-snug text-label sm:absolute sm:right-0 sm:top-full sm:w-64">
+    <p
+      role="note"
+      onClick={() => setInfo(false)}
+      className="z-10 mt-2 cursor-pointer rounded-xl bg-card2 p-3 text-left text-[12px] leading-snug text-label sm:absolute sm:right-0 sm:top-full sm:w-64">
       {t("scale.unsupported")}
     </p>
   );
@@ -38,7 +61,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
 
   if (variant === "icon") {
     return (
-      <div className="relative shrink-0">
+      <div ref={wrap} className="relative shrink-0">
         <button
           type="button"
           onClick={press}
@@ -51,9 +74,10 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
           </svg>
           {connected && s.battery != null && <span className="text-[11px] tabular-nums">{s.battery}%</span>}
         </button>
-        {info && !s.supported && <div className="fixed inset-x-4 top-14">{panel}</div>}
+        {/* Below the timer header, which starts under the iPhone status bar (safe area). */}
+        {info && !s.supported && <div className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+3.5rem)] z-40 shadow-lg">{panel}</div>}
         {s.diag && connected && (
-          <div className="fixed inset-x-3 top-14 z-10">
+          <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+3.5rem)] z-10">
             <ScaleDebugPanel />
           </div>
         )}
@@ -61,7 +85,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
     );
   }
   return (
-    <div className="relative px-4 py-3">
+    <div ref={wrap} className="relative px-4 py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="text-[15px] text-white">{t("scale.label")}</div>

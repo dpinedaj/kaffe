@@ -908,6 +908,7 @@ export const es: Record<MessageKey, string> = {
   "timer.voiceAddHelp": "Voces instaladas en este dispositivo. Marca las que quieras en la lista; ▶ reproduce una muestra.",
   "timer.voiceAll": "Marcar todas",
   "timer.voiceNone": "Quitar todas",
+  "timer.voiceIosSilent": "iPhone: los avisos de voz no suenan en modo silencio. Desactiva el modo silencio para oírlos.",
   "timer.voiceHintEs": "No hay voz en español latinoamericano. iPhone o Mac: Ajustes › Accesibilidad › Contenido hablado › Voces › Español (México). Android: Servicios de voz de Google › Español (Estados Unidos).",
   "timer.large": "Letra grande",
   "timer.contrast": "Alto contraste",
