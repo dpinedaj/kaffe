@@ -26,3 +26,27 @@ export function limitChips<T extends ChipLike>(items: T[], max: number, selected
   });
   return out;
 }
+
+/**
+ * One row of chips: the indices (in order) that fit in `avail` px. When not all fit, room is kept for the "All" chip
+ * (`moreW`), and the selected chip always stays visible, taking the last slot if it would have been cut.
+ */
+export function fitChips(widths: number[], avail: number, gap: number, moreW: number, selected = -1): { shown: number[]; cut: boolean } {
+  const all = widths.map((_, i) => i);
+  const total = widths.reduce((a, w) => a + w, 0) + gap * Math.max(0, widths.length - 1);
+  if (total <= avail) return { shown: all, cut: false };
+  const room = avail - moreW - gap;
+  let used = 0;
+  let n = 0;
+  while (n < widths.length && used + widths[n] + (n ? gap : 0) <= room) {
+    used += widths[n] + (n ? gap : 0);
+    n++;
+  }
+  let shown = all.slice(0, n);
+  if (selected >= 0 && !shown.includes(selected)) {
+    // Drop chips from the end until the selected one fits.
+    while (shown.length > 0 && shown.reduce((a, i) => a + widths[i] + gap, 0) + widths[selected] > room) shown.pop();
+    shown = [...shown, selected];
+  }
+  return { shown, cut: true };
+}

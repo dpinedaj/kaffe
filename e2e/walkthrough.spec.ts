@@ -433,37 +433,139 @@ for (const { width, height, locale } of PHASE_SCREENS) {
   });
 }
 
-test.describe("brew page at 1440 x 900", () => {
-  test.use({ viewport: { width: 1440, height: 900 } });
+for (const [dw, dh] of [
+  [1440, 900],
+  [1280, 800],
+  [1100, 800],
+  [1024, 768],
+] as const) {
+  const wide = dw >= 1280;
+  test.describe(`brew page at ${dw} x ${dh}`, () => {
+    test.use({ viewport: { width: dw, height: dh } });
 
-  test("two columns: inputs left, the recipe and Start in the first screen on the right", async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem("kaffe.mode", "brew");
-      localStorage.setItem("kaffe.locale", "en");
-      localStorage.setItem(
-        "kaffe.brew.bag.v1",
-        JSON.stringify({ roastStyle: "light", process: "washed", flavors: [], originId: "ethiopia" }),
-      );
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem("kaffe.mode", "brew");
+        localStorage.setItem("kaffe.locale", "en");
+        localStorage.setItem(
+          "kaffe.brew.bag.v1",
+          JSON.stringify({ roastStyle: "light", process: "washed", flavors: [], originId: "ethiopia" }),
+        );
+        const now = new Date().toISOString();
+        localStorage.setItem(
+          "kaffe.brew.mine.v1",
+          JSON.stringify([
+            {
+              id: "u1", name: "Zeta Test Brew", method: "v60", flavor: "Sweet", mechanic: "Two pours", origin: "Me",
+              coffeeG: 15, ratioN: 16, wantedC: 96, timeS: 180, grind: "medium",
+              steps: [{ at: "0:00", title: "Zeta bloom", detail: "Pour 45 g" }],
+              createdAt: now, updatedAt: now,
+            },
+          ]),
+        );
+      });
+      await page.goto("/");
     });
-    await page.goto("/");
-    const panel = page.getByRole("tabpanel");
-    await expect(panel).toBeVisible();
-    const p = (await panel.boundingBox())!;
-    expect(p.y + p.height, "recipe card inside the first screen").toBeLessThanOrEqual(900);
-    const phase = page.getByRole("heading", { name: en["brew.yourCoffee"] });
-    const ph = (await phase.boundingBox())!;
-    expect(ph.x + ph.width, "inputs are the left column").toBeLessThan(p.x);
-    const start = page.getByRole("button", { name: new RegExp(en["timer.start"]) }).filter({ visible: true }).first();
-    await expect(start).toBeVisible();
-    const s = (await start.boundingBox())!;
-    expect(s.y + s.height).toBeLessThanOrEqual(900);
-    await expect(page.getByTestId("brew-start-bar")).toBeHidden();
-    // No carousel controls: chips wrap, nothing to scroll or open.
-    await expect(page.getByRole("button", { name: en["brew.seeAll"] })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: en["brew.brewerMore"] })).toHaveCount(0);
-    const tile = page.getByRole("button", { name: "V60", exact: true });
-    const t = (await tile.boundingBox())!;
-    expect(t.height, "compact brewer tiles").toBeLessThan(100);
-    console.log(`desktop 1440x900: card bottom ${Math.round(p.y + p.height)}, Start bottom ${Math.round(s.y + s.height)}, tile ${Math.round(t.height)} px`);
+
+    // Recipes: a list at xl+ (aria-pressed rows), a single chip row below that.
+    const rows = (page: Page) =>
+      wide
+        ? page.getByRole("navigation", { name: en["common.recipe"] }).locator("button[aria-pressed]")
+        : page.getByRole("tablist", { name: en["common.recipe"] }).getByRole("tab");
+
+    test("two columns like Studio: 420 px inputs, open phases, recipe workspace", async ({ page }) => {
+      const panel = page.locator("#recipe-panel");
+      await expect(panel).toBeVisible();
+      const p = (await panel.boundingBox())!;
+      const phase = page.getByRole("heading", { name: en["brew.yourCoffee"] });
+      const ph = (await phase.boundingBox())!;
+      expect(ph.x + ph.width, "inputs are the left column").toBeLessThan(p.x);
+      const lb = (await page.getByTestId("brew-inputs").boundingBox())!;
+      expect(Math.abs(lb.width - 420)).toBeLessThanOrEqual(4);
+      // Phases are open: no collapsed toggles, and their form controls are visible.
+      await expect(page.locator("[aria-expanded='false']").filter({ hasText: /Your coffee|Kitchen|Cup/ })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: en["brew.thisBag"] })).toBeVisible();
+      await expect(page.getByText(en["brew.dose"], { exact: true })).toBeVisible();
+      // The stat strip and the first steps are in the first screen.
+      const strip = page.getByTestId("brew-stats");
+      await expect(strip).toBeVisible();
+      const sb = (await strip.boundingBox())!;
+      expect(sb.y + sb.height).toBeLessThanOrEqual(dh);
+      const steps = panel.locator("p[title]");
+      for (let i = 0; i < 3; i++) {
+        const b = (await steps.nth(i).boundingBox())!;
+        expect(b.y + b.height, `step ${i + 1} detail inside the first screen`).toBeLessThanOrEqual(dh);
+      }
+      // Steps are open: no per-row toggle, details visible without a click.
+      await expect(panel.locator("[aria-expanded]")).toHaveCount(0);
+      await expect(page.getByTestId("brew-start-bar")).toBeHidden();
+      const start = page.getByRole("button", { name: new RegExp(en["timer.start"]) }).filter({ visible: true }).first();
+      const s = (await start.boundingBox())!;
+      expect(s.y + s.height).toBeLessThanOrEqual(dh);
+      // The inputs column fills the height of the workspace beside it.
+      expect(lb.height).toBeGreaterThanOrEqual(0.7 * p.height);
+      await expect(page.getByRole("button", { name: en["brew.brewerMore"] })).toHaveCount(0);
+    });
+
+    if (wide) {
+      test("recipes are an open list; a row picks the recipe", async ({ page }) => {
+        await page.getByRole("radiogroup", { name: en["brew.style.label"] }).getByRole("radio", { name: en["brew.style.tuned"] }).click();
+        const list = rows(page);
+        await expect(list.first()).toBeVisible();
+        expect(await list.count()).toBeGreaterThan(4);
+        await expect(page.getByRole("tablist", { name: en["common.recipe"] })).toHaveCount(0);
+        await expect(page.getByRole("button", { name: /^See all/ })).toHaveCount(0);
+        // Every row is reachable inside the list (it scrolls), and one click updates the card.
+        const last = list.nth((await list.count()) - 1);
+        await last.scrollIntoViewIfNeeded();
+        const before = await page.locator("#recipe-panel").innerText();
+        const target = list.filter({ hasText: "Zeta Test Brew" });
+        await target.click();
+        await expect(target).toHaveAttribute("aria-pressed", "true");
+        expect(await page.locator("#recipe-panel").innerText()).not.toEqual(before);
+        await expect(page.locator("#recipe-panel")).toContainText("Zeta bloom");
+      });
+    } else {
+      test("recipe chips sit in one row, no list", async ({ page }) => {
+        const tabs = rows(page);
+        await expect(tabs.first()).toBeVisible();
+        await expect(page.getByRole("navigation", { name: en["common.recipe"] })).toHaveCount(0);
+        const tops = await tabs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(new Set(tops).size, "all chips share one top").toBe(1);
+        // Every chip, and "See all", sits fully inside the row.
+        const all = page.getByRole("button", { name: /^See all/ });
+        if (await all.count()) {
+          const row = (await all.locator("xpath=..").boundingBox())!;
+          const boxes = [...(await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))), (await all.boundingBox())!];
+          for (const b of boxes) {
+            expect(b.x).toBeGreaterThanOrEqual(row.x - 0.5);
+            expect(b.x + b.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
+          }
+        }
+      });
+    }
+
+    test("picking the standard recipe in Tuned leaves the switch on Tuned", async ({ page }) => {
+      const style = page.getByRole("radiogroup", { name: en["brew.style.label"] });
+      await style.getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      const list = rows(page);
+      await expect(list.first()).toBeVisible();
+      const before = await list.count();
+      if (!wide) await page.getByRole("button", { name: /^See all/ }).click();
+      await (wide ? list : page.locator("#recipe-grid button[data-recipe-card]")).filter({ hasText: /^(★ )?Standard/ }).first().click();
+      await expect(style.getByRole("radio", { name: en["brew.style.tuned"] })).toHaveAttribute("aria-checked", "true");
+      expect(await list.count()).toBe(before);
+    });
+
+    test("Everyday keeps one standard recipe plus your own; Tuned has more", async ({ page }) => {
+      const style = page.getByRole("radiogroup", { name: en["brew.style.label"] });
+      const list = rows(page);
+      const nonOwn = async () => (await list.count()) - (await list.filter({ hasText: "Zeta Test Brew" }).count());
+      await style.getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      await expect(list.first()).toBeVisible();
+      expect(await nonOwn()).toBeGreaterThan(1);
+      await style.getByRole("radio", { name: en["brew.style.everyday"] }).click();
+      await expect(async () => expect(await nonOwn()).toBe(1)).toPass();
+    });
   });
-});
+}

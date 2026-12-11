@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BrewIcon } from "../components/BrewIcon";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
 import { AfterBrewSheet } from "../components/AfterBrewSheet";
@@ -7,7 +7,7 @@ import { ScaleButton } from "../components/ScalePanels";
 import { loadScaleAutoStart, saveScaleAutoStart } from "../lib/scale/prefs";
 import { loadAfterTab, loadPendingRate, ratePending, savePendingRate, type AfterTab, type PendingRate } from "../lib/afterBrew";
 import { loadExtractHistory } from "../lib/extract";
-import { limitChips } from "../lib/chipLimit";
+import { fitChips, limitChips } from "../lib/chipLimit";
 import { useMediaQuery } from "../../shared/hooks/useMediaQuery";
 import { MyCoffees } from "../components/MyCoffees";
 import {
@@ -142,6 +142,10 @@ const WaterTool = lazy(() => import("../components/WaterTool"));
 
 type PhaseId = "coffee" | "kitchen" | "cup";
 const PHASES: PhaseId[] = ["coffee", "kitchen", "cup"];
+const CHIP_CLS = "flex h-9 max-w-[18ch] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold lg:max-w-[26ch]";
+const SEE_ALL_CLS = "flex h-9 shrink-0 items-center rounded-full bg-card2 px-3.5 text-[13px] font-semibold text-white";
+/** The brewers shown first on wide screens; the rest sit behind a "more" tile. */
+const LG_METHODS: BrewMethod[] = ["v60", "kalita", "chemex", "aeropress", "frenchpress", "moka", "espresso"];
 
 export default function BrewPage({
   attach,
@@ -231,6 +235,15 @@ export default function BrewPage({
   // Phones keep one phase open at a time; with room (lg) any number may be open.
   const [openPhases, setOpenPhases] = useState<PhaseId[]>(() => (returning ? [] : ["coffee"]));
   const lg = useMediaQuery("(min-width: 1024px)");
+  // xl+: the recipes are an always-open list beside the card instead of chips.
+  const xl = useMediaQuery("(min-width: 1280px)");
+  // lg+: the seven everyday brewers and a "+N more" tile; the picked brewer always shows.
+  const [allMethods, setAllMethods] = useState(false);
+  const lgMethods = allMethods
+    ? BREW_METHODS
+    : BREW_METHODS.filter((m) => LG_METHODS.includes(m.id)).map((m, i, all) =>
+        i === all.length - 1 && !LG_METHODS.includes(method) ? (BREW_METHODS.find((x) => x.id === method) ?? m) : m,
+      );
   const md = useMediaQuery("(min-width: 768px)");
   const [openStep, setOpenStep] = useState<string | null>(null);
   const [guided, setGuided] = useState(!returning);
@@ -324,14 +337,14 @@ export default function BrewPage({
     water,
   } as const;
   const recipe = useMemo(
-    () => recommendBrew({ ...brewInput, technique, techniqueMode: techMode }),
+    () => cardFor(brewInput, technique, techMode),
     [method, style, snap, days, kitchenM, dose, ratio, technique, techMode, usingBag, bag, locale, water, cupTarget],
   );
   // Difficulty badge per technique, and what Everyday leaves out of the tuned pick for this coffee.
   const techInfo = useMemo(() => {
     const out: Record<string, { d: Difficulty; timeS: number }> = {};
     for (const x of techniquesFor(method, locale)) {
-      const r = recommendBrew({ ...brewInput, technique: x.id, techniqueMode: "tuned" });
+      const r = cardFor(brewInput, x.id, "tuned");
       out[x.id] = { d: techniqueDifficulty(r.steps), timeS: r.timeS };
     }
     return out;
@@ -565,6 +578,14 @@ export default function BrewPage({
   function openBlankSheet() {
     setMineId(undefined);
     setSheet(blankRecipe(method));
+  }
+
+  function pickMethod(id: BrewMethod) {
+    setMethod(id);
+    setDose(undefined);
+    setRatio(undefined);
+    setTechnique(undefined);
+    setMineId(undefined);
   }
 
   /** Tuned / Everyday switch: a saved coffee keeps its own choice, otherwise it is the global preference. */
@@ -855,11 +876,19 @@ export default function BrewPage({
       select: () => {
         setMineId(undefined);
         setTechnique(m.id);
-        setTechMode(m.id === everydayTechniqueId(method) ? "everyday" : "tuned");
       },
     });
-    const first = techniques.filter((m) => recipe.suggestedTechnique === m.id);
-    const own = techniques.filter((m) => !m.community && !first.includes(m));
+    // Everyday lists the method's standard technique only (plus the selected one); own recipes always stay.
+    const pool =
+      techMode === "everyday" && techniques.some((m) => m.everyday)
+        ? techniques.filter((m) => m.everyday || (!mine && recipe.technique === m.id))
+        : techniques;
+    const first = pool.filter((m) => recipe.suggestedTechnique === m.id);
+    // The standard technique sits right after the one suggested for this coffee.
+    const own = [
+      ...pool.filter((m) => m.everyday && !m.community && !first.includes(m)),
+      ...pool.filter((m) => !m.everyday && !m.community && !first.includes(m)),
+    ];
     for (const m of [...first, ...own]) out.push(techItem(m));
     if (mineOnMethod.length) out.push({ key: "d-mine", divider: t("brew.mine") });
     for (const r of mineOnMethod) {
@@ -873,7 +902,7 @@ export default function BrewPage({
         select: () => setMineId(r.id),
       });
     }
-    const community = techniques.filter((m) => m.community && !first.includes(m));
+    const community = pool.filter((m) => m.community && !first.includes(m));
     if (community.length) out.push({ key: "d-comm", divider: t("recipePage.community") });
     for (const m of community) out.push(techItem(m));
     return out;
@@ -881,6 +910,38 @@ export default function BrewPage({
   const pages = recipeItems.filter((x): x is Extract<(typeof recipeItems)[number], { select: () => void }> => !("divider" in x && x.divider));
   const activeIdx = Math.max(0, pages.findIndex((x) => x.on));
   const tabDomId = (i: number) => `recipe-tab-${i}`;
+  // lg+: one row of chips. A hidden twin row measures them, and what does not fit goes behind "All (N)".
+  const showChips = pages.length > 1 || (pages.length === 1 && techniques.length > 1);
+  const chipsOn = showChips && !xl;
+  const chipRow = useRef<HTMLDivElement>(null);
+  const chipTwin = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<{ shown: number[]; cut: boolean } | null>(null);
+  const pagesSig = pages.map((x) => `${x.name}${x.suggested ? "*" : ""}`).join("|");
+  useLayoutEffect(() => {
+    const row = chipRow.current;
+    const twin = chipTwin.current;
+    if (!lg || xl || !row || !twin) return;
+    const run = () => {
+      const kids = Array.from(twin.children) as HTMLElement[];
+      if (kids.length < 2) return;
+      const widths = kids.slice(0, -1).map((k) => k.getBoundingClientRect().width);
+      const moreW = kids[kids.length - 1].getBoundingClientRect().width;
+      const next = fitChips(widths, row.clientWidth, 8, moreW, activeIdx);
+      setFit((prev) => (prev && prev.cut === next.cut && prev.shown.join() === next.shown.join() ? prev : next));
+    };
+    run();
+    const ro = new ResizeObserver(run);
+    ro.observe(row);
+    return () => ro.disconnect();
+  }, [lg, xl, pagesSig, activeIdx, showChips]);
+  const everydayId = everydayTechniqueId(method);
+  const recipeGroups = [
+    ["suggested", t("brew.forYourCoffee"), pages.filter((x) => x.suggested)],
+    ["everyday", t("brew.style.everydayShort"), pages.filter((x) => x.techId && x.techId === everydayId && !x.suggested)],
+    ["techs", method === "switch" ? t("brew.switchValve") : t("brew.compRecipe"), pages.filter((x) => x.techId && x.techId !== everydayId && !x.suggested && !x.community)],
+    ["mine", t("brew.mine"), pages.filter((x) => x.mineItem)],
+    ["community", t("recipePage.community"), pages.filter((x) => x.community && !x.suggested)],
+  ] as const;
   // The "see all" grid: an overlay under the chip row. Picking a far recipe fades, jumps without scrolling, fades back.
   const [gridOpen, setGridOpen] = useState(false);
   const [gridMounted, setGridMounted] = useState(false);
@@ -938,7 +999,7 @@ export default function BrewPage({
   }
   /** "Next" (or "Done" on the last phase) while a first run is being walked through. */
   function phaseNext(id: PhaseId) {
-    if (!guided) return undefined;
+    if (!guided || lg) return undefined;
     const i = PHASES.indexOf(id);
     const last = i === PHASES.length - 1;
     return (
@@ -986,8 +1047,8 @@ export default function BrewPage({
     (kitchenGrinder != null && !grinderFitsMethod(kitchenGrinder, method));
 
   const CHIP_MAX = 16;
-  const chipItems = md ? limitChips(recipeItems, CHIP_MAX, selKey) : recipeItems;
-  const chipsCut = md && pages.length > CHIP_MAX;
+  const chipItems = lg ? (fit ? fit.shown.map((i) => pages[i]).filter(Boolean) : pages) : md ? limitChips(recipeItems, CHIP_MAX, selKey) : recipeItems;
+  const chipsCut = lg ? Boolean(fit?.cut) : md && pages.length > CHIP_MAX;
   const tablistEl = (
       <div
         role="tablist"
@@ -1023,9 +1084,7 @@ export default function BrewPage({
               tabIndex={item.on ? 0 : -1}
               data-on={item.on || undefined}
               onClick={item.select}
-              className={`flex h-9 max-w-[18ch] shrink-0 snap-start items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold ${
-                item.on ? "bg-blue text-white" : "bg-card text-label"
-              }`}
+              className={`${CHIP_CLS} snap-start ${item.on ? "bg-blue text-white" : "bg-card text-label"}`}
             >
               {item.suggested && (
                 <>
@@ -1041,14 +1100,14 @@ export default function BrewPage({
   );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-3 p-4 pb-40 lg:max-w-[1240px] lg:pb-4">
+    <div className="mx-auto w-full max-w-3xl space-y-3 p-4 pb-40 lg:max-w-[1400px] lg:pb-4">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h2 className="text-[22px] font-semibold">{t("brew.title")}</h2>
+        <h2 className="text-[22px] font-semibold lg:sr-only">{t("brew.title")}</h2>
         {learning && <p className="basis-full text-[12px] leading-relaxed text-muted">{t("brew.intro")}</p>}
       </div>
 
-      <div className="space-y-3 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,460px)] lg:items-start lg:gap-6 lg:space-y-0">
-      <div className="min-w-0 space-y-3">
+      <div className="space-y-3 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
+      <div data-testid="brew-inputs" className="min-w-0 space-y-3 lg:space-y-4">
       <section>
         <div className="mb-2 flex flex-wrap items-center gap-x-2 px-1">
           <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.brewer")}</h3>
@@ -1058,7 +1117,37 @@ export default function BrewPage({
             </Explain>
           )}
         </div>
-        {/* One swipeable row on phones; fifteen tiles in a grid would fill the whole first screen. */}
+        {lg ? (
+          <div className="grid grid-cols-4 gap-2">
+            {lgMethods.map((m) => {
+              const on = method === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  data-on={on || undefined}
+                  aria-pressed={on}
+                  onClick={() => pickMethod(m.id)}
+                  className={`flex h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 ${
+                    on ? "bg-card2 text-white ring-1 ring-blue ring-inset" : "bg-card text-muted"
+                  }`}
+                >
+                  <BrewIcon id={m.id} className={`h-6 w-6 ${on ? "text-blue" : "text-label"}`} />
+                  <span className="w-full truncate text-center text-[11px] leading-tight font-semibold">{m.name}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-expanded={allMethods}
+              onClick={() => setAllMethods((v) => !v)}
+              className="flex h-16 items-center justify-center rounded-xl border border-dashed border-line px-1 text-center text-[12px] font-semibold text-blue"
+            >
+              {allMethods ? t("brew.showFewer") : t("brew.moreSteps", { n: BREW_METHODS.length - LG_METHODS.length })}
+            </button>
+          </div>
+        ) : (
+        /* One swipeable row on phones; fifteen tiles in a grid would fill the whole first screen. */
         <Carousel selected={method} peekKey={PEEK_KEY} label={t("brew.brewerMore")} gridClass="sm:flex sm:flex-wrap sm:overflow-visible sm:px-0">
           {BREW_METHODS.map((m) => {
             const on = method === m.id;
@@ -1068,13 +1157,7 @@ export default function BrewPage({
                 type="button"
                 data-on={on || undefined}
                 aria-pressed={on}
-                onClick={() => {
-                  setMethod(m.id);
-                  setDose(undefined);
-                  setRatio(undefined);
-                  setTechnique(undefined);
-                  setMineId(undefined);
-                }}
+                onClick={() => pickMethod(m.id)}
                 className={`flex w-[76px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 sm:w-20 sm:gap-1 sm:px-1 sm:py-2 ${
                   on ? "bg-card2 text-white ring-1 ring-blue ring-inset" : "bg-card text-muted"
                 }`}
@@ -1085,13 +1168,15 @@ export default function BrewPage({
             );
           })}
         </Carousel>
+        )}
       </section>
 
-      <div className="space-y-2">
+      <div className="space-y-2 lg:space-y-4">
         <Phase
           title={t("brew.yourCoffee")}
           summary={coffeeSum}
-          open={openPhases.includes("coffee")}
+          open={lg || openPhases.includes("coffee")}
+          fixed={lg}
           onToggle={() => togglePhase("coffee")}
           needs={restShown.restWarn ? t("brew.phase.needs") : undefined}
           explain={{
@@ -1428,7 +1513,8 @@ export default function BrewPage({
         <Phase
           title={t("brew.kitchen")}
           summary={kitchenSum}
-          open={openPhases.includes("kitchen")}
+          open={lg || openPhases.includes("kitchen")}
+          fixed={lg}
           onToggle={() => togglePhase("kitchen")}
           needs={kitchenNeeds ? t("brew.phase.needs") : undefined}
           explain={{
@@ -1548,7 +1634,8 @@ export default function BrewPage({
         <Phase
           title={t("brew.cup")}
           summary={cupSum}
-          open={openPhases.includes("cup")}
+          open={lg || openPhases.includes("cup")}
+          fixed={lg}
           onToggle={() => togglePhase("cup")}
           explain={{ title: t("brew.cup"), body: <p>{t("brew.cupHelp")}</p> }}
           footer={phaseNext("cup")}
@@ -1606,9 +1693,9 @@ export default function BrewPage({
       </div>
       </div>
 
-      <div className="min-w-0 space-y-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-1">
+      <div className="min-w-0 space-y-3 lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-1">
       <section ref={recipeRef} className="scroll-mt-28">
-        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1">
+        <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 lg:mb-3 lg:flex-nowrap">
           <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted max-[359px]:sr-only">{t("common.recipe")}</h3>
           <Explain title={t("common.recipe")}>
             <div className="space-y-2">
@@ -1654,14 +1741,14 @@ export default function BrewPage({
           </Explain>
           {!mine && techniques.length > 0 && (
             <>
-              <div role="radiogroup" aria-label={t("brew.style.label")} className="ml-auto flex shrink-0 rounded-lg bg-card2 p-0.5">
+              <div role="radiogroup" aria-label={t("brew.style.label")} className="ml-auto flex shrink-0 rounded-lg bg-card2 p-0.5 lg:ml-0">
                 {(
                   [
                     ["everyday", t("brew.style.everydayShort"), t("brew.style.everyday")],
                     ["tuned", t("brew.style.tunedShort"), t("brew.style.tuned")],
                   ] as const
                 ).map(([id, label, long]) => {
-                  const on = (shown.everyday ? "everyday" : "tuned") === id;
+                  const on = techMode === id;
                   return (
                     <button
                       key={id}
@@ -1681,7 +1768,7 @@ export default function BrewPage({
               </div>
             </>
           )}
-      <div className={`flex shrink-0 items-center ${!mine && techniques.length > 0 ? "" : "ml-auto"}`}>
+      <div className={`flex shrink-0 items-center lg:ml-auto ${!mine && techniques.length > 0 ? "" : "ml-auto"}`}>
         {mine && (
           <>
             <IconBtn label={t("common.edit")} onClick={() => (setMineId(mine.id), setSheet(mine))}>
@@ -1707,15 +1794,83 @@ export default function BrewPage({
       </div>
           <button
             type="button"
-            className="hidden rounded-full bg-blue px-4 py-1.5 text-[13px] font-semibold text-white lg:ml-auto lg:block"
+            className="hidden rounded-full bg-blue px-4 py-1.5 text-[13px] font-semibold text-white lg:ml-1 lg:block"
             onClick={() => setTimerOpen(true)}
           >
             ▶ {t("timer.start")}
           </button>
         </div>
-        {(
-          <div className="relative mb-1 flex items-center gap-1">
-          {pages.length > 1 && (md ? <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{tablistEl}{chipsCut && <button ref={gridBtn} type="button" aria-expanded={gridOpen} aria-controls="recipe-grid" onClick={() => (gridOpen ? closeGrid() : openGrid())} className="flex h-9 shrink-0 items-center rounded-full bg-card2 px-3.5 text-[13px] font-semibold text-white">{t("brew.seeAllN", { n: pages.length })}</button>}</div> : <Carousel
+        <div className="xl:grid xl:grid-cols-[240px_minmax(0,1fr)] xl:items-start xl:gap-4">
+        {xl && (
+          <nav
+            aria-label={t("common.recipe")}
+            className="space-y-3 xl:sticky xl:top-0 xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto xl:overscroll-contain"
+          >
+            {recipeGroups.map(([key, title, list]) =>
+              list.length === 0 && key !== "mine" ? null : (
+                <div key={key}>
+                  <div className="mb-1 px-1 text-[11px] font-semibold tracking-wide text-muted uppercase">{title}</div>
+                  <div className="space-y-1">
+                    {list.map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        aria-pressed={item.on}
+                        onClick={item.select}
+                        className={`block w-full rounded-xl px-3 py-2 text-left ${item.on ? "bg-blue text-white" : "bg-card text-label"}`}
+                      >
+                        <span className="block truncate text-[13px] font-semibold">{item.suggested ? "★ " : ""}{item.name}</span>
+                        <span className={`block truncate text-[11px] ${item.on ? "text-white/75" : "text-muted"}`}>{item.gridMeta}</span>
+                      </button>
+                    ))}
+                    {key === "mine" && (
+                      <>
+                        <button
+                          type="button"
+                          data-new-recipe
+                          onClick={openBlankSheet}
+                          className="flex min-h-10 w-full items-center justify-center rounded-xl border border-dashed border-line px-3 py-2 text-[13px] font-semibold text-blue"
+                        >
+                          + {t("brew.newRecipe")}
+                        </button>
+                        <div className="grid grid-cols-2 gap-1">
+                          <Button variant="secondary" size="sm" onClick={() => recipeFileRef.current?.click()}>
+                            {t("common.import")}
+                          </Button>
+                          {(mineItems.length > 0 || coffees.length > 0 || journal.length > 0) && (
+                            <Button variant="secondary" size="sm" onClick={() => downloadText("kaffe-brew-recipes.json", serializePack(mineItems, packExtras()))}>
+                              {t("brew.exportAll")}
+                            </Button>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ),
+            )}
+          </nav>
+        )}
+        <div className="min-w-0">
+        {chipsOn && (
+          <div className="relative mb-1 flex items-center gap-1 lg:mb-3">
+          {(lg ? (
+            <>
+              <div ref={chipRow} className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                {tablistEl}
+                {chipsCut && <button ref={gridBtn} type="button" aria-expanded={gridOpen} aria-controls="recipe-grid" onClick={() => (gridOpen ? closeGrid() : openGrid())} className={SEE_ALL_CLS}>{t("brew.seeAllN", { n: pages.length })}</button>}
+              </div>
+              <div ref={chipTwin} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 flex h-0 w-0 gap-2 overflow-hidden whitespace-nowrap">
+                {pages.map((x) => (
+                  <button key={x.key} type="button" tabIndex={-1} className={`${CHIP_CLS} ${x.on ? "bg-blue text-white" : "bg-card text-label"}`}>
+                    {x.suggested && <span className="text-[11px]">★</span>}
+                    <span className="truncate">{x.name}</span>
+                  </button>
+                ))}
+                <button type="button" tabIndex={-1} className={SEE_ALL_CLS}>{t("brew.seeAllN", { n: pages.length })}</button>
+              </div>
+            </>
+          ) : md ? <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">{tablistEl}{chipsCut && <button ref={gridBtn} type="button" aria-expanded={gridOpen} aria-controls="recipe-grid" onClick={() => (gridOpen ? closeGrid() : openGrid())} className={SEE_ALL_CLS}>{t("brew.seeAllN", { n: pages.length })}</button>}</div> : <Carousel
             selected={selKey}
             peekKey={RECIPE_PEEK_KEY}
             label={t("brew.brewerMore")}
@@ -1755,18 +1910,11 @@ export default function BrewPage({
                 gridOpen ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-2 scale-[.98] opacity-0"
               }`}
             >
-              {(
-                [
-                  ["suggested", t("brew.forYourCoffee"), pages.filter((x) => x.suggested)],
-                  ["techs", method === "switch" ? t("brew.switchValve") : t("brew.compRecipe"), pages.filter((x) => x.techId && !x.suggested && !x.community)],
-                  ["mine", t("brew.mine"), pages.filter((x) => x.mineItem)],
-                  ["community", t("recipePage.community"), pages.filter((x) => x.community && !x.suggested)],
-                ] as const
-              ).map(([key, title, list]) =>
+              {recipeGroups.map(([key, title, list]) =>
                 list.length === 0 && key !== "mine" ? null : (
                   <div key={key} className="mb-3 last:mb-0">
                     <div className="mb-1.5 px-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{title}</div>
-                    <div className="grid grid-cols-2 gap-2 min-[375px]:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-2 min-[375px]:grid-cols-3 lg:grid-cols-4">
                       {list.map((item) => (
                         <button
                           key={item.key}
@@ -1798,13 +1946,13 @@ export default function BrewPage({
                       )}
                     </div>
                     {key === "mine" && (
-                      <div className="mt-1.5 flex flex-wrap gap-x-3">
-                        <Button variant="ghost" size="sm" onClick={() => recipeFileRef.current?.click()}>
+                      <div className="mt-2 grid grid-cols-2 gap-2">
+                        <Button variant="secondary" size="sm" onClick={() => recipeFileRef.current?.click()}>
                           {t("common.import")}
                         </Button>
                         {(mineItems.length > 0 || coffees.length > 0 || journal.length > 0) && (
                           <Button
-                            variant="ghost"
+                            variant="secondary"
                             size="sm"
                             onClick={() => downloadText("kaffe-brew-recipes.json", serializePack(mineItems, packExtras()))}
                           >
@@ -1826,7 +1974,7 @@ export default function BrewPage({
           inert={gridOpen}
           className={`${swap ? "opacity-0" : gridOpen ? "opacity-60" : "opacity-100"} transition-opacity duration-150 motion-reduce:transition-none`}
         >
-        <div role={pages.length > 1 ? "tabpanel" : undefined} id="recipe-panel" aria-labelledby={pages.length > 1 ? tabDomId(activeIdx) : undefined}>
+        <div role={chipsOn ? "tabpanel" : undefined} id="recipe-panel" aria-labelledby={chipsOn ? tabDomId(activeIdx) : undefined}>
             <>
         {(autoBias != null || autoRatio != null) && (
           <div className="space-y-0.5 px-1 pb-2 text-[12px] leading-relaxed text-blue">
@@ -1856,6 +2004,24 @@ export default function BrewPage({
         )}
         {/* One card: the numbers, then the steps under a hairline, then what to do after the cup. */}
         <Card className="divide-y divide-line">
+          {lg ? (
+            <div data-testid="brew-stats" className="grid grid-cols-4 gap-2 p-3">
+              {(
+                [
+                  [t("common.ratio"), shown.ratio, `${shown.coffeeG} g : ${shown.waterG} g${shown.bypassG ? ` + ${shown.bypassG} g` : ""}`],
+                  [t("common.water"), degrees(shown.kettleC), undefined],
+                  [t("common.time"), shown.timeLabel, undefined],
+                  [t("common.grind"), grindSetting ? grindSetting.label : grindLabel(shown.grind, t), undefined],
+                ] as const
+              ).map(([label, value, sub], i) => (
+                <div key={label} className="min-w-0 rounded-xl bg-card2 px-3 py-2.5">
+                  <div className="text-[11px] font-semibold tracking-wide text-muted uppercase">{label}</div>
+                  <div className={`mt-0.5 leading-tight font-semibold text-white ${i === 3 ? "text-[15px]" : "text-[22px]"}`}>{value}</div>
+                  {sub && <div className="mt-0.5 truncate text-[12px] text-muted">{sub}</div>}
+                </div>
+              ))}
+            </div>
+          ) : (
           <div>
             <Field
               compact
@@ -1870,16 +2036,33 @@ export default function BrewPage({
             <Field compact label={t("common.time")} value={shown.timeLabel} />
             <Field compact label={t("common.grind")} value={grindSetting ? grindSetting.label : grindLabel(shown.grind, t)} />
           </div>
+          )}
           <div className="divide-y divide-line">
-            {(stepsOpen ? steps : steps.slice(0, 5)).map((step) => {
+            {(stepsOpen || lg ? steps : steps.slice(0, 5)).map((step) => {
               const k = `${step.at}-${step.title}`;
-              const open = learning || openStep === k;
+              const open = learning || lg || openStep === k;
               const row = (
                 <>
-                  <span className="w-11 shrink-0 text-[12px] font-semibold text-blue">{step.at}</span>
+                  <span className="w-11 shrink-0 text-[12px] font-semibold text-blue lg:w-14">{step.at}</span>
                   <span className={`min-w-0 flex-1 text-[14px] text-white ${open ? "" : "truncate"}`}>{step.title}</span>
+                  {lg && step.toG != null && <span className="shrink-0 text-[13px] text-muted tabular-nums">{Math.round(step.toG)} g</span>}
                 </>
               );
+              if (lg) {
+                return (
+                  <div key={k} className="px-4 py-2.5">
+                    <div className="flex items-center gap-2">{row}</div>
+                    {step.detail && (
+                      <p
+                        title={step.detail}
+                        className={`pl-16 text-[12px] leading-relaxed text-muted ${learning ? "" : "line-clamp-2"}`}
+                      >
+                        {step.detail}
+                      </p>
+                    )}
+                  </div>
+                );
+              }
               return step.detail ? (
                 <div key={k}>
                   <button
@@ -1893,7 +2076,7 @@ export default function BrewPage({
                       <path d="m6 3 5 5-5 5" />
                     </svg>
                   </button>
-                  {open && <p className="px-4 pb-2.5 pl-[3.75rem] text-[12px] leading-relaxed text-muted">{step.detail}</p>}
+                  {open && <p className="px-4 pb-2.5 pl-[3.75rem] text-[12px] lg:pl-[5rem] leading-relaxed text-muted">{step.detail}</p>}
                 </div>
               ) : (
                 <div key={k} className="flex min-h-10 items-center gap-2 px-4 py-2">
@@ -1901,7 +2084,7 @@ export default function BrewPage({
                 </div>
               );
             })}
-            {steps.length > 5 && (
+            {!lg && steps.length > 5 && (
               <button
                 type="button"
                 aria-expanded={stepsOpen}
@@ -1927,6 +2110,8 @@ export default function BrewPage({
           </p>
         )}
             </>
+        </div>
+        </div>
         </div>
         </div>
       </section>
@@ -2131,6 +2316,17 @@ export default function BrewPage({
       )}
     </div>
   );
+}
+
+/**
+ * The card for a technique. The standard (Everyday) technique always takes the coffee's own numbers, also when the
+ * switch is on Tuned; the switch itself is only changed by the user.
+ */
+function cardFor(input: Parameters<typeof recommendBrew>[0], technique: string | undefined, mode: TechniqueMode) {
+  const card = recommendBrew({ ...input, technique, techniqueMode: mode });
+  const eid = everydayTechniqueId(input.method);
+  if (mode !== "tuned" || !eid || card.technique !== eid) return card;
+  return { ...recommendBrew({ ...input, technique: eid, techniqueMode: "everyday" }), suggestedTechnique: card.suggestedTechnique };
 }
 
 function IconBtn({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: ReactNode }) {

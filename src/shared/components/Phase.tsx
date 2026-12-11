@@ -18,6 +18,7 @@ export function Phase({
   footer,
   level = 3,
   className = "",
+  fixed = false,
   children,
 }: {
   title: string;
@@ -34,6 +35,8 @@ export function Phase({
   footer?: ReactNode;
   level?: 2 | 3 | 4;
   className?: string;
+  /** Wide screens: always open, a static title (no chevron, summary or toggle), laid out like a Studio section. */
+  fixed?: boolean;
   children: ReactNode;
 }) {
   const [learning] = useLearningMode();
@@ -67,6 +70,32 @@ export function Phase({
     }, 260);
     return () => window.clearTimeout(id);
   }, [open]);
+
+  if (fixed) {
+    return (
+      <section ref={root} aria-labelledby={`${id}-head`} className={className}>
+        <div className="mb-2 flex items-center gap-1.5 px-1">
+          <Heading id={`${id}-head`} className="text-[13px] font-semibold tracking-wide text-muted uppercase">
+            {title}
+          </Heading>
+          {needs && (
+            <>
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-orange" />
+              <span className="sr-only">{needs}</span>
+            </>
+          )}
+          {explain &&
+            (learning ? null : (
+              <Info title={explain.title} align="start">
+                {explain.body}
+              </Info>
+            ))}
+        </div>
+        {explain && learning && <div className="mb-3 px-1 text-[12px] leading-relaxed text-muted">{explain.body}</div>}
+        {children}
+      </section>
+    );
+  }
 
   return (
     <div ref={root} className={`scroll-mt-20 rounded-2xl bg-card ${className}`}>
