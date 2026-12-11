@@ -22,8 +22,10 @@ for (const viewport of [{ width: 375, height: 720 }, { width: 1440, height: 900 
       await expect(timer.getByRole("button", { name: `★ ${en["after.rate"]}` })).toBeVisible();
       await expect(timer.getByRole("button", { name: `◎ ${en["after.measure"]}` })).toBeVisible();
       await expect(page.getByText("How did it taste?")).toHaveCount(0);
-      // The recipe's own last step is the single Finish.
-      await expect(timer.getByText(/At \d+:\d\d — Finish/)).toBeVisible();
+      // The recipe's closing step is the end card itself: one Finish, no separate "Done" card.
+      await expect(timer.getByText(/At \d+:\d\d — Finish/)).toHaveCount(0);
+      await expect(timer.getByText(en["timer.done"])).toHaveCount(0);
+      await expect(timer.getByText("Finish", { exact: true })).toHaveCount(1);
     });
 
     test("Rate opens the Taste tab", async ({ page }) => {

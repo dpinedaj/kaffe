@@ -131,6 +131,10 @@ export function BrewTimer({
   const startPerf = useRef<number | null>(null);
   /** Brew-clock seconds at the "Drawdown done" tap (pour-over / hybrid), else null. */
   const [drawTap, setDrawTap] = useState<number | null>(null);
+  /** The closing step ("Finish") lands on the end of the clock: the end card shows it, so it is not drawn twice. */
+  const lastTimed = timeline.timed[timeline.timed.length - 1];
+  const endStep =
+    lastTimed && lastTimed.s >= timeline.totalS && lastTimed.step.pourEndS == null && lastTimed.step.kind !== "pour" ? lastTimed.step : undefined;
   const lastPourEndS = useMemo(() => timeline.timed.reduce((m, item) => Math.max(m, item.step.pourEndS ?? 0), 0), [timeline]);
   /** The text of a step with its gram amounts following the live targets (rescaled dose, shifted pours). */
   const detailOf = (step: BrewStep) => retargetDetail(step.detail, steps, liveSteps, liveSteps.indexOf(step));
@@ -353,7 +357,7 @@ export function BrewTimer({
   /** During the heads-up countdown the next card opens too, so you can read what is coming. */
   const upcomingKey = warnLeft == null ? null : next ? `t${idx + 1}` : "after";
 
-  const allKeys = [...(timeline.prep.length ? ["prep"] : []), ...timeline.timed.map((_, i) => `t${i}`), "after"];
+  const allKeys = [...(timeline.prep.length ? ["prep"] : []), ...timeline.timed.flatMap((item, i) => (item.step === endStep ? [] : [`t${i}`])), "after"];
   const allOpen = allKeys.every((k) => isOpen(k));
 
   function isOpen(key: string) {
@@ -493,6 +497,7 @@ export function BrewTimer({
             const startsIn = item.s - elapsed;
             const warn = warnLeft != null && i === idx + 1;
             const nextS = timeline.timed[i + 1]?.s ?? timeline.totalS;
+            if (endStep && item.step === endStep) return null;
             if (item.step.kind && INSTANT_KINDS.includes(item.step.kind)) {
               return (
                 <EventRow
@@ -565,15 +570,24 @@ export function BrewTimer({
             );
           })}
           <StepCard
-            refFn={(el) => (cards.current.after = el)}
+            refFn={(el) => {
+              cards.current.after = el;
+              if (endStep) cards.current[`t${timeline.timed.length - 1}`] = el;
+            }}
             state={done ? "now" : "next"}
             warn={warnLeft != null && !next}
             open={isOpen("after")}
             onToggle={() => toggle("after")}
             at={formatTimer(timeline.totalS)}
-            title={t("timer.done")}
+            title={endStep ? endStep.title : t("timer.done")}
             badge={!done && !notStarted ? t("timer.in", { t: formatTimer(timeline.totalS - elapsed) }) : undefined}
           >
+            {endStep && (
+              <p className="mb-2 text-[15px] leading-relaxed text-label">
+                <GlossText text={detailOf(endStep)} terms={gloss.timed[timeline.timed.length - 1]} />
+                {endStep.note && <> <Info title={endStep.title}>{endStep.note}</Info></>}
+              </p>
+            )}
             {timeline.after.map((p, ai) => (
               <div key={p.title} className="mb-2">
                 <div className="text-[14px] font-medium text-white">{p.title}</div>
