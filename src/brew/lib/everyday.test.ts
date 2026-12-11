@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BASE, BREW_METHODS, techniquesFor, type BrewStep } from "./brewCatalogue";
+import { BASE, BREW_METHODS, recipeOrigin, techniquesFor, type BrewMethod, type BrewStep } from "./brewCatalogue";
+import { stepSeconds } from "./brewTimer";
 import { everydayTechniqueId, recommendBrew, suggestedTechniqueId } from "./brewRecommend";
 import { everydaySkips, stepFacts, techniqueDifficulty } from "./techniqueDifficulty";
 import type { FlavorId, ProcessId, RoastStyleId } from "../../shared/lib/knowledge";
@@ -98,6 +99,87 @@ describe("everyday technique", () => {
       const day = recommendBrew({ ...q, techniqueMode: "everyday" });
       expect(techniqueDifficulty(day.steps), m.id).not.toBe("advanced");
     }
+  });
+});
+
+const POUR_OVER: BrewMethod[] = ["v60", "kalita", "origami", "chemex", "orea", "switch", "clever", "batch"];
+const COMPETITION = /WBrC|WAC|WBC|World|Championship|Brewers Cup|Barista/i;
+
+describe("everyday = standard routines", () => {
+  it("every everyday technique has a source label that is not a competition", () => {
+    for (const m of BREW_METHODS) {
+      const id = everydayTechniqueId(m.id);
+      if (!id) continue;
+      const origin = recipeOrigin(m.id, id);
+      expect(origin, m.id).toBeTruthy();
+      expect(origin, `${m.id}/${id}: ${origin}`).not.toMatch(COMPETITION);
+    }
+  });
+
+  it("no pour-over everyday routine stirs with a spoon", () => {
+    for (const method of POUR_OVER) {
+      for (const style of STYLES) {
+        for (const days of [3, 20]) {
+          const day = recommendBrew({ method, roastStyle: style, drinkPlan: "rest", daysSinceRoast: days, techniqueMode: "everyday" });
+          for (const st of day.steps) {
+            expect(st.kind, `${method} ${style} ${st.title}`).not.toBe("stir");
+            expect(st.motion?.startsWith("stir") ?? false, `${method} ${style} ${st.title}`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
+  it("pour amounts rise to exactly the total water", () => {
+    for (const method of ["v60", "kalita", "origami", "chemex", "orea", "switch", "clever"] as const) {
+      for (const c of coffees()) {
+        const day = recommendBrew({ method, roastStyle: c.style, drinkPlan: "rest", daysSinceRoast: c.days, flavors: c.flavors, process: c.process, techniqueMode: "everyday" });
+        const pours = day.steps.filter((x) => x.toG != null);
+        expect(pours.length, method).toBeGreaterThanOrEqual(method === "clever" ? 1 : 2);
+        let prev = 0;
+        for (const p of pours) {
+          expect(p.fromG, `${method} ${p.title}`).toBe(prev);
+          expect(p.toG!, `${method} ${p.title}`).toBeGreaterThan(prev);
+          prev = p.toG!;
+        }
+        expect(prev, method).toBe(day.waterG);
+        expect(pours.filter((x) => x.kind === "pour").length, method).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it("V60 everyday is Hario's structure on the coffee's own numbers", () => {
+    // Dark: the tuned pick (Hoffmann) carries no numbers of its own, so everyday and tuned share every value.
+    const q = { method: "v60" as const, roastStyle: "dark" as const, drinkPlan: "rest" as const, daysSinceRoast: 20 };
+    const day = recommendBrew({ ...q, techniqueMode: "everyday" });
+    const tuned = recommendBrew(q);
+    expect(day.technique).toBe("standard");
+    expect([day.coffeeG, day.ratioN, day.wantedC, day.grind]).toEqual([tuned.coffeeG, tuned.ratioN, tuned.wantedC, tuned.grind]);
+    const bloom = day.steps.find((x) => x.kind === "bloom")!;
+    expect(bloom.toG).toBe(Math.round(day.coffeeG * 3));
+    const pours = day.steps.filter((x) => x.kind === "pour");
+    expect(pours).toHaveLength(2);
+    expect(pours[0].toG).toBe(Math.round(day.waterG * 0.6));
+    expect(pours[1].toG).toBe(day.waterG);
+  });
+
+  it("AeroPress everyday follows the Signature Brew: stir within 15 s, press 60+ s after the stir", () => {
+    const day = recommendBrew({ method: "aeropress", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, techniqueMode: "everyday" });
+    expect(day.technique).toBe("standard");
+    // Dark roasts use more water, so the stir waits for the pour (water / 8 g/s); light stays inside 15 s.
+    expect(recipeOrigin("aeropress", "standard")).toBe("AeroPress · Signature Brew");
+    const stir = day.steps.find((x) => x.kind === "stir")!;
+    const press = day.steps.find((x) => x.kind === "press")!;
+    expect(stepSeconds(stir.at)!).toBeLessThanOrEqual(15);
+    expect(stepSeconds(press.at)! - stepSeconds(stir.at)!).toBeGreaterThanOrEqual(60);
+    expect(recipeOrigin("aeropress", "classic")).toBe("Kaffe heuristic · standard upright");
+  });
+
+  it("Switch everyday keeps the valve closed until 2:00 and has no stir", () => {
+    const day = recommendBrew({ method: "switch", roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, techniqueMode: "everyday" });
+    expect(day.technique).toBe("standard");
+    expect(day.steps.filter((x) => x.kind === "open").map((x) => x.at)).toEqual(["2:00"]);
+    expect(day.steps.some((x) => x.kind === "close")).toBe(false);
   });
 });
 

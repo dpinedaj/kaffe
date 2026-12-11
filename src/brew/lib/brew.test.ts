@@ -742,11 +742,12 @@ describe("flavor-mapped competition recipes", () => {
     expect(cupping.origin).toMatch(/SCA/);
   });
 
-  it("shows a single cited card for Moka and cupping", () => {
-    expect(techniquesFor("chemex").map((t) => t.id)).toEqual(["hoffmann", "stumptown"]);
+  it("shows a cited card for Moka and cupping (Moka also has the Everyday standard)", () => {
+    expect(techniquesFor("chemex").map((t) => t.id)).toEqual(["standard", "hoffmann", "stumptown"]);
+    expect(techniquesFor("moka").map((t) => t.id)).toEqual(["hoffmann", "standard"]);
     for (const method of ["moka", "cupping"] as const) {
       const list = techniquesFor(method);
-      expect(list).toHaveLength(1);
+      expect(list.length).toBeGreaterThan(0);
       const rec = recommendBrew({
         method,
         roastStyle: "light",

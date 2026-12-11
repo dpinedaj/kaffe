@@ -176,6 +176,17 @@ function switchSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
   const mode = ctx.technique ?? ctx.switchMode ?? "steep";
   const bloomG = Math.round(ctx.coffeeG * (ctx.gassy ? 3 : 2.5));
   const bloomWait = ctx.gassy ? 60 : 40;
+  if (mode === "standard") {
+    // Hario's Switch recipe: closed bloom ~3.3x the dose (50 g on 15 g) for 30 s, fill closed, open at 2:00, swirl to level the bed.
+    const bloomS = Math.round(ctx.coffeeG * 3.3);
+    const waitS = ctx.gassy ? 45 : 30;
+    return [
+      prep(ctx, "step.switch.steep.prep"),
+      bloomStep({ at: "0:00", title: tx(ctx, "step.switch.standard.bloom.title"), detail: tx(ctx, "step.switch.standard.bloom.detail", { bloom: bloomS, wait: waitS }) }, 0, bloomS),
+      pourStep({ at: clock(waitS), title: tx(ctx, "step.switch.standard.fill.title"), detail: tx(ctx, "step.switch.standard.fill.detail", { w, temp }) }, bloomS, w),
+      act({ at: "2:00", title: tx(ctx, "step.switch.standard.open.title"), detail: tx(ctx, "step.switch.standard.open.detail", { t, stall }) }, "open"),
+    ];
+  }
   if (mode === "bull") {
     return [
       prep(ctx, "step.switch.bull.prep"),
@@ -244,6 +255,10 @@ function switchSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
 function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
   const mode = ctx.technique ?? "hoffmann";
+  // Hario's basic recipe: bloom ~3x the dose (45 g on 15 g), 30-45 s, pour to 60%, pour to the full water. No stir.
+  if (mode === "standard") {
+    return standardPourSteps(ctx, prep(ctx, "step.daily.prep", { brewer: "V60" }), temp, t, stall, { bloom: Math.round(ctx.coffeeG * 3) });
+  }
   if (mode === "kasuya-acid" || mode === "kasuya-sweet") {
     const first40 = Math.round(w * 0.4);
     const pour1 = Math.round(first40 * (mode === "kasuya-acid" ? 0.58 : 0.42));
@@ -378,6 +393,18 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
 function aeroSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   const mode = ctx.technique ?? (ctx.bypassG ? "stanica" : "pop");
   const bypass = ctx.bypassG ?? 0;
+  if (mode === "standard") {
+    // AeroPress "Signature Brew": stir ~3 s right after the pour, plunger in for a vacuum, wait 60 s, press gently until the hiss.
+    // The stir follows the pour (at <= 8 g/s so the pour stays kettle-possible), the plunger goes in 5 s later, the press is 65 s after the stir.
+    const stirS = Math.max(10, Math.ceil(ctx.waterG / 8));
+    return [
+      prep(ctx, "step.aero.standard.prep"),
+      pourStep({ at: "0:00", title: tx(ctx, "step.aero.standard.pour.title"), detail: tx(ctx, "step.aero.standard.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: clock(stirS), title: tx(ctx, "step.aero.standard.stir.title"), detail: tx(ctx, "step.aero.standard.stir.detail") }, "stir", "stir-ns-ew"),
+      { at: clock(stirS + 5), title: tx(ctx, "step.aero.standard.vacuum.title"), detail: tx(ctx, "step.aero.standard.vacuum.detail") },
+      act({ at: clock(stirS + 65), title: tx(ctx, "step.aero.standard.press.title"), detail: tx(ctx, "step.aero.standard.press.detail") }, "press", "press"),
+    ];
+  }
   if (mode === "classic") {
     return [
       prep(ctx, "step.aero.classic.prep"),
@@ -460,6 +487,13 @@ function frenchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
       act({ at: "5:00", title: tx(ctx, "step.french.wendelboe.press.title"), detail: tx(ctx, "step.french.wendelboe.press.detail", { t }) }, "press", "press"),
     ];
   }
+  if (ctx.technique === "standard") {
+    return [
+      prep(ctx, "step.french.prep"),
+      pourStep({ at: "0:00", title: tx(ctx, "step.french.standard.pour.title"), detail: tx(ctx, "step.french.standard.pour.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "4:00", title: tx(ctx, "step.french.standard.press.title"), detail: tx(ctx, "step.french.standard.press.detail") }, "press", "press"),
+    ];
+  }
   const classic = ctx.technique === "classic" || ctx.roastStyle === "dark";
   return [
     prep(ctx, "step.french.prep"),
@@ -473,6 +507,10 @@ function frenchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
 
 function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
+  // Kalita's own method: bloom ~3x the dose (60 g on 20 g), 30-45 s, then the rest in circular increments. No stir.
+  if (ctx.technique === "standard") {
+    return standardPourSteps(ctx, prep(ctx, "step.kalita.wave.prep"), temp, t, stall, { bloom: Math.round(ctx.coffeeG * 3) });
+  }
   if (ctx.technique === "april") {
     const half = Math.round(w / 2);
     const ring = Math.round(half * 0.3);
@@ -519,22 +557,34 @@ function kalitaSteps(ctx: BrewStepCtx, bloom: number, temp: string, t: string, s
   ];
 }
 
-/** Everyday bloom + two pours for a cone dripper (Origami, OREA). Kaffe heuristic after the Hoffmann pattern. */
-function dailyConeSteps(ctx: BrewStepCtx, brewer: string, temp: string, t: string, stall: string): BrewStep[] {
+/**
+ * Standard pour-over structure shared by every Everyday pour-over: one bloom, a pour to 60%, a pour to the full
+ * water, no stirring. The step structure follows the brewer's own guide (Hario, Kalita, CHEMEX); the amounts
+ * come from the coffee-tuned dose and water. Where a guide gives no bloom size, ~2x dose (3x when gassy) is a Kaffe heuristic.
+ */
+function standardPourSteps(
+  ctx: BrewStepCtx,
+  prepStep: BrewStep,
+  temp: string,
+  t: string,
+  stall: string,
+  opts: { bloom?: number; waitS?: number } = {},
+): BrewStep[] {
   const w = ctx.waterG;
-  const bloom = Math.round(ctx.coffeeG * (ctx.gassy ? 3 : 2));
+  const bloom = opts.bloom ?? Math.round(ctx.coffeeG * (ctx.gassy ? 3 : 2));
+  const waitS = opts.waitS ?? 45;
   const pour60 = Math.round(w * 0.6);
   return [
-    prep(ctx, "step.daily.prep", { brewer }),
-    bloomStep({ at: "0:00", title: tx(ctx, "step.daily.bloom.title"), detail: tx(ctx, "step.daily.bloom.detail", { bloom }) }, 0, bloom),
-    pourStep({ at: "0:45", title: tx(ctx, "step.daily.main.title"), detail: tx(ctx, "step.daily.main.detail", { pour60, temp }) }, bloom, pour60, { motion: "spiral" }),
-    pourStep({ at: "1:15", title: tx(ctx, "step.daily.finish.title"), detail: tx(ctx, "step.daily.finish.detail", { w, t, stall }) }, pour60, w),
+    prepStep,
+    bloomStep({ at: "0:00", title: tx(ctx, "step.daily.bloom.title"), detail: tx(ctx, "step.daily.bloom.detail", { bloom, wait: waitS }) }, 0, bloom),
+    pourStep({ at: clock(waitS), title: tx(ctx, "step.daily.main.title"), detail: tx(ctx, "step.daily.main.detail", { pour60, temp }) }, bloom, pour60, { motion: "spiral" }),
+    pourStep({ at: clock(waitS + 30), title: tx(ctx, "step.daily.finish.title"), detail: tx(ctx, "step.daily.finish.detail", { w, t, stall }) }, pour60, w),
   ];
 }
 
 function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
-  if (ctx.technique === "daily") return dailyConeSteps(ctx, "Origami", temp, t, stall);
+  if (ctx.technique === "daily") return standardPourSteps(ctx, prep(ctx, "step.daily.prep", { brewer: "Origami" }), temp, t, stall);
   if (ctx.technique === "du") {
     return [
       prep(ctx, "step.origami.du.prep"),
@@ -562,7 +612,7 @@ function origamiSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string):
 
 function oreaSteps(ctx: BrewStepCtx, temp: string, t: string, stall: string): BrewStep[] {
   const w = ctx.waterG;
-  if (ctx.technique === "daily") return dailyConeSteps(ctx, "OREA", temp, t, stall);
+  if (ctx.technique === "daily") return standardPourSteps(ctx, prep(ctx, "step.daily.prep", { brewer: "OREA" }), temp, t, stall);
   if (ctx.technique === "hsu") {
     const pulse = Math.round(w / 4);
     const cool = ctx.startC ?? 70;
@@ -601,6 +651,13 @@ function cleverSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
       act({ at: "2:30", title: tx(ctx, "step.clever.gina.drain.title"), detail: tx(ctx, "step.clever.gina.drain.detail", { t }) }, "open"),
     ];
   }
+  if (ctx.technique === "standard") {
+    return [
+      prep(ctx, "step.clever.steep.prep"),
+      pourStep({ at: "0:00", title: tx(ctx, "step.clever.standard.fill.title"), detail: tx(ctx, "step.clever.standard.fill.detail", { w: ctx.waterG, temp }) }, 0, ctx.waterG),
+      act({ at: "3:00", title: tx(ctx, "step.clever.steep.drain.title"), detail: tx(ctx, "step.clever.steep.drain.detail", { t }) }, "open"),
+    ];
+  }
   const short = ctx.technique === "short";
   return [
     prep(ctx, "step.clever.steep.prep"),
@@ -623,6 +680,13 @@ function espressoSteps(ctx: BrewStepCtx, temp: string): BrewStep[] {
     grind: tx(ctx, `step.grind.${ctx.grind}` as RecipeKey),
   });
 
+  if (mode === "standard") {
+    return [
+      { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.standard.setup", { prep, ratio, time }) },
+      { at: "0:00", title: tx(ctx, "step.espresso.standard.pull.title"), detail: tx(ctx, "step.espresso.standard.pull.detail") },
+      { at: `${time} s`, title: tx(ctx, "step.espresso.standard.stop.title"), detail: tx(ctx, "step.espresso.standard.stop.detail", { yieldG, time }) },
+    ];
+  }
   if (mode === "blooming") {
     return [
       { at: at(ctx, "step.at.prep"), title: tx(ctx, "step.espresso.setup.title"), detail: tx(ctx, "step.espresso.blooming.setup", { prep, ratio, yieldG, time }) },
@@ -824,6 +888,10 @@ function buildRawSteps(ctx: BrewStepCtx): BrewStep[] {
           pourStep({ at: "1:45", title: tx(ctx, "step.chemex.stumptown.top.title"), detail: tx(ctx, "step.chemex.stumptown.top.detail", { w: ctx.waterG, t }) }, Math.round(ctx.waterG * (450 / 700)), ctx.waterG),
         ];
       }
+      if (ctx.technique === "standard") {
+        // CHEMEX's guide: a small circular bloom, ~30 s, then slow circular pours of the rest. Bloom size is a Kaffe heuristic (~2x dose).
+        return standardPourSteps(ctx, prep(ctx, "step.chemex.prep"), temp, t, stall, { waitS: 30 });
+      }
       return [
         prep(ctx, "step.chemex.prep"),
         bloomStep({ at: "0:00", title: tx(ctx, "step.chemex.bloom.title"), detail: tx(ctx, "step.chemex.bloom.detail", { bloom: Math.max(60, bloom) }) }, 0, Math.max(60, bloom)),
@@ -844,6 +912,13 @@ function buildRawSteps(ctx: BrewStepCtx): BrewStep[] {
     case "coldbrew":
       return coldSteps(ctx);
     case "moka":
+      if (ctx.technique === "standard") {
+        return [
+          prep(ctx, "step.moka.standard.prep", { temp, coffee: ctx.coffeeG }),
+          { at: "0:00", title: tx(ctx, "step.moka.standard.heat.title"), detail: tx(ctx, "step.moka.standard.heat.detail") },
+          act({ at: `~${t}`, title: tx(ctx, "step.moka.standard.done.title"), detail: tx(ctx, "step.moka.standard.done.detail") }, "remove"),
+        ];
+      }
       return [
         prep(ctx, "step.moka.prep", { temp, coffee: ctx.coffeeG }),
         { at: "0:00", title: tx(ctx, "step.moka.heat.title"), detail: tx(ctx, "step.moka.heat.detail") },

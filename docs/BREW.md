@@ -289,7 +289,7 @@ Light Rest is still blooming through day 10. Championship no-bloom / turbo cards
 | Espresso | Blooming | Extractamundo turbo / Adaptive Light |
 | OREA | Hsu if the process clogs; else Wölfl | Hsu (natural / floral / winey) or Wölfl |
 | Clever | Full steep (or GINA if floral/sweet) | Short steep for washed acid |
-| AeroPress | Merikanto if acid / floral / winey | Stanica for fruit (juicy + light-sweet stays Stanica once degassed) |
+| AeroPress | `standard` (new; `classic` restored, Tuned only) | pour all the water, stir ~3 s, plunger in and pull up slightly (vacuum), wait 60 s, press gently until the hiss (~1:10). Guide: 16–18 g, water to the 4 mark at 185 °F (85 °C); the help center says stir 10 s | AeroPress · Signature Brew, [Getting started](https://aeropress.com/pages/how-to-use) |
 | Kalita / Chemex / FP | McCarthy / Hoffmann — already bloom or immerse | Same |
 
 Do **not** stack altitude + acid + hard-density finer clicks on a gassy paper or puck bed. Honey and anaerobic clog like a natural.
@@ -315,23 +315,30 @@ Competition scripts are the wrong default for a daily cup, so every method with 
 - A saved coffee stores its own choice (`Coffee.techniqueMode`, included in the export / import pack); otherwise the global `kaffe.brewStyle` preference applies. Unset means Tuned, so existing users see no change. The first-run welcome asks "How do you like to brew?" and sets the global value.
 - After a sour, bitter or weak cup on Everyday, when the tuned technique is a different one, the taste card offers to switch back.
 
-| Method | Everyday technique | Source |
-|---|---|---|
-| V60 | Hoffmann Ultimate (bloom, 60%, finish, stir) | Hoffmann, Ultimate V60 |
-| Hario Switch | Steep + release (daily driver) | Hoffmann, Switch |
-| Kalita | Café pulses | Café / common practice (existing card) |
-| Chemex | Hoffmann Chemex | Hoffmann, Chemex |
-| Clever | Steep then drain | Hoffmann / Clever hybrid (existing card) |
-| French press | Classic 4:00 | Community (existing card) |
-| Cold brew | Fridge ready | Hoffmann, fridge steep |
-| Espresso | Stock 9 bar | SproFiler stock profile |
-| Siphon | Sprudge siphon | Sprudge siphon guide |
-| Batch brew | SCA Golden Cup | SCA Golden Cup |
-| Moka | Hoffmann moka | Hoffmann, moka |
-| Cupping | SCA cupping | SCA protocol (a reference cup, not a drink) |
-| AeroPress | Standard upright (pour, 10 s stir, press at 1:00) | **Kaffe heuristic** — the common upright routine; no single primary source |
-| Origami | Bloom + two pours | **Kaffe heuristic**, Hoffmann-style pattern (bloom 2x dose, pour to 60%, finish) |
-| OREA | Bloom + two pours | **Kaffe heuristic**, same as Origami |
+### Everyday = standard routines
+
+Everyday is the **standard** routine for each brewer, not a championship or enthusiast one (those stay under Tuned). The routine sets the **step structure** (bloom, number of pours, timings); the **amounts** come from the coffee-tuned dose and water that `recommendBrew` already computes, so a guide's own ratio or temperature is **not** copied into the recipe (guide numbers are listed here only). Pour-over routines have no spoon stir; a gentle swirl is allowed (Switch). Sources were read on their official pages; where a maker's guide could not be read, the routine is a plain conventional one labelled **Kaffe heuristic**.
+
+| Method | Everyday technique | Routine | Source |
+|---|---|---|---|
+| V60 | `standard` (new) | bloom 3x dose (45 g on 15 g) 30–45 s, pour to 60%, pour to total; no stir. Guide: 15 g / 250 g, 92–94 °C, 2:30–3:00 | Hario UK, [How to brew with the V60](https://www.hario.co.uk/blogs/news/how-to-brew-coffee-with-hario-v60-coffee-dripper) |
+| Hario Switch | `standard` (new) | closed bloom 3.3x dose (50 g on 15 g) 30 s, fill closed, open at 2:00, gentle swirl. Guide: 15 g / 250 g, 92–94 °C | Hario UK, [How to brew with the V60 Switch](https://www.hario.co.uk/blogs/news/how-to-brew-with-the-hario-v60-switch) |
+| Kalita | `standard` (new) | bloom 3x dose (60 g on 20 g) 30–45 s, rest in two circular pours; no stir. Guide: 20 g / 320 g, 195–205 °F as printed (≈ 91–96 °C) | Kalita USA, [The Kalita pour-over method](https://kalitausa.com/blogs/news/brew-like-a-pro-the-kalita-pour-over-method-for-exceptional-coffee) |
+| Chemex | `standard` (new) | small bloom ~30 s (size ~2x dose is a **Kaffe heuristic**; the guide gives none), then slow circular pours in two steps. The guide gives no ratio, temperature or time | CHEMEX, [Classic series instructions](https://chemexcoffeemaker.com/pages/classic-series-product-support) |
+| AeroPress | `classic` (reused, relabelled) | upright, pour, brief stir, press at 1:00. Guide: 16–18 g, 185 °F (85 °C), stir ~3 s, plunger in, wait 60 s, press slowly (the help center says stir 10 s) | AeroPress, [Getting started](https://aeropress.com/pages/how-to-use) |
+| Moka | `standard` (new) | water to the safety valve, funnel filled and not pressed, **low** heat, off once it has all risen. The guide uses room-temperature water; Kaffe keeps the tuned hot-fill temperature | Bialetti, [Moka Express](https://www.bialetti.com/it_en/moka-express.html) |
+| Origami | `daily` (reused, relabelled) | bloom ~2x dose (3x when gassy), pour to 60%, pour to total; no stir | **Kaffe heuristic · standard Origami** (no official guide read; ORIGAMI's own site only shows a guest roaster's recipe) |
+| OREA | `daily` (reused, relabelled) | same as Origami | **Kaffe heuristic · standard OREA** (no official OREA guide found) |
+| Clever | `standard` (new) | all the water, lid, steep ~3:00, drain on the cup; no stir | **Kaffe heuristic · standard Clever** (no manufacturer guide found) |
+| French press | `standard` (new) | all the water, one gentle stir, 4:00, press slowly, pour out | **Kaffe heuristic · standard French press** (the Bodum pages could not be read; their published method stirs, skims and brews 4 min) |
+| Espresso | `standard` (new) | prepared puck, flat 9 bar, stop at the yield (ratio and time from the coffee's tuned numbers) | **Kaffe heuristic · standard espresso** |
+| Siphon | `sprudge` (unchanged) | Sprudge's 1:16, stir at 0:00 / 0:30, off at 2:00. Hario's own guide (17 g / 250 g, stir 3–5 times, 70 s, three firm stirs) also stirs | Sprudge siphon guide (existing citation); Hario UK siphon guide read for comparison |
+| Batch brew | `sca` (unchanged) | machine brews, stir the carafe | SCA Golden Cup / certified brewer (existing citation) |
+| Cupping | `sca` (unchanged) | 8.25 g / 150 g, 93 °C, 4 min, break and skim | SCA cupping protocol (existing citation) |
+| Phin | `coava` (unchanged) | Coava's phin routine | Coava (existing citation) |
+| Cold brew | `rtd` (unchanged) | fridge steep, filter, no stir step | Hoffmann, fridge steep (existing citation; no manufacturer guide applies) |
+
+The earlier Everyday picks were the Hoffmann Ultimate V60 (with a spoon stir), Hoffmann Chemex, Hoffmann moka, Hoffmann Switch daily driver, a Café-pulses Kalita, a Classic 4:00 French press and the SproFiler Stock 9 Bar espresso. They remain selectable under Tuned or as an explicit technique.
 
 ### Difficulty badge
 
