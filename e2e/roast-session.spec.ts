@@ -29,7 +29,7 @@ test.describe("Roast session", () => {
   test("one source of truth: the strip shows the session plan", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "Roast this now" }).first().click();
-    await expect(tab(page, "Roast")).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Live")).toHaveAttribute("aria-selected", "true");
     const expected = (await page.getByTestId("live-expected").innerText()).match(/(\d+:\d\d)/g) ?? [];
     expect(expected.length).toBeGreaterThanOrEqual(2); // expected FC, then plan end
     const strip = await page.getByTestId("roast-strip").innerText();
@@ -62,7 +62,7 @@ test.describe("Roast session", () => {
     await expect(page.getByTestId("roast-pill").first()).toBeVisible();
     await page.waitForTimeout(600);
     await page.getByTestId("roast-pill").first().click(); // the pill returns to Roast
-    await expect(tab(page, "Roast")).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Live")).toHaveAttribute("aria-selected", "true");
 
     expect(await clockSecs(page)).toBeGreaterThan(before);
     await expect(page.locator('[data-event="marked"]')).toHaveCount(1);
@@ -83,7 +83,7 @@ test.describe("Roast session", () => {
     await page.locator("header").getByRole("tab", { name: "Brew", exact: true }).first().click();
     await page.waitForTimeout(1500);
     await page.locator("header").getByRole("tab", { name: "Roast", exact: true }).first().click();
-    await expect(tab(page, "Roast")).toHaveAttribute("aria-selected", "true");
+    await expect(tab(page, "Live")).toHaveAttribute("aria-selected", "true");
     expect(await clockSecs(page)).toBeGreaterThan(beforeBrew);
     expect(await gum(page)).toBe(1);
   });
@@ -101,7 +101,7 @@ test.describe("Roast session", () => {
 
   test("the summary adds the roast to My coffees", async ({ page }) => {
     await open(page);
-    await tab(page, "Roast").click();
+    await tab(page, "Live").click();
     await page.getByTestId("roast-primary").click(); // Start (clock only)
     await page.getByTestId("roast-primary").click(); // Charge
     await page.getByTestId("roast-primary").click(); // Mark first crack
@@ -115,7 +115,7 @@ test.describe("Roast session", () => {
 
   test("marks: colour change is offered until first crack; no plan shows a clock-only chart", async ({ page }) => {
     await open(page);
-    await tab(page, "Roast").click();
+    await tab(page, "Live").click();
     await page.getByTestId("roast-primary").click(); // Start with no profile
     await page.getByTestId("roast-primary").click(); // Charge
     await expect(page.getByTestId("live-no-plan")).toBeVisible();
@@ -136,13 +136,13 @@ test.describe("Roast session on a phone", () => {
   test("the Roast tab shows a dot while another mode is open", async ({ page }) => {
     await open(page);
     const nav = page.locator("nav").filter({ hasText: "Library" });
-    await nav.getByRole("button", { name: "Roast", exact: true }).click();
+    await nav.getByRole("button", { name: "Live", exact: true }).click();
     await page.getByTestId("roast-primary").click();
     await expect.poll(() => gum(page)).toBe(1);
     await nav.getByRole("button", { name: "Plan" }).click();
     await expect(nav.getByTestId("roast-pill")).toBeVisible();
     await nav.getByRole("button", { name: "Review" }).click();
-    await nav.getByRole("button", { name: "Roast" }).click();
+    await nav.getByRole("button", { name: "Live" }).click();
     await expect(page.getByTestId("roast-primary")).toHaveText("Charge");
     await page.waitForTimeout(600);
     await shot(page, "roast-375");
@@ -153,7 +153,7 @@ test.describe("Roast session on a phone", () => {
     await open(page);
     await page.getByRole("button", { name: "Save to library" }).first().click();
     const nav = page.locator("nav").filter({ hasText: "Library" });
-    await nav.getByRole("button", { name: "Roast", exact: true }).click();
+    await nav.getByRole("button", { name: "Live", exact: true }).click();
     const picker = page.getByTestId("profile-picker");
     await expect(picker).toContainText("No profile (clock only)");
     await expect(page.locator("select:visible")).toHaveCount(0);

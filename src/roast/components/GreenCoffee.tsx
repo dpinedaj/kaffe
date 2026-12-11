@@ -36,6 +36,7 @@ export function GreenCoffee({
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<GreenLot | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
 
   function set<K extends keyof GreenLot>(key: K, value: GreenLot[K]) {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
@@ -101,24 +102,29 @@ export function GreenCoffee({
                 )}
                 {lot.note && <div className="text-[12px] text-label">{lot.note}</div>}
               </div>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={() => onGenerate(lot)}>
-                  {t("green.generate")}
-                </Button>
-                <Button variant="secondary" size="sm" onClick={() => setDraft(lot)}>
-                  {t("common.edit")}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="text-red!"
-                  onClick={() => {
-                    if (confirm(t("green.deleteConfirm", { name: lot.name }))) onChange(lots.filter((l) => l.id !== lot.id));
-                  }}
-                >
-                  {t("common.delete")}
-                </Button>
-              </div>
+              {confirmDel === lot.id ? (
+                <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("common.delete")}>
+                  <span className="min-w-0 flex-1 text-[13px] text-label">{t("green.deleteConfirm", { name: lot.name })}</span>
+                  <Button variant="secondary" size="sm" className="text-red!" onClick={() => onChange(lots.filter((l) => l.id !== lot.id))}>
+                    {t("common.delete")}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setConfirmDel(null)}>
+                    {t("common.cancel")}
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => onGenerate(lot)}>
+                    {t("green.generate")}
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setDraft(lot)}>
+                    {t("common.edit")}
+                  </Button>
+                  <Button variant="secondary" size="sm" className="text-red!" onClick={() => setConfirmDel(lot.id)}>
+                    {t("common.delete")}
+                  </Button>
+                </div>
+              )}
             </div>
           </div>
         ))}

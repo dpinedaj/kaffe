@@ -331,7 +331,7 @@ Review-mode log analysis flags three RoR events (smoothed actual and design RoR,
 
 ### Live monitor and run-screen heuristics
 
-Used by Roast mode (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListen/plan.ts`). All are Kaffe heuristics, not published constants; details in [LIVE-ROAST.md](LIVE-ROAST.md).
+Used by Live mode (`src/roast/lib/liveMonitor/`, `src/roast/lib/crackListen/plan.ts`). All are Kaffe heuristics, not published constants; details in [LIVE-ROAST.md](LIVE-ROAST.md).
 
 - **Live RoR**: trailing 15 s least-squares slope of the mean probe, in °C/min (Review mode's 15 s width, trailing).
 - **Drift alert**: mean temp beyond Review mode's ±3 °C band for 10 s (after 30 s of roast); clears at ±2 °C (1 °C hysteresis) so it does not repeat.

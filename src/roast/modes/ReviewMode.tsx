@@ -68,7 +68,7 @@ export function useReviewMode({
   /** Opens the Library layer (empty state). */
   onOpenLibrary: () => void;
 }): ModeSlots {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -321,7 +321,9 @@ export function useReviewMode({
                   <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-card2 px-3 py-2">
                     <div className="min-w-0">
                       <div className="break-words text-[14px] font-medium">{item.curveName}</div>
-                      <div className="text-[11px] text-muted">{item.name}</div>
+                      <div className="text-[11px] text-muted">
+                        {new Date(item.roastedOn ? `${item.roastedOn}T12:00:00` : item.createdAt).toLocaleDateString(locale === "es" ? "es" : "en")}
+                      </div>
                     </div>
                     <Button
                       type="button"

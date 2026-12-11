@@ -250,7 +250,7 @@ function RoastChartCard({ lg }: { lg: boolean }) {
           ccS={k.ccS}
           fcS={k.markS}
           micOn={(s.mic === "on" && s.running) || (s.stage === "done" && k.micHist.length > 1)}
-          micOffText={`${t("live.mic")} · ${t(MIC_TEXT[s.mic])}`}
+          micOffText={t(MIC_TEXT[s.mic])}
           micHist={k.micHist}
           pops={k.pops}
           armAtS={k.det?.armAt != null ? k.det.armAt - k.clockOffset : null}

@@ -111,9 +111,9 @@ for (const vp of [
     const lg = vp.width >= 1024;
 
     async function switchTo(page: Page, name: "Plan" | "Roast" | "Review") {
-      if (lg) await page.getByTestId("mode-bar").getByRole("tab", { name }).click();
+      const label = name === "Roast" ? "Live" : name;
+      if (lg) await page.getByTestId("mode-bar").getByRole("tab", { name: label }).click();
       else {
-        const label = name === "Roast" ? "Roast" : name;
         await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: label, exact: true }).click();
       }
       await page.waitForTimeout(350);
@@ -187,10 +187,13 @@ for (const vp of [
     const lg = vp.width >= 1024;
     test.use({ viewport: vp, hasTouch: !lg });
 
-    const modeTab = (page: Page, name: string) =>
-      lg
+    const modeTab = (page: Page, mode: string) => {
+      // The Roast mode's tab reads "Live" ("Roast" is the Brew | Roast switch).
+      const name = mode === "Roast" ? "Live" : mode;
+      return lg
         ? page.getByTestId("mode-bar").getByRole("tab", { name })
         : page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name, exact: true });
+    };
     const panel = (page: Page) => page.getByTestId(lg ? "library-layer" : "library-sheet");
     const closedMarker = (page: Page) => (lg ? page.getByTestId("library-layer").locator("> div") : page.getByTestId("library-sheet"));
     const openLibrary = async (page: Page) => {
@@ -259,8 +262,10 @@ for (const vp of [
       const dl = page.waitForEvent("download");
       await row(page).getByRole("button", { name: "Download" }).click();
       expect((await dl).suggestedFilename()).toMatch(/\.kpro$/);
-      page.once("dialog", (d) => void d.accept("Renamed roast"));
+      // Rename happens in the row, not in a browser prompt.
       await row(page).getByRole("button", { name: "Rename" }).click();
+      await row(page).getByRole("textbox", { name: "Rename profile" }).fill("Renamed roast");
+      await row(page).getByRole("button", { name: "Save", exact: true }).click();
       await expect(row(page)).toContainText("Renamed roast");
       await row(page).getByRole("button", { name: "Brew recipe" }).click();
       await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -270,11 +275,13 @@ for (const vp of [
       await seed(page);
       await openLibrary(page);
       await openMenu(page);
-      page.once("dialog", (d) => void d.dismiss());
+      // An in-row confirm, not a browser dialog: Cancel keeps it, Delete removes it.
       await row(page).getByRole("button", { name: "Delete" }).click();
+      const ask = row(page).getByRole("group", { name: "Delete" });
+      await ask.getByRole("button", { name: "Cancel" }).click();
       await expect(panel(page).getByTestId("library-row")).toHaveCount(1);
-      page.once("dialog", (d) => void d.accept());
       await row(page).getByRole("button", { name: "Delete" }).click();
+      await ask.getByRole("button", { name: "Delete" }).click();
       await expect(panel(page).getByTestId("library-row")).toHaveCount(0);
     });
 

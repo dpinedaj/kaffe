@@ -68,6 +68,9 @@ export default function LibraryPanel({
   const [tab, setTab] = useState<Tab>("roasts");
   const [query, setQuery] = useState("");
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  /** In-app rename and delete confirm (no browser prompt/confirm dialogs). */
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [headerMenu, setHeaderMenu] = useState(false);
   const [cuppings, setCuppings] = useState<CuppingEntry[]>(loadCuppings);
@@ -135,18 +138,57 @@ export default function LibraryPanel({
           menuItem("coffee", t("library.addCoffee"), () => onAddToCoffees(item))
         )}
         {menuItem("dl", t("common.download"), () => downloadText(`${item.name}.kpro`, item.kproText))}
-        {menuItem("ren", t("common.rename"), () => {
-          const name = prompt(t("library.renamePrompt"), item.curveName);
-          if (name) onRename(item.id, name);
-        })}
-        {menuItem(
-          "del",
-          t("common.delete"),
-          () => {
-            if (confirm(t("library.deleteConfirm", { name: item.curveName }))) onDelete(item.id);
-          },
-          false,
-          true,
+        {renaming?.id === item.id ? (
+          <form
+            className="flex w-full items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = renaming.name.trim();
+              if (name) onRename(item.id, name);
+              setRenaming(null);
+            }}
+          >
+            <input
+              autoFocus
+              aria-label={t("library.renamePrompt")}
+              value={renaming.name}
+              onChange={(e) => setRenaming({ id: item.id, name: e.target.value })}
+              className="min-h-9 min-w-0 flex-1 rounded-lg bg-card2 px-3 text-[16px] text-white outline-none ring-1 ring-line focus:ring-blue"
+            />
+            <Button type="submit" size="sm">
+              {t("common.save")}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setRenaming(null)}>
+              {t("common.cancel")}
+            </Button>
+          </form>
+        ) : (
+          menuItem("ren", t("common.rename"), () => {
+            setConfirmDel(null);
+            setRenaming({ id: item.id, name: item.curveName });
+          })
+        )}
+        {confirmDel === item.id ? (
+          <div className="flex w-full flex-wrap items-center gap-2" role="group" aria-label={t("common.delete")}>
+            <span className="min-w-0 flex-1 text-[13px] text-label">{t("library.deleteConfirm", { name: item.curveName })}</span>
+            <Button type="button" size="sm" variant="secondary" className="text-red" onClick={() => onDelete(item.id)}>
+              {t("common.delete")}
+            </Button>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setConfirmDel(null)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        ) : (
+          menuItem(
+            "del",
+            t("common.delete"),
+            () => {
+              setRenaming(null);
+              setConfirmDel(item.id);
+            },
+            false,
+            true,
+          )
         )}
         {roastBusy && <p className="w-full text-[12px] text-muted">{t("live.busy")}</p>}
       </div>
@@ -267,11 +309,12 @@ export default function LibraryPanel({
                       >
                         <div className="truncate text-[15px] font-semibold">{item.curveName}</div>
                         <div className="truncate text-[12px] text-muted">
-                          {item.name} · {date(item)}
+                          {date(item)}
                           {days != null ? ` · ${t("library.daysAgo", { days })}` : ""}
+                          {item.roasts?.length ? ` · ${t("library.roastCount", { n: item.roasts.length })}` : ""}
                         </div>
                       </button>
-                      <button type="button" aria-label={item.favorite ? "★" : "☆"} onClick={() => onToggleFavorite(item.id)} className="min-h-11 min-w-9 text-[18px] text-orange">
+                      <button type="button" aria-label={t("library.favorite")} aria-pressed={!!item.favorite} onClick={() => onToggleFavorite(item.id)} className="min-h-11 min-w-9 text-[18px] text-orange">
                         {item.favorite ? "★" : "☆"}
                       </button>
                       <Button type="button" size="sm" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>

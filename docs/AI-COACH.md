@@ -86,7 +86,7 @@ The person sends the prompt there and pastes the reply into the box ("Apply repl
 
 Builders are pure. Every context is capped at 6000 characters of JSON (`COACH_CONTEXT_MAX_CHARS`): when over, keys are dropped in a fixed order (Studio: `allowed`, `rules`; Live: `plan`, `plannedRorCPerMin`), then only `{ page, truncated: true }` is kept. Live keeps at most 8 events and cuts the profile name to 80 characters. Live has no temperature probe, so BT and RoR there are the profile's planned values at the current time, labelled as such, not measurements. The "charge" event is the Charge tap (tS 0); Live does not detect the real turning point and does not claim to.
 
-Roast mode's "AI coach" button appears only when AI is configured (dev server build, or a key saved in this browser). Overlay and Generate buttons open the coach panel, where copy-to-agent works with no key.
+Live mode's "AI coach" button appears only when AI is configured (dev server build, or a key saved in this browser). Review and Plan buttons open the coach panel, where copy-to-agent works with no key.
 
 ## Commentary at roast events (Live)
 
