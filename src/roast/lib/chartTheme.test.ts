@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+import { chartTheme, fanTickLabel, paneLayout } from "./chartTheme";
+
+describe("paneLayout", () => {
+  it("splits 62/23/15 with 8px gaps and fills the height", () => {
+    const p = paneLayout(10, 516, 8);
+    expect(p).toHaveLength(3);
+    expect(p[0].top).toBe(10);
+    expect(p[0].height).toBeCloseTo(500 * 0.62, 5);
+    expect(p[1].top).toBeCloseTo(p[0].top + p[0].height + 8, 5);
+    expect(p[2].top + p[2].height).toBeCloseTo(10 + 516, 5);
+  });
+});
+
+describe("chartTheme", () => {
+  it("uses the calm palette and a brighter high-contrast variant", () => {
+    expect(chartTheme().bean).toBe("#0a84ff");
+    expect(chartTheme().ror).toBe("#c08a3e");
+    expect(chartTheme(true).beanW).toBeGreaterThan(chartTheme().beanW);
+    expect(chartTheme(true).ror).toBe("#ff9f0a");
+  });
+  it("formats fan ticks", () => {
+    expect(fanTickLabel(14700)).toBe("14.7k");
+    expect(fanTickLabel(16000)).toBe("16k");
+  });
+});
+
+import { niceCeil, niceFloor, niceScale, niceStep } from "./chartTheme";
+
+describe("nice scale", () => {
+  it("rounds outward to nice steps", () => {
+    expect(niceStep(160, 4)).toBe(40);
+    expect(niceFloor(47, 10)).toBe(40);
+    expect(niceCeil(212, 10)).toBe(220);
+    expect(niceCeil(30, 10)).toBe(30);
+  });
+  it("builds a domain with ticks covering the data", () => {
+    const s = niceScale(50, 212, 4);
+    expect(s.min).toBeLessThanOrEqual(50);
+    expect(s.max).toBeGreaterThanOrEqual(212);
+    expect(s.ticks[0]).toBe(s.min);
+    expect(s.ticks[s.ticks.length - 1]).toBe(s.max);
+    expect(s.ticks.length).toBeLessThanOrEqual(7);
+  });
+  it("handles fan rpm and flat data", () => {
+    expect(niceScale(13200, 14700, 2).ticks).toEqual([13000, 14000, 15000]);
+    expect(niceScale(5, 5, 3).max).toBeGreaterThan(5);
+  });
+});

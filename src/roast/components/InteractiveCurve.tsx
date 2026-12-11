@@ -1,19 +1,19 @@
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { useI18n } from "../../i18n/LocaleContext";
-import { clockTick, FAN_RPM_MAX, FAN_RPM_MIN, ROR_TICKS, TEMP_TICKS, timeTickAnchor, timeTicks } from "../lib/chart";
+import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
+import { chartTheme, fanTickLabel, isHighContrast, niceScale, paneLayout, type NiceScale } from "../lib/chartTheme";
 import { deleteAnchor, formatClock, insertAnchor, sampleAtTime, smoothAnchors } from "../lib/curve";
 import type { ActiveZone, Point } from "../../shared/lib/kpro";
+import { Info } from "../../shared/components/Info";
 
-const ZONE_FILL: Record<string, string> = {
-  zone1: "#FFD60A",
-  zone2: "#BF5AF2",
-  zone3: "#FF9F0A",
-  corner1: "#64D2FF",
-};
+/** Height of the title band at the top of each pane; no series draws in it. */
+const TITLE_BAND = 18;
+const ROR_SKIP_S = 30;
+const PANE_GAP = 8;
+const MIN_GAP = 8;
 
-const ROR_MIN = -5;
-const ROR_MAX = 40;
+const btn = "rounded-lg bg-card2 px-2.5 py-1 text-[12px] font-medium text-white disabled:text-muted";
 
 export function InteractiveCurve({
   poly,
@@ -25,7 +25,9 @@ export function InteractiveCurve({
   endTime,
   zones = [],
   canReset = false,
-  onAnchorsChange,
+  fill = false,
+  readOnly = false,
+  onAnchorsChange: onAnchorsChangeProp,
   onReset,
 }: {
   poly: Point[];
@@ -37,36 +39,83 @@ export function InteractiveCurve({
   endTime?: number;
   zones?: ActiveZone[];
   canReset?: boolean;
-  onAnchorsChange: (next: Point[]) => void;
+  /** Fill the height of the parent (desktop hero) instead of using a fixed chart height. */
+  fill?: boolean;
+  /** No toolbar, handles or editing: the curve is only shown (Library detail). */
+  readOnly?: boolean;
+  onAnchorsChange?: (next: Point[]) => void;
   onReset?: () => void;
 }) {
   const { t } = useI18n();
+  const onAnchorsChange = onAnchorsChangeProp ?? (() => {});
   const svgRef = useRef<SVGSVGElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   /** Draw at the real width so labels stay readable on a phone instead of shrinking a 720-wide canvas. */
-  const W = Math.round(Math.max(280, Math.min(720, useElementWidth(boxRef, 720))));
+  const W = Math.round(Math.max(280, Math.min(1100, useElementWidth(boxRef, 720))));
   const compact = W < 520;
-  const H = compact ? Math.round(W * 0.8) : 360;
-  const PAD = compact ? { l: 34, r: 28, t: 18, b: 40 } : { l: 52, r: 48, t: 18, b: 46 };
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [fillH, setFillH] = useState(420);
+  useEffect(() => {
+    const el = plotRef.current;
+    if (!fill || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(([e]) => setFillH(Math.round(e.contentRect.height)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [fill]);
+  const H = fill ? Math.max(260, fillH) : compact ? Math.round(W * 0.9) + 20 : W >= 760 ? 560 : 470;
+  const PAD = compact ? { l: 40, r: 12, t: 24, b: 28 } : { l: 52, r: 20, t: 26, b: 28 };
   const PLOT_W = W - PAD.l - PAD.r;
   const [drag, setDrag] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [walkT, setWalkT] = useState<number | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [hoverHandle, setHoverHandle] = useState<number | null>(null);
+  const uid = useId().replace(/:/g, "");
+  const high = isHighContrast();
+  const th = chartTheme(high);
+  const [bean$, ror$, fan$] = paneLayout(PAD.t, H - PAD.t - PAD.b, PANE_GAP).map((p) => ({
+    top: p.top + TITLE_BAND,
+    height: Math.max(20, p.height - TITLE_BAND),
+  }));
+  // Domains follow the data; frozen while dragging so the scale does not move under the pointer.
+  const scales = useRef<{ bean: NiceScale; ror: NiceScale; fan: NiceScale } | null>(null);
+  if (drag == null || !scales.current) {
+    const vals = (pts: Point[], from = -Infinity) => pts.filter((p) => p.t >= from).map((p) => p.v);
+    const bv = vals(poly);
+    const rv = vals(ror, ROR_SKIP_S);
+    const fv = vals(fan);
+    scales.current = {
+      bean: niceScale(bv.length ? Math.min(...bv) : 40, bv.length ? Math.max(...bv) : 220, 5),
+      ror: niceScale(Math.min(0, ...(rv.length ? rv : [0])), rv.length ? Math.max(...rv) : 30, 3),
+      fan: niceScale(fv.length ? Math.min(...fv) : 12000, fv.length ? Math.max(...fv) : 16000, 2),
+    };
+  }
+  const { bean: bScale, ror: rScale, fan: fScale } = scales.current;
+  const showHandles = !readOnly && (editing || hover || drag != null);
   const tMax = Math.max(poly[poly.length - 1]?.t ?? 540, 360);
   const tMin = poly[0]?.t ?? 0;
-  const x = (t: number) => PAD.l + (t / tMax) * (W - PAD.l - PAD.r);
-  const y = (v: number) => PAD.t + (1 - (v - 20) / 210) * (H - PAD.t - PAD.b);
-  const yRor = (v: number) => PAD.t + (1 - (v - ROR_MIN) / (ROR_MAX - ROR_MIN)) * (H - PAD.t - PAD.b);
-  const yFan = (v: number) =>
-    PAD.t + (1 - (v - FAN_RPM_MIN) / (FAN_RPM_MAX - FAN_RPM_MIN)) * (H - PAD.t - PAD.b);
+  const x = (t: number) => PAD.l + (t / tMax) * PLOT_W;
+  const y = (v: number) => bean$.top + (1 - (v - bScale.min) / (bScale.max - bScale.min)) * bean$.height;
+  const yRor = (v: number) => ror$.top + (1 - (v - rScale.min) / (rScale.max - rScale.min)) * ror$.height;
+  const yFan = (v: number) => fan$.top + (1 - (v - fScale.min) / (fScale.max - fScale.min)) * fan$.height;
+
+  useEffect(() => {
+    if (!editing) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditing(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editing]);
 
   function fromClient(clientX: number, clientY: number): Point {
     const svg = svgRef.current!;
     const rect = svg.getBoundingClientRect();
     const sx = ((clientX - rect.left) / rect.width) * W;
     const sy = ((clientY - rect.top) / rect.height) * H;
-    const t = ((sx - PAD.l) / (W - PAD.l - PAD.r)) * tMax;
-    const v = 20 + (1 - (sy - PAD.t) / (H - PAD.t - PAD.b)) * 210;
+    const t = ((sx - PAD.l) / PLOT_W) * tMax;
+    const v = bScale.min + (1 - (sy - bean$.top) / bean$.height) * (bScale.max - bScale.min);
     return { t, v };
   }
 
@@ -97,6 +146,41 @@ export function InteractiveCurve({
     onAnchorsChange(next);
   }
 
+  /** Right-click in the bean pane: add a point on the curve at the cursor time, or select a neighbour that is too close. */
+  function addAtCursor(clientX: number, clientY: number) {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const sy = ((clientY - rect.top) / rect.height) * H;
+    const sx = ((clientX - rect.left) / rect.width) * W;
+    if (sy < bean$.top || sy > bean$.top + bean$.height || sx < PAD.l || sx > W - PAD.r) return;
+    const t = clampWalk(fromClient(clientX, clientY).t);
+    const v = sampleAtTime(poly, t) ?? 150;
+    setEditing(true);
+    setWalkT(t);
+    const next = insertAnchor(anchors, { t, v });
+    if (next.length === anchors.length) {
+      let best = -1;
+      anchors.forEach((a, i) => {
+        if (Math.abs(a.t - t) < MIN_GAP && (best < 0 || Math.abs(a.t - t) < Math.abs(anchors[best].t - t))) best = i;
+      });
+      if (best >= 0) setSelected(best);
+      return;
+    }
+    const idx = next.findIndex((q) => Math.abs(q.t - t) < 0.51);
+    setSelected(idx >= 0 ? idx : null);
+    onAnchorsChange(next);
+  }
+
+  function removeAt(i: number) {
+    if (i === 0 || i === anchors.length - 1 || anchors.length <= 3) return;
+    const next = deleteAnchor(anchors, i);
+    if (next.length !== anchors.length) {
+      setSelected(null);
+      onAnchorsChange(next);
+    }
+  }
+
   function removeSelected() {
     if (selected == null) return;
     if (selected === 0 || selected === anchors.length - 1) return;
@@ -108,13 +192,14 @@ export function InteractiveCurve({
   }
 
   const ticks = timeTicks(tMax, PLOT_W);
-  const path = poly.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${y(p.v).toFixed(1)}`).join(" ");
-  const rorPath = ror
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${yRor(p.v).toFixed(1)}`)
-    .join(" ");
-  const fanPath = fan
-    .map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${yFan(p.v).toFixed(1)}`)
-    .join(" ");
+  const line = (pts: Point[], f: (v: number) => number) =>
+    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${f(p.v).toFixed(1)}`).join(" ");
+  const path = line(poly, y);
+  const rorPath = line(ror, yRor);
+  const fanPath = line(fan, yFan);
+  const areaPath = poly.length
+    ? `${path} L ${x(poly[poly.length - 1].t).toFixed(1)} ${bean$.top + bean$.height} L ${x(poly[0].t).toFixed(1)} ${bean$.top + bean$.height} Z`
+    : "";
   const canDelete = selected != null && selected > 0 && selected < anchors.length - 1 && anchors.length > 3;
   const addPreviewT = walkT ?? (tMin + tMax) / 2;
   const canAdd = insertAnchor(anchors, { t: addPreviewT, v: sampleAtTime(poly, addPreviewT) ?? 150 }).length > anchors.length;
@@ -126,29 +211,50 @@ export function InteractiveCurve({
   const fanNow = activeT != null && fan.length ? sampleAtTime(fan, activeT) : null;
   const walkBean = activeT != null ? sampleAtTime(poly, activeT) : null;
 
+  const events = [
+    yellowTime != null && yellowTime > 0 ? { key: "cc", t: yellowTime, label: t("curve.evCc") } : null,
+    fcTime != null && fcTime > 0 ? { key: "fc", t: fcTime, label: t("curve.evFc") } : null,
+    endTime != null && endTime > 0 ? { key: "drop", t: endTime, label: t("curve.evDrop") } : null,
+  ].filter((e): e is { key: string; t: number; label: string } => e != null);
+  const closeToNext = (i: number) => i + 1 < events.length && Math.abs(x(events[i + 1].t) - x(events[i].t)) < 34;
+  const closeToPrev = (i: number) => i > 0 && Math.abs(x(events[i].t) - x(events[i - 1].t)) < 34;
+  const summary = [
+    [t("curve.bean") + " 0:00", poly[0] ? `${poly[0].v.toFixed(0)} °C` : "—"],
+    ...events.map((e) => [e.label, `${formatClock(e.t)} · ${(sampleAtTime(poly, e.t) ?? 0).toFixed(0)} °C`]),
+  ];
+  const ariaLabel = `${t("studio.curvePreview")}: ${summary.map(([k, v]) => `${k} ${v}`).join(", ")}`;
+  const tipRight = activeT != null && x(activeT) > W * 0.6;
+
   return (
-    <div ref={boxRef} className="w-full">
-      <div className="mb-2 flex flex-wrap items-center gap-2">
+    <div ref={boxRef} className={fill ? "flex min-h-0 w-full flex-1 flex-col" : "w-full"}>
+      <div className={readOnly ? "hidden" : "mb-2 flex flex-wrap items-center gap-1.5"}>
         <button
           type="button"
           disabled={!canAdd}
-          className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-white disabled:text-muted"
-          onClick={addAtWalk}
+          className={btn}
+          onClick={() => {
+            setEditing(true);
+            addAtWalk();
+          }}
         >
           {t("curve.addPoint")}
         </button>
         <button
           type="button"
           disabled={!canDelete}
-          className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-white disabled:text-muted"
-          onClick={removeSelected}
+          className={btn}
+          onClick={() => {
+            setEditing(true);
+            removeSelected();
+          }}
         >
           {t("curve.deletePoint")}
         </button>
         <button
           type="button"
-          className="rounded-lg bg-blue px-3 py-1.5 text-[12px] font-semibold text-white"
+          className={btn}
           onClick={() => {
+            setEditing(true);
             setSelected(null);
             onAnchorsChange(smoothAnchors(anchors));
           }}
@@ -158,235 +264,262 @@ export function InteractiveCurve({
         <button
           type="button"
           disabled={!canReset}
-          className="rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-white disabled:text-muted"
+          className={btn}
           onClick={() => {
             setSelected(null);
             setWalkT(null);
+            setEditing(false);
             onReset?.();
           }}
         >
           {t("curve.reset")}
         </button>
-        <span className="text-[11px] text-muted">{t("curve.hint")}</span>
+        <Info title={t("studio.curvePreview")}>{t("curve.hint")}</Info>
       </div>
 
-      <div className="mb-2 grid grid-cols-2 gap-2 rounded-xl bg-card2 px-3 py-2 text-[12px] sm:grid-cols-4">
-        <div>
-          <div className="text-muted">{t("common.time")}</div>
-          <div className="text-[15px] font-semibold text-white">{activeT != null ? formatClock(activeT) : "—"}</div>
-        </div>
-        <div>
-          <div className="text-muted">{t("curve.bean")}</div>
-          <div className="text-[15px] font-semibold text-blue">{bean != null ? `${bean.toFixed(1)} °C` : "—"}</div>
-        </div>
-        <div>
-          <div className="text-muted">RoR</div>
-          <div className="text-[15px] font-semibold text-orange">
-            {rorNow != null ? `${rorNow.toFixed(1)} °C/min` : "—"}
-          </div>
-        </div>
-        <div>
-          <div className="text-muted">Fan</div>
-          <div className="text-[15px] font-semibold text-[#BF5AF2]">
-            {fanNow != null ? `${Math.round(fanNow)} RPM` : "—"}
-          </div>
-        </div>
-      </div>
+      <div ref={plotRef} className={fill ? "relative min-h-0 flex-1" : "relative"}>
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${W} ${H}`}
+          width={W}
+          height={H}
+          role="img"
+          aria-label={ariaLabel}
+          className={`block w-full touch-pan-y ${fill ? "absolute inset-0 h-full" : "h-auto"}`}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          onContextMenu={(e) => {
+            if (readOnly) return;
+            const r = svgRef.current?.getBoundingClientRect();
+            if (!r) return;
+            const sy = ((e.clientY - r.top) / r.height) * H;
+            const sx = ((e.clientX - r.left) / r.width) * W;
+            if (sy < bean$.top || sy > bean$.top + bean$.height || sx < PAD.l || sx > W - PAD.r) return;
+            e.preventDefault();
+            addAtCursor(e.clientX, e.clientY);
+          }}
+          onPointerEnter={(e) => setHover(e.pointerType === "mouse")}
+          onPointerMove={(e) => {
+            if (drag != null) {
+              move(drag, fromClient(e.clientX, e.clientY));
+              return;
+            }
+            setWalkT(clampWalk(fromClient(e.clientX, e.clientY).t));
+          }}
+          onPointerUp={() => setDrag(null)}
+          onPointerLeave={() => {
+            setDrag(null);
+            setHover(false);
+          }}
+        >
+          <defs>
+            <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={th.bean} stopOpacity="0.14" />
+              <stop offset="1" stopColor={th.bean} stopOpacity="0" />
+            </linearGradient>
+            <clipPath id={`${uid}-bean`}>
+              <rect x={PAD.l} y={bean$.top} width={PLOT_W} height={bean$.height} />
+            </clipPath>
+            <clipPath id={`${uid}-fan`}>
+              <rect x={PAD.l} y={fan$.top} width={PLOT_W} height={fan$.height} />
+            </clipPath>
+            <clipPath id={`${uid}-ror`}>
+              <rect x={PAD.l} y={ror$.top} width={PLOT_W} height={ror$.height} />
+            </clipPath>
+          </defs>
 
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full touch-none"
-        onPointerMove={(e) => {
-          if (drag != null) {
-            move(drag, fromClient(e.clientX, e.clientY));
-            return;
-          }
-          setWalkT(clampWalk(fromClient(e.clientX, e.clientY).t));
-        }}
-        onPointerUp={() => setDrag(null)}
-        onPointerLeave={() => setDrag(null)}
-      >
-        {TEMP_TICKS.map((v) => (
-          <g key={`y-${v}`}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke="#2c2c2e" />
-            <text x={PAD.l - 8} y={y(v) + 4} textAnchor="end" fill="#8e8e93" fontSize="11">
-              {v}
-            </text>
-          </g>
-        ))}
-        {ROR_TICKS.filter((v) => v >= 0).map((v) => (
-          <text key={`ror-${v}`} x={W - PAD.r + 8} y={yRor(v) + 4} fill="#8e8e93" fontSize="10">
-            {v}
-          </text>
-        ))}
-        {ticks.map((t) => (
-          <g key={`x-${t}`}>
-            <line x1={x(t)} x2={x(t)} y1={PAD.t} y2={H - PAD.b} stroke="#2c2c2e" />
-            <text x={x(t)} y={H - 20} textAnchor={timeTickAnchor(t, tMax)} fill="#8e8e93" fontSize="11">
-              {clockTick(t)}
-            </text>
-          </g>
-        ))}
-        <text x={16} y={14} fill="#8e8e93" fontSize="11">
-          °C
-        </text>
-        <text x={W - 8} y={14} textAnchor="end" fill="#8e8e93" fontSize="11">
-          RoR
-        </text>
-        <text x={W / 2} y={H - 2} textAnchor="middle" fill="#8e8e93" fontSize="11">
-          Time
-        </text>
-        {zones.map((z) => {
-          const x1 = x(z.start);
-          const x2 = x(z.end);
-          const fill = ZONE_FILL[z.key] ?? "#BF5AF2";
-          const label = z.boost != null ? `${z.label} ${z.boost > 0 ? "+" : ""}${z.boost}` : z.label;
-          return (
-            <g key={z.key}>
-              <rect x={x1} y={PAD.t} width={Math.max(2, x2 - x1)} height={H - PAD.t - PAD.b} fill={fill} fillOpacity="0.16" />
-              <text x={(x1 + x2) / 2} y={PAD.t + 12} textAnchor="middle" fill={fill} fontSize="10" fontWeight="600">
-                {label}
+          {/* Horizontal gridlines and left axes, one per pane. */}
+          {bScale.ticks.map((v) => (
+            <g key={`b-${v}`}>
+              <line x1={PAD.l} x2={W - PAD.r} y1={y(v)} y2={y(v)} stroke={th.grid} strokeWidth="1" />
+              <text x={PAD.l - 8} y={y(v) + 4} textAnchor="end" fill={th.muted} fontSize="11">
+                {v}
               </text>
             </g>
-          );
-        })}
-        {rorPath && <path d={rorPath} fill="none" stroke="#FF9F0A" strokeWidth="1.6" strokeDasharray="5 4" />}
-        {fanPath && <path d={fanPath} fill="none" stroke="#BF5AF2" strokeWidth="1.7" strokeDasharray="6 3" />}
-        <path d={path} fill="none" stroke="#0A84FF" strokeWidth="2.2" />
-        {yellowTime != null && yellowTime > 0 && (
-          <g pointerEvents="none">
-            <line
-              x1={x(yellowTime)}
-              x2={x(yellowTime)}
-              y1={PAD.t}
-              y2={H - PAD.b}
-              stroke="#FFD60A"
-              strokeWidth="1.8"
-              strokeDasharray="5 3"
-            />
+          ))}
+          {(ror$.height < 80 ? rScale.ticks.filter((_, i) => i % 2 === 0) : rScale.ticks).map((v) => (
+            <g key={`r-${v}`}>
+              <line x1={PAD.l} x2={W - PAD.r} y1={yRor(v)} y2={yRor(v)} stroke={th.grid} strokeWidth="1" />
+              <text x={PAD.l - 8} y={yRor(v) + 4} textAnchor="end" fill={th.muted} fontSize="11">
+                {v}
+              </text>
+            </g>
+          ))}
+          {fScale.ticks.map((v) => (
+            <g key={`f-${v}`}>
+              <line x1={PAD.l} x2={W - PAD.r} y1={yFan(v)} y2={yFan(v)} stroke={th.grid} strokeWidth="1" />
+              <text x={PAD.l - 8} y={yFan(v) + 4} textAnchor="end" fill={th.muted} fontSize="11">
+                {fanTickLabel(v)}
+              </text>
+            </g>
+          ))}
+          {/* Time ticks only under the last pane. */}
+          {ticks.map((tk) => (
             <text
-              x={x(yellowTime)}
-              y={H - PAD.b - 6}
-              textAnchor="middle"
-              fill="#FFD60A"
+              key={`x-${tk}`}
+              x={x(tk)}
+              y={H - PAD.b + 18}
+              textAnchor={timeTickAnchor(tk, tMax)}
+              fill={th.muted}
               fontSize="11"
-              fontWeight="700"
-              stroke="#000"
-              strokeWidth="3"
-              paintOrder="stroke"
             >
-              CC
+              {clockTick(tk)}
             </text>
-          </g>
-        )}
-        {fcTime != null && fcTime > 0 && (
-          <g pointerEvents="none">
-            <line
-              x1={x(fcTime)}
-              x2={x(fcTime)}
-              y1={PAD.t}
-              y2={H - PAD.b}
-              stroke="#FF453A"
-              strokeWidth="1.8"
-              strokeDasharray="5 3"
-            />
-            <text
-              x={x(fcTime) + (endTime != null && Math.abs(x(endTime) - x(fcTime)) < 42 ? -6 : 0)}
-              y={H - PAD.b - 6}
-              textAnchor={endTime != null && Math.abs(x(endTime) - x(fcTime)) < 42 ? "end" : "middle"}
-              fill="#FF453A"
-              fontSize="11"
-              fontWeight="700"
-              stroke="#000"
-              strokeWidth="3"
-              paintOrder="stroke"
-            >
-              FC
-            </text>
-          </g>
-        )}
-        {endTime != null && endTime > 0 && (
-          <g pointerEvents="none">
-            <line
-              x1={x(endTime)}
-              x2={x(endTime)}
-              y1={PAD.t}
-              y2={H - PAD.b}
-              stroke="#30D158"
-              strokeWidth="1.8"
-              strokeDasharray="5 3"
-            />
-            <text
-              x={x(endTime) + (fcTime != null && Math.abs(x(endTime) - x(fcTime)) < 42 ? 6 : 0)}
-              y={H - PAD.b - 6}
-              textAnchor={fcTime != null && Math.abs(x(endTime) - x(fcTime)) < 42 ? "start" : "middle"}
-              fill="#30D158"
-              fontSize="11"
-              fontWeight="700"
-              stroke="#000"
-              strokeWidth="3"
-              paintOrder="stroke"
-            >
-              Drop
-            </text>
-          </g>
-        )}
-        {activeT != null && walkBean != null && (
-          <g>
-            <line x1={x(activeT)} x2={x(activeT)} y1={PAD.t} y2={H - PAD.b} stroke="#636366" strokeDasharray="3 3" />
-            <circle cx={x(activeT)} cy={y(walkBean)} r="4.5" fill="#0A84FF" stroke="#fff" strokeWidth="1.5" />
-            {rorNow != null && (
-              <circle cx={x(activeT)} cy={yRor(rorNow)} r="3.5" fill="#FF9F0A" stroke="#fff" strokeWidth="1.2" />
-            )}
-            {fanNow != null && (
-              <circle cx={x(activeT)} cy={yFan(fanNow)} r="3.5" fill="#BF5AF2" stroke="#fff" strokeWidth="1.2" />
-            )}
-          </g>
-        )}
-        {anchors.map((p, i) => (
-          <g
-            key={`${i}-${p.t}`}
-            className={i === 0 || i === anchors.length - 1 ? "cursor-ns-resize" : "cursor-grab"}
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              e.currentTarget.setPointerCapture(e.pointerId);
-              setDrag(i);
-              setSelected(i);
-              setWalkT(p.t);
-            }}
-            onDoubleClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              if (i === 0 || i === anchors.length - 1) return;
-              const next = deleteAnchor(anchors, i);
-              if (next.length !== anchors.length) {
-                setSelected(null);
-                onAnchorsChange(next);
-              }
-            }}
-            onPointerMove={(e) => {
-              if (drag !== i) return;
-              move(i, fromClient(e.clientX, e.clientY));
-            }}
-            onPointerUp={() => setDrag(null)}
-          >
-            {/* A finger-sized hit area around the small visible handle. */}
-            <circle cx={x(p.t)} cy={y(p.v)} r="20" fill="transparent" />
-            <circle
-              cx={x(p.t)}
-              cy={y(p.v)}
-              r={drag === i || selected === i ? 8 : 6}
-              fill="#0A84FF"
-              stroke={selected === i ? "#FFD60A" : "#fff"}
-              strokeWidth="2"
-            />
-          </g>
-        ))}
-      </svg>
+          ))}
 
-      <label className="mt-2 block">
+          {/* Pane titles, direct labels. */}
+          <text x={PAD.l + 6} y={bean$.top - 6} fill={th.muted} fontSize="11" fontWeight="600">
+            {t("curve.paneBean")}
+          </text>
+          <text x={PAD.l + 6} y={ror$.top - 6} fill={th.muted} fontSize="11" fontWeight="600">
+            {t("curve.paneRor")}
+          </text>
+          <text x={PAD.l + 6} y={fan$.top - 6} fill={th.muted} fontSize="11" fontWeight="600">
+            {t("curve.paneFan")}
+          </text>
+
+          {/* Boost zones: neutral bands in the RoR pane, told apart by label. */}
+          {zones.map((z) => {
+            const x1 = x(z.start);
+            const x2 = x(z.end);
+            const label = z.boost != null ? `${z.label} ${z.boost > 0 ? "+" : ""}${z.boost}` : z.label;
+            return (
+              <g key={z.key} pointerEvents="none">
+                <rect x={x1} y={ror$.top} width={Math.max(2, x2 - x1)} height={ror$.height} fill={th.band} />
+                <text x={(x1 + x2) / 2} y={ror$.top + ror$.height - 6} textAnchor="middle" fill={th.label} fontSize="10">
+                  {label}
+                </text>
+              </g>
+            );
+          })}
+
+          {areaPath && <path d={areaPath} fill={`url(#${uid}-fill)`} stroke="none" clipPath={`url(#${uid}-bean)`} />}
+          {rorPath && <path d={rorPath} data-series="ror" fill="none" stroke={th.ror} strokeWidth={th.rorW} clipPath={`url(#${uid}-ror)`} />}
+          {fanPath && <path d={fanPath} data-series="fan" fill="none" stroke={th.fan} strokeWidth={th.fanW} clipPath={`url(#${uid}-fan)`} />}
+          <path d={path} data-series="bean" fill="none" stroke={th.bean} strokeWidth={th.beanW} clipPath={`url(#${uid}-bean)`} />
+
+          {/* Events: neutral hairline through every pane, label above the bean pane, small marker on the curve. */}
+          {events.map((e, i) => {
+            const vv = sampleAtTime(poly, e.t);
+            return (
+              <g key={e.key} pointerEvents="none">
+                <line x1={x(e.t)} x2={x(e.t)} y1={bean$.top} y2={fan$.top + fan$.height} stroke={th.event} strokeWidth="1" />
+                <text
+                  x={x(e.t) + (closeToNext(i) ? -4 : closeToPrev(i) ? 4 : 0)}
+                  y={bean$.top - 8}
+                  textAnchor={closeToNext(i) ? "end" : closeToPrev(i) ? "start" : "middle"}
+                  fill={th.label}
+                  fontSize="11"
+                >
+                  {e.label}
+                </text>
+                {vv != null && <circle cx={x(e.t)} cy={y(vv)} r="3" fill={th.bean} />}
+              </g>
+            );
+          })}
+
+          {activeT != null && walkBean != null && (
+            <g pointerEvents="none">
+              <line x1={x(activeT)} x2={x(activeT)} y1={bean$.top} y2={fan$.top + fan$.height} stroke={th.label} strokeWidth="1" />
+              <circle cx={x(activeT)} cy={y(walkBean)} r="4" fill={th.bean} stroke={th.surface} strokeWidth="1.5" />
+              {rorNow != null && rorNow <= rScale.max && rorNow >= rScale.min && <circle cx={x(activeT)} cy={yRor(rorNow)} r="3.5" fill={th.ror} stroke={th.surface} strokeWidth="1.5" />}
+              {fanNow != null && <circle cx={x(activeT)} cy={yFan(fanNow)} r="3.5" fill={th.fan} stroke={th.surface} strokeWidth="1.5" />}
+            </g>
+          )}
+
+          {showHandles &&
+            anchors.map((p, i) => (
+              <g
+                key={`${i}-${p.t}`}
+                data-testid="curve-handle"
+                style={{ touchAction: "none" }}
+                className={i === 0 || i === anchors.length - 1 ? "cursor-ns-resize" : "cursor-grab"}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDrag(i);
+                  setSelected(i);
+                  setWalkT(p.t);
+                }}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  removeAt(i);
+                }}
+                onPointerEnter={() => setHoverHandle(i)}
+                onPointerLeave={() => setHoverHandle((h) => (h === i ? null : h))}
+                onDoubleClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (i === 0 || i === anchors.length - 1) return;
+                  const next = deleteAnchor(anchors, i);
+                  if (next.length !== anchors.length) {
+                    setSelected(null);
+                    onAnchorsChange(next);
+                  }
+                }}
+                onPointerMove={(e) => {
+                  if (drag !== i) return;
+                  move(i, fromClient(e.clientX, e.clientY));
+                }}
+                onPointerUp={() => setDrag(null)}
+              >
+                {/* A finger-sized hit area around the small visible handle. */}
+                <circle cx={x(p.t)} cy={y(p.v)} r="20" fill="transparent" />
+                <circle
+                  cx={x(p.t)}
+                  cy={y(p.v)}
+                  r={hoverHandle === i ? 5.5 : 4}
+                  fill={selected === i || drag === i ? th.bean : hoverHandle === i ? th.label : th.surface}
+                  stroke={th.bean}
+                  strokeWidth="2"
+                />
+              </g>
+            ))}
+        </svg>
+
+        {activeT != null && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-white shadow-none ring-1 ring-line"
+            style={{
+              top: bean$.top + 22,
+              ...(tipRight ? { right: W - x(activeT) + 10 } : { left: x(activeT) + 10 }),
+            }}
+          >
+            <div className="font-semibold">{formatClock(activeT)}</div>
+            <div className="flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: th.bean }} />
+              {t("curve.bean")} {bean != null ? `${bean.toFixed(1)} °C` : "—"}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: th.ror }} />
+              RoR {rorNow != null ? `${rorNow.toFixed(1)} °C/min` : "—"}
+            </div>
+            {fanNow != null && (
+              <div className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full" style={{ background: th.fan }} />
+                Fan {Math.round(fanNow).toLocaleString()} RPM
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <table className="sr-only">
+        <caption>{t("studio.curvePreview")}</caption>
+        <tbody>
+          {summary.map(([k, v]) => (
+            <tr key={k}>
+              <th scope="row">{k}</th>
+              <td>{v}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <label className={readOnly ? "hidden" : "mt-2 block"}>
         <div className="mb-1 flex justify-between text-[11px] text-muted">
           <span>{t("curve.walk")}</span>
           <span>{activeT != null ? formatClock(activeT) : t("curve.walkHint")}</span>

@@ -27,6 +27,7 @@ import type { RoastRecord, SavedProfile } from "../../shared/lib/storage";
 import type { RoastLog } from "../lib/klog";
 import { LiveImport } from "../components/LiveImport";
 import { isReplayEnabled, LiveMonitorPanel } from "../components/LiveMonitorPanel";
+import { chartTheme } from "../lib/chartTheme";
 
 const AiPanel = lazy(() => import("../components/AiPanel").then((m) => ({ default: m.AiPanel })));
 
@@ -873,11 +874,11 @@ function PlanChart({
     <Card className="px-4 py-3">
       <div className="mb-1 text-[12px] text-muted">{t("live.planNote")}</div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t("live.plan")}>
-        <path d={d} fill="none" stroke="#0a84ff" strokeWidth="2.5" />
+        <path d={d} fill="none" stroke={chartTheme().bean} strokeWidth="2.5" />
         {plan.fcS != null && (
-          <line x1={x(plan.fcS)} x2={x(plan.fcS)} y1="0" y2={H} stroke="#ff9f0a" strokeDasharray="4 4" />
+          <line x1={x(plan.fcS)} x2={x(plan.fcS)} y1="0" y2={H} stroke={chartTheme().label} strokeDasharray="4 4" />
         )}
-        {markS != null && <line x1={x(markS)} x2={x(markS)} y1="0" y2={H} stroke="#30d158" strokeWidth="2" />}
+        {markS != null && <line x1={x(markS)} x2={x(markS)} y1="0" y2={H} stroke={chartTheme().label} strokeWidth="2" />}
         {nowS != null && <line x1={x(Math.min(nowS, tMax))} x2={x(Math.min(nowS, tMax))} y1="0" y2={H} stroke="#fff" strokeWidth="2" />}
       </svg>
     </Card>

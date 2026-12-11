@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { chartTheme, isHighContrast } from "../lib/chartTheme";
 import { clockTick, FAN_RPM_MAX, FAN_RPM_MIN, FAN_TICKS, ROR_TICKS, TEMP_TICKS, timeTicks } from "../lib/chart";
 import { useRef } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
@@ -34,6 +35,7 @@ export function PreviewChart({
   endTime?: number;
 }) {
   const { t } = useI18n();
+  const th = chartTheme(isHighContrast());
   const rorMap = new Map(ror.map((p) => [Math.round(p.t), p.v]));
   const fanMap = new Map(fan.map((p) => [Math.round(p.t), p.v]));
   const data = roast.map((p) => ({
@@ -94,36 +96,33 @@ export function PreviewChart({
               return [n.toFixed(1), String(name)];
             }}
           />
-          <Line yAxisId="temp" type="monotone" dataKey="bt" name="Bean" stroke="#0A84FF" strokeWidth={2} dot={false} />
-          <Line yAxisId="ror" type="monotone" dataKey="ror" name="RoR" stroke="#FF9F0A" strokeWidth={1.5} dot={false} />
+          <Line yAxisId="temp" type="monotone" dataKey="bt" name="Bean" stroke={th.bean} strokeWidth={th.beanW} strokeLinecap="round" strokeLinejoin="round" dot={false} />
+          <Line yAxisId="ror" type="monotone" dataKey="ror" name="RoR" stroke={th.ror} strokeWidth={th.rorW} strokeLinecap="round" dot={false} />
           <Line
             yAxisId="fan"
             type="monotone"
             dataKey="fan"
             name="Fan"
-            stroke="#BF5AF2"
-            strokeWidth={1.4}
-            strokeDasharray="6 3"
+            stroke={th.fan}
+            strokeWidth={th.fanW}
             dot={false}
           />
           {fcTime != null && fcTime > 0 && (
             <ReferenceLine
               yAxisId="temp"
               x={fcTime}
-              stroke="#FF453A"
-              strokeDasharray="5 3"
-              strokeWidth={1.8}
-              label={{ value: "FC", position: "insideBottomLeft", fill: "#FF453A", fontSize: 11 }}
+              stroke={th.event}
+              strokeWidth={1}
+              label={{ value: "FC", position: "insideBottomLeft", fill: th.label, fontSize: 11 }}
             />
           )}
           {endTime != null && endTime > 0 && (
             <ReferenceLine
               yAxisId="temp"
               x={endTime}
-              stroke="#30D158"
-              strokeDasharray="5 3"
-              strokeWidth={1.8}
-              label={{ value: "Drop", position: "insideBottomRight", fill: "#30D158", fontSize: 11 }}
+              stroke={th.event}
+              strokeWidth={1}
+              label={{ value: "Drop", position: "insideBottomRight", fill: th.label, fontSize: 11 }}
             />
           )}
         </ComposedChart>
@@ -286,8 +285,9 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
               dataKey={`${track.id}-design`}
               name={`${track.name} design`}
               stroke={track.color}
+              strokeOpacity={0.6}
               strokeDasharray="5 4"
-              strokeWidth={1.6}
+              strokeWidth={1.5}
               dot={false}
               connectNulls
             />

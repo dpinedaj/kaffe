@@ -44,7 +44,7 @@ const CoachRoot = lazy(() => import("./CoachRoot"));
 const SciencePage = lazy(() => import("./shared/pages/SciencePage").then((m) => ({ default: m.SciencePage })));
 
 type RoastRoute = "studio" | "overlay" | "library" | "live";
-type StudioTab = "parameters" | "flavor" | "curve";
+type StudioTab = "parameters" | "flavor" | "result" | "curve";
 export type BrewSource = "coffees" | "bag" | "profile";
 
 export default function App() {
