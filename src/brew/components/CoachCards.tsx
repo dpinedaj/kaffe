@@ -59,7 +59,13 @@ export function BrewCoachExtras({
         ];
         if (p.timeS) rows.push([t("coach.recipe.time"), formatBrewTime(p.timeS)]);
         if (p.flavour) rows.push([t("coach.recipe.flavour"), p.flavours.length ? p.flavours.map((id) => t(`flavor.${id}` as MessageKey)).join(", ") : p.flavour]);
-        if (p.pours.length) rows.push([t("coach.recipe.pours"), p.pours.map((x) => `${formatBrewTime(x.atS)} → ${x.toG} g`).join(", ")]);
+        const pours = p.steps.filter((x) => x.toG !== undefined);
+        if (pours.length) rows.push([t("coach.recipe.pours"), pours.map((x) => `${formatBrewTime(x.atS)} → ${x.toG} g`).join(", ")]);
+        if (p.water) rows.push([t("coach.recipe.water"), p.water]);
+        if (p.credit) rows.push([t("coach.recipe.credit"), p.credit]);
+        if (p.about) rows.push([t("coach.recipe.about"), p.about]);
+        const described = p.steps.filter((x) => x.detail).length + (p.prep ? 1 : 0) + (p.tips.length ? 1 : 0);
+        if (described) rows.push([t("coach.recipe.steps"), t("coach.recipe.stepsCount", { n: described })]);
         return (
           <ProposalCard
             key={`r${i}`}

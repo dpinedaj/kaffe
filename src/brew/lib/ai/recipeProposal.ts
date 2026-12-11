@@ -9,8 +9,26 @@ import { clampDose, clampRatio } from "../brewRecommend";
 import { blankRecipe, youOrigin, type UserBrewRecipe } from "../brewRecipes";
 
 export const BREW_METHOD_IDS = BREW_METHODS.map((m) => m.id);
-const MAX_POURS = 12;
+const MAX_STEPS = 14;
 const MAX_RECIPES = 3;
+/** Step kinds and motions a coach card may use (the timer's own; anything else is dropped). */
+const COACH_KINDS = ["bloom", "pour", "swirl", "stir", "wait", "press", "flip", "serve"] as const;
+type CoachKind = (typeof COACH_KINDS)[number];
+const COACH_MOTIONS = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip"] as const;
+type CoachMotion = (typeof COACH_MOTIONS)[number];
+
+/** One step of a coach card: when, what kind, the scale target for pours, and a barista-style description. */
+export interface CoachStep {
+  atS: number;
+  kind: CoachKind;
+  /** Cumulative scale grams at the end of a pour or bloom. */
+  toG?: number;
+  /** When the pour should be finished (seconds). */
+  endS?: number;
+  title?: string;
+  detail?: string;
+  motion?: CoachMotion;
+}
 
 /** A kaffe-recipe block after whitelisting and clamping. `adjusted` lists the fields that were missing or out of range. */
 export interface RecipeProposal {
@@ -25,8 +43,18 @@ export interface RecipeProposal {
   /** The goals Kaffe knows (by id or name), at most two; shown with the brew UI's labels. */
   flavours: FlavorId[];
   timeS?: number;
-  /** Cumulative scale targets: pour until the scale reads `toG` at `atS` seconds. */
-  pours: { atS: number; toG: number; note?: string }[];
+  /** The brew, step by step (from `steps`, or the older `pours` list). */
+  steps: CoachStep[];
+  /** What the recipe is and why it suits this coffee; for an adapted recipe, what changed and why. */
+  about: string;
+  /** Who or what it is adapted from ("Adapted from …, World Brewers Cup 2025"). */
+  credit: string;
+  /** Before brewing: rinse, preheat, grind setting, bed prep. */
+  prep: string;
+  /** Water recipe or minerals, when the recipe calls for one. */
+  water: string;
+  /** Short tips to taste and adjust, at most four. */
+  tips: string[];
   sources: CoachSource[];
   adjusted: string[];
 }
@@ -79,7 +107,18 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   const [tLo, tHi] = tempRange(method);
   const [sLo, sHi] = timeRange(method);
   const doseG = take("doseG", raw.doseG, base.doseG, clampDose);
-  const ratio = take("ratio", raw.ratio, base.ratio, (n) => clampRatio(n, method));
+  let ratio = take("ratio", raw.ratio, base.ratio, (n) => clampRatio(n, method));
+  // The steps are the brew: when the last scale target and dose × ratio disagree by more than 5%, the ratio follows the
+  // steps (and is listed as adjusted, so the card says so) rather than a card that says 251 g while the pours end at 210 g.
+  const listedSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
+  const lastTarget = Math.max(0, ...listedSteps.map((x) => num((x as { toG?: unknown } | null)?.toG) ?? 0));
+  const implied = Math.round((lastTarget / doseG) * 10) / 10;
+  const [rLo, rHi] = methodWindow(method).ratio;
+  // Only a believable brew ratio wins: a lone partial pour (45 g) or a runaway target (9999 g) is clamped, not followed.
+  if (implied >= rLo && implied <= rHi && Math.abs(lastTarget - doseG * ratio) / (doseG * ratio) > 0.05) {
+    ratio = implied;
+    if (!adjusted.includes("ratio")) adjusted.push("ratio");
+  }
   const tempC = take("tempC", raw.tempC, base.wantedC, (n) => clamp(Math.round(n * 10) / 10, tLo, tHi));
   let grind: Grind = base.grind;
   if ((GRINDS as unknown[]).includes(raw.grind)) grind = raw.grind as Grind;
@@ -88,22 +127,59 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   const timeS = timeN === undefined ? undefined : clamp(Math.round(timeN), sLo, sHi);
   if (timeN !== undefined && timeS !== timeN) adjusted.push("timeS");
 
-  const pours: RecipeProposal["pours"] = [];
-  if (Array.isArray(raw.pours)) {
-    const maxG = Math.round(doseG * ratio * 1.05);
-    for (const p of raw.pours.slice(0, MAX_POURS)) {
-      const atS = num((p as { atS?: unknown })?.atS);
-      const toG = num((p as { toG?: unknown })?.toG);
-      if (atS === undefined || toG === undefined || atS < 0 || toG <= 0) continue;
-      const rawNote = (p as { note?: unknown })?.note;
-      const note = typeof rawNote === "string" ? capWords(rawNote, 160) : "";
-      pours.push({ atS: Math.round(clamp(atS, 0, sHi)), toG: Math.round(clamp(toG, 1, maxG)), ...(note ? { note } : {}) });
-    }
-    pours.sort((a, b) => a.atS - b.atS);
+  const words = (v: unknown, max: number) => (typeof v === "string" ? capWords(v, max) : "");
+  const maxG = Math.round(doseG * ratio * 1.05);
+  // `steps` (kind, target, timing, description) is the full card; the older `pours` list still reads as pour steps.
+  const rawSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
+  const steps: CoachStep[] = [];
+  for (const item of rawSteps.slice(0, MAX_STEPS)) {
+    if (!item || typeof item !== "object") continue;
+    const s = item as Record<string, unknown>;
+    const atS = num(s.atS);
+    if (atS === undefined || atS < 0) continue;
+    const toG = num(s.toG);
+    const kind: CoachKind = (COACH_KINDS as readonly unknown[]).includes(s.kind) ? (s.kind as CoachKind) : toG !== undefined ? "pour" : "wait";
+    const step: CoachStep = { atS: Math.round(clamp(atS, 0, sHi)), kind };
+    if (toG !== undefined && toG > 0 && (kind === "pour" || kind === "bloom")) step.toG = Math.round(clamp(toG, 1, maxG));
+    const endS = num(s.endS);
+    if (endS !== undefined && endS > step.atS) step.endS = Math.round(clamp(endS, step.atS, sHi));
+    const title = words(s.title, 60);
+    if (title) step.title = title;
+    const detail = words(s.detail ?? s.note, 420);
+    if (detail) step.detail = detail;
+    if ((COACH_MOTIONS as readonly unknown[]).includes(s.motion)) step.motion = s.motion as CoachMotion;
+    steps.push(step);
   }
+  steps.sort((a, b) => a.atS - b.atS);
+  // Scale targets only go up: a pour that would read lower than an earlier one keeps its text but loses the target.
+  let high = 0;
+  for (const s of steps) {
+    if (s.toG === undefined) continue;
+    if (s.toG <= high) delete s.toG;
+    else high = s.toG;
+  }
+  const tips = (Array.isArray(raw.tips) ? raw.tips : []).map((x) => words(x, 200)).filter(Boolean).slice(0, 4);
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const flavour = Array.isArray(raw.flavour) ? raw.flavour.filter((x) => typeof x === "string").join(", ").slice(0, 120) : text(raw.flavour, 120);
-  return { name: typeof raw.name === "string" ? capWords(raw.name, 40) : "", method, doseG, ratio, tempC, grind, flavour, flavours: flavourIds(flavour), timeS, pours, sources, adjusted };
+  return {
+    name: words(raw.name, 40),
+    method,
+    doseG,
+    ratio,
+    tempC,
+    grind,
+    flavour,
+    flavours: flavourIds(flavour),
+    timeS,
+    steps,
+    about: words(raw.about, 600),
+    credit: words(raw.credit, 120),
+    prep: words(raw.prep, 500),
+    water: words(raw.water, 240),
+    tips,
+    sources,
+    adjusted,
+  };
 }
 
 /** Valid recipes from every `kaffe-recipe` block (version 1 only). Research drops proposals without http(s) sources. */
@@ -174,33 +250,57 @@ export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): U
   const waterG = Math.round(p.doseG * p.ratio);
   const endS = p.timeS ?? BASE[p.method].medium.timeS;
   const end = formatBrewTime(endS);
-  // Every step says what to do: the model's note for that pour, else a plain default. Pour targets (toG / fromG) and
+  // Every step says what to do: the model's description, else a plain default. Pour targets (toG / fromG), timing and
   // the step kind are kept so the scale, the voice and the timer treat it like any other recipe.
-  const steps: BrewStep[] = p.pours.length
-    ? p.pours.map((pour, i) => {
-        const fromG = i === 0 ? 0 : p.pours[i - 1].toG;
-        const next = p.pours[i + 1];
-        const last = i === p.pours.length - 1;
-        const bloom = i === 0 && p.pours.length > 1 && pour.toG <= p.doseG * 3.5;
-        const fallback = bloom
-          ? translate(locale, "coach.recipe.bloomDetail", { g: pour.toG, next: formatBrewTime(next.atS) })
-          : last
-            ? translate(locale, "coach.recipe.lastDetail", { d: pour.toG - fromG, g: pour.toG, end })
-            : translate(locale, "coach.recipe.pourDetail", { d: pour.toG - fromG, g: pour.toG, next: formatBrewTime(next.atS) });
-        return {
-          at: formatBrewTime(pour.atS),
-          title: translate(locale, bloom ? "coach.recipe.bloomStep" : "coach.recipe.pourStep", { g: pour.toG }),
-          detail: pour.note || fallback,
-          kind: bloom ? ("bloom" as const) : ("pour" as const),
-          toG: pour.toG,
-          ...(fromG > 0 ? { fromG } : {}),
-        };
-      })
-    : [{ at: "0:00", title: translate(locale, "coach.recipe.allStep", { g: waterG }), detail: translate(locale, "coach.recipe.allDetail", { g: waterG, end }), toG: waterG }];
+  const pours = p.steps.filter((s) => s.toG !== undefined);
+  const nextAfter = (atS: number) => p.steps.find((s) => s.atS > atS);
+  let fromG = 0;
+  const body: BrewStep[] = p.steps.map((st) => {
+    const next = nextAfter(st.atS);
+    const nextAt = next ? formatBrewTime(next.atS) : end;
+    let title = st.title ?? "";
+    let detail = st.detail ?? "";
+    const out: Partial<BrewStep> = {};
+    if (st.toG !== undefined) {
+      const bloom = st.kind === "bloom" || (pours[0] === st && pours.length > 1 && st.toG <= p.doseG * 3.5);
+      const last = pours[pours.length - 1] === st;
+      title ||= translate(locale, bloom ? "coach.recipe.bloomStep" : "coach.recipe.pourStep", { g: st.toG });
+      detail ||= bloom
+        ? translate(locale, "coach.recipe.bloomDetail", { g: st.toG, next: nextAt })
+        : last
+          ? translate(locale, "coach.recipe.lastDetail", { d: st.toG - fromG, g: st.toG, end })
+          : translate(locale, "coach.recipe.pourDetail", { d: st.toG - fromG, g: st.toG, next: nextAt });
+      Object.assign(out, { kind: bloom ? "bloom" : "pour", toG: st.toG, ...(fromG > 0 ? { fromG } : {}) });
+      fromG = st.toG;
+    } else {
+      title ||= translate(locale, `coach.recipe.kind.${st.kind}` as MessageKey);
+      detail ||= translate(locale, "coach.recipe.waitDetail", { next: nextAt });
+      out.kind = st.kind === "bloom" || st.kind === "pour" ? "wait" : st.kind;
+    }
+    return {
+      at: formatBrewTime(st.atS),
+      title,
+      detail,
+      ...out,
+      ...(st.endS !== undefined ? { pourEndS: st.endS } : {}),
+      ...(st.motion ? { motion: st.motion } : {}),
+    } as BrewStep;
+  });
+  if (!body.length) {
+    body.push({ at: "0:00", title: translate(locale, "coach.recipe.allStep", { g: waterG }), detail: translate(locale, "coach.recipe.allDetail", { g: waterG, end }), toG: waterG });
+  }
+  // Prep (rinse, preheat, grind, water recipe) first, tips to taste and adjust last: the same shape as Kaffe's own cards.
+  const prepText = [p.prep, p.water && translate(locale, "coach.recipe.waterLine", { water: p.water.replace(/[.\s]+$/, "") })].filter(Boolean).join(" ");
+  const steps: BrewStep[] = [
+    ...(prepText ? [{ at: translate(locale, "coach.recipe.prepAt"), title: translate(locale, "coach.recipe.prepTitle"), detail: prepText }] : []),
+    ...body,
+    ...(p.tips.length ? [{ at: end, title: translate(locale, "coach.recipe.tipsTitle"), detail: p.tips.join(" "), kind: "serve" as const }] : []),
+  ];
   return {
     ...base,
     flavor: p.flavours.length ? p.flavours.map((id) => translate(locale, `flavor.${id}` as MessageKey)).join(", ") : p.flavour,
-    origin: youOrigin(),
+    mechanic: p.about,
+    origin: p.credit ? `${p.credit} · ${youOrigin()}` : youOrigin(),
     coffeeG: p.doseG,
     ratioN: p.ratio,
     wantedC: p.tempC,

@@ -62,15 +62,15 @@ describe("kaffe-recipe", () => {
   });
   it("keeps sorted, clamped pours", () => {
     const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...good, pours: [{ atS: 60, toG: 9999 }, { atS: 0, toG: 45 }, { atS: "x", toG: 1 }] }));
-    expect(p.pours.map((x) => x.atS)).toEqual([0, 60]);
-    expect(p.pours[1].toG).toBeLessThanOrEqual(Math.round(15 * 16 * 1.05));
+    expect(p.steps.map((x) => x.atS)).toEqual([0, 60]);
+    expect(p.steps[1].toG).toBeLessThanOrEqual(Math.round(15 * 16 * 1.05));
   });
   it("turns into a My-recipes entry the shared-link flow can open", () => {
     const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...good, name: "Sweet", pours: [{ atS: 0, toG: 45 }] }));
     const r = recipeToUser(p, "en", "Coach recipe");
     expect(r).toMatchObject({ name: "Sweet", method: "v60", coffeeG: 15, ratioN: 16, wantedC: 94, grind: "medium", flavor: "sweet" });
     expect(r.steps).toEqual([{ at: "0:00", title: "Pour to 45 g", detail: expect.stringMatching(/Pour the last 45 g/), kind: "pour", toG: 45 }]);
-    expect(recipeToUser({ ...p, pours: [] }, "es", "x").steps[0].title).toContain("Prepara con 240 g");
+    expect(recipeToUser({ ...p, steps: [] }, "es", "x").steps[0].title).toContain("Prepara con 240 g");
   });
   it("has a window for every method", () => {
     for (const m of BREW_METHODS) {
@@ -127,6 +127,46 @@ describe("recipe steps", () => {
     const [p] = parseRecipeBlocks(fence("kaffe-recipe", good));
     const [step] = recipeToUser(p, "es", "x").steps;
     expect(step.detail).toMatch(/Agrega los \d+ g de agua/);
+  });
+});
+
+describe("rich cards", () => {
+  const rich = {
+    ...good,
+    doseG: 13,
+    ratio: 18,
+    about: "Champion structure, adapted.",
+    credit: "Adapted from a 2025 champion",
+    prep: "Rinse and preheat.",
+    water: "Soft water, about 60 ppm.",
+    steps: [
+      { atS: 0, kind: "bloom", toG: 30, endS: 30, title: "First bloom", detail: "Pour 30 g in a slow spiral.", motion: "spiral" },
+      { atS: 30, kind: "pour", toG: 120, detail: "Centre pour at 2 g/s." },
+      { atS: 90, kind: "pour", toG: 210, detail: "Switch the kettle to 80 °C and finish." },
+      { atS: 100, kind: "pour", toG: 100, detail: "A target lower than before keeps its text only." },
+      { atS: 140, kind: "wait", detail: "Let it drain." },
+      { atS: 150, kind: "dance", detail: "Unknown kinds become waits." },
+    ],
+    tips: ["Sour: finer.", "Bitter: coarser."],
+  };
+  it("the ratio follows the pours when they disagree, and says it was adjusted", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", rich));
+    expect(p.ratio).toBe(16.2);
+    expect(p.adjusted).toContain("ratio");
+    expect(validateRecipe(p).status).toBe("warn");
+  });
+  it("builds a full card: prep and water first, described steps with targets, tips last", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", rich));
+    const r = recipeToUser(p, "en", "x");
+    expect(r.mechanic).toBe("Champion structure, adapted.");
+    expect(r.origin).toMatch(/^Adapted from a 2025 champion · You · /);
+    expect(r.steps[0]).toMatchObject({ at: "Prep", detail: "Rinse and preheat. Water: Soft water, about 60 ppm." });
+    expect(r.steps[1]).toMatchObject({ kind: "bloom", toG: 30, pourEndS: 30, motion: "spiral", title: "First bloom" });
+    expect(r.steps[3]).toMatchObject({ kind: "pour", toG: 210, fromG: 120 });
+    expect(r.steps[4].toG).toBeUndefined();
+    expect(r.steps[6]).toMatchObject({ kind: "wait", title: "Wait" });
+    expect(r.steps[r.steps.length - 1]).toMatchObject({ kind: "serve", detail: "Sour: finer. Bitter: coarser." });
+    expect(r.steps.every((s) => s.detail.length > 5)).toBe(true);
   });
 });
 

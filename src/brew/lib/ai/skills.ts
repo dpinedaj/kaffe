@@ -6,7 +6,11 @@ import { parseBrewChecks } from "./checkProposal";
 import { BREW_METHOD_IDS, parseRecipeBlocks } from "./recipeProposal";
 
 const RECIPE_FIELDS = [
-  `Block "kaffe-recipe" fields (all others are ignored): name (short text), method (one of: ${BREW_METHOD_IDS.join(", ")}), doseG (grams of coffee), ratio (water grams per gram of coffee, e.g. 16), tempC (water temperature in C), grind (one of: ${GRINDS.join(", ")}), flavour (the flavour goal: one or two of fruity, lightSweet, deepSweet, bright, juicy, winey, floral, body, clean, balance), timeS (optional total brew time in seconds), pours (optional list of { "atS": seconds, "toG": cumulative scale grams, "note": one short instruction for that pour in the user's language, e.g. how to pour, where, how fast, swirl or stir }; give a note for every pour), sources (optional list of { "title", "url" }).`,
+  `Block "kaffe-recipe" fields (all others are ignored): name (short text), method (one of: ${BREW_METHOD_IDS.join(", ")}), doseG (grams of coffee), ratio (water grams per gram of coffee, e.g. 16), tempC (water temperature in C), grind (one of: ${GRINDS.join(", ")}), flavour (the flavour goal: one or two of fruity, lightSweet, deepSweet, bright, juicy, winey, floral, body, clean, balance), timeS (total brew time in seconds), about (2-4 sentences: the idea of the recipe and why it suits this coffee; for an adapted recipe, what you kept and what you changed and why), credit (who or what it is adapted from, e.g. a champion and the competition and year; omit for your own design), prep (before brewing: rinse, preheat, grind setting, bed prep), water (the water recipe or minerals when it matters, e.g. a named recipe or target ppm), steps (the brew in order), tips (up to 4 short taste-and-adjust tips), sources (list of { "title", "url" }).`,
+  'Each step: { "atS": start in seconds, "kind": one of bloom | pour | swirl | stir | wait | press | flip | serve, "toG": cumulative scale grams at the end of a pour or bloom, "endS": when that pour should be finished, "title": a short name, "detail": 1-3 sentences a barista would write, "motion": optional spiral | center | swirl | stir-ns-ew | press | flip }.',
+  "Write the card like Kaffe's own competition cards: each detail says how to pour (where, how high, how fast in g/s), the agitation (swirl, stir, none), what to watch (bed, drawdown, colour) and why. Every step gets a detail. Give exact numbers in the detail whenever something changes mid-brew (e.g. \"switch the kettle to 80 °C\"); tempC is the starting temperature.",
+  "The numbers must agree: the last pour's toG equals doseG × ratio, and timeS is when the drawdown ends.",
+  "When you researched or were given a published or champion recipe, turn that research into the design: keep its structure (temperatures, pour schedule, agitation, ratio) and carry over every useful detail you found (technique, water, the reasoning behind each step). You are free to add those details in about, prep, water, steps and tips; the format and the ranges above still apply, and adaptations for this coffee are explained in about.",
   "Quote numbers as estimates when you are not sure. Do not claim a measured value you were not given.",
 ].join("\n");
 
@@ -24,7 +28,28 @@ export const DESIGN_RECIPE: CoachSkill = {
   instructions: () =>
     ["Skill design-recipe: use it when the user asks for a brew recipe. Design one for the coffee and gear in the attachments or in the message, aimed at the flavour goal the user names. If the bean, origin or goal is only in the user's words, or details are missing, still design it: assume typical values, say the assumptions in one short line, and always end with the block. Never answer a design request without the block.", "Explain the choices briefly, then give one kaffe-recipe block.", RECIPE_FIELDS].join("\n"),
   example:
-    'A medium roast V60 for sweetness: slightly coarser than usual and a bit cooler.\n\n```kaffe-recipe\n{"v":1,"name":"Sweet V60","method":"v60","doseG":15,"ratio":16.5,"tempC":93,"grind":"medium","flavour":"sweet, round","timeS":165,"pours":[{"atS":0,"toG":45},{"atS":45,"toG":150},{"atS":90,"toG":248}]}\n```',
+    'A medium roast V60 for sweetness: slightly coarser than usual and a bit cooler, with two gentle pours.\n\n```kaffe-recipe\n' +
+    JSON.stringify({
+      v: 1,
+      name: "Sweet V60",
+      method: "v60",
+      doseG: 15,
+      ratio: 16.5,
+      tempC: 93,
+      grind: "medium",
+      flavour: "lightSweet",
+      timeS: 180,
+      about: "A two-pour V60 that keeps agitation low so a medium roast stays sweet and round instead of drying.",
+      prep: "Rinse the paper with hot water and dump it. Grind just before brewing, add the coffee and shake the bed flat.",
+      steps: [
+        { atS: 0, kind: "bloom", toG: 45, endS: 10, title: "Bloom", detail: "Pour 45 g in a slow spiral from the centre out so every ground is wet, then give one gentle swirl." },
+        { atS: 45, kind: "pour", toG: 150, endS: 75, title: "First pour", detail: "Pour to 150 g in slow circles at about 4 g/s, staying off the paper. Let the level drop a little before the next pour.", motion: "spiral" },
+        { atS: 90, kind: "pour", toG: 248, endS: 120, title: "Second pour", detail: "Pour to 248 g in the centre at the same pace, then one soft swirl to flatten the bed." },
+        { atS: 120, kind: "wait", title: "Drawdown", detail: "Let it drain; a flat bed and a finish around 3:00 mean an even extraction." },
+      ],
+      tips: ["Sour or thin: grind one step finer.", "Bitter or drying: one step coarser or 1-2 °C cooler."],
+    }) +
+    "\n```",
 };
 
 export const FIX_MY_CUP: CoachSkill = {
