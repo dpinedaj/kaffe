@@ -3,7 +3,7 @@ import { applyBrewCheck, parseBrewChecks } from "./checkProposal";
 import { BREW_AREA } from "./skills";
 import { composeSystem } from "../../../shared/lib/ai/skills/contract";
 import { routeFromReply } from "../../../shared/lib/ai/skills/repair";
-import { methodWindow, parseRecipeBlocks, recipeToUser, validateRecipe } from "./recipeProposal";
+import { methodId, methodWindow, parseRecipeBlocks, recipeIssues, recipeToUser, validateRecipe } from "./recipeProposal";
 import { blankRecipe } from "../brewRecipes";
 import { BREW_METHODS } from "../brewCatalogue";
 
@@ -174,7 +174,9 @@ describe("empty sources", () => {
   it("an empty sources list is no sources, not a broken block (only research needs them)", () => {
     expect(parseRecipeBlocks(fence("kaffe-recipe", { ...good, sources: [] }))).toHaveLength(1);
     expect(parseRecipeBlocks(fence("kaffe-recipe", { ...good, sources: [] }), { requireSources: true })).toHaveLength(0);
-    expect(parseRecipeBlocks(fence("kaffe-recipe", { ...good, sources: [{ url: "javascript:x" }] }))).toHaveLength(0);
+    // Outside research a bad source is dropped, not the recipe.
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...good, sources: [{ url: "javascript:x" }] }));
+    expect(p.sources).toEqual([]);
   });
 });
 
@@ -211,8 +213,9 @@ describe("brew area", () => {
     expect(BREW_AREA.countValid(fence("kaffe-recipe", { ...good, v: 2 }))).toBe(0);
     expect(BREW_AREA.countValid("just prose")).toBe(0);
   });
-  it("a recipe that lists sources must list valid ones", () => {
-    expect(BREW_AREA.countValid(fence("kaffe-recipe", { ...good, sources: [{ title: "x", url: "ftp://x" }] }))).toBe(0);
+  it("a recipe keeps only valid sources; research still needs one", () => {
+    expect(BREW_AREA.countValid(fence("kaffe-recipe", { ...good, sources: [{ title: "x", url: "ftp://x" }] }))).toBe(1);
+    expect(BREW_AREA.countValid(fence("kaffe-recipe", { ...good, sources: [{ title: "x", url: "ftp://x" }] }), { requireSources: true })).toBe(0);
     expect(BREW_AREA.countValid(fence("kaffe-recipe", { ...good, sources: SRC }))).toBe(1);
   });
   it("routes a reply to the skill its block belongs to", () => {
@@ -268,5 +271,42 @@ describe("a Gemini reply with a ``json fence", () => {
     const r = routeFromReply(reply, BREW_AREA);
     expect(r.skill?.id).toBe("design-recipe");
     expect(r.valid).toBe(1);
+  });
+});
+
+describe("what small models write (Gemini flash-lite, Spanish chats)", () => {
+  const raw = (body: string) => "Aquí tienes una receta:\n\n```kaffe-recipe\n" + body + "\n```\n\n¿Alguna duda?";
+  const base = '"v": 1, "name": "Concentrado", "method": "aeropress", "doseG": 18, "ratio": 14, "tempC": 90, "grind": "medium-fine", "flavour": "bright"';
+  it.each([
+    ["display-name method", `{${base.replace('"aeropress"', '"AeroPress"')}}`],
+    ["method with extra words", `{${base.replace('"aeropress"', '"Aeropress invertida"')}}`],
+    ['"v" as a string', `{${base.replace('"v": 1', '"v": "1"')}}`],
+    ["trailing comma", `{${base},}`],
+    ["line comment", `{${base}, // tiempo total\n "timeS": 120}`],
+    ["curly quotes", `{${base.replace(/"/g, "\u201C")}}`],
+    ["sources without a link", `{${base}, "sources": [{ "title": "Tetsu Kasuya" }]}`],
+    ["sources as plain strings", `{${base}, "sources": ["World AeroPress Championship"]}`],
+    ["ratio written 1:14", `{${base.replace('"ratio": 14', '"ratio": "1:14"')}}`],
+  ])("still reads a card with %s", (_name, body) => {
+    const [p] = parseRecipeBlocks(raw(body));
+    expect(p).toMatchObject({ method: "aeropress", doseG: 18, ratio: 14 });
+    expect(BREW_AREA.countValid(raw(body))).toBe(1);
+  });
+  it("maps names and Spanish words to method ids, longest match first", () => {
+    expect(methodId("Hario V60")).toBe("v60");
+    expect(methodId("Prensa francesa")).toBe("frenchpress");
+    expect(methodId("Sifón")).toBe("siphon");
+    expect(methodId("Kalita Wave 185")).toBe("kalita");
+    expect(methodId("tetera")).toBeNull();
+    expect(methodId(3)).toBeNull();
+  });
+  it("tells the reformat request what was wrong", () => {
+    const bad = raw(`{${base.replace('"aeropress"', '"tetera japonesa"')}}`);
+    expect(BREW_AREA.countValid(bad)).toBe(0);
+    expect(recipeIssues(bad)[0]).toContain('"method" must be one of: v60');
+    const route = routeFromReply(bad, BREW_AREA);
+    expect(route.issues.join(" ")).toContain("tetera japonesa");
+    expect(routeFromReply(raw("{ not json"), BREW_AREA).issues[0]).toContain("not valid JSON");
+    expect(routeFromReply(raw(`{${base}}`), BREW_AREA).issues).toEqual([]);
   });
 });

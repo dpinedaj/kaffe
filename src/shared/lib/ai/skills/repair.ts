@@ -1,5 +1,5 @@
 import { BLOCK_TAGS, type CoachSkill } from "./types";
-import { countBlockFences, extractBlocks, hasBlockFence } from "./blocks";
+import { blockIssues, countBlockFences, extractBlocks, hasBlockFence } from "./blocks";
 import { sanitizeSources } from "./sources";
 
 export type RepairDecision = "ok" | "repair" | "note";
@@ -21,6 +21,8 @@ export interface ReplyRoute {
   fenced: number;
   /** Blocks that parsed and validated. */
   valid: number;
+  /** When no block was accepted: what was wrong, in English, for the reformat request. */
+  issues: string[];
 }
 
 /**
@@ -30,7 +32,12 @@ export interface ReplyRoute {
  */
 export function routeFromReply(
   text: string,
-  area: { skills: CoachSkill[]; countValid(text: string, opts?: { requireSources?: boolean }): number; requireSources?: boolean },
+  area: {
+    skills: CoachSkill[];
+    countValid(text: string, opts?: { requireSources?: boolean }): number;
+    explain?(text: string, opts?: { requireSources?: boolean }): string[];
+    requireSources?: boolean;
+  },
 ): ReplyRoute {
   const tags = BLOCK_TAGS.filter((t) => hasBlockFence(text, t));
   const fenced = tags.reduce((n, t) => n + countBlockFences(text, t), 0);
@@ -44,5 +51,7 @@ export function routeFromReply(
       if (skill) break;
     }
   }
-  return { skill, fenced, valid };
+  const opts = { requireSources: area.requireSources === true };
+  const issues = fenced > 0 && valid === 0 ? [...new Set([...blockIssues(text), ...(area.explain?.(text, opts) ?? [])])] : [];
+  return { skill, fenced, valid, issues };
 }

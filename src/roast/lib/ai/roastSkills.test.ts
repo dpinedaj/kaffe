@@ -72,7 +72,7 @@ describe("roast area", () => {
     expect(research.skill?.id).toBe("research");
     const compare = routeFromReply(fence("kaffe-check", { v: 1, diagnosis: "x", change: { field: "level", to: 2 } }), ROAST_AREA);
     expect(compare.skill?.id).toBe("compare-roasts");
-    expect(routeFromReply("just prose", ROAST_AREA)).toEqual({ skill: null, fenced: 0, valid: 0 });
+    expect(routeFromReply("just prose", ROAST_AREA)).toEqual({ skill: null, fenced: 0, valid: 0, issues: [] });
   });
   it("offers every roast skill in the prompt", () => {
     const system = composeSystem({ base: ROAST_AREA.base, locale: "en", skills: ROAST_AREA.skills });

@@ -31,6 +31,8 @@ export interface CoachAreaConfig {
   skills: CoachSkill[];
   /** How many blocks in the text parse and validate (bad JSON, wrong version, research without sources do not count). */
   countValid(text: string, opts?: { requireSources?: boolean }): number;
+  /** Why the area's blocks in the text were not accepted, in English, for the reformat request (empty: nothing to say). */
+  explain?(text: string, opts?: { requireSources?: boolean }): string[];
 }
 
 export interface CoachSource {

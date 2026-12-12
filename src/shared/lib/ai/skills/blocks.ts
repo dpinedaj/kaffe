@@ -28,7 +28,7 @@ interface Found {
   body: string;
 }
 
-function parseObject(body: string): Record<string, unknown> | null {
+function parseStrict(body: string): Record<string, unknown> | null {
   try {
     const raw = JSON.parse(body.trim()) as unknown;
     return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
@@ -36,6 +36,46 @@ function parseObject(body: string): Record<string, unknown> | null {
     return null;
   }
 }
+
+/**
+ * The near-JSON small models write, made strict: curly quotes, // and block comments, and trailing commas outside
+ * strings. Only used when strict parsing failed.
+ */
+export function looseJson(body: string): string {
+  const s = body.trim().replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"');
+  return outsideStrings(outsideStrings(s, (c, rest) => (c === "/" && rest[1] === "/" ? (rest.match(/^[^\n]*/)?.[0].length ?? 1) : c === "/" && rest[1] === "*" ? (rest.indexOf("*/") < 0 ? rest.length : rest.indexOf("*/") + 2) : 0)),
+    (c, rest) => (c === "," && /^,\s*[}\]]/.test(rest) ? 1 : 0));
+}
+
+/** Walks `s` outside JSON strings; `drop` returns how many characters to remove at a position (0 keeps it). */
+function outsideStrings(s: string, drop: (c: string, rest: string) => number): string {
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inString) {
+      out += c;
+      if (c === "\\") out += s[++i] ?? "";
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    const n = drop(c, s.slice(i));
+    if (n > 0) {
+      i += n - 1;
+      continue;
+    }
+    out += c;
+  }
+  return out;
+}
+
+function parseObject(body: string): Record<string, unknown> | null {
+  return parseStrict(body) ?? parseStrict(looseJson(body));
+}
+
+/** Version 1, written as a number or (some models) as the string "1". */
+export const isV1 = (v: unknown): boolean => v === 1 || v === "1";
 
 /** Which block an untagged JSON object is: the kind with the most signature fields, or null when it has none. */
 function classify(obj: Record<string, unknown>): BlockTag | null {
@@ -116,7 +156,21 @@ export function extractBlocks(text: string, tag: BlockTag, max = MAX_BLOCKS): Re
     if (out.length >= max) break;
     if (f.tag !== tag) continue;
     const raw = parseObject(f.body);
-    if (raw && raw.v === 1) out.push(raw);
+    if (raw && isV1(raw.v)) out.push(raw);
+  }
+  return out;
+}
+
+/**
+ * What is wrong with the Kaffe blocks in a reply, in plain English for the reformat request: unreadable JSON or a
+ * wrong version. Field-level problems come from the areas' own validators.
+ */
+export function blockIssues(text: string): string[] {
+  const out: string[] = [];
+  for (const f of findBlocks(text)) {
+    const obj = parseObject(f.body);
+    if (!obj) out.push(`The ${f.tag} block is not valid JSON: use double quotes, no comments, no trailing commas, one object.`);
+    else if (!isV1(obj.v)) out.push(`The ${f.tag} block needs "v": 1 (the number one).`);
   }
   return out;
 }

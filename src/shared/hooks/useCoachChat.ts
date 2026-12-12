@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CoachReply, CoachTransport } from "../lib/ai/coachTypes";
-import { REPAIR_REMINDER } from "../lib/ai/skills/contract";
+import { repairPrompt } from "../lib/ai/skills/contract";
 import { repairDecision, type ReplyRoute } from "../lib/ai/skills/repair";
 import type { CoachSource } from "../lib/ai/skills/types";
 import { buildAgentChatPrompt } from "../lib/ai/coachChat";
@@ -174,7 +174,7 @@ export function useCoachChat(
         let route = opts.route(reply.text);
         if (repairDecision({ fenced: route.fenced, valid: route.valid, alreadyRepaired: false }) === "repair") {
           try {
-            const second = await ask(REPAIR_REMINDER, [
+            const second = await ask(repairPrompt(route.issues), [
               ...history({ ...withUser, messages: withUser.messages.slice(0, -1) }),
               { role: "user", text: q },
               { role: "assistant", text: reply.text.slice(0, 6000) },

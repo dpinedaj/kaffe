@@ -66,6 +66,18 @@ select {
   }
 }
 
+/*
+ * iOS zooms the whole page into any focused field under 16px, which cuts forms off on the right and throws the keyboard
+ * lift off (the coach composer). Unlayered so it wins over every text-[13px] utility, on touch screens only.
+ */
+@media (pointer: coarse) {
+  textarea,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"]) {
+    font-size: max(16px, 1em);
+  }
+}
+
 /* Unlayered so it wins over a panel's own max-h utility, only while the keyboard is open. */
 html[data-kb] [data-kb-fit] {
   max-height: calc(100dvh - var(--kb, 0px) - env(safe-area-inset-top) - 0.75rem);

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { extractBlocks, stripBlocks } from "./blocks";
-import { CONTRACT_TEXT, composeSystem, guardrailsText } from "./contract";
+import { CONTRACT_TEXT, FORMAT_REMINDER, REPAIR_REMINDER, composeSystem, guardrailsText, repairPrompt } from "./contract";
+import { looseJson } from "./blocks";
+import { buildChatInput } from "../coachChat";
 import { repairDecision, routeFromReply } from "./repair";
 import { sanitizeSources } from "./sources";
 import { allSkillsMarkdown, skillFileName, skillMarkdown, skillPlainText, type ExportableSkill } from "./skillExport";
@@ -26,7 +28,9 @@ describe("extractBlocks", () => {
   });
   it("strips blocks whose version is not 1 or missing", () => {
     expect(extractBlocks(fence("kaffe-check", '{"v":2}'), "kaffe-check")).toEqual([]);
-    expect(extractBlocks(fence("kaffe-check", '{"v":"1"}'), "kaffe-check")).toEqual([]);
+    expect(extractBlocks(fence("kaffe-check", '{"v":"2"}'), "kaffe-check")).toEqual([]);
+    // Small models quote the version; "1" still means version 1.
+    expect(extractBlocks(fence("kaffe-check", '{"v":"1"}'), "kaffe-check")).toEqual([{ v: "1" }]);
     expect(extractBlocks(fence("kaffe-check", "{}"), "kaffe-check")).toEqual([]);
   });
   it("skips bad JSON, arrays and other tags", () => {
@@ -129,15 +133,16 @@ describe("routeFromReply", () => {
   const skills: CoachSkill[] = [recipeSkill, { ...RESEARCH_SKILL, blocks: ["kaffe-recipe"] }];
   const area = { skills, countValid: (t: string) => extractBlocks(t, "kaffe-recipe").length };
   it("names the skill from the block that came back", () => {
-    expect(routeFromReply(fence("kaffe-recipe", '{"v":1}'), area)).toEqual({ skill: recipeSkill, fenced: 1, valid: 1 });
+    expect(routeFromReply(fence("kaffe-recipe", '{"v":1}'), area)).toEqual({ skill: recipeSkill, fenced: 1, valid: 1, issues: [] });
   });
   it("prefers research when the block carries valid sources", () => {
     const r = routeFromReply(fence("kaffe-recipe", '{"v":1,"sources":[{"title":"a","url":"https://a.example"}]}'), area);
     expect(r.skill?.id).toBe("research");
   });
   it("has no skill for prose, and counts a version-2 block as fenced but invalid", () => {
-    expect(routeFromReply("prose", area)).toEqual({ skill: null, fenced: 0, valid: 0 });
-    expect(routeFromReply(fence("kaffe-recipe", '{"v":2}'), area)).toEqual({ skill: null, fenced: 1, valid: 0 });
+    expect(routeFromReply("prose", area)).toEqual({ skill: null, fenced: 0, valid: 0, issues: [] });
+    expect(routeFromReply(fence("kaffe-recipe", '{"v":2}'), area)).toMatchObject({ skill: null, fenced: 1, valid: 0 });
+    expect(routeFromReply(fence("kaffe-recipe", '{"v":2}'), area).issues[0]).toContain('"v": 1');
   });
 });
 
@@ -170,5 +175,23 @@ describe("capWords", async () => {
     expect(capWords("  Short  name ", 40)).toBe("Short name");
     expect(capWords("AeroPress colombiano honey dulce y con cuerpo", 38)).toBe("AeroPress colombiano honey dulce");
     expect(capWords("Supercalifragilisticexpialidocious-roast-profile", 20)).toBe("Supercalifragilistic");
+  });
+});
+
+describe("format hardening", () => {
+  it("makes near-JSON strict without touching strings", () => {
+    expect(JSON.parse(looseJson('{"a": "x // not a comment, ]", /* c */ "b": [1, 2,], // end\n}'))).toEqual({ a: "x // not a comment, ]", b: [1, 2] });
+  });
+  it("keeps keys and ids in English and shows the example in the system prompt", () => {
+    expect(CONTRACT_TEXT).toContain("stay in English exactly as listed");
+    expect(CONTRACT_TEXT).toContain("Strict JSON");
+    expect(composeSystem({ base: "B", locale: "es", skills: [recipeSkill] })).toContain("Example reply");
+  });
+  it("ends every chat turn with the format reminder", () => {
+    expect(buildChatInput("Dame la receta", [], []).endsWith(FORMAT_REMINDER)).toBe(true);
+  });
+  it("names what was wrong in the reformat request", () => {
+    expect(repairPrompt([])).toBe(REPAIR_REMINDER);
+    expect(repairPrompt(['"method" must be one of: v60'])).toContain('- "method" must be one of: v60');
   });
 });

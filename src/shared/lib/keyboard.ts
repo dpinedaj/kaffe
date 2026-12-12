@@ -7,9 +7,13 @@
 /** Below this the gap is browser chrome (the URL bar collapsing), not a keyboard. */
 const MIN_KEYBOARD_PX = 80;
 
-/** Height the keyboard covers at the bottom of the layout viewport, in whole px; 0 when none. */
-export function keyboardInset(layoutHeight: number, visualHeight: number, visualOffsetTop: number): number {
-  const covered = Math.round(layoutHeight - visualHeight - visualOffsetTop);
+/**
+ * Height the keyboard covers at the bottom of the layout viewport, in whole px; 0 when none. While the page is zoomed
+ * in (pinch, or iOS zooming into a small field) the visual viewport is smaller for that reason too, so only the screen
+ * height the visible area does not fill counts (height × scale), and the pan offset is ignored.
+ */
+export function keyboardInset(layoutHeight: number, visualHeight: number, visualOffsetTop: number, scale = 1): number {
+  const covered = Math.round(scale > 1.01 ? layoutHeight - visualHeight * scale : layoutHeight - visualHeight - visualOffsetTop);
   return covered >= MIN_KEYBOARD_PX ? covered : 0;
 }
 
@@ -19,7 +23,7 @@ export function initKeyboardInset(): void {
   const root = document.documentElement;
   let last = -1;
   const update = () => {
-    const kb = keyboardInset(window.innerHeight, vv.height, vv.offsetTop);
+    const kb = keyboardInset(window.innerHeight, vv.height, vv.offsetTop, vv.scale);
     if (kb === last) return;
     last = kb;
     root.style.setProperty("--kb", `${kb}px`);

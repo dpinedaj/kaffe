@@ -78,6 +78,7 @@ export function CoachThread({
       skills: offered,
       requireSources: web,
       countValid: (x, opts) => inScope.reduce((n, c) => n + c.countValid(x, opts), 0),
+      explain: (x, opts) => inScope.flatMap((c) => c.explain?.(x, opts) ?? []),
     });
 
   const webOn = active ? active.webSearch === true : pendingWeb;
