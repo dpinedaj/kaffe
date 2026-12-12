@@ -196,7 +196,7 @@ export function Sheet({
     : "translate-y-full sm:translate-y-0 sm:scale-95 sm:opacity-0";
   return createPortal(
     <SheetCloseContext.Provider value={close}>
-      <div className={`fixed inset-0 ${z} flex items-end justify-center text-left sm:items-center`}>
+      <div data-kb-lift className={`fixed inset-0 ${z} flex items-end justify-center text-left sm:items-center`}>
         <button
           type="button"
           data-press="none"
@@ -209,6 +209,7 @@ export function Sheet({
         />
         <div
           ref={panel}
+          data-kb-fit
           role="dialog"
           aria-modal="true"
           aria-label={label}

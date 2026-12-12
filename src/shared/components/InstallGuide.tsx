@@ -68,6 +68,7 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
       role="dialog"
       aria-modal="true"
       aria-label={t("install.title")}
+      data-kb-lift
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 px-6 backdrop-blur-sm"
       onClick={onClose}
     >

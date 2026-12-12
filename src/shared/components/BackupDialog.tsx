@@ -126,10 +126,11 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label={t("backup.title")}
+      data-kb-lift
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 px-6 backdrop-blur-sm"
       onClick={onClose}
     >
-      <div className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
+      <div data-kb-fit className="max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
         <div className="text-[17px] font-semibold text-white">{t("backup.title")}</div>
         <div className="mt-2 text-[13px] leading-relaxed text-label"><Short text={t("backup.intro")} title={t("backup.title")} max={72} /></div>
         <div className="mt-4 space-y-2">
