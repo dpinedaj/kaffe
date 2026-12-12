@@ -22,6 +22,7 @@ export function Phase({
   children,
 }: {
   title: string;
+  /** One line on the closed row only: once open, the content itself says it. */
   summary?: ReactNode;
   open: boolean;
   onToggle: () => void;
@@ -120,7 +121,7 @@ export function Phase({
                   </>
                 )}
               </span>
-              {summary != null && summary !== "" && (
+              {!open && summary != null && summary !== "" && (
                 <span className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{summary}</span>
               )}
             </span>

@@ -9,8 +9,9 @@ describe("phase summaries", () => {
     expect(coffeeSummary({ name: "Gesha", variety: "Gesha", process: "natural", roast: "light", days: 9 })).toBe("Gesha · Gesha · natural · light · 9 d");
   });
   it("leads the kitchen with grinder, dose and water", () => {
-    expect(kitchenSummary({ grinder: "Comandante", doseG: 15, water: "water: not sure" })).toBe("Comandante · 15 g · water: not sure");
-    expect(kitchenSummary({ doseG: 15, water: "w", altitudeM: 1800 })).toBe("15 g · w · 1800 m");
+    // The dose is in Cup's summary, not repeated here.
+    expect(kitchenSummary({ grinder: "Comandante", water: "water: not sure" })).toBe("Comandante · water: not sure");
+    expect(kitchenSummary({ water: "w", altitudeM: 1800 })).toBe("w · 1800 m");
     expect(kitchenSummary({ altitudeM: 0 })).toBe("0 m");
   });
   it("labels the cup yield", () => {

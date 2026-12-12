@@ -1116,7 +1116,6 @@ export default function BrewPage({
   });
   const kitchenSum = kitchenSummary({
     grinder: kitchenGrinder ? kitchenGrinder.brand : undefined,
-    doseG: shown.coffeeG,
     water: t("brew.waterIs", { name: t(waterLabelKey(waterChoice.pick) as MessageKey) }),
     altitudeM: kitchenM,
   });
@@ -1276,18 +1275,6 @@ export default function BrewPage({
             ),
           }}
           footer={phaseNext("coffee")}
-          actions={
-            (lg || openPhases.includes("coffee")) && (canSaveBag || (justSaved && activeCoffee)) ? (
-              <button
-                type="button"
-                disabled={!canSaveBag}
-                className="shrink-0 rounded-full bg-blue/15 px-2 py-0.5 text-[11px] font-semibold text-blue disabled:bg-green/15 disabled:text-green"
-                onClick={saveAsCoffee}
-              >
-                {canSaveBag ? t("coffees.saveChip") : t("coffees.saved")}
-              </button>
-            ) : undefined
-          }
         >
           <div className="mb-2 flex rounded-lg bg-card2 p-0.5">
             {(
@@ -1332,9 +1319,6 @@ export default function BrewPage({
                       </option>
                     ))}
                   </select>
-                </Row>
-                <Row label={t("brew.name")}>
-                  <span className="text-[15px] text-white">{snap?.label ?? t("common.none")}</span>
                 </Row>
                 {snap ? (
                   <Row label={t("brew.plannedAs")} last={!snap.flavors.length}>
@@ -1397,16 +1381,6 @@ export default function BrewPage({
                 <div className="mt-0.5 text-[12px] text-muted">{t("brew.orImport")}</div>
               </label>
               {importError && <p className="mt-2 px-1 text-[12px] text-red">{importError}</p>}
-              {attach.kind !== "none" && profileBag && (
-                <SaveCoffee
-                  name={newName}
-                  onName={setNewName}
-                  placeholder={profileDefaultName}
-                  onSave={saveFromProfile}
-                  existing={profileCoffee ? { onOpen: () => openCoffeeFromProfile(profileCoffee) } : undefined}
-                  hint={profileItem ? undefined : t("coffees.linkHint")}
-                />
-              )}
             </>
           ) : roastTab === "coffees" ? (
             <MyCoffees
@@ -1567,13 +1541,6 @@ export default function BrewPage({
                   })}
                 </div>
               </div>
-              {canSaveBag ? (
-                <SaveCoffee name={newName} onName={setNewName} placeholder={defaultCoffeeName} onSave={saveAsCoffee} />
-              ) : activeCoffee && roastTab === "bag" ? (
-                <p className="mt-3 text-[13px] text-green">
-                  {justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name })}
-                </p>
-              ) : null}
             </>
           )}
           {lastCup && (
@@ -1607,6 +1574,32 @@ export default function BrewPage({
             <div className="mt-2 px-1 text-[12px] leading-relaxed text-orange">
               <Short text={restShown.restWarn} />
             </div>
+          )}
+          {/* One Save block for a bag and a profile, last in the card: name it, then save. */}
+          {roastTab === "bag" &&
+            (canSaveBag ? (
+              <SaveCoffee name={newName} onName={setNewName} placeholder={defaultCoffeeName} onSave={saveAsCoffee} />
+            ) : activeCoffee ? (
+              <SaveCoffee
+                name=""
+                onName={() => {}}
+                placeholder=""
+                onSave={() => {}}
+                existing={{
+                  label: justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name }),
+                  onOpen: () => setRoastTab("coffees"),
+                }}
+              />
+            ) : null)}
+          {roastTab === "profile" && attach.kind !== "none" && profileBag && (
+            <SaveCoffee
+              name={newName}
+              onName={setNewName}
+              placeholder={profileDefaultName}
+              onSave={saveFromProfile}
+              existing={profileCoffee ? { onOpen: () => openCoffeeFromProfile(profileCoffee) } : undefined}
+              hint={profileItem ? undefined : t("coffees.linkHint")}
+            />
           )}
         </Phase>
         <Phase
