@@ -310,3 +310,53 @@ describe("what small models write (Gemini flash-lite, Spanish chats)", () => {
     expect(routeFromReply(raw(`{${base}}`), BREW_AREA).issues).toEqual([]);
   });
 });
+
+describe("any recipe gets Kaffe's structure", () => {
+  // The AeroPress concentrate a Gemini chat produced: a valve motion on an AeroPress, its own serve at 2:15 and timeS 2:30.
+  const aero = {
+    v: 1, method: "aeropress", doseG: 36, ratio: 7, tempC: 92, grind: "medium-fine", flavour: "acidity", timeS: 150,
+    steps: [
+      { atS: 0, kind: "bloom", toG: 72, title: "Bloom" },
+      { atS: 30, kind: "wait", motion: "open", title: "Infusión" },
+      { atS: 90, kind: "flip", endS: 120, title: "Girar y presionar" },
+      { atS: 135, kind: "serve", title: "Diluir y servir" },
+    ],
+    tips: ["Si sabe fuerte, añade agua."],
+  };
+  it("has one ending, the tips behind its (i), and a brew time that ends there", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", aero));
+    expect(p.timeS).toBe(135);
+    expect(p.steps.find((s) => s.title === "Infusión")?.motion).toBeUndefined();
+    const user = recipeToUser(p, "es", "x");
+    expect(user.steps.filter((s) => s.kind === "serve")).toHaveLength(1);
+    const last = user.steps[user.steps.length - 1];
+    expect(last).toMatchObject({ kind: "serve", title: "Diluir y servir", at: "2:15" });
+    expect(last.note).toContain("Si sabe fuerte");
+    expect(user.timeS).toBe(135);
+  });
+  it("turns early serves into waits and drops moves the brewer cannot do", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", {
+      ...good, timeS: 100,
+      steps: [
+        { atS: 0, kind: "bloom", toG: 45 },
+        { atS: 40, kind: "serve", title: "Too early" },
+        { atS: 60, kind: "flip", motion: "press" },
+        { atS: 90, kind: "pour", toG: 240, endS: 150 },
+      ],
+    }));
+    expect(p.steps.map((s) => s.kind)).toEqual(["bloom", "wait", "wait", "pour"]);
+    expect(p.steps[2].motion).toBeUndefined();
+    // No serve: the brew lasts until the last pour finishes, and the tips (if any) become the one ending.
+    expect(p.timeS).toBe(150);
+    const user = recipeToUser({ ...p, tips: ["Finer if sour."] }, "en", "x");
+    expect(user.steps.filter((s) => s.kind === "serve")).toHaveLength(1);
+    expect(user.steps[user.steps.length - 1]).toMatchObject({ kind: "serve", at: "2:30" });
+  });
+  it("moves a serve that comes before the previous step finished to its end", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", {
+      ...good, method: "aeropress", steps: [{ atS: 60, kind: "press", endS: 110 }, { atS: 100, kind: "serve" }],
+    }));
+    expect(p.steps[1]).toMatchObject({ kind: "serve", atS: 110 });
+    expect(p.timeS).toBe(110);
+  });
+});
