@@ -217,7 +217,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`flex-1 rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
+          className={`flex-1 whitespace-nowrap rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
             value === id ? "bg-blue text-white" : "text-muted"
           }`}
         >

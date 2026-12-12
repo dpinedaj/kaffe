@@ -634,7 +634,7 @@ function TabIcon({
     <button
       type="button"
       onClick={onClick}
-      className={`relative flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold ${
+      className={`relative flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold whitespace-nowrap ${
         active ? "text-blue" : "text-muted"
       }`}
     >

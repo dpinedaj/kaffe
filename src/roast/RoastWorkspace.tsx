@@ -181,16 +181,6 @@ function LibraryLayer({
   children: ReactNode;
 }) {
   const { t } = useI18n();
-  const [headerBottom, setHeaderBottom] = useState(56);
-  useEffect(() => {
-    if (lg || !open) return;
-    const h = document.querySelector("header");
-    const measure = () => setHeaderBottom(Math.round(h?.getBoundingClientRect().bottom ?? 56));
-    measure();
-    window.addEventListener("scroll", measure, { passive: true });
-    return () => window.removeEventListener("scroll", measure);
-  }, [lg, open]);
-
   const header = (
     <div className="sticky top-0 z-10 flex items-center justify-between bg-ink px-3 pt-1 pb-2">
       <h2 className="text-[17px] font-semibold">{title}</h2>
@@ -221,10 +211,10 @@ function LibraryLayer({
       inert={!open}
       aria-hidden={!open}
       data-testid="library-sheet"
-      className={`fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[15] overflow-y-auto overscroll-contain rounded-t-2xl bg-ink px-3 pb-3 ring-1 ring-line md:bottom-0 ${motion} ${
+      // Phones: the whole screen above the bottom nav (which stays, so Plan / Live / Review are one tap away).
+      className={`fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-y-auto overscroll-contain bg-ink px-3 pt-[env(safe-area-inset-top)] pb-3 md:bottom-0 ${motion} ${
         open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
       }`}
-      style={{ top: headerBottom + 126 }}
     >
       {header}
       {children}

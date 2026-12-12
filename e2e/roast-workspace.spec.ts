@@ -328,7 +328,8 @@ for (const vp of [
       await panel(page).getByRole("button", { name: "Green lots" }).or(panel(page).getByRole("tab", { name: "Green lots" })).first().click();
       await expect(panel(page)).toContainText("880 g left of 1000 g");
 
-      // Brew shows it, tagged and dated.
+      // Brew shows it, tagged and dated. On phones the Library is full screen: close it first.
+      if (!lg) await panel(page).getByRole("button", { name: "Close" }).click();
       await page.locator("header").getByRole("tab", { name: "Brew", exact: true }).click();
       const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
       if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
