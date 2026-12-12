@@ -189,15 +189,15 @@ function LibraryLayer({
       </button>
     </div>
   );
-  const motion = "transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none";
   if (lg) {
     return (
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20" data-testid="library-layer">
         <div
           inert={!open}
           aria-hidden={!open}
-          className={`sticky top-[9.125rem] h-[calc(100dvh-10.125rem)] overflow-y-auto overscroll-contain rounded-2xl bg-ink ring-1 ring-line ${motion} ${
-            open ? "pointer-events-auto translate-x-0 opacity-100" : "-translate-x-full opacity-0"
+          // An opaque drawer from the left edge: no fade, so its text never shows through the panel beneath.
+          className={`sticky top-[9.125rem] h-[calc(100dvh-10.125rem)] overflow-y-auto overscroll-contain rounded-2xl bg-ink ring-1 ring-line transition-transform duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none ${
+            open ? "pointer-events-auto translate-x-0" : "-translate-x-[calc(100%+3rem)]"
           }`}
         >
           {header}
@@ -212,8 +212,9 @@ function LibraryLayer({
       aria-hidden={!open}
       data-testid="library-sheet"
       // Phones: the whole screen above the bottom nav (which stays, so Plan / Live / Review are one tap away).
-      className={`fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-y-auto overscroll-contain bg-ink px-3 pt-[env(safe-area-inset-top)] pb-3 md:bottom-0 ${motion} ${
-        open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
+      // A short rise and fade (not a full-height slide across the bottom nav).
+      className={`fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-y-auto overscroll-contain bg-ink px-3 pt-[env(safe-area-inset-top)] pb-3 transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none md:bottom-0 ${
+        open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
       {header}

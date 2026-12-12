@@ -14,10 +14,10 @@ export function coffeeSummary(p: {
   return join([p.name, p.variety, p.process, p.roast, p.days != null && `${p.days} d`]);
 }
 
-/** Kitchen phase: grinder, dose, water and altitude, e.g. "Comandante · 18 g · water: not sure · 1800 m". */
-export function kitchenSummary(p: { grinder?: string; doseG?: number; water?: string; altitudeM?: number }): string {
+/** Kitchen phase: grinder, water and altitude, e.g. "Comandante · water: not sure · 1800 m". The dose is Cup's. */
+export function kitchenSummary(p: { grinder?: string; water?: string; altitudeM?: number }): string {
   const alt = p.altitudeM != null && Number.isFinite(p.altitudeM) ? `${Math.round(p.altitudeM)} m` : undefined;
-  return join([p.grinder, p.doseG != null && `${p.doseG} g`, p.water, alt]);
+  return join([p.grinder, p.water, alt]);
 }
 
 /** Cup phase: dose, ratio and the yield in the cup, e.g. "18 g · 1:16 · 272 g in cup". */
