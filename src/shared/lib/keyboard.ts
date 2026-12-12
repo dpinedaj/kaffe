@@ -1,0 +1,39 @@
+/**
+ * On-screen keyboard tracking. iOS Safari (and Android without `interactive-widget=resizes-content`) lays the keyboard
+ * over the page without shrinking `dvh`, so bottom sheets and their buttons end up hidden under it. This keeps
+ * `--kb` on <html> at the keyboard's height (0 when closed) and sets `data-kb` while it is open; sheets lift by it.
+ */
+
+/** Below this the gap is browser chrome (the URL bar collapsing), not a keyboard. */
+const MIN_KEYBOARD_PX = 80;
+
+/** Height the keyboard covers at the bottom of the layout viewport, in whole px; 0 when none. */
+export function keyboardInset(layoutHeight: number, visualHeight: number, visualOffsetTop: number): number {
+  const covered = Math.round(layoutHeight - visualHeight - visualOffsetTop);
+  return covered >= MIN_KEYBOARD_PX ? covered : 0;
+}
+
+export function initKeyboardInset(): void {
+  const vv = typeof window !== "undefined" ? window.visualViewport : null;
+  if (!vv) return;
+  const root = document.documentElement;
+  let last = -1;
+  const update = () => {
+    const kb = keyboardInset(window.innerHeight, vv.height, vv.offsetTop);
+    if (kb === last) return;
+    last = kb;
+    root.style.setProperty("--kb", `${kb}px`);
+    root.toggleAttribute("data-kb", kb > 0);
+  };
+  vv.addEventListener("resize", update);
+  vv.addEventListener("scroll", update);
+  // A focused field the keyboard just covered is brought back into view once the sheet has moved up.
+  document.addEventListener("focusin", (e) => {
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || !el.matches("input,textarea,select,[contenteditable]")) return;
+    window.setTimeout(() => {
+      if (document.activeElement === el) el.scrollIntoView({ block: "nearest" });
+    }, 300);
+  });
+  update();
+}

@@ -12,12 +12,15 @@ export function ByokSetup({
   preset,
   onSave,
   onCancel,
+  footerClassName = "bg-card",
 }: {
   initial: ByokConfig | null;
   /** Start on this provider (the free Gemini key path). */
   preset?: AiProviderId | null;
   onSave: (cfg: ByokConfig) => void;
   onCancel?: () => void;
+  /** Background of the pinned Save bar: match the surface the form sits on. */
+  footerClassName?: string;
 }) {
   const { t } = useI18n();
   const [provider, setProvider] = useState<AiProviderId>(preset ?? initial?.provider ?? "gemini");
@@ -28,16 +31,18 @@ export function ByokSetup({
   const p = AI_PROVIDERS[provider];
   const cfg: ByokConfig = { provider, model: model.trim(), apiKey: apiKey.trim(), baseUrl: baseUrl.trim() };
   const problem = byokProblem(cfg);
-  const field = "w-full rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none placeholder:text-muted";
+  // 16px on phones: iOS zooms the page into any smaller field on focus, which pushes Save off screen.
+  const field = "w-full scroll-mb-44 rounded-lg bg-card2 px-3 py-2.5 text-[16px] text-white outline-none placeholder:text-muted sm:py-2 sm:text-[13px]";
 
   return (
     <form
-      className="min-h-0 flex-1 space-y-3 overflow-y-auto text-[13px]"
+      className="flex flex-col text-[13px]"
       onSubmit={(e) => {
         e.preventDefault();
         if (ack && !problem) onSave(cfg);
       }}
     >
+      <div className="space-y-3 pb-3">
       <h4 className="text-[14px] font-semibold">{t("coach.byokTitle")}</h4>
       {provider === "gemini" && (
         <div className="rounded-xl bg-ink px-3 py-2.5">
@@ -51,10 +56,10 @@ export function ByokSetup({
             <li>{t("coach.free.step2")}</li>
             <li>{t("coach.free.step3")}</li>
           </ol>
-          <p className="mt-1.5 text-[12px] text-muted">{t("coach.free.privacy")}</p>
+          <div className="mt-1.5 text-[12px] text-muted"><Short text={t("coach.free.privacy")} title={t("coach.free.title")} max={80} /></div>
         </div>
       )}
-      <p className="rounded-xl bg-ink px-3 py-2 text-orange">{t("coach.warn")}</p>
+      <div className="rounded-xl bg-ink px-3 py-2 text-orange"><Short text={t("coach.warn")} title={t("coach.byokTitle")} max={80} /></div>
       <label className="block">
         <span className="mb-1 block text-muted">{t("coach.provider")}</span>
         <select className={field} value={provider} onChange={(e) => setProvider(e.target.value as AiProviderId)}>
@@ -82,29 +87,36 @@ export function ByokSetup({
           className={field}
           type="password"
           autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          enterKeyHint="done"
           spellCheck={false}
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
         />
       </label>
-      <label className="flex items-start gap-2 text-label">
-        <input type="checkbox" className="mt-1" checked={ack} onChange={(e) => setAck(e.target.checked)} />
-        <span>{t("coach.ack")}</span>
-      </label>
-      {problem && apiKey + baseUrl + model !== "" && <p className="text-orange">{t(`coach.err.${problem}`)}</p>}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!ack || problem !== null}
-          className="rounded-lg bg-blue px-3 py-2 font-semibold text-white disabled:opacity-40"
-        >
-          {t("coach.save")}
-        </button>
-        {onCancel && (
-          <button type="button" className="rounded-lg bg-card2 px-3 py-2 text-white" onClick={onCancel}>
-            {t("common.cancel")}
+      </div>
+      {/* Pinned to the bottom of whatever scrolls, so Save stays in reach on phones and above the keyboard. */}
+      <div className={`sticky bottom-0 z-10 mt-auto space-y-2 border-t border-line pb-1 pt-3 ${footerClassName}`}>
+        <label className="flex items-start gap-2.5 text-label">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-blue" checked={ack} onChange={(e) => setAck(e.target.checked)} />
+          <span>{t("coach.ack")}</span>
+        </label>
+        {problem && apiKey + baseUrl + model !== "" && <p className="text-orange">{t(`coach.err.${problem}`)}</p>}
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={!ack || problem !== null}
+            className="min-h-11 flex-1 rounded-xl bg-blue px-3 py-2.5 text-[14px] font-semibold text-white disabled:opacity-40"
+          >
+            {t("coach.save")}
           </button>
-        )}
+          {onCancel && (
+            <button type="button" className="min-h-11 rounded-xl bg-card2 px-4 py-2.5 text-[14px] text-white" onClick={onCancel}>
+              {t("common.cancel")}
+            </button>
+          )}
+        </div>
       </div>
     </form>
   );
@@ -163,7 +175,7 @@ export function ConnectionChip({
         {conn.transport ? conn.activeLabel.split(" · ").pop() || t("coach.connection") : t("coach.noAi")} ▾
       </button>
       {open && (
-        <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[70dvh] space-y-2 overflow-y-auto rounded-xl bg-card p-3 text-[12px] shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80">
+        <div data-kb-fit className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[70dvh] space-y-2 overflow-y-auto rounded-xl bg-card p-3 text-[12px] shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80">
           {conn.activeLabel && <p className="font-semibold text-white">{conn.activeLabel}</p>}
           <p className="text-muted">{mode === "server" ? t("coach.blurb") : byok ? t("coach.blurbByok") : t("coach.noKey")}</p>
           {dev && mode === "byok" && !serverReady && serverStatus?.reason && <p className="text-muted">{serverStatus.reason}</p>}

@@ -6,7 +6,10 @@ import { buildAgentPrompt, readCoachReply } from "../lib/ai/coachExport";
 import { useCoachTransport } from "../hooks/useCoachTransport";
 import { useI18n } from "../../i18n/LocaleContext";
 import { CoachMarkdown } from "../../shared/components/CoachMarkdown";
-import { ByokSetup, ConnectionChip } from "../../shared/components/CoachConnection";
+import {
+  ByokSetup,
+  ConnectionChip,
+} from "../../shared/components/CoachConnection";
 import { saveByok } from "../../shared/lib/ai/byok";
 
 /**
@@ -58,8 +61,16 @@ export function AiPanel({
     const nextTurns = [...turns, { role: "user" as const, text }];
     setTurns(nextTurns);
     try {
-      const raw = await transport.ask({ question: text, context: getContext(), intent: base, history: nextTurns.slice(-8) });
-      setTurns((prev) => [...prev, { role: "assistant", text: readCoachReply(raw, base).feedback }]);
+      const raw = await transport.ask({
+        question: text,
+        context: getContext(),
+        intent: base,
+        history: nextTurns.slice(-8),
+      });
+      setTurns((prev) => [
+        ...prev,
+        { role: "assistant", text: readCoachReply(raw, base).feedback },
+      ]);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("coach.fail"));
     } finally {
@@ -68,8 +79,14 @@ export function AiPanel({
   }
 
   return (
-    <div className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div className={`absolute inset-0 bg-black/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} onClick={onClose} />
+    <div
+      className={`fixed inset-0 z-50 ${open ? "" : "pointer-events-none"}`}
+      aria-hidden={!open}
+    >
+      <div
+        className={`absolute inset-0 bg-black/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`}
+        onClick={onClose}
+      />
       <aside
         role="dialog"
         aria-label={t("coach.title")}
@@ -85,12 +102,22 @@ export function AiPanel({
             <ConnectionChip
               conn={conn}
               onForget={() => setTurns([])}
-              buildPrompt={() => buildAgentPrompt({ question, context: getContext(), intent: base, history: turns.slice(-8) })}
+              buildPrompt={() =>
+                buildAgentPrompt({
+                  question,
+                  context: getContext(),
+                  intent: base,
+                  history: turns.slice(-8),
+                })
+              }
               onApplyReply={(text) => {
                 setTurns((prev) => [
                   ...prev,
                   { role: "user", text: t("coach.agentPasted") },
-                  { role: "assistant", text: readCoachReply(text, base).feedback },
+                  {
+                    role: "assistant",
+                    text: readCoachReply(text, base).feedback,
+                  },
                 ]);
                 setError(null);
               }}
@@ -116,24 +143,30 @@ export function AiPanel({
         </div>
 
         {setup ? (
-          <ByokSetup
-            initial={byok}
-            preset={conn.setupPreset}
-            onSave={(cfg) => {
-              saveByok(cfg);
-              conn.setByok(cfg);
-              conn.setEditing(false);
-              conn.setSetupPreset(null);
-            }}
-            onCancel={() => {
-              conn.setEditing(false);
-              conn.setSetupPreset(null);
-            }}
-          />
+          <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
+            <ByokSetup
+              initial={byok}
+              preset={conn.setupPreset}
+              onSave={(cfg) => {
+                saveByok(cfg);
+                conn.setByok(cfg);
+                conn.setEditing(false);
+                conn.setSetupPreset(null);
+              }}
+              onCancel={() => {
+                conn.setEditing(false);
+                conn.setSetupPreset(null);
+              }}
+            />
+          </div>
         ) : (
           <>
             <div className="mb-3 min-h-0 flex-1 space-y-2 overflow-y-auto">
-              {turns.length === 0 && <p className="text-[13px] text-muted">{t("coach.empty.live")}</p>}
+              {turns.length === 0 && (
+                <p className="text-[13px] text-muted">
+                  {t("coach.empty.live")}
+                </p>
+              )}
               {turns.map((turn, i) => (
                 <div
                   key={`${turn.role}-${i}`}
@@ -142,7 +175,11 @@ export function AiPanel({
                   <div className="mb-1.5 text-[11px] uppercase tracking-wide text-muted">
                     {turn.role === "user" ? t("coach.you") : t("coach.coach")}
                   </div>
-                  {turn.role === "assistant" ? <CoachMarkdown text={turn.text} /> : <div className="whitespace-pre-wrap">{turn.text}</div>}
+                  {turn.role === "assistant" ? (
+                    <CoachMarkdown text={turn.text} />
+                  ) : (
+                    <div className="whitespace-pre-wrap">{turn.text}</div>
+                  )}
                 </div>
               ))}
             </div>
@@ -158,10 +195,19 @@ export function AiPanel({
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 disabled={busy || !transport}
-                placeholder={hasContext ? t("coach.placeholder") : t("coach.placeholderEmpty")}
+                placeholder={
+                  hasContext
+                    ? t("coach.placeholder")
+                    : t("coach.placeholderEmpty")
+                }
                 className="min-w-0 flex-1 rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none placeholder:text-muted"
               />
-              <Button type="submit" variant="secondary" size="sm" disabled={busy || !transport || !question.trim()}>
+              <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                disabled={busy || !transport || !question.trim()}
+              >
                 {busy ? t("coach.asking") : t("coach.ask")}
               </Button>
             </form>

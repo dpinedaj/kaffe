@@ -124,6 +124,7 @@ export function CoachThread({
         <ByokSetup
           initial={conn.byok}
           preset={conn.setupPreset}
+          footerClassName={compact ? "bg-card" : "bg-ink"}
           onSave={(cfg) => {
             saveByok(cfg);
             conn.setByok(cfg);

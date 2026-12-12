@@ -142,9 +142,9 @@ export default function CoachHost({
   return (
     <div className="fixed inset-0 z-40" role="dialog" aria-modal="true" aria-label={t("coach.title")}>
       <button type="button" data-press="none" aria-label={t("coach.close")} className="absolute inset-0 bg-black/50" onClick={() => void close()} />
-      <div className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-2xl bg-card shadow-2xl ring-1 ring-line md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[420px] md:rounded-none">
+      <div data-kb-fit className="absolute inset-x-0 bottom-[var(--kb,0px)] flex max-h-[88dvh] flex-col rounded-t-2xl bg-card shadow-2xl ring-1 ring-line md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[420px] md:rounded-none">
         {header}
-        <div className="overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           {listOpen && list}
           {/* Stays mounted behind the list so the connection chip and a reply in flight survive. */}
           <div className={listOpen ? "hidden" : undefined}>{thread}</div>

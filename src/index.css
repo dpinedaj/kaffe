@@ -60,6 +60,18 @@ select {
   [role="dialog"] .overflow-y-auto {
     overscroll-behavior: contain;
   }
+  /* On-screen keyboard (lib/keyboard.ts sets --kb and data-kb): dialogs sit above it and shrink to what is left. */
+  [data-kb-lift] {
+    padding-bottom: var(--kb, 0px);
+  }
+}
+
+/* Unlayered so it wins over a panel's own max-h utility, only while the keyboard is open. */
+html[data-kb] [data-kb-fit] {
+  max-height: calc(100dvh - var(--kb, 0px) - env(safe-area-inset-top) - 0.75rem);
+}
+
+@layer base {
 
   /* Press feedback. Opt out per element with data-press="none". Uses `transform` (Tailwind 4 utilities use scale/translate). */
   @media (prefers-reduced-motion: no-preference) {
