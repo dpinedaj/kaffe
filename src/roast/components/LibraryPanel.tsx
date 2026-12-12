@@ -297,33 +297,37 @@ export default function LibraryPanel({
                     onFocus={() => onPreview?.(item)}
                     onBlur={() => onPreview?.(null)}
                   >
-                    <div className="flex items-center gap-2">
+                    {/* Two lines: the full name has the width (up to two lines), the actions sit beside the date. */}
+                    <div className="flex items-start gap-1">
                       <button
                         type="button"
-                        className="min-w-0 flex-1 text-left"
+                        className="min-w-0 flex-1 py-1 text-left"
                         aria-label={`${t("library.details")}: ${item.curveName}`}
                         onClick={() => {
                           onPreview?.(null);
                           setDetailId(item.id);
                         }}
                       >
-                        <div className="truncate text-[15px] font-semibold">{item.curveName}</div>
-                        <div className="truncate text-[12px] text-muted">
-                          {date(item)}
-                          {days != null ? ` · ${t("library.daysAgo", { days })}` : ""}
-                          {item.roasts?.length ? ` · ${t("library.roastCount", { n: item.roasts.length })}` : ""}
-                        </div>
+                        <div className="line-clamp-2 break-words text-[15px] font-semibold leading-snug">{item.curveName}</div>
                       </button>
-                      <button type="button" aria-label={t("library.favorite")} aria-pressed={!!item.favorite} onClick={() => onToggleFavorite(item.id)} className="min-h-11 min-w-9 text-[18px] text-orange">
+                      <button type="button" aria-label={t("library.favorite")} aria-pressed={!!item.favorite} onClick={() => onToggleFavorite(item.id)} className="-mt-1 min-h-11 min-w-9 shrink-0 text-[18px] text-orange">
                         {item.favorite ? "★" : "☆"}
                       </button>
-                      <Button type="button" size="sm" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1 truncate text-[12px] text-muted">
+                        {date(item)}
+                        {days != null ? ` · ${t("library.daysAgo", { days })}` : ""}
+                        {item.roasts?.length ? ` · ${t("library.roastCount", { n: item.roasts.length })}` : ""}
+                      </div>
+                      <Button type="button" size="sm" className="shrink-0" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>
                         {p.label}
                       </Button>
                       <Button
                         type="button"
                         variant="secondary"
                         size="sm"
+                        className="shrink-0"
                         aria-label={t("library.rowMenu")}
                         aria-expanded={menuFor === item.id}
                         onClick={() => setMenuFor(menuFor === item.id ? null : item.id)}
