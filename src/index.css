@@ -78,9 +78,13 @@ select {
   }
 }
 
-/* Unlayered so it wins over a panel's own max-h utility, only while the keyboard is open. */
+/*
+ * Unlayered so it wins over a panel's own max-h utility, only while the keyboard is open. Sized to the visible area
+ * (--vvh), not 100dvh minus the keyboard: iOS Safari also scrolls the page up when a field gets focus, and the panel's
+ * top then sat above the screen, under the status bar, where Safari 26 blurs whatever is behind it.
+ */
 html[data-kb] [data-kb-fit] {
-  max-height: calc(100dvh - var(--kb, 0px) - env(safe-area-inset-top) - 0.75rem);
+  max-height: calc(var(--vvh, 100dvh) - env(safe-area-inset-top) - 0.75rem);
 }
 
 @layer base {

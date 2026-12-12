@@ -259,7 +259,7 @@ export default function App() {
       <header
         ref={headerRef}
         data-collapsed={collapsed || undefined}
-        className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink/90 backdrop-blur md:sticky"
+        className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:bg-ink/90 md:backdrop-blur"
       >
         <div
           className={`flex items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] motion-safe:transition-[padding] motion-safe:duration-150 md:pb-3 ${

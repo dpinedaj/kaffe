@@ -1,7 +1,8 @@
 /**
  * On-screen keyboard tracking. iOS Safari (and Android without `interactive-widget=resizes-content`) lays the keyboard
  * over the page without shrinking `dvh`, so bottom sheets and their buttons end up hidden under it. This keeps
- * `--kb` on <html> at the keyboard's height (0 when closed) and sets `data-kb` while it is open; sheets lift by it.
+ * `--kb` on <html> at the keyboard's height (0 when closed), `--vvh` at the visible height, and sets `data-kb` while
+ * the keyboard is open; sheets lift by `--kb` and fit in `--vvh`.
  */
 
 /** Below this the gap is browser chrome (the URL bar collapsing), not a keyboard. */
@@ -22,8 +23,15 @@ export function initKeyboardInset(): void {
   if (!vv) return;
   const root = document.documentElement;
   let last = -1;
+  let lastH = -1;
   const update = () => {
     const kb = keyboardInset(window.innerHeight, vv.height, vv.offsetTop, vv.scale);
+    // The visible height in layout px (zoom undone), for panels that must fit above the keyboard.
+    const h = Math.round(vv.height * Math.max(1, vv.scale));
+    if (h !== lastH) {
+      lastH = h;
+      root.style.setProperty("--vvh", `${h}px`);
+    }
     if (kb === last) return;
     last = kb;
     root.style.setProperty("--kb", `${kb}px`);
