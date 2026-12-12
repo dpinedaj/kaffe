@@ -1,9 +1,10 @@
 import { useRef, useState, type ComponentProps } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { Sheet } from "../../shared/components/Sheet";
-import { Button } from "../../shared/components/ui";
+import { Button, Card, Row } from "../../shared/components/ui";
 import { saveAfterTab, type AfterTab } from "../lib/afterBrew";
 import type { JournalExtract } from "../lib/journal";
+import { RoastDateField } from "./RoastDateField";
 import ExtractCard from "./ExtractCard";
 import { TasteCard } from "./TasteCard";
 
@@ -18,6 +19,7 @@ export function AfterBrewSheet({
   taste,
   extractRecipe,
   noBrew,
+  saveCoffee,
   canDismiss,
   onExtract,
   onSaved,
@@ -29,6 +31,16 @@ export function AfterBrewSheet({
   extractRecipe: ComponentProps<typeof ExtractCard>["recipe"];
   /** No brew entry to attach a reading to: it is kept in the readings history only. */
   noBrew: boolean;
+  /** A bag in use that is not a saved coffee: Name and Roasted, so Save also keeps the coffee and the cup lands in its journal. */
+  saveCoffee?: {
+    name: string;
+    onName: (v: string) => void;
+    placeholder: string;
+    days: number;
+    onDays: (d: number) => void;
+    /** Saves the coffee and returns its lot and label for the cup. */
+    save: () => { lot: string; lotLabel: string };
+  };
   /** There is a brew waiting to be rated: offer "Not now". */
   canDismiss: boolean;
   /** A reading was saved; the page adds it to the brew's journal entry. */
@@ -42,7 +54,7 @@ export function AfterBrewSheet({
   const [tab, setTab] = useState<AfterTab>(initialTab);
   const [tasteReady, setTasteReady] = useState(false);
   const [extractReady, setExtractReady] = useState(false);
-  const tasteDraft = useRef<{ ready: boolean; commit: () => void } | null>(null);
+  const tasteDraft = useRef<{ ready: boolean; commit: (as?: { lot: string; lotLabel?: string }) => void } | null>(null);
   const extractDraft = useRef<{ ready: boolean; commit: () => JournalExtract | undefined } | null>(null);
 
   function pickTab(next: AfterTab) {
@@ -102,9 +114,29 @@ export function AfterBrewSheet({
                   setExtractReady(d.ready);
                 }}
               />
-              {noBrew && extractReady && <p className="mt-2 px-1 text-[12px] text-muted">{t("after.noBrew")}</p>}
+              {noBrew && !saveCoffee && extractReady && <p className="mt-2 px-1 text-[12px] text-muted">{t("after.noBrew")}</p>}
             </div>
           </div>
+          {saveCoffee && (
+            <div className="px-4 pt-1" data-testid="after-save-coffee">
+              <div className="px-1 pb-1 text-[12px] font-semibold text-muted">{t("after.saveCoffee")}</div>
+              <Card>
+                <Row label={t("brew.days")} inline>
+                  <RoastDateField days={saveCoffee.days} onChange={saveCoffee.onDays} />
+                </Row>
+                <Row label={t("coffees.name")} last inline>
+                  <input
+                    value={saveCoffee.name}
+                    onChange={(e) => saveCoffee.onName(e.target.value)}
+                    placeholder={saveCoffee.placeholder}
+                    aria-label={t("coffees.name")}
+                    enterKeyHint="done"
+                    className="w-full min-w-0 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-label"
+                  />
+                </Row>
+              </Card>
+            </div>
+          )}
           <div className="flex gap-2 px-4 pt-2 pb-4">
             {canDismiss && (
               <Button
@@ -122,7 +154,8 @@ export function AfterBrewSheet({
               disabled={!tasteReady && !extractReady}
               onClick={() => {
                 // Taste first (it finds or makes the brew's entry), then the reading joins that same entry.
-                if (tasteDraft.current?.ready) tasteDraft.current.commit();
+                const as = saveCoffee?.save();
+                if (tasteDraft.current?.ready) tasteDraft.current.commit(as);
                 if (extractDraft.current?.ready) {
                   const x = extractDraft.current.commit();
                   if (x) onExtract(x);

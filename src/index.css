@@ -171,6 +171,57 @@ input[type="range"] {
   0%, 15% { transform: rotate(0deg); }
   60%, 100% { transform: rotate(180deg); }
 }
+@keyframes kaffe-orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes kaffe-break {
+  0%, 10% { transform: translateY(0); }
+  50%, 70% { transform: translateY(9px); }
+  100% { transform: translateY(0); }
+}
+@keyframes kaffe-sink {
+  0%, 30% { transform: translateY(0); opacity: 1; }
+  75%, 100% { transform: translateY(12px); opacity: 0.1; }
+}
+@keyframes kaffe-skim {
+  0%, 10% { transform: translateX(0); }
+  60%, 100% { transform: translateX(14px); }
+}
+@keyframes kaffe-valve-open {
+  0%, 15% { transform: translateX(0); }
+  45%, 100% { transform: translateX(-14px); }
+}
+@keyframes kaffe-valve-close {
+  0%, 15% { transform: translateX(-14px); }
+  45%, 100% { transform: translateX(0); }
+}
+@keyframes kaffe-drain {
+  0%, 15% { transform: translateY(0); opacity: 0; }
+  45% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(3px); opacity: 0; }
+}
+@keyframes kaffe-drain-stop {
+  0%, 15% { transform: translateY(0); opacity: 1; }
+  45%, 100% { transform: translateY(3px); opacity: 0; }
+}
+@keyframes kaffe-lift {
+  0%, 15% { transform: translateY(0); }
+  60%, 100% { transform: translateY(-9px); }
+}
+@keyframes kaffe-tilt {
+  0%, 15% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(32deg); }
+}
+.kaffe-orbit { animation: kaffe-orbit 2.4s linear infinite; transform-origin: 24px 24px; }
+.kaffe-break { animation: kaffe-break 4s ease-in-out infinite; }
+.kaffe-sink { animation: kaffe-sink 4s ease-in infinite; }
+.kaffe-skim { animation: kaffe-skim 3s ease-in-out infinite alternate; }
+.kaffe-valve-open { animation: kaffe-valve-open 4s ease-in-out infinite; }
+.kaffe-valve-close { animation: kaffe-valve-close 4s ease-in-out infinite; }
+.kaffe-drain { animation: kaffe-drain 4s linear infinite; }
+.kaffe-drain-stop { animation: kaffe-drain-stop 4s linear infinite; }
+.kaffe-lift { animation: kaffe-lift 4s ease-in-out infinite; }
+.kaffe-tilt { animation: kaffe-tilt 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .kaffe-swirl { animation: kaffe-swirl 6s linear infinite; }
 .kaffe-stir { animation: kaffe-stir 6s ease-in-out infinite; }
 .kaffe-spiral { animation: kaffe-spiral 6s ease-in-out infinite; }

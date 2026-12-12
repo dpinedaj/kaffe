@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BrewIcon } from "../components/BrewIcon";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
+import { cupLot, offerSaveCoffee } from "../lib/afterSave";
 import { AfterBrewSheet } from "../components/AfterBrewSheet";
 import { BrewTimer } from "../components/BrewTimer";
 import { ScaleButton } from "../components/ScalePanels";
@@ -786,7 +787,7 @@ export default function BrewPage({
     };
   }
 
-  function saveAsCoffee() {
+  function saveAsCoffee(): Coffee {
     const name = newName.trim() || defaultCoffeeName;
     const same = findSameCoffee(coffees, name, bag);
     const c: Coffee = same ?? { id: newCoffeeId(), name, bag, createdAt: new Date().toISOString(), last: lastUsed() };
@@ -795,7 +796,10 @@ export default function BrewPage({
     setNewName("");
     setJustSaved(true);
     window.setTimeout(() => setJustSaved(false), 2000);
+    return c;
   }
+  /** The coffee saved from the after-brew sheet a moment ago: the page state has not caught up yet. */
+  const sheetCoffee = useRef<Coffee | undefined>(undefined);
   /** The attached library roast, when there is one, and the coffee already saved from it. */
   const profileItem = attach.kind === "library" ? library.find((p) => p.id === attach.id) : undefined;
   const profileCoffee = profileItem ? coffees.find((c) => c.fromRoast === profileItem.id) : undefined;
@@ -879,11 +883,12 @@ export default function BrewPage({
 
   /** The brew on the card as a journal entry, when a saved coffee is in use. */
   function journalEntry(): JournalEntry | undefined {
-    if (!activeCoffee || !usingBag) return undefined;
+    const coffee = sheetCoffee.current ?? activeCoffee;
+    if (!coffee || !usingBag) return undefined;
     const water = shown.waterG + (shown.bypassG ?? 0);
     return {
       at: new Date().toISOString(),
-      lot: lotOf(activeCoffee.id),
+      lot: lotOf(coffee.id),
       method,
       recipe: brewTitle,
       doseG: shown.coffeeG,
@@ -2258,6 +2263,22 @@ export default function BrewPage({
         <AfterBrewSheet
           initialTab={afterOpen.tab}
           noBrew={!pendingEntry}
+          saveCoffee={
+            offerSaveCoffee({ usingBag, hasActiveCoffee: !!activeCoffee })
+              ? {
+                  name: newName,
+                  onName: setNewName,
+                  placeholder: defaultCoffeeName,
+                  days,
+                  onDays: setDays,
+                  save: () => {
+                    const c = saveAsCoffee();
+                    sheetCoffee.current = c;
+                    return { lot: cupLot({ savedCoffeeId: c.id, lotKey }), lotLabel: c.name };
+                  },
+                }
+              : undefined
+          }
           canDismiss={ratePending(pending)}
           extractRecipe={extractRecipe}
           taste={{
@@ -2290,13 +2311,17 @@ export default function BrewPage({
           }}
           onExtract={(x) => {
             // Same entry the taste joined: the brew that just finished, else the newest one of this coffee.
-            if (!activeCoffee || !usingBag) return;
-            const lot = lotOf(activeCoffee.id);
+            const coffee = sheetCoffee.current ?? activeCoffee;
+            if (!coffee || !usingBag) return;
+            const lot = lotOf(coffee.id);
             const items = loadJournal();
             const at = pending?.at && items.some((e) => e.lot === lot && e.at === pending.at) ? pending.at : items.find((e) => e.lot === lot)?.at;
             if (at) setJournal(recordExtract(lot, at, x, items));
           }}
-          onSaved={() => finishRate()}
+          onSaved={() => {
+            sheetCoffee.current = undefined;
+            finishRate();
+          }}
           onDismiss={() => finishRate()}
           onClose={() => setAfterOpen(null)}
         />

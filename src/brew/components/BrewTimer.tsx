@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
-import { BREW_METHODS, INSTANT_KINDS, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
+import { BREW_METHODS, INSTANT_KINDS, stepMotion, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
 import { buildTimeline, formatTimer, stepIndexAt, stepPhase } from "../lib/brewTimer";
 import { TechniqueMotion } from "./TechniqueMotion";
 import { GlossText } from "./GlossText";
@@ -570,7 +570,7 @@ export function BrewTimer({
                   <GlossText text={detailOf(item.step)} terms={gloss.timed[i]} />
                   {item.step.note && <> <Info title={item.step.title}>{item.step.note}</Info></>}
                 </p>
-                {item.step.motion && (state === "now" || warn) && <TechniqueMotion motion={item.step.motion} method={method} />}
+                {(state === "now" || warn) && (() => { const m = stepMotion(item.step, method); return m && <TechniqueMotion motion={m} method={method} />; })()}
                 {state !== "now" && !warn && (
                   <button
                     type="button"
