@@ -28,6 +28,8 @@ export interface CoachStep {
   title?: string;
   detail?: string;
   motion?: CoachMotion;
+  /** Water added to the brewed coffee (bypass / dilution), not poured through the grounds. */
+  bypass?: boolean;
 }
 
 /** A kaffe-recipe block after whitelisting and clamping. `adjusted` lists the fields that were missing or out of range. */
@@ -35,7 +37,10 @@ export interface RecipeProposal {
   name: string;
   method: BrewMethod;
   doseG: number;
+  /** Water through the coffee per gram (the brew ratio). With a bypass this is the concentrate. */
   ratio: number;
+  /** Water added after the brew (a concentrate topped up, e.g. a big batch from a small brewer). */
+  bypassG?: number;
   tempC: number;
   grind: Grind;
   /** The flavour goal as written. */
@@ -120,6 +125,27 @@ function ratioNumber(v: unknown): unknown {
   return m ? Number(m[1]) : v;
 }
 
+/**
+ * Lowest brew ratio for a concentrate that is diluted afterwards. Kaffe heuristic: immersion grounds keep about 2 g of
+ * water per gram, so below ~1:4 there is little liquid left to press out.
+ */
+export const CONCENTRATE_MIN_RATIO = 4;
+
+/** The cup ratio: brew water plus bypass, per gram of coffee. */
+export const cupRatio = (p: Pick<RecipeProposal, "doseG" | "ratio" | "bypassG">) => p.ratio + (p.bypassG ?? 0) / p.doseG;
+
+const BYPASS_WORDS = /bypass|dilut|dilu[iy]|top[\s-]?up/i;
+
+/**
+ * Where a bypass starts in a step list sorted by time: the first press, or the first pour that says it is a bypass or a
+ * dilution. -1 when there is none.
+ */
+function bypassStart(items: Record<string, unknown>[]): number {
+  return items.findIndex(
+    (s) => s.kind === "press" || s.motion === "press" || (num(s.toG) !== undefined && BYPASS_WORDS.test(`${s.title ?? ""} ${s.detail ?? s.note ?? ""}`)),
+  );
+}
+
 /** Brewers with a valve (Switch, Clever), the one you flip (AeroPress) and those with a plunger or press. */
 const VALVE_METHODS: readonly BrewMethod[] = ["switch", "clever"];
 const FLIP_METHODS: readonly BrewMethod[] = ["aeropress"];
@@ -183,18 +209,52 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   const [tLo, tHi] = tempRange(method);
   const [sLo, sHi] = timeRange(method);
   const doseG = take("doseG", raw.doseG, base.doseG, clampDose);
-  let ratio = take("ratio", ratioNumber(raw.ratio), base.ratio, (n) => clampRatio(n, method));
-  // The steps are the brew: when the last scale target and dose × ratio disagree by more than 5%, the ratio follows the
+  const rawSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
+  const items = rawSteps
+    .slice(0, MAX_STEPS)
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === "object" && (num((x as Record<string, unknown>).atS) ?? -1) >= 0)
+    .sort((a, b) => (a.atS as number) - (b.atS as number));
+  // A bypass is either named (bypassG) or written in the steps: pours after the press (or a pour called a bypass /
+  // dilution) that go past the brew water. A pour the model tared for (0 → 200 g into the carafe) counts as well.
+  const targets = items.map((x) => num(x.toG) ?? 0);
+  const start = bypassStart(items);
+  const brewTop = Math.max(0, ...(start < 0 ? targets : targets.slice(0, start)));
+  const after = start < 0 ? [] : targets.slice(start).filter((g) => g > 0);
+  const afterTop = Math.max(0, ...after);
+  const namedBypass = num(raw.bypassG);
+  // Tared when the target cannot read on from the brew, or when it matches the named bypass better than brew + bypass.
+  const tared =
+    brewTop > 0 &&
+    after.length > 0 &&
+    (afterTop <= brewTop || (namedBypass !== undefined && namedBypass > 0 && Math.abs(afterTop - namedBypass) < Math.abs(afterTop - brewTop - namedBypass)));
+  const stepsBypass = brewTop > 0 && after.length ? (tared ? afterTop : afterTop - brewTop) : 0;
+  let bypassG = namedBypass !== undefined && namedBypass > 0 ? namedBypass : stepsBypass;
+  // Without a bypass the ratio is the cup and keeps the method's limits. With one it is the concentrate, which may go
+  // down to CONCENTRATE_MIN_RATIO (the cup, brew + bypass, still keeps the method's ceiling).
+  const methodLo = clampRatio(0, method);
+  const methodHi = clampRatio(Number.MAX_SAFE_INTEGER, method);
+  const brewLo = bypassG > 0 ? Math.min(methodLo, CONCENTRATE_MIN_RATIO) : methodLo;
+  const fixRatio = (n: number) => (bypassG > 0 ? clamp(Math.round(n * 10) / 10, brewLo, methodHi) : clampRatio(n, method));
+  let ratio = take("ratio", ratioNumber(raw.ratio), base.ratio, fixRatio);
+  // The steps are the brew: when the brew water in the steps and dose × ratio disagree by more than 5%, the ratio follows the
   // steps (and is listed as adjusted, so the card says so) rather than a card that says 251 g while the pours end at 210 g.
-  const listedSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
-  const lastTarget = Math.max(0, ...listedSteps.map((x) => num((x as { toG?: unknown } | null)?.toG) ?? 0));
-  const implied = Math.round((lastTarget / doseG) * 10) / 10;
-  const [rLo, rHi] = methodWindow(method).ratio;
+  const brewTarget = bypassG > 0 && start >= 0 ? brewTop : Math.max(0, ...targets);
+  const implied = Math.round((brewTarget / doseG) * 10) / 10;
+  const [rLo, rHi] = bypassG > 0 ? [brewLo, methodHi] : methodWindow(method).ratio;
   // Only a believable brew ratio wins: a lone partial pour (45 g) or a runaway target (9999 g) is clamped, not followed.
-  if (implied >= rLo && implied <= rHi && Math.abs(lastTarget - doseG * ratio) / (doseG * ratio) > 0.05) {
+  // With a bypass written only as a field, the last target may already include it: that agrees too.
+  const agrees = (g: number) => Math.abs(brewTarget - g) / g <= 0.05;
+  if (implied >= rLo && implied <= rHi && !agrees(doseG * ratio) && !(start < 0 && bypassG > 0 && agrees(doseG * ratio + bypassG))) {
     ratio = implied;
     if (!adjusted.includes("ratio")) adjusted.push("ratio");
   }
+  // The cup cannot be weaker than the method allows: a bypass that would take it past the ceiling is cut back.
+  if (bypassG > 0 && ratio + bypassG / doseG > methodHi) {
+    bypassG = Math.max(0, (methodHi - ratio) * doseG);
+    adjusted.push("bypassG");
+  }
+  bypassG = Math.round(bypassG);
+  const brewW = Math.round(doseG * ratio);
   const tempC = take("tempC", raw.tempC, base.wantedC, (n) => clamp(Math.round(n * 10) / 10, tLo, tHi));
   let grind: Grind = base.grind;
   if ((GRINDS as unknown[]).includes(raw.grind)) grind = raw.grind as Grind;
@@ -204,16 +264,14 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   if (timeN !== undefined && timeS !== timeN) adjusted.push("timeS");
 
   const words = (v: unknown, max: number) => (typeof v === "string" ? capWords(v, max) : "");
-  const maxG = Math.round(doseG * ratio * 1.05);
+  const maxG = Math.round(doseG * ratio * 1.05 + bypassG);
   // `steps` (kind, target, timing, description) is the full card; the older `pours` list still reads as pour steps.
-  const rawSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
   const steps: CoachStep[] = [];
-  for (const item of rawSteps.slice(0, MAX_STEPS)) {
-    if (!item || typeof item !== "object") continue;
-    const s = item as Record<string, unknown>;
-    const atS = num(s.atS);
-    if (atS === undefined || atS < 0) continue;
-    const toG = num(s.toG);
+  for (const [i, s] of items.entries()) {
+    const atS = s.atS as number;
+    const isBypass = bypassG > 0 && start >= 0 && i >= start && targets[i] > 0;
+    // Scale targets are cumulative on one scale: a tared bypass pour (0 → 200 g) reads on from the brew water.
+    const toG = isBypass && tared ? targets[i] + brewTop : num(s.toG);
     const kind: CoachKind = (COACH_KINDS as readonly unknown[]).includes(s.kind) ? (s.kind as CoachKind) : toG !== undefined ? "pour" : "wait";
     const step: CoachStep = { atS: Math.round(clamp(atS, 0, sHi)), kind };
     if (toG !== undefined && toG > 0 && (kind === "pour" || kind === "bloom")) step.toG = Math.round(clamp(toG, 1, maxG));
@@ -224,6 +282,7 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
     const detail = words(s.detail ?? s.note, 420);
     if (detail) step.detail = detail;
     if ((COACH_MOTIONS as readonly unknown[]).includes(s.motion)) step.motion = s.motion as CoachMotion;
+    if (isBypass && step.toG !== undefined) step.bypass = true;
     steps.push(step);
   }
   steps.sort((a, b) => a.atS - b.atS);
@@ -235,6 +294,15 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
     else high = s.toG;
   }
   timeS = shapeSteps(steps, method, timeS, [sLo, sHi]);
+  // A bypass named only as a field still gets its own step, so the timer and the scale walk you through it: after the
+  // brew, before the serve.
+  const top = Math.max(0, ...steps.map((x) => x.toG ?? 0));
+  if (bypassG > 0 && steps.length && !steps.some((x) => x.bypass) && top < brewW + bypassG / 2) {
+    const last = steps[steps.length - 1];
+    const serve = last.kind === "serve" ? last : null;
+    const atS = serve ? serve.atS : Math.max(timeS ?? 0, ...steps.map((x) => x.endS ?? x.atS));
+    steps.splice(serve ? steps.length - 1 : steps.length, 0, { atS, kind: "pour", toG: Math.max(top, brewW) + bypassG, bypass: true });
+  }
   const tips = (Array.isArray(raw.tips) ? raw.tips : []).map((x) => words(x, 200)).filter(Boolean).slice(0, 4);
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const flavour = Array.isArray(raw.flavour) ? raw.flavour.filter((x) => typeof x === "string").join(", ").slice(0, 120) : text(raw.flavour, 120);
@@ -243,6 +311,7 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
     method,
     doseG,
     ratio,
+    ...(bypassG > 0 ? { bypassG } : {}),
     tempC,
     grind,
     flavour,
@@ -322,8 +391,10 @@ export function validateRecipe(p: RecipeProposal): Validation {
   const reasons: Reason[] = [];
   const w = methodWindow(p.method);
   if (p.adjusted.length) reasons.push({ key: "coach.check.adjusted", vars: { fields: p.adjusted.join(", ") } });
-  if (p.ratio < w.ratio[0] || p.ratio > w.ratio[1]) {
-    reasons.push({ key: "coach.check.ratio", vars: { v: p.ratio, lo: w.ratio[0], hi: w.ratio[1] } });
+  // With a bypass the cup (brew + bypass) is what is compared: the concentrate alone is meant to be strong.
+  const cup = Math.round(cupRatio(p) * 10) / 10;
+  if (cup < w.ratio[0] || cup > w.ratio[1]) {
+    reasons.push({ key: "coach.check.ratio", vars: { v: cup, lo: w.ratio[0], hi: w.ratio[1] } });
   }
   if (p.method !== "coldbrew" && (p.tempC < w.tempC[0] || p.tempC > w.tempC[1])) {
     reasons.push({ key: "coach.check.temp", vars: { v: p.tempC, lo: w.tempC[0], hi: w.tempC[1] } });
@@ -340,6 +411,7 @@ export function validateRecipe(p: RecipeProposal): Validation {
 export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): UserBrewRecipe {
   const base = blankRecipe(p.method, p.name || name);
   const waterG = Math.round(p.doseG * p.ratio);
+  const bypassG = p.bypassG ?? 0;
   const endS = p.timeS ?? BASE[p.method].medium.timeS;
   const end = formatBrewTime(endS);
   // Every step says what to do: the model's description, else a plain default. Pour targets (toG / fromG), timing and
@@ -354,10 +426,14 @@ export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): U
     let detail = st.detail ?? "";
     const out: Partial<BrewStep> = {};
     if (st.toG !== undefined) {
-      const bloom = st.kind === "bloom" || (pours[0] === st && pours.length > 1 && st.toG <= p.doseG * 3.5);
+      const bloom = !st.bypass && (st.kind === "bloom" || (pours[0] === st && pours.length > 1 && st.toG <= p.doseG * 3.5));
       const last = pours[pours.length - 1] === st;
-      title ||= translate(locale, bloom ? "coach.recipe.bloomStep" : "coach.recipe.pourStep", { g: st.toG });
-      detail ||= bloom
+      title ||= st.bypass
+        ? translate(locale, "coach.recipe.bypassStep", { d: st.toG - fromG })
+        : translate(locale, bloom ? "coach.recipe.bloomStep" : "coach.recipe.pourStep", { g: st.toG });
+      detail ||= st.bypass
+        ? translate(locale, "coach.recipe.bypassDetail", { d: st.toG - fromG, g: st.toG })
+        : bloom
         ? translate(locale, "coach.recipe.bloomDetail", { g: st.toG, next: nextAt })
         : last
           ? translate(locale, "coach.recipe.lastDetail", { d: st.toG - fromG, g: st.toG, end })
@@ -380,6 +456,9 @@ export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): U
   });
   if (!body.length) {
     body.push({ at: "0:00", title: translate(locale, "coach.recipe.allStep", { g: waterG }), detail: translate(locale, "coach.recipe.allDetail", { g: waterG, end }), toG: waterG });
+    if (bypassG > 0) {
+      body.push({ at: end, title: translate(locale, "coach.recipe.bypassStep", { d: bypassG }), detail: translate(locale, "coach.recipe.bypassDetail", { d: bypassG, g: waterG + bypassG }), kind: "pour", fromG: waterG, toG: waterG + bypassG } as BrewStep);
+    }
   }
   // Prep (rinse, preheat, grind, water recipe) first, tips to taste and adjust last: the same shape as Kaffe's own cards.
   const prepText = [p.prep, p.water && translate(locale, "coach.recipe.waterLine", { water: p.water.replace(/[.\s]+$/, "") })].filter(Boolean).join(" ");
@@ -399,7 +478,9 @@ export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): U
     mechanic: p.about,
     origin: p.credit ? `${p.credit} · ${youOrigin()}` : youOrigin(),
     coffeeG: p.doseG,
-    ratioN: p.ratio,
+    // Kaffe's recipes keep the cup ratio and the bypass: the brewer gets dose × ratio − bypass (viewUserRecipe).
+    ratioN: bypassG > 0 ? Math.round(cupRatio(p) * 100) / 100 : p.ratio,
+    ...(bypassG > 0 ? { bypassG } : {}),
     wantedC: p.tempC,
     timeS: p.timeS ?? BASE[p.method].medium.timeS,
     grind: p.grind,

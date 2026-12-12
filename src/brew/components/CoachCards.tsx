@@ -5,7 +5,7 @@ import type { CoachSkill } from "../../shared/lib/ai/skills/types";
 import { GRINDS, METHOD_NAME, formatBrewTime } from "../lib/brewCatalogue";
 import type { UserBrewRecipe } from "../lib/brewRecipes";
 import { parseBrewChecks, type BrewCheck } from "../lib/ai/checkProposal";
-import { parseRecipeBlocks, recipeToUser, validateRecipe } from "../lib/ai/recipeProposal";
+import { cupRatio, parseRecipeBlocks, recipeToUser, validateRecipe } from "../lib/ai/recipeProposal";
 
 /** Cards under a brew coach reply: recipes (checked against the method's usual window) and one-change checks. */
 export function BrewCoachExtras({
@@ -53,7 +53,10 @@ export function BrewCoachExtras({
         const rows: [string, string][] = [
           [t("coach.recipe.method"), METHOD_NAME[p.method]],
           [t("coach.recipe.dose"), `${p.doseG} g`],
-          [t("coach.recipe.ratio"), `1:${p.ratio}`],
+          [
+            t("coach.recipe.ratio"),
+            p.bypassG ? t("coach.recipe.ratioBypass", { r: p.ratio, g: p.bypassG, cup: Math.round(cupRatio(p) * 10) / 10 }) : `1:${p.ratio}`,
+          ],
           [t("coach.recipe.temp"), `${p.tempC} °C`],
           [t("coach.recipe.grind"), t(`grind.${p.grind}` as MessageKey)],
         ];

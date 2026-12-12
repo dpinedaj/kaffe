@@ -3,8 +3,8 @@ import { applyBrewCheck, parseBrewChecks } from "./checkProposal";
 import { BREW_AREA } from "./skills";
 import { composeSystem } from "../../../shared/lib/ai/skills/contract";
 import { routeFromReply } from "../../../shared/lib/ai/skills/repair";
-import { methodId, methodWindow, parseRecipeBlocks, recipeIssues, recipeToUser, validateRecipe } from "./recipeProposal";
-import { blankRecipe } from "../brewRecipes";
+import { cupRatio, methodId, methodWindow, parseRecipeBlocks, recipeIssues, recipeToUser, validateRecipe } from "./recipeProposal";
+import { blankRecipe, viewUserRecipe } from "../brewRecipes";
 import { BREW_METHODS } from "../brewCatalogue";
 
 const fence = (tag: string, o: unknown) => "```" + tag + "\n" + JSON.stringify(o) + "\n```";
@@ -358,5 +358,75 @@ describe("any recipe gets Kaffe's structure", () => {
     }));
     expect(p.steps[1]).toMatchObject({ kind: "serve", atS: 110 });
     expect(p.timeS).toBe(110);
+  });
+});
+
+describe("concentrate + bypass (a batch bigger than the brewer)", () => {
+  const press = { v: 1, method: "frenchpress", doseG: 40, tempC: 94, grind: "medium-coarse", flavour: "body" };
+  const frenchSteps = [
+    { atS: 0, kind: "pour", toG: 200, detail: "All the water." },
+    { atS: 240, kind: "press", detail: "Plunge slowly." },
+    { atS: 260, kind: "serve", detail: "Serve." },
+  ];
+  it("keeps a 1:5 concentrate in a small French press when a bypass is named, and adds the bypass step", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...press, ratio: "1:5", bypassG: 440, steps: frenchSteps }));
+    expect(p.ratio).toBe(5);
+    expect(p.bypassG).toBe(440);
+    expect(p.adjusted).toEqual([]);
+    expect(cupRatio(p)).toBe(16);
+    expect(validateRecipe(p).status).toBe("ok");
+    expect(p.steps.map((s) => s.kind)).toEqual(["pour", "press", "pour", "serve"]);
+    expect(p.steps[2]).toMatchObject({ toG: 640, bypass: true });
+    const r = recipeToUser(p, "en", "x");
+    expect(r).toMatchObject({ ratioN: 16, bypassG: 440 });
+    const view = viewUserRecipe(r);
+    expect(view.waterG).toBe(200);
+    expect(view.cupG).toBe(640);
+    expect(r.steps.find((s) => s.toG === 640)).toMatchObject({ fromG: 200, title: "Bypass: add 440 g" });
+  });
+  it("without a bypass the ratio keeps the method's limits", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", { ...press, ratio: 5 }));
+    expect(p.ratio).toBe(10);
+    expect(p.bypassG).toBeUndefined();
+    expect(p.adjusted).toContain("ratio");
+  });
+  it("reads a bypass written only in the steps (a pour after the press), AeroPress Go for four", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", {
+      v: 1, method: "aeropress", doseG: 30, ratio: 7, tempC: 92, grind: "medium",
+      steps: [
+        { atS: 0, kind: "pour", toG: 210 },
+        { atS: 90, kind: "flip" },
+        { atS: 100, kind: "press", endS: 130 },
+        { atS: 140, kind: "pour", toG: 480, title: "Dilute", detail: "Hot water into the carafe." },
+        { atS: 150, kind: "serve" },
+      ],
+    }));
+    expect(p).toMatchObject({ ratio: 7, bypassG: 270, adjusted: [] });
+    expect(p.steps.filter((s) => s.bypass)).toHaveLength(1);
+    expect(p.steps.filter((s) => s.toG === 480)).toHaveLength(1);
+  });
+  it("a tared bypass pour (0 → bypass into the carafe) reads on from the brew water", () => {
+    const [p] = parseRecipeBlocks(fence("kaffe-recipe", {
+      v: 1, method: "aeropress", doseG: 30, ratio: 7, bypassG: 270, tempC: 92, grind: "medium",
+      steps: [{ atS: 0, kind: "pour", toG: 210 }, { atS: 100, kind: "press" }, { atS: 140, kind: "pour", toG: 270, title: "Bypass" }],
+    }));
+    expect(p.bypassG).toBe(270);
+    expect(p.steps.find((s) => s.bypass)?.toG).toBe(480);
+  });
+  it("follows the brew pours when the model wrote the cup ratio, and caps a bypass that makes the cup too weak", () => {
+    const [cup] = parseRecipeBlocks(fence("kaffe-recipe", { ...press, ratio: 16, bypassG: 440, steps: frenchSteps }));
+    expect(cup.ratio).toBe(5);
+    expect(cup.adjusted).toContain("ratio");
+    const [weak] = parseRecipeBlocks(fence("kaffe-recipe", { ...press, ratio: 5, bypassG: 2000 }));
+    expect(cupRatio(weak)).toBe(22);
+    expect(weak.adjusted).toContain("bypassG");
+    const [thick] = parseRecipeBlocks(fence("kaffe-recipe", { ...press, ratio: 2, bypassG: 400 }));
+    expect(thick.ratio).toBe(4);
+  });
+  it("a ratio check on a bypass recipe moves the bypass with the water", () => {
+    const base = { ...blankRecipe("aeropress"), coffeeG: 30, ratioN: 16, bypassG: 270, steps: [{ at: "0:00", title: "Brew", detail: "", toG: 210 }] };
+    const [check] = parseBrewChecks(fence("kaffe-check", { v: 1, diagnosis: "strong", change: { field: "ratio", to: 17.6 } }));
+    const next = applyBrewCheck(base, check)!;
+    expect(next.bypassG).toBe(297);
   });
 });
