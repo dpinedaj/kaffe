@@ -120,6 +120,45 @@ function ratioNumber(v: unknown): unknown {
   return m ? Number(m[1]) : v;
 }
 
+/** Brewers with a valve (Switch, Clever), the one you flip (AeroPress) and those with a plunger or press. */
+const VALVE_METHODS: readonly BrewMethod[] = ["switch", "clever"];
+const FLIP_METHODS: readonly BrewMethod[] = ["aeropress"];
+const PRESS_METHODS: readonly BrewMethod[] = ["aeropress", "frenchpress", "phin"];
+
+/**
+ * Gives any coach step list the shape of Kaffe's own cards, however unusual the recipe (sorted in place):
+ * - kinds and motions fit the brewer: no valve on an AeroPress, no flip or press on a dripper (they become a plain wait);
+ * - one ending: only a serve step that is the last step stays a serve, earlier ones become waits;
+ * - the brew time agrees with the steps: it ends at the final serve, and never before the last step or pour finishes.
+ * Returns the brew time to use (undefined when there were neither steps nor a time).
+ */
+export function shapeSteps(steps: CoachStep[], method: BrewMethod, timeS: number | undefined, [lo, hi]: [number, number]): number | undefined {
+  const fits = (m: string) =>
+    m === "open" || m === "close" ? VALVE_METHODS.includes(method) : m === "flip" ? FLIP_METHODS.includes(method) : m === "press" ? PRESS_METHODS.includes(method) : true;
+  for (const s of steps) {
+    if (!fits(s.kind)) s.kind = "wait";
+    if (s.motion && !fits(s.motion)) delete s.motion;
+  }
+  steps.forEach((s, i) => {
+    if (s.kind === "serve" && i < steps.length - 1) {
+      s.kind = "wait";
+      if (s.motion === "decant") delete s.motion;
+    }
+  });
+  if (!steps.length) return timeS;
+  const last = steps[steps.length - 1];
+  const before = last.kind === "serve" ? steps.slice(0, -1) : steps;
+  const busyUntil = Math.max(0, ...before.map((s) => s.endS ?? s.atS));
+  let end: number;
+  if (last.kind === "serve") {
+    // The serve is the end of the brew: it cannot come before the previous step finished.
+    last.atS = Math.max(last.atS, busyUntil);
+    delete last.endS;
+    end = last.atS;
+  } else end = Math.max(timeS ?? 0, busyUntil);
+  return clamp(end, lo, hi);
+}
+
 /** The typed fields of a `kaffe-recipe` block, unknown fields dropped, numbers clamped. Null when the method is not a Kaffe method. */
 export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boolean): RecipeProposal | null {
   const method = methodId(raw.method);
@@ -161,7 +200,7 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   if ((GRINDS as unknown[]).includes(raw.grind)) grind = raw.grind as Grind;
   else adjusted.push("grind");
   const timeN = num(raw.timeS);
-  const timeS = timeN === undefined ? undefined : clamp(Math.round(timeN), sLo, sHi);
+  let timeS = timeN === undefined ? undefined : clamp(Math.round(timeN), sLo, sHi);
   if (timeN !== undefined && timeS !== timeN) adjusted.push("timeS");
 
   const words = (v: unknown, max: number) => (typeof v === "string" ? capWords(v, max) : "");
@@ -195,6 +234,7 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
     if (s.toG <= high) delete s.toG;
     else high = s.toG;
   }
+  timeS = shapeSteps(steps, method, timeS, [sLo, sHi]);
   const tips = (Array.isArray(raw.tips) ? raw.tips : []).map((x) => words(x, 200)).filter(Boolean).slice(0, 4);
   const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
   const flavour = Array.isArray(raw.flavour) ? raw.flavour.filter((x) => typeof x === "string").join(", ").slice(0, 120) : text(raw.flavour, 120);
@@ -343,10 +383,15 @@ export function recipeToUser(p: RecipeProposal, locale: Locale, name: string): U
   }
   // Prep (rinse, preheat, grind, water recipe) first, tips to taste and adjust last: the same shape as Kaffe's own cards.
   const prepText = [p.prep, p.water && translate(locale, "coach.recipe.waterLine", { water: p.water.replace(/[.\s]+$/, "") })].filter(Boolean).join(" ");
+  // One ending: when the brew already ends with a serve step, the tips go behind its (i); otherwise they are the ending.
+  const finalServe = body[body.length - 1]?.kind === "serve" ? body[body.length - 1] : null;
+  if (finalServe && p.tips.length) {
+    finalServe.note = [finalServe.note, `${translate(locale, "coach.recipe.tipsTitle")}: ${p.tips.join(" ")}`].filter(Boolean).join("\n\n");
+  }
   const steps: BrewStep[] = [
     ...(prepText ? [{ at: translate(locale, "coach.recipe.prepAt"), title: translate(locale, "coach.recipe.prepTitle"), detail: prepText }] : []),
     ...body,
-    ...(p.tips.length ? [{ at: end, title: translate(locale, "coach.recipe.tipsTitle"), detail: p.tips.join(" "), kind: "serve" as const }] : []),
+    ...(p.tips.length && !finalServe ? [{ at: end, title: translate(locale, "coach.recipe.tipsTitle"), detail: p.tips.join(" "), kind: "serve" as const }] : []),
   ];
   return {
     ...base,
