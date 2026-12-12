@@ -74,6 +74,8 @@ export function applyBrewCheck(recipe: UserBrewRecipe, check: BrewCheck): UserBr
     const family = BREW_METHODS.find((m) => m.id === recipe.method)?.family ?? "pour";
     const scaled = rescaleSteps(recipe.steps, after / before, family);
     next.steps = scaled.map((st, i) => ({ ...st, detail: retargetDetail(st.detail, recipe.steps, scaled, i) }));
+    // The bypass is part of the cup ratio: it follows too, so the brewer still gets dose × ratio − bypass in proportion.
+    if (recipe.bypassG) next.bypassG = Math.round(recipe.bypassG * (after / before));
   }
   return next;
 }
