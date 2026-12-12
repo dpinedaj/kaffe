@@ -1,3 +1,5 @@
+import { FORMAT_REMINDER } from "./skills/contract";
+
 export const AGENT_DEFAULT_QUESTION = "Review the context above and suggest what to change.";
 
 export interface ChatAttachmentInput {
@@ -17,7 +19,7 @@ export function buildChatInput(question: string, attachments: unknown, history: 
     if (!a || typeof a !== "object") continue;
     parts.push(`Attachment (${text(a.kind, "?")}): ${text(a.label)}`, text(a.context), "");
   }
-  parts.push("Recent chat:", JSON.stringify(history ?? []), "", "User question:", question);
+  parts.push("Recent chat:", JSON.stringify(history ?? []), "", "User question:", question, "", FORMAT_REMINDER);
   return parts.join("\n");
 }
 

@@ -3,7 +3,7 @@ import { RESEARCH_SKILL } from "../../../shared/lib/ai/skills/research";
 import type { CoachAreaConfig, CoachSkill } from "../../../shared/lib/ai/skills/types";
 import { GRINDS } from "../brewCatalogue";
 import { parseBrewChecks } from "./checkProposal";
-import { BREW_METHOD_IDS, parseRecipeBlocks } from "./recipeProposal";
+import { BREW_METHOD_IDS, parseRecipeBlocks, recipeIssues } from "./recipeProposal";
 
 const RECIPE_FIELDS = [
   `Block "kaffe-recipe" fields (all others are ignored): name (short text), method (one of: ${BREW_METHOD_IDS.join(", ")}), doseG (grams of coffee), ratio (water grams per gram of coffee, e.g. 16), tempC (water temperature in C), grind (one of: ${GRINDS.join(", ")}), flavour (the flavour goal: one or two of fruity, lightSweet, deepSweet, bright, juicy, winey, floral, body, clean, balance), timeS (total brew time in seconds), about (2-4 sentences: the idea of the recipe and why it suits this coffee; for an adapted recipe, what you kept and what you changed and why), credit (who or what it is adapted from, e.g. a champion and the competition and year; omit for your own design), prep (before brewing: rinse, preheat, grind setting, bed prep), water (the water recipe or minerals when it matters, e.g. a named recipe or target ppm), steps (the brew in order), tips (up to 4 short taste-and-adjust tips), sources (list of { "title", "url" }).`,
@@ -75,6 +75,7 @@ export const BREW_AREA: CoachAreaConfig = {
   base: BREW_BASE,
   skills: BREW_SKILLS,
   countValid: (text, opts) => parseRecipeBlocks(text, opts).length + parseBrewChecks(text).length,
+  explain: (text, opts) => recipeIssues(text, opts),
 };
 
 registerSkills(BREW_SKILLS);

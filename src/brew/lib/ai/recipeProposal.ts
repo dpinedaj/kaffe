@@ -82,15 +82,52 @@ export function timeRange(method: BrewMethod): [number, number] {
   return [30, 1800];
 }
 
-/** The typed fields of a `kaffe-recipe` block, unknown fields dropped, numbers clamped. Null when the method is not a Kaffe method id. */
+/** Spanish names a reply may use for a method (squashed: lower case, no accents or spaces). */
+const METHOD_ALIASES: Partial<Record<BrewMethod, string[]>> = {
+  frenchpress: ["prensafrancesa", "prensa"],
+  siphon: ["sifon"],
+  coldbrew: ["infusionenfrio"],
+  espresso: ["expreso"],
+  cupping: ["cata"],
+};
+
+const squash = (v: string) => v.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+
+/**
+ * The Kaffe method id a model meant: the id itself, any casing or spacing of the id or display name ("AeroPress",
+ * "Hario V60", "french-press"), or one with extra words ("Aeropress invertida"). Longest match wins (so "OREA V3" is not V60).
+ */
+export function methodId(v: unknown): BrewMethod | null {
+  if (typeof v !== "string") return null;
+  const key = squash(v);
+  if (!key) return null;
+  const exact = BREW_METHODS.find((m) => m.id === key || squash(m.name) === key);
+  if (exact) return exact.id;
+  let best: BrewMethod | null = null;
+  let len = 0;
+  for (const m of BREW_METHODS) {
+    for (const name of [m.id, squash(m.name), ...(METHOD_ALIASES[m.id] ?? [])]) {
+      if (name.length >= 3 && key.includes(name) && name.length > len) [best, len] = [m.id, name.length];
+    }
+  }
+  return best;
+}
+
+/** A ratio as a number, or written "1:16" / "16" / "1:16.5" (models in either language do). */
+function ratioNumber(v: unknown): unknown {
+  if (typeof v !== "string") return v;
+  const m = v.replace(",", ".").match(/^\s*(?:1\s*[:/]\s*)?(\d+(?:\.\d+)?)\s*$/);
+  return m ? Number(m[1]) : v;
+}
+
+/** The typed fields of a `kaffe-recipe` block, unknown fields dropped, numbers clamped. Null when the method is not a Kaffe method. */
 export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boolean): RecipeProposal | null {
-  const method = BREW_METHOD_IDS.find((id) => id === raw.method);
+  const method = methodId(raw.method);
   if (!method) return null;
+  // Only valid http(s) sources are kept. Research (requireSources) needs at least one; any other card just loses the
+  // entries without a link (a model citing "Tetsu Kasuya" without a URL should not cost the user the recipe).
   const sources = sanitizeSources(raw.sources);
-  // A block that lists sources must list valid ones; research (requireSources) needs at least one. An empty list means
-  // "no sources" (models add `"sources": []` by habit) and is fine outside research.
-  const listed = Array.isArray(raw.sources) ? raw.sources.length > 0 : raw.sources != null;
-  if ((requireSources || listed) && sources.length === 0) return null;
+  if (requireSources && sources.length === 0) return null;
   const base = BASE[method].medium;
   const adjusted: string[] = [];
 
@@ -107,7 +144,7 @@ export function sanitizeRecipe(raw: Record<string, unknown>, requireSources: boo
   const [tLo, tHi] = tempRange(method);
   const [sLo, sHi] = timeRange(method);
   const doseG = take("doseG", raw.doseG, base.doseG, clampDose);
-  let ratio = take("ratio", raw.ratio, base.ratio, (n) => clampRatio(n, method));
+  let ratio = take("ratio", ratioNumber(raw.ratio), base.ratio, (n) => clampRatio(n, method));
   // The steps are the brew: when the last scale target and dose × ratio disagree by more than 5%, the ratio follows the
   // steps (and is listed as adjusted, so the card says so) rather than a card that says 251 g while the pours end at 210 g.
   const listedSteps: unknown[] = Array.isArray(raw.steps) ? raw.steps : Array.isArray(raw.pours) ? raw.pours : [];
@@ -189,6 +226,21 @@ export function parseRecipeBlocks(text: string, opts: { requireSources?: boolean
     const p = sanitizeRecipe(raw, opts.requireSources === true);
     if (p) out.push(p);
     if (out.length >= MAX_RECIPES) break;
+  }
+  return out;
+}
+
+/**
+ * Why the `kaffe-recipe` blocks in a reply were not accepted, in English for the reformat request. Empty when every
+ * block is fine.
+ */
+export function recipeIssues(text: string, opts: { requireSources?: boolean } = {}): string[] {
+  const out: string[] = [];
+  for (const raw of extractBlocks(text, "kaffe-recipe")) {
+    if (!methodId(raw.method)) out.push(`"method" must be one of: ${BREW_METHOD_IDS.join(", ")} (got ${JSON.stringify(raw.method ?? null)}).`);
+    else if (opts.requireSources && sanitizeSources(raw.sources).length === 0) {
+      out.push('This answer used web research: "sources" must list at least one { "title", "url" } with a full http(s) link.');
+    }
   }
   return out;
 }
