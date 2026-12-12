@@ -39,7 +39,9 @@ export function useModeSwitch(route: RoastRoute, setRoute: (r: RoastRoute) => vo
       if (target !== "library") memory.current.save(base.current, window.scrollY);
       const doc = document as Document & VT;
       const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(() => setRoute(target)));
+      // The Library is a layer with its own motion: a View Transition would paint the named panels over it and the header.
+      const layer = target === "library" || from.current === "library";
+      if (doc.startViewTransition && !reduce && !layer) doc.startViewTransition(() => flushSync(() => setRoute(target)));
       else setRoute(target);
     },
     [setRoute],
