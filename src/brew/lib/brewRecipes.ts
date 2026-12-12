@@ -280,7 +280,7 @@ export const GRIND_OPTIONS: Grind[] = GRINDS;
 
 /** The steps with the one at `from` moved to `to`; out-of-range moves return the list unchanged. */
 const STEP_KINDS: readonly string[] = ["pour", "bloom", "wait", "swirl", "stir", "press", "flip", "open", "close", "remove", "serve"];
-const STEP_MOTIONS: readonly string[] = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip"];
+const STEP_MOTIONS: readonly string[] = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip", "stir-round", "break", "skim", "open", "close", "remove", "decant"];
 
 /** The optional timer fields of a stored step, kept only when they are valid (older saves have none). */
 function stepMeta(step: Record<string, unknown>): Partial<BrewStep> {

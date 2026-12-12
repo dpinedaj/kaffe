@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BREW_METHODS, INSTANT_KINDS, techniquesFor, type BrewStep } from "./brewCatalogue";
+import { BREW_METHODS, INSTANT_KINDS, stepMotion, techniquesFor, type BrewMethod, type BrewStep } from "./brewCatalogue";
 import { recommendBrew } from "./brewRecommend";
 import { stepSeconds } from "./brewTimer";
 
@@ -62,6 +62,40 @@ describe("built-in recipe steps", () => {
       });
     }
     expect(pours).toBeGreaterThan(100);
+  });
+
+  it("animate the same kind of step the same way in every recipe", () => {
+    const always = ["swirl", "stir", "press", "flip", "open", "close", "remove", "serve"];
+    const pourless: BrewMethod[] = ["espresso", "coldbrew", "moka", "batch", "cupping"];
+    for (const { id, steps } of recipes) {
+      const method = id.split("/")[0] as BrewMethod;
+      for (const step of steps) {
+        const animated = step.kind != null && (always.includes(step.kind) || ((step.kind === "pour" || step.kind === "bloom") && !pourless.includes(method)));
+        if (animated) expect(stepMotion(step, method), `${id} · ${step.at} ${step.title} (${step.kind})`).toBeDefined();
+      }
+    }
+  });
+
+  it("falls back to a kind default only when the recipe sets no motion", () => {
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "bloom" }, "v60")).toBe("swirl");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "bloom" }, "phin")).toBe("spiral");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "pour", motion: "center" }, "v60")).toBe("center");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "pour" }, "espresso")).toBeUndefined();
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "remove" }, "moka")).toBe("remove");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "open" }, "switch")).toBe("open");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "close" }, "clever")).toBe("close");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "serve" }, "espresso")).toBe("decant");
+    expect(stepMotion({ at: "0:00", title: "", detail: "", kind: "wait" }, "v60")).toBeUndefined();
+  });
+
+  it("sets the characteristic motion on the compound and mixed steps", () => {
+    const steps = (method: Parameters<typeof recommendBrew>[0]["method"], technique: string) =>
+      recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, technique, locale: "en" }).steps;
+    expect(steps("frenchpress", "hoffmann").find((s) => /break/i.test(s.title))?.motion).toBe("break");
+    expect(steps("frenchpress", "wendelboe").find((s) => /skim/i.test(s.title))?.motion).toBe("skim");
+    expect(steps("cupping", "sca").find((s) => /break/i.test(s.title))?.motion).toBe("break");
+    expect(steps("siphon", "sprudge").find((s) => /^stir$/i.test(s.title))?.motion).toBe("stir-round");
+    expect(stepMotion(steps("coldbrew", "rtd").at(-1)!, "coldbrew")).toBe("decant");
   });
 
   it("uses the published end times on the Hoffmann V60", () => {

@@ -14,7 +14,7 @@ const MAX_RECIPES = 3;
 /** Step kinds and motions a coach card may use (the timer's own; anything else is dropped). */
 const COACH_KINDS = ["bloom", "pour", "swirl", "stir", "wait", "press", "flip", "serve"] as const;
 type CoachKind = (typeof COACH_KINDS)[number];
-const COACH_MOTIONS = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip"] as const;
+const COACH_MOTIONS = ["swirl", "stir-ns-ew", "spiral", "center", "press", "flip", "stir-round", "break", "skim", "open", "close", "remove", "decant"] as const;
 type CoachMotion = (typeof COACH_MOTIONS)[number];
 
 /** One step of a coach card: when, what kind, the scale target for pours, and a barista-style description. */

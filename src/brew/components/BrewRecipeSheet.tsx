@@ -5,7 +5,7 @@ import { DraftNumber } from "../../shared/components/ui";
 import { Sheet } from "../../shared/components/Sheet";
 import { smoothBehavior } from "../../shared/lib/motion";
 import { TechniqueMotion } from "./TechniqueMotion";
-import { BREW_METHODS, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
+import { BREW_METHODS, stepMotion, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
 import {
   GRIND_OPTIONS,
   moveStep,
@@ -261,7 +261,7 @@ export default function BrewRecipeSheet({
                     className="w-full resize-none bg-transparent text-[13px] leading-relaxed text-label outline-none"
                     placeholder={t("sheet.stepDetail")}
                   />
-                  {step.motion && <TechniqueMotion motion={step.motion} method={rec.method} />}
+                  {(() => { const m = stepMotion(step, rec.method); return m && <TechniqueMotion motion={m} method={rec.method} />; })()}
                 </div>
               ))}
             </div>

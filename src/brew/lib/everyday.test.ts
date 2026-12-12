@@ -123,6 +123,8 @@ describe("everyday = standard routines", () => {
           const day = recommendBrew({ method, roastStyle: style, drinkPlan: "rest", daysSinceRoast: days, techniqueMode: "everyday" });
           for (const st of day.steps) {
             expect(st.kind, `${method} ${style} ${st.title}`).not.toBe("stir");
+            // Batch stirs the carafe (not a spoon in the bed), so its circular stir is fine.
+            if (method === "batch") continue;
             expect(st.motion?.startsWith("stir") ?? false, `${method} ${style} ${st.title}`).toBe(false);
           }
         }

@@ -88,7 +88,7 @@ export const TasteCard = forwardRef<
     onSaved?: (entry: TasteEntry) => void;
     /** Inside the After-brew sheet: no title and no Save button; the sheet saves through `onDraft`'s `commit`. */
     embedded?: boolean;
-    onDraft?: (draft: { ready: boolean; commit: () => void }) => void;
+    onDraft?: (draft: { ready: boolean; commit: (as?: { lot: string; lotLabel?: string }) => void }) => void;
   }
 >(function TasteCard({ lot, lotLabel, method, technique, grind, setting, ratioN, tunedHint, onTryTuned, onSaved, embedded, onDraft }, ref) {
   const { t, locale } = useI18n();
@@ -103,12 +103,12 @@ export const TasteCard = forwardRef<
   const ready = balance != null && strength != null;
   const tips = ready ? tasteTips(balance, strength, { grind, ratioN, method, setting }) : [];
 
-  function save() {
+  function save(as?: { lot: string; lotLabel?: string }) {
     if (!ready) return;
     const entry: TasteEntry = {
       at: new Date().toISOString(),
-      lot,
-      lotLabel,
+      lot: as?.lot ?? lot,
+      lotLabel: as ? as.lotLabel : lotLabel,
       method,
       technique,
       balance,
@@ -224,7 +224,7 @@ export const TasteCard = forwardRef<
                 {t("taste.saved")}
               </button>
             ) : (
-              <button type="button" className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white" onClick={save}>
+              <button type="button" className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white" onClick={() => save()}>
                 {t("taste.save")}
               </button>
             )}

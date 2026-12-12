@@ -113,7 +113,7 @@ export function saveKitchenWater(water: WaterId): void {
 }
 
 export type StepKind = "pour" | "bloom" | "wait" | "swirl" | "stir" | "press" | "flip" | "open" | "close" | "remove" | "serve";
-export type StepMotion = "swirl" | "stir-ns-ew" | "spiral" | "center" | "press" | "flip";
+export type StepMotion = "swirl" | "stir-ns-ew" | "spiral" | "center" | "press" | "flip" | "stir-round" | "break" | "skim" | "open" | "close" | "remove" | "decant";
 
 /**
  * One card of a recipe. Only `at`, `title` and `detail` are required (Mine recipes and shared links carry just
@@ -136,6 +136,45 @@ export interface BrewStep {
 
 /** Kinds that are a single action, not a stretch of time: shown as a compact event row. */
 export const INSTANT_KINDS: readonly StepKind[] = ["open", "close", "remove", "flip", "serve"];
+
+/** Hand-pour drippers where a bloom ends with a swirl of the brewer (the Hoffmann / Rao bloom). */
+const SWIRL_BLOOM_METHODS: readonly BrewMethod[] = ["v60", "kalita", "origami", "orea", "chemex", "switch", "clever"];
+/** Methods whose "pour" is not a kettle pour over a bed (machine, tower or bulk fill): no pour animation. */
+const NO_POUR_MOTION_METHODS: readonly BrewMethod[] = ["espresso", "coldbrew", "moka", "batch", "cupping"];
+
+/**
+ * The animation a step shows: its own `motion` if the recipe set one, otherwise the default for its kind,
+ * so the same kind of step looks the same in every recipe (built-in, saved or coach-proposed).
+ * Only wait (and the pours of machine and bulk brewers) have no animation.
+ */
+export function stepMotion(step: BrewStep, method: BrewMethod): StepMotion | undefined {
+  if (step.motion) return step.motion;
+  switch (step.kind) {
+    case "bloom":
+      if (NO_POUR_MOTION_METHODS.includes(method)) return undefined;
+      return SWIRL_BLOOM_METHODS.includes(method) ? "swirl" : "spiral";
+    case "pour":
+      return NO_POUR_MOTION_METHODS.includes(method) ? undefined : "spiral";
+    case "swirl":
+      return "swirl";
+    case "stir":
+      return "stir-ns-ew";
+    case "press":
+      return "press";
+    case "flip":
+      return "flip";
+    case "open":
+      return "open";
+    case "close":
+      return "close";
+    case "remove":
+      return "remove";
+    case "serve":
+      return "decant";
+    default:
+      return undefined;
+  }
+}
 
 export interface BrewRecipe {
   method: BrewMethod;
