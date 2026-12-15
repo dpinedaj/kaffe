@@ -1,7 +1,7 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl bg-card ${className}`}>{children}</div>;
+  return <div className={`obsidian rounded-2xl ${className}`}>{children}</div>;
 }
 
 export function Row({

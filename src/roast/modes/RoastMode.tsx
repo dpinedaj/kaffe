@@ -288,6 +288,7 @@ export function useRoastMode({
 
   const setup = (
     <Phase
+      tone="orange"
       fixed={lg && !s.running}
       title={t("live.phaseSetup")}
       summary={s.profile ? s.profileName : t("live.noProfile")}

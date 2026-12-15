@@ -258,6 +258,7 @@ export function useReviewMode({
       {tabs}
       {(tracks.length === 0 || curTab === "tracks") && (
       <Phase
+        tone="blue"
         fixed={lg}
         title={t("overlay.phaseLoad")}
         summary={tracks.map((x) => x.name).join(" · ")}
@@ -361,6 +362,7 @@ export function useReviewMode({
         <>
           {curTab === "tracks" && (
           <Phase
+            tone="orange"
             fixed={lg}
             title={t("overlay.onBoard")}
             summary={tracks.map((x) => `${x.name} L${x.level.toFixed(1)}`).join(" · ")}
@@ -416,6 +418,7 @@ export function useReviewMode({
 
           {editTrack && curTab === "edit" && (
             <Phase
+              tone="purple"
               fixed
               title={t("overlay.editDesign")}
               summary={editTrack.name}
@@ -489,6 +492,7 @@ export function useReviewMode({
 
           {curTab === "compare" && (
           <Phase
+            tone="teal"
             fixed
             title={t("overlay.compare")}
             explain={{ title: t("overlay.compare"), body: t("overlay.compareHelp") }}
@@ -501,6 +505,7 @@ export function useReviewMode({
 
           {logs.length > 0 && curTab === "compare" && (
             <Phase
+              tone="green"
               fixed
               title={t("overlay.phaseLogs")}
               summary={logs.map((l) => l.name).join(" · ")}

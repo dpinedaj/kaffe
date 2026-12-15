@@ -259,7 +259,7 @@ export default function App() {
       <header
         ref={headerRef}
         data-collapsed={collapsed || undefined}
-        className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:bg-ink/90 md:backdrop-blur"
+        className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:glass"
       >
         <div
           className={`flex items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] motion-safe:transition-[padding] motion-safe:duration-150 md:pb-3 ${
@@ -529,7 +529,7 @@ export default function App() {
       )}
 
       {roast && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-ink/95 px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
+        <nav className="fixed inset-x-0 bottom-0 z-20 glass border-t border-line px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] md:hidden">
           <div className="mx-auto flex max-w-md justify-around">
             <TabIcon label={t("nav.plan")} active={roastRoute === "plan"} onClick={() => goRoute("plan")}>
               <path d="M4 7h16M4 12h16M4 17h16M8 4.5v5M15 9.5v5M10 14.5v5" />
