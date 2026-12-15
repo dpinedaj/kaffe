@@ -206,6 +206,7 @@ function Item({
   journal,
   onToggle,
   onPick,
+  onStop,
   onApply,
   onGoals,
   onEdit,
@@ -218,6 +219,7 @@ function Item({
   journal: JournalEntry[];
   onToggle: () => void;
   onPick: () => void;
+  onStop: () => void;
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
   onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: () => void;
@@ -246,7 +248,15 @@ function Item({
           <div className="truncate text-[12px] text-muted">{sub}</div>
         </button>
         {active ? (
-          <span className="rounded-lg bg-blue px-3 py-1.5 text-[12px] font-semibold text-white">{t("coffees.inUse")}</span>
+          <button
+            type="button"
+            className="rounded-lg bg-blue px-3 py-1.5 text-[12px] font-semibold text-white"
+            onClick={onStop}
+            aria-label={t("coffees.stopAria", { name: coffee.name })}
+            title={t("coffees.stopAria", { name: coffee.name })}
+          >
+            {t("coffees.inUse")} ✕
+          </button>
         ) : (
           <button type="button" className={`${btn} text-blue`} onClick={onPick}>
             {t("coffees.use")}
@@ -280,6 +290,7 @@ export function MyCoffees({
   journal,
   onPick,
   onNew,
+  onStop,
   onApply,
   onGoals,
   onEdit,
@@ -291,6 +302,7 @@ export function MyCoffees({
   journal: JournalEntry[];
   onPick: (c: Coffee) => void;
   onNew: () => void;
+  onStop: () => void;
   onApply: (c: Coffee, entry: JournalEntry, mode: { suggestion: boolean }) => void;
   onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   onEdit: (c: Coffee) => void;
@@ -314,6 +326,7 @@ export function MyCoffees({
         setOpen(c.id);
         onPick(c);
       }}
+      onStop={onStop}
       onApply={onApply}
       onGoals={onGoals}
       onEdit={() => onEdit(c)}

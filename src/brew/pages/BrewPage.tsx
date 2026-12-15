@@ -748,6 +748,12 @@ export default function BrewPage({
     window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 80);
   }
 
+  /** Stop using the saved coffee but keep the bag on screen, so it can be tweaked and saved as a new coffee. */
+  function stopUsingCoffee() {
+    setCoffeeId(undefined);
+    setEditingCoffee(false);
+  }
+
   /** Start a new coffee: nothing selected, the bag back to its defaults. */
   function newCoffee() {
     const b = defaultBrewBag();
@@ -1264,6 +1270,7 @@ export default function BrewPage({
 
       <div className="space-y-2 lg:space-y-4">
         <Phase
+          tone="orange"
           title={t("brew.yourCoffee")}
           summary={coffeeSum}
           open={lg || openPhases.includes("coffee")}
@@ -1394,6 +1401,7 @@ export default function BrewPage({
               journal={withTasteNotes(journal, tastes)}
               onPick={pickCoffee}
               onNew={newCoffee}
+              onStop={stopUsingCoffee}
               onApply={applyDial}
               onGoals={setCoffeeGoals}
               onEdit={editCoffee}
@@ -1426,6 +1434,20 @@ export default function BrewPage({
                       {t("coffees.done")}
                     </button>
                   </div>
+                </Card>
+              )}
+              {activeCoffee && !editingCoffee && (
+                <Card className="mb-2 flex items-center gap-2 px-4 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted">{t("coffees.inUse")}</span>
+                    <span className="block truncate text-[14px] font-medium text-white">{activeCoffee.name || t("brew.thisBag")}</span>
+                  </span>
+                  <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-blue" onClick={newCoffee}>
+                    {t("coffees.newShort")}
+                  </button>
+                  <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-label" onClick={stopUsingCoffee}>
+                    {t("coffees.stop")}
+                  </button>
                 </Card>
               )}
               <Card>
@@ -1608,6 +1630,7 @@ export default function BrewPage({
           )}
         </Phase>
         <Phase
+          tone="teal"
           title={t("brew.kitchen")}
           summary={kitchenSum}
           open={lg || openPhases.includes("kitchen")}
@@ -1729,6 +1752,7 @@ export default function BrewPage({
           )}
         </Phase>
         <Phase
+          tone="blue"
           title={t("brew.cup")}
           summary={cupSum}
           open={lg || openPhases.includes("cup")}
@@ -2402,7 +2426,7 @@ export default function BrewPage({
       )}
 
       {/* Phones: the recipe and Start stay under your thumb instead of five screens down. */}
-      <div data-testid="brew-start-bar" className="fixed inset-x-0 bottom-0 z-20 m-0 border-t border-line bg-ink/95 px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <div data-testid="brew-start-bar" className="fixed inset-x-0 bottom-0 z-20 glass m-0 border-t border-line px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="truncate text-[14px] font-semibold text-white">{brewTitle}</div>

@@ -3,6 +3,9 @@ import { useLearningMode } from "../hooks/useLearningMode";
 import { smoothBehavior } from "../lib/motion";
 import { Info } from "./Info";
 
+/** Category tone: a light wash from the right edge that marks the section, open or closed (index.css `data-tone`). */
+export type PhaseTone = "orange" | "blue" | "green" | "purple" | "teal" | "pink";
+
 /**
  * One step of an accordion ("checkout") form: a header row with the title, a one-line summary and a chevron, and a
  * body that animates open. The body stays mounted but inert while closed, so inputs keep their state and refs.
@@ -19,6 +22,7 @@ export function Phase({
   level = 3,
   className = "",
   fixed = false,
+  tone,
   children,
 }: {
   title: string;
@@ -38,6 +42,7 @@ export function Phase({
   className?: string;
   /** Wide screens: always open, a static title (no chevron, summary or toggle), laid out like a Studio section. */
   fixed?: boolean;
+  tone?: PhaseTone;
   children: ReactNode;
 }) {
   const [learning] = useLearningMode();
@@ -75,7 +80,11 @@ export function Phase({
   if (fixed) {
     return (
       <section ref={root} aria-labelledby={`${id}-head`} className={className}>
-        <div className="mb-2 flex items-center gap-1.5 px-1">
+        <div
+          data-tone={tone}
+          className={`mb-2 flex items-center gap-1.5 ${tone ? "rounded-xl bg-(image:--wash) px-2.5 py-1.5" : "px-1"}`}
+        >
+          {tone && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-(--tone)" />}
           <Heading id={`${id}-head`} className="text-[13px] font-semibold tracking-wide text-muted uppercase">
             {title}
           </Heading>
@@ -100,7 +109,7 @@ export function Phase({
   }
 
   return (
-    <div ref={root} className={`scroll-mt-20 rounded-2xl bg-card ${className}`}>
+    <div ref={root} data-tone={tone} className={`obsidian scroll-mt-20 rounded-2xl ${className}`}>
       <div className="flex items-center gap-1 pr-3">
         <Heading className="min-w-0 flex-1">
           <button
@@ -136,7 +145,7 @@ export function Phase({
         <button type="button" tabIndex={-1} aria-hidden="true" onClick={onToggle} className="flex min-h-11 items-center px-1.5" data-press="none">
             <svg
               viewBox="0 0 16 16"
-              className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
+              className={`h-4 w-4 shrink-0 ${tone ? "text-(--tone)" : "text-muted"} transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-90" : ""}`}
               fill="none"
               stroke="currentColor"
               strokeWidth="2"

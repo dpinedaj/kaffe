@@ -1285,6 +1285,7 @@ export function usePlanMode({
     panel: (
       <div className="space-y-3">
         <Phase
+          tone="green"
           title={t("studio.beanInfo")}
           summary={beanSummary({
             origin: originLabel(origin.id, t, origin.name),
@@ -1299,6 +1300,7 @@ export function usePlanMode({
           <Card>{rowsA(true)}</Card>
         </Phase>
         <Phase
+          tone="orange"
           title={t("studio.phaseRoast")}
           summary={roastSummary({
             style: styleLabel(intent.roastStyle, t),
@@ -1316,6 +1318,7 @@ export function usePlanMode({
           </div>
         </Phase>
         <Phase
+          tone="purple"
           title={t("studio.flavor")}
           summary={flavorSummary({ flavors: intent.flavors.map((f) => flavorLabel(f.id, t)), zones: null })}
           open={openPhase === "flavor"}
@@ -1326,6 +1329,7 @@ export function usePlanMode({
           </div>
         </Phase>
         <Phase
+          tone="pink"
           title={t("boost.title")}
           summary={zonesSummary({
             count: zonesText,
@@ -1337,6 +1341,7 @@ export function usePlanMode({
           {boostZones}
         </Phase>
         <Phase
+          tone="blue"
           title={t("studio.result")}
           summary={generated.curveName}
           open={openPhase === "result"}
