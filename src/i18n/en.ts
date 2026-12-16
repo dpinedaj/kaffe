@@ -891,6 +891,13 @@ export const en = {
   "brew.cup": "Cup",
   "brew.dose": "Dose (g)",
   "brew.ratio": "Ratio (1 : )",
+  "brew.brewerSize": "Brewer size",
+  "brew.brewerCustom": "My own…",
+  "brew.brewerNone": "No limit",
+  "brew.brewerMl": "Size (ml)",
+  "brew.brewerNote": "Brew {brew} g · top up {top} g",
+  "brew.brewerHelp":
+    "The brewer holds only so much water plus grounds. If the cup is bigger, Kaffe brews a concentrate that fits (at 1:5 or looser) and tops up with hot water after, so the cup stays the same. Too much for one brew is split into rounds.",
   "brew.cupMine": "This is your card. Use Edit on it to change dose, ratio, or steps.",
   "brew.cupHelp":
     "Water and pour weights follow dose × ratio. A bigger bed usually wants a click coarser; a tighter ratio a click finer, so brew time and extraction stay in band.",
@@ -1085,6 +1092,7 @@ export const en = {
   "extract.note":
     "PE = TDS × cup ÷ dose. Measure at room temperature, zero the meter with your brew water, and filter espresso samples. Brix × 0.85 is an approximation; switch to TDS if the meter already converts.",
   "warn.filterRoastEspresso": "This roast was designed for filter. A Light filter curve pulled as espresso often tastes sour — rest it past two weeks, run 1:2.5 or longer, or roast an Espresso / Omni profile for shots.",
+  "warn.brewerRounds": "Too much for one brew: make it in {n} rounds.",
   "warn.hardWater": "Hard, high-alkalinity water buffers the acids this cup is built on. Expect it flatter; a brew-water recipe (SCA ~40 mg/L alkalinity) brings the fruit back.",
   "why.water.recipe": "Brew water is a recipe (SCA-like, ~40 mg/L alkalinity). Acidity reads as intended.",
   "why.water.soft": "Soft, low-alkalinity water. Acidity can read sharper — fine for Light; add a touch of buffer if it tastes thin or sour.",
@@ -1645,6 +1653,7 @@ export const en = {
   "why.doseImmersion":
     "Dose {coffee} g at 1:{ratio}. Water is {water} g{bypass}. Immersion extraction at equilibrium barely cares about grind (Liang 2021) — ratio sets strength.",
   "why.bypassBit": " + {g} g bypass",
+  "why.brewerFit": "Your {ml} ml brewer: brew a concentrate, top up {g} g hot water after.",
   "why.dark": "Dark has almost no World Brewers Cup corpus. This row is a craft starting point.",
   "why.origami":
     "The WBrC 2023 Origami card is Light. Medium/dark here follow the same pulse idea, not a published winning recipe.",

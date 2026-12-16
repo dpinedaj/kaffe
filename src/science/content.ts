@@ -172,6 +172,16 @@ const BREW_EN: ScienceTab = {
       refs: [],
     },
     {
+      id: "brewer-size",
+      title: "Brewer size: concentrate and top up",
+      body: [
+        "Some brewers hold less than a big cup needs: an AeroPress Original takes about **295 ml**, water and grounds together. In the Cup phase you pick the **Brewer** (a preset, your own size from 100 to 3000 ml, or no limit). Kaffe keeps your cup and dose, brews a **concentrate** that fits, and adds the rest as hot water at the end (a **Top up** step).",
+        "What fits is `0.95 × brewer ml − 1.0 × coffee g`: wet grounds take up about 1 ml per gram and 5 % of the brewer stays empty for bloom, stir and press. The concentrate never goes below **1:5**, because below that the bed does not wet evenly. Both numbers are Kaffe heuristics (World AeroPress Championship bypass recipes brew about 1:5 to 1:6). If even 1:5 does not fit, the dose is split into equal rounds and the card shows one. Grind and time are not changed for the stronger concentrate. Example: Original, 23 g, 350 g cup: brew 257 g, top up 93 g.",
+        "Sizes: AeroPress Go 237, Original 295, XL 590 ml (aeropress.com); Bodum Chambord French press 350, 500, 1000, 1500 ml; Clever Small 296, Large 500 ml; Hario Switch 200 and 360 ml; Hario Technica siphon TCA-2 240, TCA-3 360, TCA-5 600 ml.",
+      ],
+      refs: [],
+    },
+    {
       id: "rest",
       title: "Rest, ready-to-drink and degassing",
       body: [
@@ -612,6 +622,16 @@ const BREW_ES: ScienceTab = {
       body: [
         "Con una báscula, **Usar {g} g** en Prep reescala cada objetivo de vertido a la dosis que pesaste, manteniendo la proporción; una dosis más de **10 %** fuera de la receta recibe una advertencia, y una menor a la mitad o mayor al doble de la receta se rechaza (ambas heurísticas de Kaffe); el botón se bloquea cuando arranca el temporizador. Si un vertido termina más lejos que esa misma tolerancia de su objetivo, Kaffe *sugiere* ajustar los vertidos que faltan para que el total se mantenga (nunca automático), y un flujo menor a la mitad de la velocidad objetivo se marca como lento (heurística de Kaffe).",
         "La báscula también llena la bitácora con tu dosis, agua, proporción y tiempo reales. En pour-over el drenado solo se mide cuando se puede ver: con el gotero solo sobre la báscula el peso debe bajar (al menos **2 g**) después del último vertido, y se da por terminado cuando baja menos de **0,3 g/s durante 3 s** (heurística de Kaffe). Con el gotero y la jarra juntos sobre la báscula el peso se queda plano, así que no se adivina nada: toca **Terminó el drenado** en el temporizador. Si el tiempo medido de la preparación superó en más de **20 %** (y 20 s) el tiempo total de la receta, Mis cafés agrega una segunda línea junto a la sugerencia basada en el sabor, “un clic o dos más grueso”; claramente más corto, “más fino”. Estos umbrales son heurísticas de Kaffe, no constantes publicadas, y la pista nunca se aplica sola.",
+      ],
+      refs: [],
+    },
+    {
+      id: "brewer-size",
+      title: "Tamaño del equipo: concentrado y completar",
+      body: [
+        "Algunos equipos caben menos de lo que pide una taza grande: una AeroPress Original admite unos **295 ml**, agua y café juntos. En la fase Taza eliges el **Tamaño del equipo** (un modelo, tu propio tamaño de 100 a 3000 ml, o sin límite). Kaffe mantiene tu taza y tu dosis, prepara un **concentrado** que quepa y agrega el resto como agua caliente al final (un paso **Completar**).",
+        "Lo que cabe es `0.95 × ml del equipo − 1.0 × g de café`: el café mojado ocupa cerca de 1 ml por gramo y se deja 5 % vacío para el bloom, el revuelto y el prensado. El concentrado nunca baja de **1:5**, porque con menos agua el lecho no se moja parejo. Ambos números son heurísticas de Kaffe (las recetas con bypass del Campeonato Mundial de AeroPress preparan a ~1:5 a 1:6). Si ni 1:5 cabe, la dosis se divide en tandas iguales y la ficha muestra una. El molido y el tiempo no cambian por el concentrado más fuerte. Ejemplo: Original, 23 g, taza de 350 g: prepara 257 g y completa con 93 g.",
+        "Tamaños: AeroPress Go 237, Original 295, XL 590 ml (aeropress.com); prensa francesa Bodum Chambord 350, 500, 1000, 1500 ml; Clever Small 296, Large 500 ml; Hario Switch 200 y 360 ml; sifón Hario Technica TCA-2 240, TCA-3 360, TCA-5 600 ml.",
       ],
       refs: [],
     },

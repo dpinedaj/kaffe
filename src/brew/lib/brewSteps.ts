@@ -856,9 +856,36 @@ function batchSteps(ctx: BrewStepCtx, temp: string, t: string): BrewStep[] {
   ];
 }
 
-export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
-  return finishSteps(ctx, finalizeSteps(ctx, buildRawSteps(ctx)));
+/** True when the recipe already pours bypass water: a second pour that starts again from an empty scale. */
+function hasBypassStep(ctx: BrewStepCtx, steps: BrewStep[]): boolean {
+  if (ctx.method === "aeropress" && ctx.technique === "pop") return true; // the bypass is in the carafe from the prep
+  const restarts = steps.filter((s) => (s.kind === "pour" || s.kind === "bloom") && s.fromG === 0 && (s.toG ?? 0) > 0);
+  return restarts.length >= 2;
 }
+
+/** Bypass water the recipe does not mention (the brewer's size forced a concentrate): a last pour to top up the cup. */
+function withTopUp(ctx: BrewStepCtx, steps: BrewStep[]): BrewStep[] {
+  const bypass = ctx.bypassG ?? 0;
+  if (bypass <= 0 || !TOP_UP_METHODS.includes(ctx.method) || hasBypassStep(ctx, steps)) return steps;
+  const lastS = steps.reduce((m, st) => Math.max(m, stepSeconds(st.at) ?? 0), 0);
+  const top = pourStep(
+    {
+      at: clock(Math.max(ctx.timeS, lastS)),
+      title: tx(ctx, "step.topup.title"),
+      detail: tx(ctx, "step.topup.detail", { bypass, total: ctx.waterG + bypass }),
+    },
+    0,
+    bypass,
+  );
+  return [...steps, top];
+}
+
+export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {
+  return finishSteps(ctx, finalizeSteps(ctx, withTopUp(ctx, buildRawSteps(ctx))));
+}
+
+/** Brewers with a size limit (brewerSizes.ts): a bypass from the limit is poured after the brew. */
+const TOP_UP_METHODS: readonly BrewMethod[] = ["aeropress", "frenchpress", "clever", "switch", "siphon"];
 
 const LIFT_METHODS: readonly BrewMethod[] = ["v60", "kalita", "origami", "orea", "chemex", "switch", "clever"];
 

@@ -74,6 +74,17 @@ import {
   type BrewMethod,
   type BrewRoastSnapshot,
 } from "../lib/brewCatalogue";
+import {
+  BREWER_SIZES,
+  CUSTOM_MAX_ML,
+  CUSTOM_MIN_ML,
+  brewerMlOf,
+  clampCustomMl,
+  hasCapacity,
+  loadBrewerChoice,
+  saveBrewerChoice,
+  type BrewerChoice,
+} from "../lib/brewerSizes";
 import { attachKeyOf, doseForCup, drinkG, everydayTechniqueId, recommendBrew } from "../lib/brewRecommend";
 import { loadBrewStyle, saveBrewStyle } from "../../shared/lib/brewStyle";
 import { everydaySkips, techniqueDifficulty, type Difficulty } from "../lib/techniqueDifficulty";
@@ -211,6 +222,14 @@ export default function BrewPage({
   const [looseStyle, setLooseStyle] = useState<RoastStyleId>(snap?.roastStyle ?? "light");
   const [doseTyped, setDoseTyped] = useState<number | undefined>();
   const [cupTarget, setCupTarget] = useState<number | undefined>();
+  // The brewer size per method (AeroPress starts at the Original), kept on this device.
+  const [brewerChoices, setBrewerChoices] = useState<Partial<Record<BrewMethod, BrewerChoice>>>({});
+  const brewerChoice = brewerChoices[method] ?? loadBrewerChoice(method);
+  const brewerMl = brewerMlOf(method, brewerChoice);
+  function setBrewerChoice(next: BrewerChoice) {
+    setBrewerChoices((c) => ({ ...c, [method]: next }));
+    saveBrewerChoice(method, next);
+  }
   const [ratioTyped, setRatio] = useState<number | undefined>();
   const [technique, setTechnique] = useState<string | undefined>();
   const [techMode, setTechMode] = useState<TechniqueMode>(() => loadBrewStyle());
@@ -351,10 +370,11 @@ export default function BrewPage({
     locale,
     roastBrew: usingBag ? undefined : snap?.brew,
     water,
+    brewerMl,
   } as const;
   const recipe = useMemo(
     () => cardFor(brewInput, technique, techMode),
-    [method, style, snap, days, kitchenM, dose, ratio, technique, techMode, usingBag, bag, locale, water, cupTarget],
+    [method, style, snap, days, kitchenM, dose, ratio, technique, techMode, usingBag, bag, locale, water, cupTarget, brewerMl],
   );
   // Difficulty badge per technique, and what Everyday leaves out of the tuned pick for this coffee.
   const techInfo = useMemo(() => {
@@ -364,18 +384,18 @@ export default function BrewPage({
       out[x.id] = { d: techniqueDifficulty(r.steps), timeS: r.timeS };
     }
     return out;
-  }, [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget]);
+  }, [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget, brewerMl]);
   const difficulty = useMemo(
     () => Object.fromEntries(Object.entries(techInfo).map(([k, v]) => [k, v.d])) as Record<string, Difficulty>,
     [techInfo],
   );
   const tunedCard = useMemo(
     () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "tuned" }),
-    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget, brewerMl],
   );
   const everydayCard = useMemo(
     () => recommendBrew({ ...brewInput, technique: undefined, techniqueMode: "everyday" }),
-    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget],
+    [method, style, snap, days, kitchenM, dose, ratio, usingBag, bag, locale, water, cupTarget, brewerMl],
   );
   const tunedDiffers = tunedCard.technique != null && tunedCard.technique !== everydayCard.technique;
   const skipKinds = tunedDiffers ? everydaySkips(tunedCard.steps, everydayCard.steps) : [];
@@ -1682,7 +1702,15 @@ export default function BrewPage({
           summary={cupSum}
           open={openPhases.includes("cup")}
           onToggle={() => togglePhase("cup")}
-          explain={{ title: t("brew.cup"), body: <p>{t("brew.cupHelp")}</p> }}
+          explain={{
+            title: t("brew.cup"),
+            body: (
+              <>
+                <p>{t("brew.cupHelp")}</p>
+                {hasCapacity(method) && <p className="mt-2">{t("brew.brewerHelp")}</p>}
+              </>
+            ),
+          }}
           footer={phaseNext("cup")}
         >
           <Card>
@@ -1714,7 +1742,7 @@ export default function BrewPage({
                 className="w-20 bg-transparent text-right text-[15px] text-fg outline-none disabled:text-muted"
               />
             </Row>
-            <Row label={t("brew.inCup")} last inline>
+            <Row label={t("brew.inCup")} last={!hasCapacity(method) || Boolean(mine)} inline>
               <span className="flex items-baseline gap-1">
                 <DraftNumber
                   key={`${method}-cup`}
@@ -1728,7 +1756,52 @@ export default function BrewPage({
                 <span className="text-[12px] text-muted">g</span>
               </span>
             </Row>
+            {hasCapacity(method) && !mine && (
+              <Row label={t("brew.brewerSize")} last={brewerChoice.kind !== "custom"} inline>
+                <select
+                  value={brewerChoice.kind === "preset" ? (brewerChoice.id ?? "none") : brewerChoice.kind}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v === "none") setBrewerChoice({ kind: "none" });
+                    else if (v === "custom") setBrewerChoice({ kind: "custom", ml: brewerChoice.ml ?? brewerMl ?? 500 });
+                    else {
+                      const size = BREWER_SIZES[method]?.find((x) => x.id === v);
+                      if (size) setBrewerChoice({ kind: "preset", id: size.id, ml: size.ml });
+                    }
+                  }}
+                  className="appearance-none bg-transparent text-right text-[15px] font-medium text-accent-ink outline-none"
+                >
+                  {BREWER_SIZES[method]?.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name} · {x.ml} ml
+                    </option>
+                  ))}
+                  <option value="custom">{t("brew.brewerCustom")}</option>
+                  <option value="none">{t("brew.brewerNone")}</option>
+                </select>
+              </Row>
+            )}
+            {hasCapacity(method) && !mine && brewerChoice.kind === "custom" && (
+              <Row label={t("brew.brewerMl")} last inline>
+                <span className="flex items-baseline gap-1">
+                  <DraftNumber
+                    key={`${method}-brewer-ml`}
+                    value={brewerChoice.ml ?? 500}
+                    step={50}
+                    onChange={(n) => setBrewerChoice({ kind: "custom", ml: clampCustomMl(n) })}
+                    onEmpty={() => setBrewerChoice({ kind: "custom", ml: 500 })}
+                    className="w-20 bg-transparent text-right text-[15px] text-fg outline-none"
+                  />
+                  <span className="text-[12px] text-muted">ml ({CUSTOM_MIN_ML}–{CUSTOM_MAX_ML})</span>
+                </span>
+              </Row>
+            )}
           </Card>
+          {!mine && shown.capacity?.concentrated && shown.bypassG != null && (
+            <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
+              <Short text={t("brew.brewerNote", { brew: shown.waterG, top: shown.bypassG })} />
+            </div>
+          )}
           {(mine || cupTarget != null) && (
             <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
               <Short text={mine ? t("brew.cupMine") : t("brew.cupScaled", { cup: cupTarget ?? 0, coffee: shown.coffeeG, ratio: shown.ratio })} />

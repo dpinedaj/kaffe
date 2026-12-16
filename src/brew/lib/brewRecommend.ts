@@ -21,6 +21,7 @@ import {
   techniquesFor,
 } from "./brewCatalogue";
 import type {
+  BrewCapacity,
   TechniqueMode,
   BrewAttach,
   BrewQuery,
@@ -28,6 +29,18 @@ import type {
   Grind,
   SwitchMode,
 } from "./brewCatalogue";
+
+/** Kaffe heuristic: wet grounds displace ~1 ml per g (bean solids ~1.2 g/ml plus trapped gas). */
+export const GROUNDS_ML_PER_G = 1.0;
+/** Kaffe heuristic: 5 % of the brewer stays empty for bloom, stir and press. */
+export const BREWER_FILL_FRAC = 0.95;
+/** Kaffe heuristic: below ~1:5 the bed does not wet evenly (WAC bypass recipes brew ~1:5 to 1:6). */
+export const MIN_CONCENTRATE_RATIO = 5;
+
+/** Most brew water (g) a brewer of `brewerMl` takes with `coffeeG` of grounds in it. */
+export function brewerFitG(brewerMl: number, coffeeG: number): number {
+  return Math.floor(BREWER_FILL_FRAC * brewerMl - GROUNDS_ML_PER_G * coffeeG);
+}
 
 /**
  * Pick a Switch valve pattern from roast style, flavor goals, and process.
@@ -229,7 +242,39 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
   } else {
     waterG = Math.round(coffeeG * cupRatio);
   }
-  const cupG = waterG + (bypassG ?? 0);
+  let cupG = waterG + (bypassG ?? 0);
+
+  // Brewer size: keep the cup, brew a concentrate that fits and top up after; split the dose when even that cannot fit.
+  let capacity: BrewCapacity | undefined;
+  let tooMuchRounds = 0;
+  if (query.brewerMl != null && query.brewerMl > 0) {
+    const brewerMl = query.brewerMl;
+    const fitG = brewerFitG(brewerMl, coffeeG);
+    capacity = { brewerMl, fitG, concentrated: false, rounds: 1 };
+    if (fitG / coffeeG < MIN_CONCENTRATE_RATIO && waterG > fitG) {
+      // Smallest n whose dose / n brews at 1:5 or looser inside the brewer; the card shows one round.
+      let n = 2;
+      while (n < 40) {
+        const c = Math.max(1, Math.round(coffeeG / n));
+        if (brewerFitG(brewerMl, c) / c >= MIN_CONCENTRATE_RATIO) break;
+        n++;
+      }
+      const c = Math.max(1, Math.round(coffeeG / n));
+      const cupRound = Math.round(cupG / n);
+      const fitRound = brewerFitG(brewerMl, c);
+      waterG = Math.min(Math.round(waterG / n), fitRound);
+      bypassG = Math.max(0, cupRound - waterG) || undefined;
+      cupG = waterG + (bypassG ?? 0);
+      coffeeG = c;
+      capacity = { brewerMl, fitG: fitRound, concentrated: !!bypassG, rounds: n };
+      tooMuchRounds = n;
+    } else if (waterG > fitG) {
+      const excess = waterG - fitG;
+      waterG = fitG;
+      bypassG = (bypassG ?? 0) + excess;
+      capacity = { ...capacity, concentrated: true };
+    }
+  }
 
   if (tech?.timeS != null) {
     timeS = tech.timeS + Math.round(stepsN * (immersion ? 40 : 20));
@@ -376,12 +421,16 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
       }),
     );
   }
+  if (capacity?.concentrated && bypassG) {
+    why.push(t("why.brewerFit", { ml: capacity.brewerMl, g: bypassG }));
+  }
   why.push(restWhy);
   if (query.water && query.water !== "unknown" && query.water !== "hard") {
     why.push(t(`why.water.${query.water}` as MessageKey));
   }
 
   const warnings: string[] = [];
+  if (tooMuchRounds > 1) warnings.push(t("warn.brewerRounds", { n: tooMuchRounds }));
   if (openKettle && boilC == null) {
     warnings.push(t("brew.warnAltitude"));
   }
@@ -417,6 +466,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
     waterG,
     bypassG,
     cupG,
+    capacity,
     wantedC: round1(wantedC),
     kettleC: round1(kettleC),
     boilC,

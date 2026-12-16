@@ -41,6 +41,7 @@ export function brewAttachment(args: { recipe: BrewRecipe; coffee?: Coffee; jour
       coffeeG: recipe.coffeeG,
       waterG: recipe.waterG,
       bypassG: recipe.bypassG,
+      brewerMl: recipe.capacity?.brewerMl,
       ratio: recipe.ratio,
       kettleC: recipe.kettleC,
       timeLabel: recipe.timeLabel,

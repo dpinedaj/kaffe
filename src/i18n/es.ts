@@ -893,6 +893,13 @@ export const es: Record<MessageKey, string> = {
   "brew.cup": "Taza",
   "brew.dose": "Dosis (g)",
   "brew.ratio": "Ratio (1 : )",
+  "brew.brewerSize": "Tamaño del equipo",
+  "brew.brewerCustom": "El mío…",
+  "brew.brewerNone": "Sin límite",
+  "brew.brewerMl": "Tamaño (ml)",
+  "brew.brewerNote": "Prepara {brew} g · completa con {top} g",
+  "brew.brewerHelp":
+    "El preparador solo admite cierta cantidad de agua más café. Si la taza es más grande, Kaffe prepara un concentrado que quepa (a 1:5 o más suelto) y completa con agua caliente después, así la taza queda igual. Si es demasiado para una sola preparación, se divide en tandas.",
   "brew.cupMine": "Esta es tu ficha. Usa Editar para cambiar la dosis, el ratio o los pasos.",
   "brew.cupHelp":
     "El agua y los pesos de vertido salen de dosis × ratio. Una cama más alta suele pedir un clic más grueso y un ratio más cerrado, un clic más fino, para que el tiempo y la extracción no se salgan del rango.",
@@ -1087,6 +1094,7 @@ export const es: Record<MessageKey, string> = {
   "extract.note":
     "PE = TDS × taza ÷ dosis. Mide a temperatura ambiente, pon el medidor en cero con tu agua y filtra las muestras de espresso. Brix × 0,85 es una aproximación; usa TDS si el medidor ya lo convierte.",
   "warn.filterRoastEspresso": "Este tueste se diseñó para filtro. Una curva Light de filtro en espresso suele saber ácida: déjala reposar más de dos semanas, usa 1:2,5 o más, o tuesta un perfil Espresso / Omni para shots.",
+  "warn.brewerRounds": "Es demasiado para una sola preparación: hazlo en {n} tandas.",
   "warn.hardWater": "El agua dura y alcalina amortigua los ácidos que definen esta taza. Espera un resultado más plano; un agua preparada (tipo SCA, ~40 mg/L de alcalinidad) recupera la fruta.",
   "why.water.recipe": "El agua es preparada (tipo SCA, ~40 mg/L de alcalinidad). La acidez se percibe como debe.",
   "why.water.soft": "Agua blanda, de poca alcalinidad. La acidez puede sentirse más punzante; va bien con Light. Si sabe aguada o agria, agrega un poco de buffer.",
@@ -1661,6 +1669,7 @@ export const es: Record<MessageKey, string> = {
   "why.doseImmersion":
     "Dosis {coffee} g a 1:{ratio}. Agua: {water} g{bypass}. En inmersión, la extracción en equilibrio casi no depende de la molienda (Liang 2021): el ratio define la fuerza.",
   "why.bypassBit": " + {g} g de bypass",
+  "why.brewerFit": "Tu preparador de {ml} ml: prepara un concentrado y agrega después {g} g de agua caliente.",
   "why.dark": "Casi no hay recetas de World Brewers Cup para tueste oscuro. Esta es un punto de partida práctico.",
   "why.origami":
     "La receta Origami de WBrC 2023 es para Light. Aquí, medio y oscuro siguen la misma idea de pulsos, no una receta ganadora publicada.",
