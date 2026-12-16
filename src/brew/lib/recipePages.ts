@@ -160,7 +160,7 @@ export function recipeJsonLd(r: PageRecipe, locale: Locale, siteUrl: string): Re
   };
 }
 
-const CSS = `*{box-sizing:border-box}body{margin:0;background:#000;color:#f2f2f7;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}main{max-width:42rem;margin:0 auto;padding:1.5rem 1rem 4rem}a{color:#6cb6ff}h1{font-size:1.9rem;line-height:1.2;margin:.2rem 0 .4rem}h2{font-size:1.1rem;margin:2rem 0 .6rem}.muted{color:#8e8e93}.crumbs{font-size:.9rem}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:1rem 0}dl div{background:#1c1c1e;border-radius:.9rem;padding:.7rem .9rem}dt{font-size:.75rem;color:#8e8e93;text-transform:uppercase;letter-spacing:.04em}dd{margin:.1rem 0 0;font-size:1.25rem;font-weight:600}ol{padding-left:1.2rem}li{margin:.5rem 0}.cta{display:inline-block;margin:1rem 0;padding:.75rem 1.2rem;border-radius:.9rem;background:#0a84ff;color:#fff;font-weight:600;text-decoration:none}ul.list{list-style:none;padding:0}ul.list li{margin:.3rem 0}footer{margin-top:3rem;font-size:.85rem}`;
+const CSS = `*{box-sizing:border-box}body{margin:0;background:#060a09;color:#ecf3ef;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}main{max-width:42rem;margin:0 auto;padding:1.5rem 1rem 4rem}a{color:#6fe0b8}h1{font-size:1.9rem;line-height:1.2;margin:.2rem 0 .4rem}h2{font-size:1.1rem;margin:2rem 0 .6rem}.muted{color:#93a49e}.crumbs{font-size:.9rem}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.6rem;margin:1rem 0}dl div{background:#111816;border-radius:.9rem;padding:.7rem .9rem}dt{font-size:.75rem;color:#93a49e;text-transform:uppercase;letter-spacing:.04em}dd{margin:.1rem 0 0;font-size:1.25rem;font-weight:600}ol{padding-left:1.2rem}li{margin:.5rem 0}.cta{display:inline-block;margin:1rem 0;padding:.75rem 1.2rem;border-radius:.9rem;background:#f7a35c;color:#2b1400;font-weight:600;text-decoration:none}ul.list{list-style:none;padding:0}ul.list li{margin:.3rem 0}footer{margin-top:3rem;font-size:.85rem}`;
 
 interface PageHead {
   locale: Locale;
@@ -181,7 +181,7 @@ function head(h: PageHead): string {
   const xdef = h.alternates.find((a) => a.locale === "en");
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#060a09">
 <title>${escapeHtml(h.title)}</title>
 <meta name="description" content="${escapeHtml(h.description)}">
 <link rel="canonical" href="${escapeHtml(h.canonical)}">
@@ -351,7 +351,7 @@ export function renderOgSvg(r: PageRecipe): string {
   const tileSvg = tiles
     .map((v, i) => {
       const x = x0 + i * (tileW + gap);
-      return `<rect x="${x}" y="400" width="${tileW}" height="110" rx="22" fill="#1c1c1e"/><text x="${x + tileW / 2}" y="470" font-size="42" font-weight="700" text-anchor="middle" fill="#f2f2f7">${escapeHtml(v)}</text>`;
+      return `<rect x="${x}" y="400" width="${tileW}" height="110" rx="22" fill="#111816"/><text x="${x + tileW / 2}" y="470" font-size="42" font-weight="700" text-anchor="middle" fill="#ecf3ef">${escapeHtml(v)}</text>`;
     })
     .join("");
   const titleSvg = titleLines
@@ -359,13 +359,13 @@ export function renderOgSvg(r: PageRecipe): string {
     .join("");
   const sub = escapeHtml(`${r.methodName}${r.community && r.contributor ? ` · @${r.contributor}` : ""}`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, Helvetica, Arial, sans-serif">
-<rect width="1200" height="630" fill="#000000"/>
-<rect x="0" y="0" width="1200" height="8" fill="#0a84ff"/>
-<text x="80" y="100" font-size="34" font-weight="700" fill="#0a84ff">Kaffe</text>
-<text x="80" y="150" font-size="30" fill="#8e8e93">${sub}</text>
+<rect width="1200" height="630" fill="#060a09"/>
+<rect x="0" y="0" width="1200" height="8" fill="#6fe0b8"/>
+<text x="80" y="100" font-size="34" font-weight="700" fill="#6fe0b8">Kaffe</text>
+<text x="80" y="150" font-size="30" fill="#93a49e">${sub}</text>
 ${titleSvg}
 ${tileSvg}
-<text x="80" y="590" font-size="22" fill="#8e8e93">${escapeHtml(r.credit.slice(0, 80))}</text>
+<text x="80" y="590" font-size="22" fill="#93a49e">${escapeHtml(r.credit.slice(0, 80))}</text>
 </svg>
 `;
 }

@@ -37,6 +37,21 @@ async function addZone(page: Page, phone: boolean) {
   await expect(page.getByTestId("zone-band").first()).toBeAttached();
 }
 
+/** The Brew entry of the app shell: the rail's tab on wide screens, the title menu's item below lg. */
+const phoneTitle = (page: Page) => page.getByTestId("phone-header").getByRole("button", { name: "Switch section" });
+const brewTab = (page: Page) =>
+  page.viewportSize()!.width >= 1024 ? page.locator("header").getByRole("tab", { name: "Brew", exact: true }) : page.getByRole("menuitemradio", { name: "Brew", exact: true });
+/** Go to Brew (opening the title menu first on phones). */
+const goBrew = async (page: Page) => {
+  if (page.viewportSize()!.width < 1024) await phoneTitle(page).click();
+  await brewTab(page).click();
+};
+/** Brew is the screen in front. */
+const expectBrew = async (page: Page) => {
+  if (page.viewportSize()!.width >= 1024) await expect(brewTab(page)).toHaveAttribute("aria-selected", "true");
+  else await expect(phoneTitle(page)).toContainText("Brew");
+};
+
 for (const vp of [
   { width: 1440, height: 900 },
   { width: 820, height: 1000 },
@@ -45,16 +60,20 @@ for (const vp of [
   test.describe(`workspace ${vp.width}`, () => {
     test.use({ viewport: vp });
     const phone = vp.width < 1024;
-    const bottomBar = vp.width < 768;
 
-    test("mode bar on md+, bottom bar only on phones", async ({ page }) => {
+    test("mode bar (Plan, Live, Review, Library) and one bottom row below lg", async ({ page }) => {
       await open(page);
-      const bottom = page.locator("nav").filter({ hasText: "Plan" }).filter({ hasText: "Library" });
-      if (bottomBar) await expect(bottom).toBeVisible();
-      else {
-        await expect(bottom).toBeHidden();
-        await expect(page.getByTestId("mode-bar")).toBeVisible();
-      }
+      await expect(page.getByTestId("mode-bar")).toBeVisible();
+      await expect(page.getByTestId("mode-bar").getByRole("tab")).toHaveText([/Plan/, /Live/, /Review/, /Library/]);
+      const fab = page.getByTestId("coach-fab");
+      if (phone) {
+        await expect(page.getByTestId("phone-tabs")).toHaveCount(0);
+        await expect(fab).toBeVisible();
+        const b = (await fab.boundingBox())!;
+        expect(b.y + b.height, "the coach button floats above the bottom edge").toBeLessThan(vp.height);
+        const act = (await page.getByTestId("plan-roast-now").boundingBox())!;
+        expect(act.x + act.width, "the action leaves room for the coach button").toBeLessThanOrEqual(b.x);
+      } else await expect(fab).toBeHidden();
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over).toBeLessThanOrEqual(0);
     });
@@ -82,8 +101,7 @@ for (const vp of [
 
     test("review: examples load and short text holds", async ({ page }) => {
       await open(page);
-      if (bottomBar) await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: "Review", exact: true }).click();
-      else await page.getByTestId("mode-bar").getByRole("tab", { name: "Review" }).click();
+      await page.getByTestId("mode-bar").getByRole("tab", { name: "Review" }).click();
       await page.getByRole("button", { name: /example/i }).first().click();
       await expect(page.locator("svg[role=img]:visible").first()).toBeVisible();
       expect(await longTexts(page)).toEqual([]);
@@ -112,10 +130,8 @@ for (const vp of [
 
     async function switchTo(page: Page, name: "Plan" | "Roast" | "Review") {
       const label = name === "Roast" ? "Live" : name;
-      if (lg) await page.getByTestId("mode-bar").getByRole("tab", { name: label }).click();
-      else {
-        await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: label, exact: true }).click();
-      }
+      // dispatch: the bar scrolls with the page, a real click would scroll to it first and lose the scroll position under test.
+      await page.getByTestId("mode-bar").getByRole("tab", { name: label }).dispatchEvent("click");
       await page.waitForTimeout(350);
     }
     const boxes = (page: Page) =>
@@ -150,8 +166,29 @@ for (const vp of [
         expect(await page.evaluate(() => (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark)).toBe("1");
       }
       if (planY > 0) expect(Math.abs((await page.evaluate(() => window.scrollY)) - planY)).toBeLessThanOrEqual(2);
-      expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+      // Phones: the chart comes first and each mode's chart has its own height, so what sits under it moves by design
+      // (and the switch is dispatched, not a trusted click, so the shift is not excused as input-driven).
+      if (lg) expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
     });
+
+    if (!lg)
+      test("phone: a real tap on the mode bar, no layout shift after it", async ({ page }) => {
+        await open(page);
+        await page.evaluate(() => {
+          (window as unknown as { __cls: number }).__cls = 0;
+          new PerformanceObserver((list) => {
+            for (const e of list.getEntries() as unknown as { hadRecentInput: boolean; value: number }[])
+              if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+          }).observe({ type: "layout-shift", buffered: false });
+        });
+        // The stats strip may sit higher or lower per mode (Plan's card carries the curve tools, Review's empty state
+        // is short): a phone page is read top-down after the switch. What must not happen is a shift after the tap.
+        for (const name of ["Review", "Live", "Plan"] as const) {
+          await page.getByTestId("mode-bar").getByRole("tab", { name }).click();
+          await page.waitForTimeout(900);
+        }
+        expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+      });
 
     test("library is a layer: stage stays, panel slides in, Escape closes", async ({ page }) => {
       await open(page);
@@ -159,8 +196,7 @@ for (const vp of [
         (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark = "1";
       });
       const before = await boxes(page);
-      if (lg) await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
-      else await page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name: "Library", exact: true }).click();
+      await page.getByTestId("mode-bar").getByRole("tab", { name: "Library" }).click();
       await page.waitForTimeout(350);
       const layer = page.getByTestId(lg ? "library-layer" : "library-sheet");
       await expect(layer).toBeVisible();
@@ -190,15 +226,12 @@ for (const vp of [
     const modeTab = (page: Page, mode: string) => {
       // The Roast mode's tab reads "Live" ("Roast" is the Brew | Roast switch).
       const name = mode === "Roast" ? "Live" : mode;
-      return lg
-        ? page.getByTestId("mode-bar").getByRole("tab", { name })
-        : page.locator("nav").filter({ hasText: "Library" }).getByRole("button", { name, exact: true });
+      return page.getByTestId("mode-bar").getByRole("tab", { name });
     };
     const panel = (page: Page) => page.getByTestId(lg ? "library-layer" : "library-sheet");
     const closedMarker = (page: Page) => (lg ? page.getByTestId("library-layer").locator("> div") : page.getByTestId("library-sheet"));
     const openLibrary = async (page: Page) => {
-      if (lg) await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
-      else await modeTab(page, "Library").click();
+      await page.getByTestId("mode-bar").getByRole("tab", { name: "Library" }).click();
       await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "false");
     };
     const isMode = async (page: Page, name: string) => {
@@ -268,7 +301,7 @@ for (const vp of [
       await row(page).getByRole("button", { name: "Save", exact: true }).click();
       await expect(row(page)).toContainText("Renamed roast");
       await row(page).getByRole("button", { name: "Brew recipe" }).click();
-      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+      await expectBrew(page);
     });
 
     test("delete asks first", async ({ page }) => {
@@ -330,7 +363,7 @@ for (const vp of [
 
       // Brew shows it, tagged and dated. On phones the Library is full screen: close it first.
       if (!lg) await panel(page).getByRole("button", { name: "Close" }).click();
-      await page.locator("header").getByRole("tab", { name: "Brew", exact: true }).click();
+      await goBrew(page);
       const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
       if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
       await mine.click();
@@ -345,9 +378,28 @@ for (const vp of [
       await row(page).getByRole("button", { name: "Add to My coffees" }).click();
       await expect(row(page)).toContainText("In My coffees ✓");
       await row(page).getByRole("button", { name: "Open", exact: true }).last().click();
-      await expect(page.locator("header").getByRole("tab", { name: "Brew", exact: true })).toHaveAttribute("aria-selected", "true");
+      // The roast is in My coffees: Open lands on Brew, on that list.
+      await expectBrew(page);
       await expect(page.getByText("Roasted by you").first()).toBeVisible();
-      await expect(page.getByText(/day|days since roast|No roast date/i).first()).toBeVisible();
+      await expect(page.getByText(/day|days since roast|No roast date/i).filter({ visible: true }).first()).toBeVisible();
     });
   });
 }
+
+/** KAF-93: on a wide screen the closed Library drawer must leave nothing on screen (it once sat half-visible in the left margin). */
+test.describe("Library closed on a wide screen", () => {
+  test.use({ viewport: { width: 1920, height: 958 } });
+  test("Library then Plan leaves no drawer in the margin", async ({ page }) => {
+    await open(page);
+    await page.getByTestId("mode-bar").getByRole("tab", { name: "Library" }).click();
+    await page.waitForTimeout(350);
+    await page.getByTestId("mode-bar").getByRole("tab", { name: "Plan" }).click();
+    await page.waitForTimeout(400);
+    const drawer = page.getByTestId("library-layer").locator("> div");
+    const shown = await drawer.evaluate((n) => {
+      const r = n.getBoundingClientRect();
+      return getComputedStyle(n).visibility !== "hidden" && r.right > 0 && r.width > 0;
+    });
+    expect(shown).toBe(false);
+  });
+});

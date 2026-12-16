@@ -106,7 +106,7 @@ Implementation: `src/brew/lib/coffees.ts`, `journal.ts`, `dialIn.ts`, `brewPack.
 
 ## 2d. Water recipe calculator
 
-A sheet opened from the Brew page header. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
+A sheet opened from the **Water** row of the Kitchen card on Brew. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
 
 Maths (`src/brew/lib/waterRecipe.ts`): molar masses CaCO₃ 100.09, MgSO₄·7H₂O 246.47, NaHCO₃ 84.01, CaCl₂·2H₂O 147.01 g/mol. GH = mmol/L (Mg + Ca) × 100.09. KH = 0.5 × mmol/L HCO₃⁻ × 100.09 (CaCO₃ neutralises two H⁺, bicarbonate one). The two-bottle mode divides the salt mass by the bottle strength (default 100 g Epsom and 40 g baking soda per kg of solution — a **Kaffe heuristic**, editable; not a published recipe).
 

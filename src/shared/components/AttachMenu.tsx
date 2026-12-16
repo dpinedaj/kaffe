@@ -63,7 +63,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
     <div ref={box} className="relative">
       <button
         type="button"
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[20px] leading-none text-label hover:text-white"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[20px] leading-none text-label hover:text-fg"
         aria-expanded={open}
         aria-label={t("coach.attach")}
         title={t("coach.attach")}
@@ -97,7 +97,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
                   } else if (it.options) setPicking(picking === it.key ? null : it.key);
                   else if (it.build) done(it.build());
                 }}
-                className="block w-full rounded-lg px-2 py-2 text-left text-white hover:bg-card2 disabled:text-muted disabled:hover:bg-transparent"
+                className="block w-full rounded-lg px-2 py-2 text-left text-fg hover:bg-card2 disabled:text-muted disabled:hover:bg-transparent"
               >
                 {it.label}
               </button>
@@ -105,7 +105,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
                 <select
                   aria-label={it.label}
                   defaultValue=""
-                  className="mt-1 w-full rounded-lg bg-card2 px-2 py-2 text-[13px] text-white"
+                  className="mt-1 w-full rounded-lg bg-card2 px-2 py-2 text-[13px] text-fg"
                   onChange={(e) => {
                     const o = it.options!.find((x) => x.value === e.target.value);
                     if (o) done(o.build());

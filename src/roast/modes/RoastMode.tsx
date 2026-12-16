@@ -39,7 +39,7 @@ const MIC_TEXT: Record<MicState, MessageKey> = {
 function StripTile({ value, label, className = "" }: { value: string; label: string; className?: string }) {
   return (
     <div className={`flex min-w-0 flex-1 flex-col justify-center rounded-2xl bg-card px-3 ${className}`}>
-      <div className="truncate text-[24px] leading-none font-semibold text-white tabular-nums">{value}</div>
+      <div className="truncate text-[24px] leading-none font-semibold text-fg tabular-nums">{value}</div>
       <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
     </div>
   );
@@ -144,11 +144,11 @@ function MiniClock({ stageRef, active }: { stageRef: RefObject<HTMLElement | nul
         visible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
       }`}
     >
-      <span className="text-[36px] leading-none font-bold tabular-nums text-white">{v.clock}</span>
+      <span className="text-[36px] leading-none font-bold tabular-nums text-fg">{v.clock}</span>
       <span className="min-w-0 flex-1 truncate text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
       {v.showFc && (
         <span className="shrink-0 text-right text-[12px] text-muted">
-          <span className="block text-[18px] leading-tight font-semibold text-white tabular-nums">{v.fc.value}</span>
+          <span className="block text-[18px] leading-tight font-semibold text-fg tabular-nums">{v.fc.value}</span>
           {v.fc.label}
         </span>
       )}
@@ -172,8 +172,8 @@ function RunControls() {
   const primary = { idle: ["live.start", s.start], started: ["live.charge", s.charge], charged: ["live.markFc", () => s.mark("manual")], marked: ["live.done", s.finish] } as const;
   const [label, action] = primary[stage];
   return (
-    <div className="space-y-2 max-lg:sticky max-lg:bottom-[calc(4.5rem+env(safe-area-inset-bottom))] max-lg:z-30 max-lg:bg-ink/95 max-lg:py-2">
-      <Button type="button" onClick={action} className="min-h-16 w-full rounded-2xl text-[22px] font-bold" data-testid="roast-primary">
+    <div className="space-y-2 max-lg:sticky max-lg:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] max-lg:z-[15] max-lg:bg-ink/95 max-lg:py-2 max-lg:pr-[4.5rem]">
+      <Button type="button" onClick={action} className="min-h-16 w-full rounded-2xl bg-warm! text-[22px] font-bold text-on-warm!" data-testid="roast-primary">
         {t(label)}
       </Button>
       {charged && k.ccS == null && stage === "charged" && (

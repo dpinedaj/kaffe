@@ -1,6 +1,5 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useSuppressCoachFab } from "../../../shared/hooks/coachFabGate";
 import { useI18n } from "../../../i18n/LocaleContext";
 import type { MessageKey } from "../../../i18n/en";
 import { createAudioListener, holdWakeLock, ListenError, vibrateAlert, type AudioListener } from "../crackListen/audio";
@@ -119,7 +118,6 @@ function useLiveEngine({
   const [profileId, setProfileId] = useState<string>(preset ? STUDIO_ID : NONE_ID);
   const [stage, setStage] = useState<Stage>("idle");
   // The floating coach stays out of the way while a roast is being recorded.
-  useSuppressCoachFab(stage !== "idle" && stage !== "done");
   const [mic, setMic] = useState<MicState>("off");
   const [now, setNow] = useState(() => Date.now());
   const [alertAt, setAlertAt] = useState<number | null>(null);
@@ -489,11 +487,11 @@ function useLiveEngine({
       ? createPortal(
           <div
             role="status"
-            className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 md:bottom-3 mx-auto flex max-w-md items-center gap-2 rounded-2xl bg-card2 px-3 py-2 text-[13px] text-white shadow-lg ring-1 ring-line"
+            className="fixed inset-x-3 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 mx-auto lg:bottom-3 flex max-w-md items-center gap-2 rounded-2xl bg-card2 px-3 py-2 text-[13px] text-fg shadow-lg ring-1 ring-line"
           >
             <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{t("live.listeningAway")}</span>
-            <button type="button" onClick={() => onShow?.()} className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-blue">
+            <button type="button" onClick={() => onShow?.()} className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-accent-ink">
               {t("live.open")}
             </button>
             <button type="button" onClick={abort} className="min-h-11 shrink-0 rounded-lg px-3 font-semibold text-red">

@@ -3,6 +3,7 @@ import { useI18n } from "../../i18n/LocaleContext";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
 import { chartTheme, fanTickLabel, isHighContrast, niceScale, paneLayout } from "../lib/chartTheme";
+import { useTheme } from "../../shared/hooks/useTheme";
 import { formatClock, sampleAtTime } from "../lib/curve";
 import { trackZones, type OverlayTrack } from "../lib/overlay";
 import { overlaySeries } from "../lib/overlayPanes";
@@ -27,7 +28,8 @@ export function OverlayPanes({ tracks, ghost }: { tracks: OverlayTrack[]; ghost?
     return () => ro.disconnect();
   }, []);
   const [cursor, setCursor] = useState<number | null>(null);
-  const th = chartTheme(isHighContrast());
+  const { resolved: themeNow } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light");
   const { series, tMax } = overlaySeries(tracks);
   const PLOT_W = W - PAD.l - PAD.r;
   const [bean$, ror$, fan$] = paneLayout(PAD.t, H - PAD.t - PAD.b, GAP).map((p) => ({
@@ -158,7 +160,7 @@ export function OverlayPanes({ tracks, ghost }: { tracks: OverlayTrack[]; ghost?
       {cursor != null && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-white ring-1 ring-line"
+          className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-fg ring-1 ring-line"
           style={{ top: bean$.top + 22, ...(x(cursor) > W * 0.6 ? { right: W - x(cursor) + 10 } : { left: x(cursor) + 10 }) }}
         >
           <div className="font-semibold">{formatClock(cursor)}</div>

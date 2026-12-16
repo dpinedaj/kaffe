@@ -3,6 +3,7 @@ import { useI18n } from "../../i18n/LocaleContext";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
 import { chartTheme, isHighContrast, niceScale, paneLayout } from "../lib/chartTheme";
+import { useTheme } from "../../shared/hooks/useTheme";
 import { formatClock, sampleAtTime } from "../lib/curve";
 import type { RoastPlan } from "../lib/crackListen/plan";
 import type { MicSample } from "../lib/live/LiveSessionProvider";
@@ -61,7 +62,8 @@ export function LiveChart({
     return () => ro.disconnect();
   }, []);
   const [cursor, setCursor] = useState<number | null>(null);
-  const th = chartTheme(isHighContrast());
+  const { resolved: themeNow } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light");
   const hasCurve = curve.length > 1;
   const lastMic = micHist.length ? micHist[micHist.length - 1].t : 0;
   const tMax = liveAxisMax(plan, curve, Math.max(nowS ?? 0, lastMic) || null);
@@ -211,7 +213,7 @@ export function LiveChart({
       {cursor != null && curve.length > 1 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-white ring-1 ring-line"
+          className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-fg ring-1 ring-line"
           style={{ top: bean$.top + 22, ...(x(cursor) > W * 0.6 ? { right: W - x(cursor) + 10 } : { left: x(cursor) + 10 }) }}
         >
           <div className="font-semibold">{formatClock(cursor)}</div>

@@ -48,7 +48,7 @@ export function SaveCoffee({
             onKeyDown={(e) => {
               if (e.key === "Enter") onSave();
             }}
-            className="w-full min-w-0 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-label"
+            className="w-full min-w-0 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-label"
           />
         </Row>
       </Card>

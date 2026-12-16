@@ -434,7 +434,7 @@ export function useReviewMode({
                       setEditId(e.target.value);
                       setSelectedId(e.target.value);
                     }}
-                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] text-white outline-none"
+                    className="rounded-lg bg-card2 px-3 py-2 text-[13px] text-fg outline-none"
                   >
                     {profileTracks.map((t) => (
                       <option key={t.id} value={t.id}>
@@ -485,7 +485,7 @@ export function useReviewMode({
                     {t("overlay.downloadEdited")}
                   </Button>
                 </div>
-              {notice && <div className="mb-2 text-[12px] text-blue"><Short text={notice} title={t("overlay.editDesign")} max={60} /></div>}
+              {notice && <div className="mb-2 text-[12px] text-accent-ink"><Short text={notice} title={t("overlay.editDesign")} max={60} /></div>}
               </div>
             </Phase>
           )}

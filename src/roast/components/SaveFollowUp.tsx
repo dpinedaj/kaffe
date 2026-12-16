@@ -40,7 +40,7 @@ export function SaveFollowUp({
                   min={0}
                   value={grams}
                   onChange={(e) => setGrams(e.target.value)}
-                  className="mt-1 block min-h-11 w-full rounded-lg bg-card2 px-3 text-[16px] text-white outline-none"
+                  className="mt-1 block min-h-11 w-full rounded-lg bg-card2 px-3 text-[16px] text-fg outline-none"
                 />
               </label>
               <div className="flex justify-end gap-2">

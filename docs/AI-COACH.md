@@ -11,9 +11,9 @@ There are two ways to connect it:
 
 In dev, when the server coach is configured it is the default; the panel offers a switch to your own key.
 
-## The coach (corner button)
+## The coach
 
-The coach lives behind a round button at the bottom right of every Brew and Roast screen; there is no Coach tab. On phones the button sits above the bottom bars (Brew's Start bar, Roast's tabs). It hides while the brew timer is running and while Live is recording a roast (`useSuppressCoachFab`), and the whole coach UI is lazy-loaded on first tap (`src/CoachRoot.tsx`, the shell file that knows both areas).
+The coach opens from the app's navigation on every Brew and Roast screen: the speech-bubble button on the left rail on wide screens (1024 px and up), the round coach button in the bottom row on phones and tablets. Opening it keeps the current screen underneath. The whole coach UI is lazy-loaded on first open (`src/CoachRoot.tsx`, the shell file that knows both areas).
 
 - **Panel.** A bottom sheet on phones, a right-hand panel from 768 px. "Expand" switches to a full-screen view and back. The full view has the chat list (a drawer on phones; the sheet's "Chats" button opens the same list), the filter All / Brew / Roast, an area badge on every chat, new, rename, delete and delete all, the Attach menu and the thread. Esc collapses, then closes.
 - **Connection.** One small chip in the panel header (the model name ▾, or "No AI ▾") opens a menu: the provider and model, the current mode in one line, use your own key (opens the key form) or the dev server (when available), forget the key, and "Use your own agent" with the "Use in your own assistant" skill export. The Live panel uses the same chip.
@@ -29,7 +29,7 @@ The coach lives behind a round button at the bottom right of every Brew and Roas
 - **Attachments.** A chat holds frozen text snapshots (capped, `ATTACHMENT_MAX_CHARS` = 12000 characters of JSON, a Kaffe heuristic): the current brew screen, the Generate profile, the Overlay comparison, a Library roast (design numbers, notes, records) or the last live session. Chips can be removed; a snapshot does not follow later edits. Roast builders: `src/roast/lib/ai/attachments.ts`.
 - **Example prompts.** An empty chat shows two or three prompts for the current screen ("Design a V60 recipe for this coffee"); tapping one fills the composer.
 - **Storage.** Chats stay on the device, in IndexedDB (database `kaffe`, store `coachChats`; `src/shared/lib/idb.ts`, `src/shared/lib/ai/chatStore.ts`). Each chat has an `area` (`roast` or `brew`, the section it was started in), a title (the first question, up to 48 characters, or the first line of a pasted reply, or renamed), attachments, a "Search the web" setting and messages; every message is written as it happens. Where IndexedDB is unavailable chats live in memory and the panel says so. Chats are part of the backup file (an optional `idb.coachChats` section; restore merges by id or replaces the store, written after localStorage succeeds and rolled back with it on failure). Chat text is sent only to the provider you chose, only when you send a message; the API key is still never exported.
-- **Code.** Generic parts are in `src/shared` (`components/CoachHost.tsx`, `ChatList.tsx`, `AttachMenu.tsx`, `CoachThread.tsx`, `CoachFab.tsx`, `hooks/useCoachChat.ts`, `hooks/useCoachTransport.ts`, `lib/ai/chatStore.ts`, `coachTransport.ts`); each area injects its config, attach items and cards through `CoachRoot`. The system prompt comes from the skills, not from the transport, so Brew and Roast share one transport.
+- **Code.** Generic parts are in `src/shared` (`components/CoachHost.tsx`, `ChatList.tsx`, `AttachMenu.tsx`, `CoachThread.tsx`, `hooks/useCoachChat.ts`, `hooks/useCoachTransport.ts`, `lib/ai/chatStore.ts`, `coachTransport.ts`); each area injects its config, attach items and cards through `CoachRoot`. The system prompt comes from the skills, not from the transport, so Brew and Roast share one transport.
 
 ## Skills, the reply contract and guardrails
 

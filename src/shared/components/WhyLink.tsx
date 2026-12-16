@@ -5,7 +5,7 @@ import { openScience, type ScienceTarget } from "../lib/science";
 export function WhyLink({ target, className = "" }: { target: ScienceTarget; className?: string }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={() => openScience(target)} className={`font-medium text-blue ${className}`}>
+    <button type="button" onClick={() => openScience(target)} className={`font-medium text-accent-ink ${className}`}>
       {t("science.why")}
     </button>
   );

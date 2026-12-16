@@ -93,7 +93,7 @@ export default function ExtractCard({
         ? "text-orange"
         : reading?.verdict === "out"
           ? "text-muted"
-          : "text-blue";
+          : "text-accent-ink";
 
   return (
     <section>
@@ -111,7 +111,7 @@ export default function ExtractCard({
                 key={id}
                 type="button"
                 className={`flex-1 rounded-md px-3 py-2 text-[13px] font-semibold sm:flex-none sm:py-1.5 ${
-                  unit === id ? "bg-blue text-white" : "text-muted"
+                  unit === id ? "bg-accent text-on-accent" : "text-muted"
                 }`}
                 onClick={() => setUnit(id)}
               >
@@ -133,7 +133,7 @@ export default function ExtractCard({
                   placeholder={unit === "brix" ? "1.55" : recipe.method === "espresso" ? "9.5" : "1.30"}
                   value={value ?? ""}
                   onChange={(e) => setValue(e.target.value === "" ? undefined : Number(e.target.value))}
-                  className="min-w-0 w-full bg-transparent text-[20px] font-semibold leading-none text-white outline-none placeholder:text-muted sm:w-16 sm:text-right sm:text-[17px]"
+                  className="min-w-0 w-full bg-transparent text-[20px] font-semibold leading-none text-fg outline-none placeholder:text-muted sm:w-16 sm:text-right sm:text-[17px]"
                 />
                 <span className="shrink-0 text-[12px] text-muted">{unit === "tds" ? "%" : "°Bx"}</span>
               </span>
@@ -152,7 +152,7 @@ export default function ExtractCard({
                   placeholder={String(Math.round(defaultYieldG(recipe.method, recipe.coffeeG, recipe.waterG, recipe.bypassG ?? 0, recipe.technique)))}
                   value={yieldG ?? ""}
                   onChange={(e) => setYieldG(e.target.value === "" ? undefined : Number(e.target.value))}
-                  className="min-w-0 w-full bg-transparent text-[20px] font-semibold leading-none text-white outline-none placeholder:text-muted sm:w-16 sm:text-right sm:text-[17px]"
+                  className="min-w-0 w-full bg-transparent text-[20px] font-semibold leading-none text-fg outline-none placeholder:text-muted sm:w-16 sm:text-right sm:text-[17px]"
                 />
                 <span className="shrink-0 text-[12px] text-muted">g</span>
               </span>
@@ -179,7 +179,7 @@ export default function ExtractCard({
               <button
                 type="button"
                 onClick={openChart}
-                className="rounded-xl bg-card2 px-3 py-2 text-[13px] font-semibold text-white"
+                className="rounded-xl bg-card2 px-3 py-2 text-[13px] font-semibold text-fg"
               >
                 {t("extract.chart")}
               </button>
@@ -188,7 +188,7 @@ export default function ExtractCard({
               <p className="text-[13px] leading-relaxed text-label">{t("extract.out")}</p>
             ) : null}
             {reading.tips[0] && (
-              <p className="text-[13px] leading-relaxed text-white">
+              <p className="text-[13px] leading-relaxed text-fg">
                 {t("extract.next")}{" "}
                 {t(reading.tips[0].id, withGrind(reading.tips[0].vars, t))}
               </p>
@@ -355,7 +355,7 @@ function ExtractChart({
         <>
         <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-1">
           <div>
-            <h3 id="extract-chart-title" className="text-[18px] font-semibold text-white">{t("extract.chartTitle")}</h3>
+            <h3 id="extract-chart-title" className="text-[18px] font-semibold text-fg">{t("extract.chartTitle")}</h3>
             <div className="mt-0.5 text-[12px] leading-relaxed text-muted"><Short text={t("extract.chartHelp")} /></div>
             {reading.scale === "filter" && (
               <div className="mt-2 flex items-center gap-2">
@@ -365,7 +365,7 @@ function ExtractChart({
                       key={id}
                       type="button"
                       className={`rounded-md px-2.5 py-1 text-[12px] font-semibold ${
-                        target === id ? "bg-blue text-white" : "text-muted"
+                        target === id ? "bg-accent text-on-accent" : "text-muted"
                       }`}
                       onClick={() => onTarget(id)}
                     >
@@ -379,7 +379,7 @@ function ExtractChart({
               <div className="mt-1 text-[11px] leading-relaxed text-muted"><Short text={t("extract.targetHelp")} /></div>
             )}
           </div>
-          <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
+          <button type="button" className="text-[15px] font-medium text-accent-ink" onClick={close}>
             {t("common.close")}
           </button>
         </div>
@@ -408,11 +408,11 @@ function ExtractChart({
                   x2={x(pe)}
                   y1={pad.t}
                   y2={pad.t + plotH}
-                  stroke="#2c2c2e"
+                  stroke="var(--color-line)"
                   strokeWidth="1"
                   strokeDasharray={pe % 4 === 0 ? undefined : "2 3"}
                 />
-                <text x={x(pe)} y={H - 16} textAnchor="middle" fill="#8e8e93" fontSize="9">
+                <text x={x(pe)} y={H - 16} textAnchor="middle" fill="var(--color-muted)" fontSize="9">
                   {pe}
                 </text>
               </g>
@@ -424,11 +424,11 @@ function ExtractChart({
                   x2={pad.l + plotW}
                   y1={y(tds)}
                   y2={y(tds)}
-                  stroke="#2c2c2e"
+                  stroke="var(--color-line)"
                   strokeWidth="1"
                   strokeDasharray="2 3"
                 />
-                <text x={pad.l - 6} y={y(tds) + 3} textAnchor="end" fill="#8e8e93" fontSize="9">
+                <text x={pad.l - 6} y={y(tds) + 3} textAnchor="end" fill="var(--color-muted)" fontSize="9">
                   {tds.toFixed(tds >= 4 ? 0 : 2)}
                 </text>
               </g>
@@ -446,7 +446,7 @@ function ExtractChart({
                       y1={y(line.tds1)}
                       x2={x(line.pe2)}
                       y2={y(line.tds2)}
-                      stroke={poured ? "#48484a" : "#3a3a3c"}
+                      stroke={poured ? "var(--color-muted)" : "var(--color-line)"}
                       strokeWidth={poured ? 1.2 : 1}
                       strokeDasharray="4 5"
                     />
@@ -454,7 +454,7 @@ function ExtractChart({
                       x={x(line.pe2) - 2}
                       y={y(line.tds2) + 10}
                       textAnchor="end"
-                      fill={poured ? "#8e8e93" : "#636366"}
+                      fill={poured ? "var(--color-label)" : "var(--color-muted)"}
                       fontSize="8"
                     >
                       1:{Number.isInteger(r) ? r : r.toFixed(1)}
@@ -469,7 +469,7 @@ function ExtractChart({
                   y1={y(beverageLine.tds1)}
                   x2={x(beverageLine.pe2)}
                   y2={y(beverageLine.tds2)}
-                  stroke="#0a84ff"
+                  stroke="var(--color-accent-ink)"
                   strokeWidth="2"
                 />
               )}
@@ -479,29 +479,29 @@ function ExtractChart({
                 y={box.y}
                 width={box.w}
                 height={box.h}
-                fill="rgba(10,132,255,0.12)"
-                stroke="#0a84ff"
+                fill="var(--color-accent-ink)" fillOpacity="0.12"
+                stroke="var(--color-accent-ink)"
                 strokeWidth="1.2"
               />
               <text
                 x={box.x + box.w / 2}
                 y={box.y + box.h / 2 + 3}
                 textAnchor="middle"
-                fill="#0a84ff"
+                fill="var(--color-accent-ink)"
                 fontSize="10"
                 fontWeight="600"
               >
                 {t("extract.classic")}
               </text>
 
-              <text x={x(plot.eyLo + 1.3)} y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.88)} fill="#8e8e93" fontSize="8">
+              <text x={x(plot.eyLo + 1.3)} y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.88)} fill="var(--color-muted)" fontSize="8">
                 {t("extract.sourCitrus")}
               </text>
               <text
                 x={x(plot.eyHi - 0.4)}
                 y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.88)}
                 textAnchor="end"
-                fill="#8e8e93"
+                fill="var(--color-muted)"
                 fontSize="8"
               >
                 {t("extract.bitterRoast")}
@@ -510,19 +510,19 @@ function ExtractChart({
                 x={x((plot.eyLo + plot.eyHi) / 2)}
                 y={y(plot.tdsHi) + 12}
                 textAnchor="middle"
-                fill="#8e8e93"
+                fill="var(--color-muted)"
                 fontSize="8"
               >
                 {t("extract.thick")}
               </text>
-              <text x={x(plot.eyLo + 2)} y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.22)} fill="#8e8e93" fontSize="8">
+              <text x={x(plot.eyLo + 2)} y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.22)} fill="var(--color-muted)" fontSize="8">
                 {t("extract.sweet")}
               </text>
               <text
                 x={x(plot.eyHi - 0.3)}
                 y={y(plot.tdsLo + (plot.tdsHi - plot.tdsLo) * 0.18)}
                 textAnchor="end"
-                fill="#8e8e93"
+                fill="var(--color-muted)"
                 fontSize="8"
               >
                 {t("extract.tea")}
@@ -531,14 +531,14 @@ function ExtractChart({
                 x={x((plot.eyLo + plot.eyHi) / 2)}
                 y={y(plot.tdsLo) - 4}
                 textAnchor="middle"
-                fill="#8e8e93"
+                fill="var(--color-muted)"
                 fontSize="8"
               >
                 {t("extract.thin")}
               </text>
 
-              <line x1={px} x2={px} y1={pad.t} y2={pad.t + plotH} stroke="#636366" strokeWidth="1" strokeDasharray="3 4" />
-              <line x1={pad.l} x2={pad.l + plotW} y1={py} y2={py} stroke="#636366" strokeWidth="1" strokeDasharray="3 4" />
+              <line x1={px} x2={px} y1={pad.t} y2={pad.t + plotH} stroke="var(--color-muted)" strokeWidth="1" strokeDasharray="3 4" />
+              <line x1={pad.l} x2={pad.l + plotW} y1={py} y2={py} stroke="var(--color-muted)" strokeWidth="1" strokeDasharray="3 4" />
 
               {history.map((h, i) => {
                 const selected =
@@ -549,8 +549,8 @@ function ExtractChart({
                     cx={clampX(h.ey)}
                     cy={clampY(h.tds)}
                     r={selected ? 5.5 : 3.2}
-                    fill={selected ? "#d1d1d6" : "#2c2c2e"}
-                    stroke={selected ? "#f5f5f7" : "#8e8e93"}
+                    fill={selected ? "var(--color-label)" : "var(--color-card2)"}
+                    stroke={selected ? "var(--color-fg)" : "var(--color-muted)"}
                     strokeWidth={selected ? 1.6 : 1}
                   />
                 );
@@ -558,33 +558,33 @@ function ExtractChart({
 
               {ghost && (
                 <g>
-                  <line x1={mx} y1={my} x2={gx} y2={gy} stroke="#0a84ff" strokeWidth="1" strokeDasharray="3 4" opacity="0.55" />
-                  <circle cx={gx} cy={gy} r="8" fill="none" stroke="#0a84ff" strokeWidth="1.3" strokeDasharray="3 3" />
-                  <circle cx={gx} cy={gy} r="2.4" fill="#0a84ff" opacity="0.85" />
+                  <line x1={mx} y1={my} x2={gx} y2={gy} stroke="var(--color-accent-ink)" strokeWidth="1" strokeDasharray="3 4" opacity="0.55" />
+                  <circle cx={gx} cy={gy} r="8" fill="none" stroke="var(--color-accent-ink)" strokeWidth="1.3" strokeDasharray="3 3" />
+                  <circle cx={gx} cy={gy} r="2.4" fill="var(--color-accent-ink)" opacity="0.85" />
                 </g>
               )}
 
-              {drifted && <circle cx={mx} cy={my} r="3.2" fill="#ff9f0a" opacity="0.55" />}
-              <circle cx={px} cy={py} r="11" fill="rgba(255,159,10,0.16)" />
-              <circle cx={px} cy={py} r="8" fill="none" stroke="#f5f5f7" strokeWidth="1.6" />
-              <circle cx={px} cy={py} r="3.4" fill="#ff9f0a" />
-              <text x={lx} y={py - 11} textAnchor={anchor} fill="#f5f5f7" fontSize="9" fontWeight="600">
+              {drifted && <circle cx={mx} cy={my} r="3.2" fill="var(--color-orange)" opacity="0.55" />}
+              <circle cx={px} cy={py} r="11" fill="var(--color-orange)" fillOpacity="0.16" />
+              <circle cx={px} cy={py} r="8" fill="none" stroke="var(--color-fg)" strokeWidth="1.6" />
+              <circle cx={px} cy={py} r="3.4" fill="var(--color-orange)" />
+              <text x={lx} y={py - 11} textAnchor={anchor} fill="var(--color-fg)" fontSize="9" fontWeight="600">
                 {preview.ey.toFixed(1)}% PE · {preview.tds.toFixed(2)}%
               </text>
-              <text x={lx} y={py + 16} textAnchor={anchor} fill="#aeaeb2" fontSize="8">
+              <text x={lx} y={py + 16} textAnchor={anchor} fill="var(--color-label)" fontSize="8">
                 {Math.round(reading.yieldG)} g · {ratioLabel}
               </text>
             </g>
 
-            <rect x={pad.l} y={pad.t} width={plotW} height={plotH} fill="none" stroke="#38383a" strokeWidth="1" />
-            <text x={pad.l + plotW / 2} y={H - 4} textAnchor="middle" fill="#8e8e93" fontSize="10">
+            <rect x={pad.l} y={pad.t} width={plotW} height={plotH} fill="none" stroke="var(--color-line)" strokeWidth="1" />
+            <text x={pad.l + plotW / 2} y={H - 4} textAnchor="middle" fill="var(--color-muted)" fontSize="10">
               {t("extract.axisPE")}
             </text>
             <text
               x="12"
               y={pad.t + plotH / 2}
               textAnchor="middle"
-              fill="#8e8e93"
+              fill="var(--color-muted)"
               fontSize="10"
               transform={`rotate(-90 12 ${pad.t + plotH / 2})`}
             >
@@ -593,16 +593,16 @@ function ExtractChart({
           </svg>
 
           <div className="mx-3 mt-1 flex flex-wrap items-center gap-2">
-            <LegendDot color="#ff9f0a" label={drifted ? t("extract.whatIf") : t("extract.thisCup")} />
-            {ghost && <LegendDot color="#0a84ff" dashed label={t("extract.nextGhost")} />}
+            <LegendDot color="var(--color-orange)" label={drifted ? t("extract.whatIf") : t("extract.thisCup")} />
+            {ghost && <LegendDot color="var(--color-accent-ink)" dashed label={t("extract.nextGhost")} />}
             {compare && (
               <LegendDot
-                color="#d1d1d6"
+                color="var(--color-label)"
                 label={`${t("extract.earlier")} ${compare.ey.toFixed(1)} · ${compare.tds.toFixed(2)}`}
               />
             )}
             {drifted && (
-              <button type="button" className="ml-auto text-[12px] font-medium text-blue" onClick={() => setPreviewEy(null)}>
+              <button type="button" className="ml-auto text-[12px] font-medium text-accent-ink" onClick={() => setPreviewEy(null)}>
                 {t("extract.reset")}
               </button>
             )}
@@ -632,7 +632,7 @@ function ExtractChart({
           {live.tips.map((tip, i) => (
             <p
               key={tip.id}
-              className={`px-3 leading-relaxed ${i === 0 ? "mt-1.5 text-[13px] text-white" : "mt-1 text-[12px] text-muted"}`}
+              className={`px-3 leading-relaxed ${i === 0 ? "mt-1.5 text-[13px] text-fg" : "mt-1 text-[12px] text-muted"}`}
             >
               {i === 0 ? `${t("extract.next")} ` : ""}
               {t(tip.id, withGrind(tip.vars, t))}
@@ -672,7 +672,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-[10px] font-semibold uppercase tracking-wide text-muted">{label}</div>
-      <div className="mt-0.5 text-[14px] font-semibold text-white">{value}</div>
+      <div className="mt-0.5 text-[14px] font-semibold text-fg">{value}</div>
     </div>
   );
 }

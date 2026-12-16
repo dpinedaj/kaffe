@@ -14,10 +14,11 @@ describe("paneLayout", () => {
 
 describe("chartTheme", () => {
   it("uses the calm palette and a brighter high-contrast variant", () => {
-    expect(chartTheme().bean).toBe("#0a84ff");
-    expect(chartTheme().ror).toBe("#c08a3e");
+    expect(chartTheme(false, false).bean).toBe("#6fe0b8");
+    expect(chartTheme(false, true).bean).toBe("#137a58");
+    expect(chartTheme(false, true).ror).toBe("#e8893a");
     expect(chartTheme(true).beanW).toBeGreaterThan(chartTheme().beanW);
-    expect(chartTheme(true).ror).toBe("#ff9f0a");
+    expect(chartTheme(true, true).surface).toBe("#ffffff");
   });
   it("formats fan ticks", () => {
     expect(fanTickLabel(14700)).toBe("14.7k");

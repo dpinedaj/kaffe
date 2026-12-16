@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n/LocaleContext";
 import { useIsLg } from "../shared/hooks/useMediaQuery";
+import { originById, varietyById } from "../shared/lib/knowledge";
 import { parseKpro, type Point } from "../shared/lib/kpro";
 import type { SavedProfile } from "../shared/lib/storage";
 import { ChartStage } from "./components/ChartStage";
@@ -29,6 +30,7 @@ export default function RoastWorkspace({
   review,
   renderLibrary,
   onPreload,
+  roasterSelect,
 }: {
   route: RoastRoute;
   /** Switch route (from useModeSwitch: scroll memory, view transition). */
@@ -41,6 +43,8 @@ export default function RoastWorkspace({
   renderLibrary: (api: { mode: Mode; busy: boolean; onPreview: (item: SavedProfile | null) => void; close: () => void }) => ReactNode;
   /** Warm the lazy chunks (Live, Library): called after first paint and when the switch is touched. */
   onPreload: () => void;
+  /** Roaster picker, shown in the desktop banner (App removes its header row on wide screens). */
+  roasterSelect?: ReactNode;
 }) {
   const { t } = useI18n();
   const lg = useIsLg();
@@ -99,6 +103,8 @@ export default function RoastWorkspace({
 
   const modeBar = <ModeBar pill={live.running && mode !== "roast" ? <RoastPillText /> : undefined} pillLabel={t("live.pillLabel")} route={libraryOpen ? "library" : mode} onChange={(r) => go(r === "library" && libraryOpen ? lastMode : r)} onPreload={onPreload} />;
 
+  const bannerModeBar = <ModeBar banner pill={live.running && mode !== "roast" ? <RoastPillText /> : undefined} pillLabel={t("live.pillLabel")} route={libraryOpen ? "library" : mode} onChange={(r) => go(r === "library" && libraryOpen ? lastMode : r)} onPreload={onPreload} />;
+
   const keep = (id: Mode, on: boolean, node: ReactNode, display: string) =>
     seen.current.has(id) ? (
       <div key={id} data-mode={id} className={on ? display : "hidden"} inert={!on} aria-hidden={!on}>
@@ -131,7 +137,7 @@ export default function RoastWorkspace({
   const stage = (
     <ChartStage
       fit={lg}
-      lead={modeBar}
+      lead={lg ? undefined : modeBar}
       stageRef={stageRef}
       tiles={slots.tiles}
       strip={slots.strip}
@@ -143,19 +149,51 @@ export default function RoastWorkspace({
   );
 
   if (lg) {
+    const { intent, roaster } = plan;
+    const origin = originById(intent.originId);
+    const variety = varietyById(intent.varietyId);
+    const modeName = mode === "plan" ? t("nav.plan") : mode === "roast" ? t("nav.roastMode") : t("nav.review");
+    const style = intent.roastStyle === "light" || intent.roastStyle === "medium" || intent.roastStyle === "dark" ? t(`style.${intent.roastStyle}`) : "";
+    const title = [origin?.name && variety?.name ? `${origin.name} ${variety.name}` : origin?.name ?? variety?.name, style].filter(Boolean).join(" · ") || modeName;
+    const sub = [t(`process.${intent.process}` as "process.washed"), intent.altitudeM ? `${intent.altitudeM} m` : "", intent.densityGL ? `${Math.round(intent.densityGL)} g/L` : ""].filter(Boolean).join(" · ");
+    const roastNow = live.running ? async () => go("roast") : plan.onRoastNow;
     return (
-      <div className="mx-auto grid min-h-0 w-full max-w-[1400px] flex-1 grid-cols-[420px_minmax(0,1fr)] gap-4 p-4">
-        <div className="relative min-w-0 self-start" style={{ viewTransitionName: "roast-panel" }}>
-          {panelStack}
-          {library}
+      <div className="mx-auto flex w-full max-w-[1760px] min-w-0 flex-1 flex-col gap-4 p-4">
+        {/* Sticky like the old header: only the left panel scrolls; the strip behind it hides content scrolling past. */}
+        <div className="sticky top-0 z-30 -mt-9 -mb-4 bg-ink pt-9 pb-4">
+        <div data-testid="roast-banner" className="flex h-28 shrink-0 items-center justify-between gap-6 overflow-hidden rounded-3xl bg-hero px-7 py-5 text-on-hero">
+          <div className="min-w-0">
+            <div className="truncate text-[12px] font-semibold tracking-wide text-hero-muted uppercase">
+              {[modeName, roaster ? `${roaster.brand} ${roaster.model}` : ""].filter(Boolean).join(" · ")}
+            </div>
+            <h1 className="truncate text-[30px] leading-tight font-bold">{title}</h1>
+            {sub && <div className="truncate text-[13px] text-hero-muted">{sub}</div>}
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            {bannerModeBar}
+            {/* On the dark banner the picker reads as banner text; its options keep the page colours. */}
+            {roasterSelect && <div className="[&_option]:bg-card [&_option]:text-fg [&_select]:text-on-hero!">{roasterSelect}</div>}
+            {mode === "plan" && (
+              <button type="button" onClick={() => void roastNow()} className="rounded-full bg-warm px-5 py-2.5 text-[14px] font-semibold text-on-warm">
+                {t("studio.roastNow")}
+              </button>
+            )}
+          </div>
         </div>
-        {stage}
+        </div>
+        <div className="grid min-h-0 flex-1 grid-cols-[420px_minmax(0,1fr)] gap-4">
+          <div className="relative min-w-0 self-start" style={{ viewTransitionName: "roast-panel" }}>
+            {panelStack}
+            {library}
+          </div>
+          {stage}
+        </div>
       </div>
     );
   }
   return (
     <>
-      <div className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-3 p-4">
+      <div className={`mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-3 p-4 ${mode === "plan" ? "pb-[5rem]" : ""}`}>
         {stage}
         <div style={{ viewTransitionName: "roast-panel" }}>{panelStack}</div>
       </div>
@@ -195,9 +233,10 @@ function LibraryLayer({
         <div
           inert={!open}
           aria-hidden={!open}
-          // An opaque drawer from the left edge: no fade, so its text never shows through the panel beneath.
-          className={`sticky top-[9.125rem] h-[calc(100dvh-10.125rem)] overflow-y-auto overscroll-contain rounded-2xl bg-ink ring-1 ring-line transition-transform duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none ${
-            open ? "pointer-events-auto translate-x-0" : "-translate-x-[calc(100%+3rem)]"
+          // An opaque drawer from the left edge: no fade, so its text never shows through the panel beneath. Closed, it
+          // is also hidden once the slide ends: on wide screens the off-column position still falls in the page margin.
+          className={`sticky top-[164px] h-[calc(100dvh-200px)] overflow-y-auto overscroll-contain rounded-3xl bg-ink ring-1 ring-line transition-[transform,visibility] duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none ${
+            open ? "pointer-events-auto visible translate-x-0" : "invisible -translate-x-[calc(100%+3rem)]"
           }`}
         >
           {header}
@@ -211,9 +250,9 @@ function LibraryLayer({
       inert={!open}
       aria-hidden={!open}
       data-testid="library-sheet"
-      // Phones: the whole screen above the bottom nav (which stays, so Plan / Live / Review are one tap away).
+      // Phones: the whole screen above the bottom row (the Library tab or the ✕ closes it).
       // A short rise and fade (not a full-height slide across the bottom nav).
-      className={`fixed inset-x-0 top-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 overflow-y-auto overscroll-contain bg-ink px-3 pt-[env(safe-area-inset-top)] pb-3 transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none md:bottom-0 ${
+      className={`fixed inset-x-0 top-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 overflow-y-auto overscroll-contain bg-ink px-3 pt-[env(safe-area-inset-top)] pb-3 transition-[transform,opacity] duration-[260ms] ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none ${
         open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { chartTheme, isHighContrast, niceScale } from "../lib/chartTheme";
+import { useTheme } from "../../shared/hooks/useTheme";
 import type { Point } from "../../shared/lib/kpro";
 
 const H = 84;
@@ -27,7 +28,8 @@ export function MiniCurve({
 }) {
   const boxRef = useRef<HTMLButtonElement>(null);
   const W = Math.round(Math.max(200, useElementWidth(boxRef, 360)));
-  const th = chartTheme(isHighContrast());
+  const { resolved: themeNow } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light");
   const [top, setTop] = useState(56);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function MiniCurve({
         visible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
       }`}
     >
-      <div className="flex items-baseline gap-3 text-[13px] font-semibold text-white">
+      <div className="flex items-baseline gap-3 text-[13px] font-semibold text-fg">
         {stats.map((s) => (
           <span key={s}>{s}</span>
         ))}

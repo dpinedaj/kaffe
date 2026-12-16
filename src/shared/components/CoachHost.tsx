@@ -89,7 +89,7 @@ export default function CoachHost({
   );
   const header = (
     <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-      <h2 className="shrink-0 text-[15px] font-semibold text-white">
+      <h2 className="shrink-0 text-[15px] font-semibold text-fg">
         {full ? (
           <>
             <span className="sm:hidden">{t("coach.short")}</span>
@@ -103,7 +103,7 @@ export default function CoachHost({
       <span ref={setSlot} className="min-w-0 shrink" />
       <button
         type="button"
-        className={`shrink-0 whitespace-nowrap rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] font-semibold text-white ${full ? "md:hidden" : ""}`}
+        className={`shrink-0 whitespace-nowrap rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] font-semibold text-fg ${full ? "md:hidden" : ""}`}
         aria-expanded={listOpen}
         onClick={() => setListOpen(!listOpen)}
       >
@@ -113,12 +113,12 @@ export default function CoachHost({
         type="button"
         aria-label={full ? t("coach.collapse") : t("coach.expand")}
         title={full ? t("coach.collapse") : t("coach.expand")}
-        className="shrink-0 whitespace-nowrap rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] font-semibold text-white"
+        className="shrink-0 whitespace-nowrap rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] font-semibold text-fg"
         onClick={() => setFull(!full)}
       >
         <span aria-hidden>{full ? "⤡" : "⤢"}</span>
       </button>
-      <button type="button" aria-label={t("coach.close")} className="rounded-lg px-2.5 py-1.5 text-[16px] text-muted hover:text-white" onClick={() => void close()}>
+      <button type="button" aria-label={t("coach.close")} className="rounded-lg px-2.5 py-1.5 text-[16px] text-muted hover:text-fg" onClick={() => void close()}>
         ×
       </button>
     </div>

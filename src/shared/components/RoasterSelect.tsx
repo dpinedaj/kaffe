@@ -17,7 +17,7 @@ export function RoasterSelect({
       value={value}
       onChange={(e) => onChange(e.target.value as RoasterId)}
       aria-label={t("roaster.label")}
-      className={`appearance-none bg-transparent text-[14px] font-medium text-blue outline-none ${className}`}
+      className={`appearance-none bg-transparent text-[14px] font-medium text-accent-ink outline-none ${className}`}
     >
       {ROASTERS.map((r) => (
         <option key={r.id} value={r.id}>

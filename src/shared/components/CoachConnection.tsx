@@ -32,7 +32,7 @@ export function ByokSetup({
   const cfg: ByokConfig = { provider, model: model.trim(), apiKey: apiKey.trim(), baseUrl: baseUrl.trim() };
   const problem = byokProblem(cfg);
   // 16px on phones: iOS zooms the page into any smaller field on focus, which pushes Save off screen.
-  const field = "w-full scroll-mb-44 rounded-lg bg-card2 px-3 py-2.5 text-[16px] text-white outline-none placeholder:text-muted sm:py-2 sm:text-[13px]";
+  const field = "w-full scroll-mb-44 rounded-lg bg-card2 px-3 py-2.5 text-[16px] text-fg outline-none placeholder:text-muted sm:py-2 sm:text-[13px]";
 
   return (
     <form
@@ -46,10 +46,10 @@ export function ByokSetup({
       <h4 className="text-[14px] font-semibold">{t("coach.byokTitle")}</h4>
       {provider === "gemini" && (
         <div className="rounded-xl bg-ink px-3 py-2.5">
-          <p className="font-semibold text-white">{t("coach.free.title")}</p>
+          <p className="font-semibold text-fg">{t("coach.free.title")}</p>
           <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-label">
             <li>
-              <a href={GEMINI_KEY_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue">
+              <a href={GEMINI_KEY_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent-ink">
                 {t("coach.free.step1")}
               </a>
             </li>
@@ -99,7 +99,7 @@ export function ByokSetup({
       {/* Pinned to the bottom of whatever scrolls, so Save stays in reach on phones and above the keyboard. */}
       <div className={`sticky bottom-0 z-10 mt-auto space-y-2 border-t border-line pb-1 pt-3 ${footerClassName}`}>
         <label className="flex items-start gap-2.5 text-label">
-          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-blue" checked={ack} onChange={(e) => setAck(e.target.checked)} />
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-accent" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           <span>{t("coach.ack")}</span>
         </label>
         {problem && apiKey + baseUrl + model !== "" && <p className="text-orange">{t(`coach.err.${problem}`)}</p>}
@@ -107,12 +107,12 @@ export function ByokSetup({
           <button
             type="submit"
             disabled={!ack || problem !== null}
-            className="min-h-11 flex-1 rounded-xl bg-blue px-3 py-2.5 text-[14px] font-semibold text-white disabled:opacity-40"
+            className="min-h-11 flex-1 rounded-xl bg-accent px-3 py-2.5 text-[14px] font-semibold text-on-accent disabled:opacity-40"
           >
             {t("coach.save")}
           </button>
           {onCancel && (
-            <button type="button" className="min-h-11 rounded-xl bg-card2 px-4 py-2.5 text-[14px] text-white" onClick={onCancel}>
+            <button type="button" className="min-h-11 rounded-xl bg-card2 px-4 py-2.5 text-[14px] text-fg" onClick={onCancel}>
               {t("common.cancel")}
             </button>
           )}
@@ -148,7 +148,7 @@ export function ConnectionChip({
     fn();
     setOpen(false);
   };
-  const row = "block w-full rounded-lg bg-card2 px-3 py-1.5 text-left text-[12px] font-semibold text-white";
+  const row = "block w-full rounded-lg bg-card2 px-3 py-1.5 text-left text-[12px] font-semibold text-fg";
   useEffect(() => {
     if (!open) return;
     // Escape closes this menu only: caught first (capture) and stopped, so the coach panel behind it stays open.
@@ -169,21 +169,21 @@ export function ConnectionChip({
         aria-label={t("coach.connection")}
         title={t("coach.connection")}
         onClick={() => setOpen(!open)}
-        className={`block max-w-full truncate whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ${conn.transport ? "bg-card2 text-white" : "bg-card2 text-orange"}`}
+        className={`block max-w-full truncate whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-semibold ${conn.transport ? "bg-card2 text-fg" : "bg-card2 text-orange"}`}
       >
         {/* The model is enough on the chip; the provider is in the menu's first line. */}
         {conn.transport ? conn.activeLabel.split(" · ").pop() || t("coach.connection") : t("coach.noAi")} ▾
       </button>
       {open && (
         <div data-kb-fit className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[70dvh] space-y-2 overflow-y-auto rounded-xl bg-card p-3 text-[12px] shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80">
-          {conn.activeLabel && <p className="font-semibold text-white">{conn.activeLabel}</p>}
+          {conn.activeLabel && <p className="font-semibold text-fg">{conn.activeLabel}</p>}
           <p className="text-muted">{mode === "server" ? t("coach.blurb") : byok ? t("coach.blurbByok") : t("coach.noKey")}</p>
           {dev && mode === "byok" && !serverReady && serverStatus?.reason && <p className="text-muted">{serverStatus.reason}</p>}
           {mode === "byok" && byok && <p className="text-muted">{t("coach.keyInBrowser")}</p>}
           {!byok && (
             <button
               type="button"
-              className="block w-full rounded-lg bg-blue px-3 py-2 text-left text-[12px] font-semibold text-white"
+              className="block w-full rounded-lg bg-accent px-3 py-2 text-left text-[12px] font-semibold text-on-accent"
               onClick={act(() => {
                 conn.setPreferByok(true);
                 conn.setSetupPreset("gemini");
@@ -191,7 +191,7 @@ export function ConnectionChip({
               })}
             >
               {t("coach.free.cta")}
-              <span className="block text-[11px] font-normal text-white/80">{t("coach.free.ctaHelp")}</span>
+              <span className="block text-[11px] font-normal text-on-accent/80">{t("coach.free.ctaHelp")}</span>
             </button>
           )}
           {mode === "server" ? (
@@ -283,7 +283,7 @@ export function AgentBox({
       () => setStatus({ tone: "fail", text: t("coach.agentCopyFail") }),
     );
   }
-  const btn = "rounded-lg bg-card2 px-2.5 py-1.5 font-semibold text-white";
+  const btn = "rounded-lg bg-card2 px-2.5 py-1.5 font-semibold text-fg";
   return (
     <details className="rounded-xl bg-ink px-3 py-2 text-[12px]" open={defaultOpen}>
       <summary className="cursor-pointer font-semibold text-label">{t("coach.agentTitle")}</summary>
@@ -309,12 +309,12 @@ export function AgentBox({
         rows={3}
         aria-label={t("coach.agentPaste")}
         placeholder={t("coach.agentPaste")}
-        className="mt-2 w-full rounded-lg bg-card2 px-3 py-2 text-[12px] text-white outline-none placeholder:text-muted"
+        className="mt-2 w-full rounded-lg bg-card2 px-3 py-2 text-[12px] text-fg outline-none placeholder:text-muted"
       />
       <button
         type="button"
         disabled={!pasted.trim()}
-        className="mt-1 rounded-lg bg-card2 px-3 py-1.5 font-semibold text-white disabled:text-muted"
+        className="mt-1 rounded-lg bg-card2 px-3 py-1.5 font-semibold text-fg disabled:text-muted"
         onClick={() => {
           onApply(pasted.trim());
           setPasted("");
@@ -349,13 +349,13 @@ export function NoAiCard({
   };
   return (
     <div className="mt-3 space-y-2 rounded-2xl bg-card p-3 text-[12px] ring-1 ring-line">
-      <p className="text-[13px] font-semibold text-white">{t("coach.setup.title")}</p>
-      <button type="button" className="block w-full rounded-xl bg-blue px-3 py-2.5 text-left font-semibold text-white" onClick={() => startKey("gemini")}>
+      <p className="text-[13px] font-semibold text-fg">{t("coach.setup.title")}</p>
+      <button type="button" className="block w-full rounded-xl bg-accent px-3 py-2.5 text-left font-semibold text-on-accent" onClick={() => startKey("gemini")}>
         {t("coach.free.cta")}
-        <span className="block text-[11px] font-normal text-white/80">{t("coach.free.ctaHelp")}</span>
+        <span className="block text-[11px] font-normal text-on-accent/80">{t("coach.free.ctaHelp")}</span>
       </button>
       <AgentBox buildPrompt={buildPrompt} onApply={onApplyReply} defaultOpen />
-      <button type="button" className="text-[12px] font-semibold text-blue" onClick={() => startKey(null)}>
+      <button type="button" className="min-h-6 text-[12px] font-semibold text-accent-ink" onClick={() => startKey(null)}>
         {t("coach.setup.haveKey")}
       </button>
     </div>

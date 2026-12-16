@@ -162,7 +162,7 @@ export function CoachThread({
                           key={k}
                           type="button"
                           onClick={() => setDraft(t(k))}
-                          className="rounded-full bg-card2 px-3 py-1 text-left text-[12px] text-label hover:text-white"
+                          className="rounded-full bg-card2 px-3 py-1 text-left text-[12px] text-label hover:text-fg"
                         >
                           {t(k)}
                         </button>
@@ -175,7 +175,7 @@ export function CoachThread({
             {active?.messages.map((m, i) => {
               const skill = everySkill.find((s) => s.id === m.skill) ?? null;
               return m.role === "user" ? (
-                <div key={i} className="rounded-xl bg-card2 px-3 py-2 text-[13px] text-white">
+                <div key={i} className="rounded-xl bg-card2 px-3 py-2 text-[13px] text-fg">
                   <div className="mb-1.5 text-[11px] uppercase tracking-wide text-muted">{t("coach.you")}</div>
                   <div className="whitespace-pre-wrap">{m.content}</div>
                 </div>
@@ -191,7 +191,7 @@ export function CoachThread({
                     <div className="mt-2">
                       <button
                         type="button"
-                        className="rounded-full bg-card2 px-3 py-1 text-left text-[12px] text-label ring-1 ring-blue/40 hover:text-white"
+                        className="rounded-full bg-card2 px-3 py-1 text-left text-[12px] text-label ring-1 ring-accent/40 hover:text-fg"
                         onClick={() => ask(`${t("coach.makeCardAsk")}\n\n---\n${stripBlocks(m.content).slice(0, 4000)}`, `✨ ${t("coach.makeCard")}`)}
                       >
                         ✨ {t("coach.makeCard")}
@@ -204,7 +204,7 @@ export function CoachThread({
                       <ul className="mt-0.5 space-y-0.5">
                         {m.sources.map((src) => (
                           <li key={src.url} className="truncate">
-                            <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-blue underline">
+                            <a href={src.url} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline">
                               {src.title}
                             </a>
                           </li>
@@ -236,7 +236,7 @@ export function CoachThread({
                     <button
                       type="button"
                       aria-label={t("coach.attachRemove", { label: a.label })}
-                      className="rounded-full px-1.5 text-muted hover:text-white"
+                      className="inline-flex h-6 min-w-6 items-center justify-center rounded-full text-muted hover:text-fg"
                       onClick={() => chat.removeAttachment(i)}
                     >
                       ×
@@ -248,6 +248,7 @@ export function CoachThread({
             <div className="flex items-end gap-1 rounded-xl bg-card2 p-1.5">
               {attachControl}
               <textarea
+                aria-label={t("coach.messageLabel")}
                 value={draft}
                 rows={2}
                 onChange={(e) => setDraft(e.target.value)}
@@ -263,7 +264,7 @@ export function CoachThread({
                     ? t(area === "brew" ? "coach.placeholder.brew" : "coach.placeholder")
                     : t(area === "brew" ? "coach.placeholderChat.brew" : "coach.placeholderChat")
                 }
-                className="min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-[13px] text-white outline-none placeholder:text-muted"
+                className="min-w-0 flex-1 resize-none bg-transparent px-1 py-1.5 text-[13px] text-fg outline-none placeholder:text-muted"
               />
               {conn.webSearch && (
                 <button
@@ -272,7 +273,7 @@ export function CoachThread({
                   aria-label={t("coach.webSearch")}
                   title={`${t("coach.webSearch")}. ${t("coach.webSearchHelp")}`}
                   onClick={() => (active ? chat.setWebSearch(!webOn) : setPendingWeb(!webOn))}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${webOn ? "bg-blue text-white" : "text-label hover:text-white"}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${webOn ? "bg-accent text-on-accent" : "text-label hover:text-fg"}`}
                 >
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" />
@@ -283,7 +284,7 @@ export function CoachThread({
               <button
                 type="submit"
                 disabled={busy || !conn.transport || !draft.trim()}
-                className="shrink-0 rounded-lg bg-blue px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-40"
+                className="shrink-0 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-on-accent disabled:opacity-40"
               >
                 {busy ? t("coach.asking") : t("coach.ask")}
               </button>

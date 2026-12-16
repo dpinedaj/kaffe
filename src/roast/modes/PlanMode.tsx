@@ -385,7 +385,7 @@ export function usePlanMode({
                     onChange={(e) =>
                       patch({ altitudeM: Number(e.target.value) })
                     }
-                    className="w-24 bg-transparent text-right text-[15px] text-white outline-none"
+                    className="w-24 bg-transparent text-right text-[15px] text-fg outline-none"
                   />
                 </Row>
                 <Row label={t("studio.density")}>
@@ -436,7 +436,7 @@ export function usePlanMode({
                           }}
                     />
                     {densityEntry(intent) === "altitude" && (
-                      <span className="text-[15px] text-white">
+                      <span className="text-[15px] text-fg">
                         {generated.resolvedDensityGL} g/L
                       </span>
                     )}
@@ -464,7 +464,7 @@ export function usePlanMode({
                             densityVolumeMl: undefined,
                           });
                         }}
-                        className="w-24 bg-transparent text-right text-[15px] text-white outline-none"
+                        className="w-24 bg-transparent text-right text-[15px] text-fg outline-none"
                       />
                     )}
                     {densityEntry(intent) === "vessel" && (
@@ -492,7 +492,7 @@ export function usePlanMode({
                                   intent.densityGL,
                               });
                             }}
-                            className="w-16 bg-transparent text-right text-[15px] text-white outline-none"
+                            className="w-16 bg-transparent text-right text-[15px] text-fg outline-none"
                           />
                           <span className="text-[12px] text-muted">
                             {t("studio.densityMassUnit")}
@@ -524,7 +524,7 @@ export function usePlanMode({
                                   ) ?? intent.densityGL,
                               });
                             }}
-                            className="w-16 bg-transparent text-right text-[15px] text-white outline-none"
+                            className="w-16 bg-transparent text-right text-[15px] text-fg outline-none"
                           />
                           <span className="text-[12px] text-muted">
                             {t("studio.densityVolUnit")}
@@ -553,7 +553,7 @@ export function usePlanMode({
                             : Number(e.target.value),
                       })
                     }
-                    className="w-24 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-muted"
+                    className="w-24 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
                   />
                 </Row>
     </>
@@ -652,7 +652,7 @@ export function usePlanMode({
                             : Number(e.target.value),
                       })
                     }
-                    className="w-24 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-muted"
+                    className="w-24 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
                   />
                 </Row>
               </Card>
@@ -660,7 +660,7 @@ export function usePlanMode({
                 <Card className="mt-2 px-4 py-3">
                   <div className="mb-2 flex justify-between text-[13px] text-label">
                     <span>{t("studio.level")}</span>
-                    <span className="text-white">
+                    <span className="text-fg">
                       {intent.level.toFixed(1)}
                     </span>
                   </div>
@@ -716,11 +716,11 @@ export function usePlanMode({
                       type="button"
                       onClick={() => toggleFlavor(f.id)}
                       className={`relative rounded-2xl bg-card p-3 text-left ${
-                        selected ? "ring-2 ring-blue" : ""
+                        selected ? "ring-2 ring-accent" : ""
                       }`}
                     >
                       {selected && (
-                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue text-[11px] font-bold">
+                        <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-on-accent text-[11px] font-bold">
                           {idx + 1}
                         </span>
                       )}
@@ -795,7 +795,7 @@ export function usePlanMode({
                   </div>
                   <div className="mb-1 flex justify-between text-[13px] text-label">
                     <span>{t("studio.flavorAdj")}</span>
-                    <span className="text-white">
+                    <span className="text-fg">
                       {Math.round(pick.weight * 100)}%
                     </span>
                   </div>
@@ -811,7 +811,7 @@ export function usePlanMode({
                     className="mb-4 w-full"
                   />
                   <details open className="text-[13px]">
-                    <summary className="cursor-pointer font-semibold text-blue">
+                    <summary className="cursor-pointer font-semibold text-accent-ink">
                       {t("studio.roastStrategy")}
                     </summary>
                     <div className="mt-3 space-y-3 text-label">
@@ -835,7 +835,7 @@ export function usePlanMode({
                           ))}
                       </ul>
                       <p>
-                        <span className="text-white">
+                        <span className="text-fg">
                           {t("studio.whyPrefix")}
                         </span>
                         {t(`flavorWhy.${f.id}` as MessageKey)}
@@ -933,7 +933,7 @@ export function usePlanMode({
               }}
             />
             {generated.manual && (
-              <div className="mt-2 text-[12px] text-blue">
+              <div className="mt-2 text-[12px] text-accent-ink">
                 <Short text={t("studio.curveManual")} title={t("studio.curvePreview")} max={90} />
               </div>
             )}
@@ -1159,7 +1159,7 @@ export function usePlanMode({
               <div className="grid gap-3 text-[12px] sm:grid-cols-2 lg:grid-cols-1">
                 {cards.map(({ title, lines }) => (
                   <div key={title} className="rounded-xl bg-card2 p-3">
-                    <div className="mb-2 font-semibold text-white">{title}</div>
+                    <div className="mb-2 font-semibold text-fg">{title}</div>
                     <div className="space-y-1 text-label">
                       {lines.map((l) => (
                         <div key={l}>{l}</div>
@@ -1192,9 +1192,8 @@ export function usePlanMode({
       <Button size={size} variant="secondary" onClick={onBrew}>
         {t("studio.brewThis")}
       </Button>
-      <Button size={size} variant="secondary" onClick={onRoastNow}>
-        {t("studio.roastNow")}
-      </Button>
+      {/* The wide footer (size sm) leaves it to the banner's primary button. */}
+      {/* Phones pin it in the bottom row, beside the coach button (see extras). */}
       <Button
         size={size}
         variant="secondary"
@@ -1234,7 +1233,7 @@ export function usePlanMode({
         ] as StageTile[]),
     note: lg ? undefined : `${t("studio.drop")} ${dropC.toFixed(1)} °C · L${level.toFixed(1)}`,
     chart: chartCard,
-    footer: lg ? actionsRow("sm", "shrink-0 lg:pr-16") : undefined,
+    footer: lg ? actionsRow("sm", "shrink-0 lg:pr-16 [&>button]:rounded-full") : undefined,
   };
 
   if (lg) {
@@ -1249,7 +1248,8 @@ export function usePlanMode({
                 type="button"
                 onClick={() => setTab(id)}
                 aria-label={tabLabel(id)}
-                className={`min-w-0 flex-1 truncate rounded-lg px-1 py-2 text-[13px] font-semibold ${activeTab === id ? "bg-card2 text-white" : "text-muted"}`}
+                aria-pressed={activeTab === id}
+                className={`min-w-0 flex-1 truncate rounded-lg px-1 py-2 text-[13px] font-semibold ${activeTab === id ? "bg-accent-soft text-accent-ink" : "text-muted"}`}
               >
                 {tabLabel(id)}
               </button>
@@ -1356,6 +1356,17 @@ export function usePlanMode({
       </div>
     ),
     extras: (
+      <>
+      {active && (
+        <button
+          type="button"
+          data-testid="plan-roast-now"
+          onClick={() => void onRoastNow()}
+          className="fixed right-[4.75rem] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-3 z-[15] h-14 rounded-[18px] bg-warm text-[16px] font-bold text-on-warm shadow-[0_8px_20px_rgb(247_163_92/0.35)]"
+        >
+          {t("studio.roastNow")}
+        </button>
+      )}
       <MiniCurve
         poly={generated.roastPoly}
         events={[timeAtValue(generated.roastPoly, YELLOW_TEMP) ?? 0, generated.firstCrackTime, generated.totalTime].filter((x) => x > 0)}
@@ -1368,6 +1379,7 @@ export function usePlanMode({
         ghost={ghost}
         onOpen={() => stageRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" })}
       />
+      </>
     ),
   };
 }

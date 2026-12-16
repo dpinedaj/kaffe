@@ -71,6 +71,7 @@ export const BACKUP_EXCLUDED: string[] = [
   "kaffe.brew.peekedRecipes",
   "kaffe.brew.peeked",
   "kaffe.brew.rate",
+  "kaffe.theme", // per-device appearance (System / Light / Dark)
 ];
 
 /** IndexedDB records by store name (today only Coach chats). Optional: older files and devices without IndexedDB have none. */

@@ -217,7 +217,7 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
   }
 
   const cardDoseG = tech?.doseG ?? base.doseG;
-  const coffeeG = userDose
+  let coffeeG = userDose
     ? clampDose(query.coffeeG as number)
     : niceDose(cardDoseG);
   let waterG: number;

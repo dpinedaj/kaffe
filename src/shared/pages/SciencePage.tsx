@@ -1,5 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { REPO_URL } from "../lib/sponsor";
 import { smoothBehavior } from "../lib/motion";
@@ -12,7 +11,7 @@ const FULL: Record<ScienceTopic, string> = { brew: `${DOCS}BREW.md`, roast: `${D
 function rich(text: string): ReactNode {
   return text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
     i % 2 ? (
-      <strong key={i} className="font-semibold text-white">
+      <strong key={i} className="font-semibold text-fg">
         {part}
       </strong>
     ) : (
@@ -32,7 +31,6 @@ export function SciencePage({
 }) {
   const { t, locale } = useI18n();
   const [topic, setTopic] = useState<ScienceTopic>(initialTopic);
-  const scroller = useRef<HTMLDivElement>(null);
   const tab = SCIENCE[locale][topic];
 
   /** Reference number = position across the tab’s groups, the same order they print in. */
@@ -50,70 +48,74 @@ export function SciencePage({
   }, [section]);
 
   useEffect(() => {
-    scroller.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }, [topic]);
 
-  // The phone’s Back gesture closes the page instead of leaving Kaffe.
+  // Browser Back (the phone's Back gesture) and Escape leave the page instead of leaving Kaffe.
   useEffect(() => {
     window.history.pushState({ kaffeScience: true }, "");
     const onPop = () => onClose();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && window.history.back();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && window.history.back();
     window.addEventListener("popstate", onPop);
     window.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
     };
   }, [onClose]);
 
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={t("science.title")} className="fixed inset-0 z-50 flex flex-col bg-ink">
-      <div className="border-b border-line px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-          <h1 className="text-[18px] font-semibold text-white">{t("science.title")}</h1>
-          <button type="button" onClick={() => window.history.back()} className="text-[15px] font-medium text-blue">
-            {t("common.close")}
-          </button>
+  const topicSwitch = (
+    <div className="grid grid-cols-2 rounded-full bg-white/12 p-1" role="tablist" aria-label={t("science.title")}>
+      {(["brew", "roast"] as const).map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={topic === id}
+          onClick={() => setTopic(id)}
+          className={`min-h-9 rounded-full px-5 py-1.5 text-[14px] font-semibold lg:text-[13px] ${topic === id ? "bg-white text-hero" : "text-on-hero/80"}`}
+        >
+          {t(id === "brew" ? "mode.brew" : "mode.roast")}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div data-testid="science-page" className="mx-auto w-full max-w-[1760px] min-w-0 flex-1 p-4">
+      <div className="flex flex-col gap-3 rounded-3xl bg-hero px-5 py-4 text-on-hero sm:flex-row sm:items-center sm:justify-between lg:h-28 lg:gap-6 lg:px-7 lg:py-5">
+        <div className="min-w-0">
+          <h1 className="text-[22px] leading-tight font-bold lg:text-[30px]">{t("science.title")}</h1>
+          <p className="text-[13px] text-hero-muted">{t("science.menuBody")}</p>
         </div>
-        <div className="mx-auto mt-3 grid max-w-2xl grid-cols-2 rounded-xl bg-card p-1" role="tablist">
-          {(["brew", "roast"] as const).map((id) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={topic === id}
-              onClick={() => setTopic(id)}
-              className={`rounded-lg px-3 py-2 text-[14px] font-semibold ${topic === id ? "bg-card2 text-white" : "text-muted"}`}
-            >
-              {t(id === "brew" ? "mode.brew" : "mode.roast")}
-            </button>
-          ))}
-        </div>
+        {topicSwitch}
       </div>
 
-      <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-2xl">
-          <p className="mt-5 text-[15px] leading-relaxed text-label">{rich(tab.intro)}</p>
+      <div className="mt-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-5">
+        <nav
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:sticky lg:top-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:bg-card lg:p-2 lg:ring-1 lg:ring-line"
+          aria-label={t("science.contents")}
+        >
+          <span className="hidden px-3 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted uppercase lg:block">{t("science.contents")}</span>
+          {tab.sections.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => jump(`sci-${s.id}`)}
+              className="min-h-9 shrink-0 rounded-full bg-card px-3 py-1.5 text-[13px] whitespace-nowrap text-label ring-1 ring-line lg:rounded-xl lg:bg-transparent lg:text-left lg:whitespace-normal lg:ring-0 lg:hover:bg-card2"
+            >
+              {s.title}
+            </button>
+          ))}
+        </nav>
 
-          <nav className="-mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label={t("science.contents")}>
-            {tab.sections.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => jump(`sci-${s.id}`)}
-                className="shrink-0 whitespace-nowrap rounded-full bg-card px-3 py-1.5 text-[13px] text-label ring-1 ring-line"
-              >
-                {s.title}
-              </button>
-            ))}
-          </nav>
+        <div className="mt-4 min-w-0 lg:mt-0">
+          <p className="text-[15px] leading-relaxed text-label">{rich(tab.intro)}</p>
 
-          <div className="mt-5 space-y-3">
+          <div className="mt-4 space-y-3">
             {tab.sections.map((s) => (
-              <section key={s.id} id={`sci-${s.id}`} className="scroll-mt-4 rounded-2xl bg-card p-4 ring-1 ring-line">
-                <h2 className="text-[17px] font-semibold text-white">{s.title}</h2>
+              <section key={s.id} id={`sci-${s.id}`} className="scroll-mt-24 lg:scroll-mt-6 rounded-2xl bg-card p-4 ring-1 ring-line">
+                <h2 className="text-[17px] font-semibold text-fg">{s.title}</h2>
                 {s.body.map((p, i) => (
                   <p key={i} className="mt-2 text-[14px] leading-relaxed text-label">
                     {rich(p)}
@@ -127,7 +129,7 @@ export function SciencePage({
                         key={id}
                         type="button"
                         onClick={() => jump(`ref-${id}`)}
-                        className="rounded-md bg-card2 px-1.5 py-0.5 font-semibold text-blue"
+                        className="rounded-md bg-card2 px-1.5 py-0.5 font-semibold text-accent-ink"
                       >
                         {numbers.get(id)}
                       </button>
@@ -140,7 +142,7 @@ export function SciencePage({
 
           {tab.limits.length > 0 && (
             <section className="mt-6">
-              <h2 className="text-[15px] font-semibold text-white">{t("science.limits")}</h2>
+              <h2 className="text-[15px] font-semibold text-fg">{t("science.limits")}</h2>
               <ul className="mt-2 list-disc space-y-1.5 pl-5 text-[14px] leading-relaxed text-label">
                 {tab.limits.map((l) => (
                   <li key={l}>{rich(l)}</li>
@@ -150,20 +152,20 @@ export function SciencePage({
           )}
 
           <section className="mt-6">
-            <h2 className="text-[15px] font-semibold text-white">{t("science.references")}</h2>
+            <h2 className="text-[15px] font-semibold text-fg">{t("science.references")}</h2>
             {tab.groups.map((g) => (
               <div key={g.title} className="mt-3">
                 <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted">{g.title}</h3>
                 <ol className="mt-1.5 space-y-2">
                   {g.refs.map((r) => (
-                    <li key={r.id} id={`ref-${r.id}`} className="flex scroll-mt-4 gap-2 text-[13px] leading-relaxed text-label">
+                    <li key={r.id} id={`ref-${r.id}`} className="flex scroll-mt-24 lg:scroll-mt-6 gap-2 text-[13px] leading-relaxed text-label">
                       <span className="w-6 shrink-0 text-right font-semibold text-muted">{numbers.get(r.id)}.</span>
                       <span className="min-w-0 break-words">
                         {r.text}
                         {r.url && (
                           <>
                             {" "}
-                            <a href={r.url} target="_blank" rel="noreferrer" className="break-all text-blue">
+                            <a href={r.url} target="_blank" rel="noreferrer" className="break-all text-accent-ink">
                               {t("science.open")} ↗
                             </a>
                           </>
@@ -180,19 +182,18 @@ export function SciencePage({
             href={FULL[topic]}
             target="_blank"
             rel="noreferrer"
-            className="mt-6 flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-[14px] font-medium text-white ring-1 ring-line"
+            className="mt-6 flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-[14px] font-medium text-fg ring-1 ring-line"
           >
             <span>
               {t("science.full")}
               <span className="mt-0.5 block text-[12px] font-normal text-muted">{t("science.fullBody")}</span>
             </span>
-            <span className="text-blue" aria-hidden="true">
+            <span className="text-accent-ink" aria-hidden="true">
               ↗
             </span>
           </a>
         </div>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
 }

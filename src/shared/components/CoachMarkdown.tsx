@@ -5,7 +5,7 @@ function Inline({ text }: { text: string }) {
   return parseCoachInline(text).map((part, i) => {
     if (part.type === "strong") {
       return (
-        <strong key={i} className="font-semibold text-white">
+        <strong key={i} className="font-semibold text-fg">
           {part.text}
         </strong>
       );

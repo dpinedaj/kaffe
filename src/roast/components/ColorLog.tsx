@@ -13,7 +13,7 @@ import {
 } from "../../shared/lib/roastColor";
 import { roastDateFor, type SavedProfile } from "../../shared/lib/storage";
 
-const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-white outline-none placeholder:text-muted";
+const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-fg outline-none placeholder:text-muted";
 
 /** Roast colour readings for one roast: Agtron ground or whole bean, several allowed. */
 export function ColorLog({
@@ -53,7 +53,7 @@ export function ColorLog({
       <div className="flex flex-wrap items-center gap-2 text-muted">
         <span>{t("color.title")}</span>
         {readings.map((r) => (
-          <span key={r.id} className="flex items-center gap-1 rounded-md bg-card2 px-2 py-1 text-white" title={r.note}>
+          <span key={r.id} className="flex items-center gap-1 rounded-md bg-card2 px-2 py-1 text-fg" title={r.note}>
             {r.value} · {t(`color.scale.${r.scale}` as MessageKey)} · {r.measuredOn}
             <button
               type="button"
@@ -65,7 +65,7 @@ export function ColorLog({
             </button>
           </span>
         ))}
-        <button type="button" className="text-blue" onClick={() => setOpen(!open)}>
+        <button type="button" className="text-accent-ink" onClick={() => setOpen(!open)}>
           {open ? t("library.less") : t("color.add")}
         </button>
       </div>

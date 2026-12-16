@@ -57,7 +57,7 @@ export function useI18n() {
 }
 
 /** One tap flips to the other language — for tight rows (collapsed phone header). */
-export function LocaleToggle() {
+export function LocaleToggle({ className = "flex h-8 min-w-9 shrink-0 items-center justify-center rounded-lg bg-card2 px-2 text-[12px] font-semibold text-fg" }: { className?: string }) {
   const { locale, setLocale, t } = useI18n();
   const idx = LOCALES.findIndex((l) => l.id === locale);
   const next = LOCALES[(idx + 1) % LOCALES.length];
@@ -67,7 +67,7 @@ export function LocaleToggle() {
       onClick={() => setLocale(next.id)}
       aria-label={`${t("nav.lang")}: ${next.label}`}
       title={`${t("nav.lang")}: ${next.label}`}
-      className="flex h-8 min-w-9 shrink-0 items-center justify-center rounded-lg bg-card2 px-2 text-[12px] font-semibold text-white"
+      className={className}
     >
       {LOCALES[idx]?.label ?? locale.toUpperCase()}
     </button>
@@ -83,7 +83,7 @@ export function LocaleSwitch() {
           key={item.id}
           type="button"
           className={`min-h-8 min-w-8 rounded-md px-2 text-[12px] font-semibold ${
-            locale === item.id ? "bg-card2 text-white" : "text-muted"
+            locale === item.id ? "bg-card2 text-fg" : "text-muted"
           }`}
           onClick={() => setLocale(item.id)}
         >

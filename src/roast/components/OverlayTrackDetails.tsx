@@ -33,7 +33,7 @@ export function OverlayTrackDetails({
               type="button"
               onClick={() => onSelect(track.id)}
               className={`rounded-2xl border px-3 py-3 text-left transition-colors ${
-                active ? "border-blue bg-blue/10" : "border-line bg-card2 hover:border-label"
+                active ? "border-accent bg-accent-soft" : "border-line bg-card2 hover:border-label"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -53,7 +53,7 @@ export function OverlayTrackDetails({
                 {summary.headline.map((row) => (
                   <div key={row.label}>
                     <dt className="text-[10px] uppercase tracking-wide text-muted">{row.label}</dt>
-                    <dd className="text-[12px] tabular-nums text-white">{row.value}</dd>
+                    <dd className="text-[12px] tabular-nums text-fg">{row.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -85,7 +85,7 @@ export function OverlayTrackDetails({
                 {section.rows.map((row) => (
                   <div key={row.label} className="flex items-start justify-between gap-3 text-[13px]">
                     <dt className="shrink-0 text-muted">{row.label}</dt>
-                    <dd className="min-w-0 text-right tabular-nums leading-snug break-words text-white">{row.value}</dd>
+                    <dd className="min-w-0 text-right tabular-nums leading-snug break-words text-fg">{row.value}</dd>
                   </div>
                 ))}
               </dl>

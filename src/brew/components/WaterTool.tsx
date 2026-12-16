@@ -9,7 +9,7 @@ import { withPick, type WaterChoice, type WaterPick } from "../lib/kitchenWater"
 
 const g2 = (n: number) => n.toFixed(2);
 const input =
-  "w-24 bg-transparent text-right text-[15px] text-white outline-none";
+  "w-24 bg-transparent text-right text-[15px] text-fg outline-none";
 
 /** Water recipe sheet: distilled water plus Epsom salt, baking soda (and optional calcium chloride), or two bottles. */
 export default function WaterTool({
@@ -42,15 +42,15 @@ export default function WaterTool({
   );
 
   const tab = (on: boolean) =>
-    `flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${on ? "bg-blue text-white" : "text-muted"}`;
-  const big = "text-[22px] font-semibold tabular-nums text-white";
+    `flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${on ? "bg-accent text-on-accent" : "text-muted"}`;
+  const big = "text-[22px] font-semibold tabular-nums text-fg";
 
   return (
     <Sheet
       onClose={onClose}
       label={t("water.title")}
       z="z-[80]"
-      scrimClassName="bg-black/70"
+      scrimClassName="bg-ink/70"
       padBottom="pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       className="max-h-[92vh] max-w-lg space-y-3 overflow-y-auto bg-ink p-4"
     >
@@ -60,7 +60,7 @@ export default function WaterTool({
           <h3 className="text-[18px] font-semibold">{t("water.title")}</h3>
           <button
             type="button"
-            className="rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-blue"
+            className="rounded-lg bg-card px-3 py-1.5 text-[13px] font-medium text-accent-ink"
             onClick={close}
           >
             {t("water.close")}
@@ -83,7 +83,7 @@ export default function WaterTool({
                 // The grams only apply to a recipe: a tap option goes back to the Kitchen.
                 if (next === "unknown" || next === "soft" || next === "hard") close();
               }}
-              className="w-full appearance-none bg-transparent text-left text-[15px] font-medium text-blue outline-none sm:text-right"
+              className="w-full appearance-none bg-transparent text-left text-[15px] font-medium text-accent-ink outline-none sm:text-right"
             >
               {(["unknown", "soft", "hard"] as const).map((id) => (
                 <option key={id} value={id}>
@@ -117,7 +117,7 @@ export default function WaterTool({
               <DraftNumber
                 value={Math.round(caShare * 100)}
                 onChange={(n) => custom({ caShare: Math.min(100, Math.max(0, n)) / 100 })}
-                className="w-16 bg-transparent text-right text-[15px] text-white outline-none"
+                className="w-16 bg-transparent text-right text-[15px] text-fg outline-none"
               />
               <span className="text-muted">%</span>
             </span>

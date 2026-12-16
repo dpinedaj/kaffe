@@ -1,5 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useCollapseOnScroll } from "./shared/hooks/useCollapseOnScroll";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import BrewPage from "./brew/pages/BrewPage";
 import { LiveSessionProvider, useLiveSession, type LivePreset } from "./roast/lib/live/LiveSessionProvider";
 import type { CoachRequest } from "./shared/components/CoachHost";
@@ -7,10 +6,11 @@ import type { CoachAttachment, CoachMessage } from "./shared/lib/ai/chatStore";
 import type { BrewAttach, BrewMethod } from "./brew/lib/brewCatalogue";
 import { defaultIntent, type RoastIntent } from "./shared/lib/roastIntent";
 import { PALETTE, trackFromLog, trackFromProfile, type OverlayTrack } from "./roast/lib/overlay";
-import { LocaleSwitch, LocaleToggle, useI18n } from "./i18n/LocaleContext";
-import { InstallButton } from "./shared/components/InstallButton";
-import { BeanGlyph, CupGlyph, Welcome } from "./shared/components/Welcome";
-import { AppMenu } from "./shared/components/AppMenu";
+import { useI18n } from "./i18n/LocaleContext";
+import { Welcome } from "./shared/components/Welcome";
+import { PhoneHeader } from "./shared/components/PhoneHeader";
+import { AppRail } from "./shared/components/AppRail";
+import { useTheme } from "./shared/hooks/useTheme";
 import { RoasterSelect } from "./shared/components/RoasterSelect";
 import { parseKpro } from "./shared/lib/kpro";
 import { useModeSwitch } from "./roast/hooks/useModeSwitch";
@@ -19,8 +19,6 @@ import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode }
 import { roasterById, type RoasterId } from "./shared/lib/roasters";
 import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
 import { cloneFromCard, upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
-import { CoachFab } from "./shared/components/CoachFab";
-import { useCoachFabSuppressed } from "./shared/hooks/coachFabGate";
 import { applyBrewCheck, type BrewCheck } from "./brew/lib/ai/checkProposal";
 import { readBrewScreen } from "./brew/lib/ai/brewContext";
 import { asReceived, decodeRecipe, sharedCodeFromHash } from "./brew/lib/shareRecipe";
@@ -36,7 +34,6 @@ import {
   upsertProfile,
   withRoastRecord,
 } from "./shared/lib/storage";
-import { KOFI_URL } from "./shared/lib/sponsor";
 import { SaveFollowUp } from "./roast/components/SaveFollowUp";
 import { bagFromSaved } from "./roast/lib/roastBag";
 import { addCoffeeFromRoast, loadCoffees, saveCoffees } from "./brew/lib/coffees";
@@ -57,6 +54,7 @@ type StudioTab = "parameters" | "flavor" | "zones" | "result" | "curve";
 export type BrewSource = "coffees" | "bag" | "profile";
 
 export default function App() {
+  useTheme();
   const { t, locale } = useI18n();
   const [mode, setMode] = useState<AppMode | null>(() => loadMode());
   const [roasterId, setRoasterId] = useState(() => loadRoaster());
@@ -75,7 +73,6 @@ export default function App() {
   const [livePreset, setLivePreset] = useState<LivePreset | null>(null);
   /** The coach panel: open, with the chat an "Ask the coach" button asked for (none: the corner button). */
   const [coach, setCoach] = useState<{ key: number; request: CoachRequest | null } | null>(null);
-  const fabSuppressed = useCoachFabSuppressed();
   const [liveSnapshot, setLiveSnapshot] = useState<CoachAttachment | null>(null);
   const [overlayTracks, setOverlayTracks] = useState<OverlayTrack[]>([]);
   const [overlayEditId, setOverlayEditId] = useState<string | null>(null);
@@ -84,6 +81,10 @@ export default function App() {
   const [brewSource, setBrewSource] = useState<BrewSource>("bag");
   const [science, setScience] = useState<ScienceTarget | null>(null);
   const closeScience = useCallback(() => setScience(null), []);
+  /** Science is a page with its own history entry: leaving it goes Back, which closes it. */
+  const leaveScience = () => {
+    if (science) window.history.back();
+  };
   /** A recipe link that opened the app: `recipe: null` means the link was broken. */
   const [incoming, setIncoming] = useState<{ recipe: UserBrewRecipe | null } | null>(null);
   const [coffeesVersion, setCoffeesVersion] = useState(0);
@@ -104,21 +105,15 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => onOpenScience(setScience), []);
-  const collapsed = useCollapseOnScroll();
   const headerRef = useRef<HTMLElement>(null);
   const [headerH, setHeaderH] = useState(120);
-  const collapsedRef = useRef(collapsed);
-  collapsedRef.current = collapsed;
 
-  /**
-   * On phones the header is fixed and a spacer keeps its full (expanded) height, so
-   * collapsing it never shifts the page under your finger.
-   */
+  /** On phones the header is fixed and a spacer keeps its height, so the page starts right under it. */
   useEffect(() => {
     const el = headerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(([entry]) => {
-      if (!collapsedRef.current) setHeaderH(Math.round(entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight));
+      setHeaderH(Math.round(entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight));
     });
     ro.observe(el);
     return () => ro.disconnect();
@@ -130,6 +125,7 @@ export default function App() {
   }, []);
 
   function go(next: AppMode, roastAt?: RoastRoute) {
+    leaveScience();
     setMode(next);
     saveMode(next);
     if (roastAt) setRoastRoute(migrateRoastRoute(roastAt));
@@ -181,6 +177,7 @@ export default function App() {
   // Mount Overlay only once visited, then keep it hidden-mounted so its state survives tab switches.
   // Live keeps listening while you look at another tab: mount once, then hide instead of unmounting.
   const roaster = roasterById(roasterId);
+  const weekday = new Date().toLocaleDateString(locale === "es" ? "es" : "en", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase());
   const sharedDialog = incoming && (
     <SharedRecipeDialog recipe={incoming.recipe} onAdd={addShared} onClose={() => setIncoming(null)} />
   );
@@ -255,96 +252,57 @@ export default function App() {
       onSnapshot={setLiveSnapshot}
       onContinueInCoach={askCoach}
     >
-    <div className="flex min-h-dvh flex-col bg-ink">
-      <header
-        ref={headerRef}
-        data-collapsed={collapsed || undefined}
-        className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:glass"
-      >
-        <div
-          className={`flex items-center gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] motion-safe:transition-[padding] motion-safe:duration-150 md:pb-3 ${
-            collapsed ? "pb-2" : "pb-3"
-          }`}
-        >
-          <div className={`flex min-w-0 items-center gap-2 md:flex-1 ${collapsed ? "" : "flex-1"}`}>
-            <img src="./icons/icon.svg" alt="" className="h-8 w-8 shrink-0 rounded-xl" />
-            <div className={`min-w-0 md:block ${collapsed ? "hidden" : ""}`}>
-              <div className="text-[17px] font-semibold leading-none">Kaffe</div>
-              <div className="truncate text-[11px] text-muted">
-                <span className="hidden sm:inline">{t("brand.tagline")} · </span>v{__APP_VERSION__}
-              </div>
-            </div>
-          </div>
-          <div className="hidden md:block">
-            <SectionSwitch mode={mode} onChange={(m) => go(m)} />
-          </div>
-          {collapsed && (
-            <div className="flex min-w-0 flex-1 justify-center md:hidden">
-              <SectionSwitch mode={mode} onChange={(m) => go(m)} />
-            </div>
-          )}
-          <div className={`flex items-center justify-end gap-2 md:flex-1 ${collapsed ? "" : "flex-1"}`}>
-            {import.meta.env.DEV && (
-              <span className="hidden rounded-lg bg-card2 px-2 py-1 text-[11px] text-orange lg:inline">Local AI</span>
-            )}
-            <a
-              href={KOFI_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("sponsor.aria")}
-              title={t("sponsor.aria")}
-              className="relative flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-1 text-[12px] after:absolute after:-inset-2 after:content-[''] font-medium text-white hover:bg-card2"
-            >
-              <span className="text-[#ea4aaa]" aria-hidden="true">♥</span>
-              <span className="hidden sm:inline">{t("sponsor.short")}</span>
-            </a>
-            <div className={`md:block ${collapsed ? "hidden" : ""}`}>
-              <InstallButton />
-            </div>
-            {collapsed ? (
-              <>
-                <div className="md:hidden">
-                  <LocaleToggle />
-                </div>
-                <div className="hidden md:block">
-                  <LocaleSwitch />
-                </div>
-              </>
-            ) : (
-              <LocaleSwitch />
-            )}
-            <AppMenu roaster={roasterId} onRoaster={pickRoaster} onWelcome={() => {
-              clearMode();
-              setMode(null);
-            }} />
-          </div>
-        </div>
-        {!collapsed && (
-          <div className="px-4 pb-3 md:hidden">
-            <SectionSwitch mode={mode} onChange={(m) => go(m)} full />
-          </div>
-        )}
-        {roast && (
-          <div className="hidden items-center justify-between gap-3 border-t border-line/60 px-4 py-2 md:flex">
-            <span />
-            <label className="flex items-center gap-2 text-[13px] text-muted">
-              {t("roaster.label")}
-              <span className="flex items-center gap-1 rounded-lg bg-card px-2.5 py-1.5">
-                <RoasterSelect value={roasterId} onChange={pickRoaster} />
-                <span className="text-[11px]" aria-hidden="true">▾</span>
-              </span>
-            </label>
-          </div>
-        )}
-      </header>
+    <div className="flex min-h-dvh flex-col bg-ink lg:flex-row lg:gap-5 lg:p-5">
+      <AppRail
+        mode={mode}
+        onMode={(m) => go(m)}
+        libraryActive={roastRoute === "library"}
+        onLibrary={() => {
+          leaveScience();
+          goRoute("library");
+        }}
+        onCoach={() => !coach && setCoach({ key: Date.now(), request: null })}
+        onScience={() => !science && setScience({})}
+        scienceActive={science != null}
+        roastBadge={<LiveBadge hide={roast && roastRoute === "roast"} />}
+        roaster={roasterId}
+        onRoaster={pickRoaster}
+        onWelcome={() => {
+          clearMode();
+          setMode(null);
+        }}
+      />
+      {/* Phones and tablets: the header, the page and the Start bar stack as before. lg+: a column beside the rail. */}
+      <div className="contents lg:flex lg:min-w-0 lg:max-w-[1760px] lg:flex-1 lg:flex-col lg:mx-auto">
+      <PhoneHeader
+        headerRef={headerRef}
+        current={science ? "science" : mode}
+        topLine={roast ? (roaster ? `${roaster.brand} ${roaster.model}` : "") : weekday}
+        onPick={(m) => go(m)}
+        scienceOpen={science != null}
+        onScience={() => (science ? leaveScience() : setScience({}))}
+        badge={<LiveBadge hide={roast} />}
+        roaster={roasterId}
+        onRoaster={pickRoaster}
+        onWelcome={() => {
+          clearMode();
+          setMode(null);
+        }}
+      />
       <div aria-hidden="true" className="shrink-0 md:hidden" style={{ height: headerH }} />
 
-      {/* Both sections keep a bar fixed to the bottom on phones: Roast's tabs, Brew's Start. */}
-      <main className="flex min-h-0 flex-1 flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
+      {/* Below lg one row sits at the bottom: the screen's own action and the coach button (App's floating button). */}
+      <main className="flex min-h-0 flex-1 flex-col pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
         <Suspense fallback={null}>
+        {science && (
+          <SciencePage topic={science.topic ?? (mode === "roast" ? "roast" : "brew")} section={science.section} onClose={closeScience} />
+        )}
+        {/* Brew and Roast stay mounted behind Science (a running roast keeps listening). */}
+        <div className={science ? "hidden" : "contents"} inert={science != null}>
         {roast && (
           <RoastWorkspace
             route={roastRoute}
+            roasterSelect={<RoasterSelect value={roasterId} onChange={pickRoaster} className="max-w-[220px] text-right" />}
             go={goRoute}
             coffees={{ has: isInCoffees, add: onAddToCoffees, open: openCoffees }}
             onPreload={preloadRoastChunks}
@@ -478,8 +436,10 @@ export default function App() {
             openMine={openMine}
           />
         </div>
+        </div>
         </Suspense>
       </main>
+      </div>
       {sharedDialog}
       {followUp && (
         <SaveFollowUp
@@ -496,7 +456,6 @@ export default function App() {
         />
       )}
 
-      {!coach && !fabSuppressed && <CoachFab onOpen={() => setCoach({ key: Date.now(), request: null })} />}
       {coach && (
         <Suspense fallback={null}>
           <CoachRoot
@@ -528,77 +487,23 @@ export default function App() {
         </Suspense>
       )}
 
-      {roast && (
-        <nav className="fixed inset-x-0 bottom-0 z-20 glass border-t border-line px-2 pt-1 pb-[max(0.4rem,env(safe-area-inset-bottom))] md:hidden">
-          <div className="mx-auto flex max-w-md justify-around">
-            <TabIcon label={t("nav.plan")} active={roastRoute === "plan"} onClick={() => goRoute("plan")}>
-              <path d="M4 7h16M4 12h16M4 17h16M8 4.5v5M15 9.5v5M10 14.5v5" />
-            </TabIcon>
-            <TabIcon label={t("nav.roastMode")} active={roastRoute === "roast"} onClick={() => goRoute("roast")} badge={<LiveBadge hide={roastRoute === "roast"} />}>
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 7.5V12l3 2" />
-            </TabIcon>
-            <TabIcon label={t("nav.review")} active={roastRoute === "review"} onClick={() => goRoute("review")}>
-              <rect x="3.5" y="7.5" width="11" height="11" rx="1.5" />
-              <rect x="9.5" y="3.5" width="11" height="11" rx="1.5" />
-            </TabIcon>
-            <TabIcon label={t("nav.library")} active={roastRoute === "library"} onClick={() => goRoute("library")}>
-              <rect x="6" y="4" width="12" height="16" rx="1.5" />
-              <path d="M9 9h6M9 13h6" />
-            </TabIcon>
-          </div>
-        </nav>
-      )}
-      {science && (
-        <Suspense fallback={null}>
-          <SciencePage topic={science.topic ?? (mode === "roast" ? "roast" : "brew")} section={science.section} onClose={closeScience} />
-        </Suspense>
+      {/* Phones: the coach is a round button in the bottom row, beside the screen's own action. */}
+      {!coach && (
+        <button
+          type="button"
+          data-testid="coach-fab"
+          aria-label={t("coach.fabLabel")}
+          title={t("coach.fabLabel")}
+          onClick={() => setCoach({ key: Date.now(), request: null })}
+          className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[15] flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-[var(--float-shadow)] lg:hidden"
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z" />
+          </svg>
+        </button>
       )}
     </div>
     </LiveSessionProvider>
-  );
-}
-
-function SectionSwitch({ mode, onChange, full = false }: { mode: AppMode; onChange: (m: AppMode) => void; full?: boolean }) {
-  const { t } = useI18n();
-  const items: [AppMode, string, ReactNode][] = [
-    ["brew", t("mode.brew"), <CupGlyph key="c" />],
-    ["roast", t("mode.roast"), <BeanGlyph key="b" />],
-  ];
-  return (
-    <div
-      className={`rounded-xl bg-card p-1 ${full ? "grid w-full grid-cols-2" : "flex min-w-0 max-w-full md:shrink-0"}`}
-      role="tablist"
-      aria-label={t("mode.label")}
-    >
-      {items.map(([id, label, glyph]) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          aria-selected={mode === id}
-          title={label}
-          onClick={() => mode !== id && onChange(id)}
-          className={`relative flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] ${
-            full ? "px-3 py-2 text-[14px]" : "px-2 py-1.5 text-[13px] min-[360px]:px-2.5"
-          } ${mode === id ? "bg-card2 text-white" : "text-muted"}`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            className={`hidden h-4 w-4 shrink-0 min-[360px]:block ${mode === id ? "text-blue" : ""}`}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            {glyph}
-          </svg>
-          <span>{label}</span>
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -614,44 +519,5 @@ function LiveBadge({ hide }: { hide: boolean }) {
       aria-label={t("live.pillLabel")}
       className="absolute top-0.5 right-1.5 h-2.5 w-2.5 animate-pulse rounded-full bg-red"
     />
-  );
-}
-
-function TabIcon({
-  label,
-  active,
-  onClick,
-  badge,
-  children,
-}: {
-  label: string;
-  active: boolean;
-  onClick: () => void;
-  badge?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`relative flex min-h-11 min-w-[56px] flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-semibold whitespace-nowrap ${
-        active ? "text-blue" : "text-muted"
-      }`}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        className="h-5 w-5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {children}
-      </svg>
-      {label}
-      {badge}
-    </button>
   );
 }

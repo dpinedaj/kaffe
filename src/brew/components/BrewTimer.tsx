@@ -398,7 +398,7 @@ export function BrewTimer({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex flex-col bg-black text-left"
+      className="fixed inset-0 z-[70] flex flex-col bg-ink text-left"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -413,7 +413,7 @@ export function BrewTimer({
             <path d="M6 6l12 12M18 6L6 18" />
           </IconButton>
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-semibold leading-tight text-white">{title}</h3>
+            <h3 className="truncate text-[15px] font-semibold leading-tight text-fg">{title}</h3>
             <p className="truncate text-[12px] leading-tight text-muted">{subtitle}</p>
           </div>
           <ScaleButton variant="icon" />
@@ -459,7 +459,7 @@ export function BrewTimer({
         }}
       >
         <div className="mx-auto flex w-full max-w-md justify-end pb-1.5">
-          <button type="button" className="py-1 text-[12px] font-semibold text-blue" onClick={() => setAll(!allOpen)}>
+          <button type="button" className="py-1 text-[12px] font-semibold text-accent-ink" onClick={() => setAll(!allOpen)}>
             {allOpen ? t("timer.collapseAll") : t("timer.expandAll")}
           </button>
         </div>
@@ -490,7 +490,7 @@ export function BrewTimer({
               )}
               {timeline.prep.map((p, pi) => (
                 <div key={p.title} className="mt-2 first:mt-0">
-                  {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-white">{p.title}</div>}
+                  {timeline.prep.length > 1 && <div className="text-[14px] font-medium text-fg">{p.title}</div>}
                   {/* Several to-dos read faster as a checklist than as one paragraph. */}
                   {sentences(p.detail).length > 2 ? (
                     <ul className="space-y-1 text-[14px] leading-snug text-label">
@@ -574,7 +574,7 @@ export function BrewTimer({
                 {state !== "now" && !warn && (
                   <button
                     type="button"
-                    className="mt-2 text-[13px] font-semibold text-blue"
+                    className="mt-2 text-[13px] font-semibold text-accent-ink"
                     onClick={(e) => {
                       e.stopPropagation();
                       jumpTo(item.s);
@@ -607,7 +607,7 @@ export function BrewTimer({
             )}
             {timeline.after.map((p, ai) => (
               <div key={p.title} className="mb-2">
-                <div className="text-[14px] font-medium text-white">{p.title}</div>
+                <div className="text-[14px] font-medium text-fg">{p.title}</div>
                 <p className="text-[14px] leading-relaxed text-label"><GlossText text={p.detail} terms={gloss.after[ai]} /></p>
               </div>
             ))}
@@ -619,7 +619,7 @@ export function BrewTimer({
                 <button
                   key={tab}
                   type="button"
-                  className="rounded-xl bg-blue px-4 py-3 text-[15px] font-semibold text-white"
+                  className="rounded-xl bg-accent px-4 py-3 text-[15px] font-semibold text-on-accent"
                   onClick={(e) => {
                     e.stopPropagation();
                     finish(tab);
@@ -645,7 +645,7 @@ export function BrewTimer({
             aria-valuenow={Math.round(progress * 100)}
           >
             <div
-              className={`h-full transition-[width] duration-200 sm:rounded-full ${warnLeft != null ? "bg-red" : "bg-blue"}`}
+              className={`h-full transition-[width] duration-200 sm:rounded-full ${warnLeft != null ? "bg-red" : "bg-accent"}`}
               style={{ width: `${progress * 100}%` }}
             />
           </div>
@@ -659,7 +659,7 @@ export function BrewTimer({
                   role="timer"
                   aria-label={t("timer.clock", { t: formatTimer(elapsed) })}
                   className={`${large ? "text-[64px]" : "text-[36px]"} font-semibold tabular-nums leading-none ${
-                    warnLeft != null ? "animate-pulse text-red" : done ? "text-green" : "text-white"
+                    warnLeft != null ? "animate-pulse text-red" : done ? "text-green" : "text-fg"
                   }`}
                 >
                   {formatTimer(done ? timeline.totalS : elapsed)}
@@ -684,7 +684,7 @@ export function BrewTimer({
             </div>
             <button
               type="button"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card2 text-white disabled:text-muted"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-card2 text-fg disabled:text-muted"
               onClick={reset}
               disabled={notStarted}
               aria-label={t("timer.reset")}
@@ -697,7 +697,7 @@ export function BrewTimer({
             </button>
             <button
               type="button"
-              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-blue pr-5 pl-4 text-[15px] font-semibold text-white"
+              className="flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-warm pr-5 pl-4 text-[15px] font-semibold text-on-warm"
               onClick={running ? pause : start}
               aria-label={running ? t("timer.pause") : notStarted ? t("timer.start") : done ? t("timer.again") : t("timer.resume")}
             >
@@ -755,8 +755,8 @@ function PhaseBlock({
     const endS = phase.pourEndS ?? startS;
     const frac = Math.min(1, Math.max(0, 1 - phase.remainingS / Math.max(1, endS - startS)));
     return (
-      <div className="mb-2 rounded-xl bg-blue/10 p-3">
-        <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-white`}>{t("timer.pourTo", { g: step.toG ?? 0, t: formatTimer(endS) })}</div>
+      <div className="mb-2 rounded-xl bg-accent-soft p-3">
+        <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-fg`}>{t("timer.pourTo", { g: step.toG ?? 0, t: formatTimer(endS) })}</div>
         {rate && (
           <div className="mt-1 text-[13px] tabular-nums text-label" title={t("timer.rateHint")} data-testid="pour-rate">
             {t("timer.rate", { r: formatRate(rate.mlPerS), s: rate.windowS })}
@@ -769,7 +769,7 @@ function PhaseBlock({
           </div>
         )}
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card2">
-          <div className="h-full bg-blue transition-[width] duration-200" style={{ width: `${frac * 100}%` }} />
+          <div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${frac * 100}%` }} />
         </div>
         {scaleG != null && step.toG != null ? (
           <PourScale
@@ -785,7 +785,7 @@ function PhaseBlock({
   }
   return (
     <div className="mb-2 rounded-xl bg-card2/70 p-3">
-      <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-white`}>{t("timer.wait")}</div>
+      <div className={`${large ? "text-[20px]" : "text-[15px]"} font-semibold text-fg`}>{t("timer.wait")}</div>
       <div className="mt-1 text-[14px] tabular-nums text-label">{t("timer.waitLeft", { t: formatTimer(phase.remainingS) })}</div>
       {scaleG != null && step.toG != null && <WaitScale grams={scaleG} toG={step.toG} retarget={suggestion} shifted={shifted} onShift={onShift} />}
       {onDrawdown && <DrawdownTap at={drawdownAt ?? null} onTap={onDrawdown} />}
@@ -800,7 +800,7 @@ function DrawdownTap({ at, onTap }: { at: number | null; onTap: () => void }) {
     <div className="mt-2">
       <button
         type="button"
-        className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue"
+        className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
         data-testid="drawdown-done"
         onClick={(e) => {
           e.stopPropagation();
@@ -831,11 +831,11 @@ function EventRow({
   badge?: string;
   refFn: (el: HTMLLIElement | null) => void;
 }) {
-  const tone = warn ? "ring-2 ring-red" : state === "now" ? "ring-1 ring-blue" : "";
+  const tone = warn ? "ring-2 ring-red" : state === "now" ? "ring-1 ring-accent" : "";
   return (
     <li ref={refFn} className={`rounded-xl bg-card/80 px-4 py-2 ${tone} ${state === "done" ? "opacity-60" : ""}`}>
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 text-[14px] font-semibold text-white">⚡ {text}</span>
+        <span className="min-w-0 flex-1 text-[14px] font-semibold text-fg">⚡ {text}</span>
         {badge && <span className={`shrink-0 text-[12px] tabular-nums ${warn ? "animate-pulse font-bold text-red" : "text-muted"}`}>{badge}</span>}
       </div>
       <p className="text-[13px] leading-snug text-label">
@@ -872,9 +872,9 @@ function StepCard({
   const tone = warn
     ? "bg-card ring-2 ring-red"
     : state === "now"
-      ? "bg-card ring-1 ring-blue"
+      ? "bg-card ring-1 ring-accent"
       : state === "done"
-        ? "bg-card/50 opacity-60"
+        ? "bg-card/50"
         : "bg-card/80";
   return (
     <li ref={refFn} className={`rounded-2xl ${tone}`}>
@@ -886,14 +886,14 @@ function StepCard({
       >
         <span
           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
-            state === "done" ? "bg-green/20 text-green" : state === "now" ? "bg-blue text-white" : "bg-card2 text-muted"
+            state === "done" ? "bg-green/20 text-green" : state === "now" ? "bg-accent text-on-accent" : "bg-card2 text-muted"
           }`}
           aria-hidden="true"
         >
           {state === "done" ? "✓" : state === "now" ? "●" : ""}
         </span>
-        <span className="w-14 shrink-0 text-[12px] font-semibold tabular-nums text-blue">{at}</span>
-        <span className={`min-w-0 flex-1 truncate font-medium text-white ${state === "now" ? (large ? "text-[22px]" : "text-[17px]") : "text-[15px]"}`}>
+        <span className="w-14 shrink-0 text-[12px] font-semibold tabular-nums text-accent-ink">{at}</span>
+        <span className={`min-w-0 flex-1 truncate font-medium ${state === "done" ? "text-muted" : "text-fg"} ${state === "now" ? (large ? "text-[22px]" : "text-[17px]") : "text-[15px]"}`}>
           {title}
         </span>
         {badge && (
@@ -932,7 +932,7 @@ function IconButton({
   return (
     <button
       type="button"
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card2 ${active ? "text-white" : "text-muted"}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card2 ${active ? "text-fg" : "text-muted"}`}
       onClick={onClick}
       aria-label={label}
       aria-pressed={pressed}
@@ -1096,17 +1096,17 @@ function AddVoicesSheet({
         <>
         <div data-sheet-drag className="flex items-start gap-3 px-5 pt-3 pb-2">
           <div className="min-w-0 flex-1">
-            <h3 className="text-[17px] font-semibold text-white">{t("timer.voiceAddTitle")}</h3>
+            <h3 className="text-[17px] font-semibold text-fg">{t("timer.voiceAddTitle")}</h3>
             <div className="mt-0.5 text-[12px] leading-snug text-muted"><Short text={t("timer.voiceAddHelp")} /></div>
           </div>
-          <button type="button" className="text-[15px] font-semibold text-blue" onClick={close}>
+          <button type="button" className="text-[15px] font-semibold text-accent-ink" onClick={close}>
             {t("coffees.done")}
           </button>
         </div>
         <div className="px-5 pb-1">
           <button
             type="button"
-            className="text-[12px] font-semibold text-blue"
+            className="text-[12px] font-semibold text-accent-ink"
             onClick={() => setPicked(all ? new Set() : new Set(voices.map(id)))}
           >
             {all ? t("timer.voiceNone") : t("timer.voiceAll")}
@@ -1115,8 +1115,8 @@ function AddVoicesSheet({
         <ul className="min-h-0 flex-1 overflow-y-auto px-3">
           {voices.map((v) => (
             <li key={id(v)} className="flex items-center gap-2 rounded-xl px-2 py-1.5">
-              <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[14px] text-white">
-                <input type="checkbox" className="h-4 w-4 shrink-0 accent-blue" checked={picked.has(id(v))} onChange={() => toggle(id(v))} />
+              <label className="flex min-w-0 flex-1 items-center gap-2.5 py-1 text-[14px] text-fg">
+                <input type="checkbox" className="h-4 w-4 shrink-0 accent-accent" checked={picked.has(id(v))} onChange={() => toggle(id(v))} />
                 <span className="truncate">{label(v)}</span>
               </label>
               <button
@@ -1140,7 +1140,7 @@ function OptionPill({ label, on, onClick }: { label: string; on: boolean; onClic
   return (
     <button
       type="button"
-      className={`rounded-full px-3 py-1 text-[12px] font-semibold ${on ? "bg-blue text-white" : "bg-card2 text-label"}`}
+      className={`rounded-full px-3 py-1 text-[12px] font-semibold ${on ? "bg-accent text-on-accent" : "bg-card2 text-label"}`}
       aria-pressed={on}
       onClick={onClick}
     >
