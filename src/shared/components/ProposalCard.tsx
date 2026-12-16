@@ -30,7 +30,7 @@ export function ProposalCard({
   return (
     <div className="mt-2 rounded-xl bg-card p-3 ring-1 ring-line">
       <div className="flex items-start justify-between gap-2">
-        <div className="text-[13px] font-semibold text-white">{title}</div>
+        <div className="text-[13px] font-semibold text-fg">{title}</div>
         {status && (
           <span
             className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${status === "ok" ? "bg-card2 text-green" : "bg-card2 text-orange"}`}
@@ -59,7 +59,7 @@ export function ProposalCard({
         <ul className="mt-1.5 space-y-0.5 text-[12px]">
           {sources.map((s) => (
             <li key={s.url} className="truncate">
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-blue underline">
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-accent-ink underline">
                 {s.title}
               </a>
             </li>
@@ -72,4 +72,4 @@ export function ProposalCard({
   );
 }
 
-export const cardButton = "mt-2 rounded-lg bg-blue px-3 py-2 text-[13px] font-semibold text-white disabled:opacity-40";
+export const cardButton = "mt-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-on-accent disabled:opacity-40";

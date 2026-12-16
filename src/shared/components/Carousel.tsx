@@ -104,7 +104,7 @@ export function Carousel({
           type="button"
           onClick={() => row.current?.scrollBy({ left: Math.round(row.current.clientWidth * 0.8), behavior: smoothBehavior() })}
           aria-label={label || t("common.close")}
-          className={`absolute top-1/2 ${reserve ? "right-1" : "-right-2"} h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-card2 text-white shadow-lg ring-1 ring-line ${arrowClass}`}
+          className={`absolute top-1/2 ${reserve ? "right-1" : "-right-2"} h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-card2 text-fg shadow-lg ring-1 ring-line ${arrowClass}`}
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m6 3 5 5-5 5" />

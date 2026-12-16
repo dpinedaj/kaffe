@@ -36,6 +36,11 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.brew.bag.v1", kind: "map", area: "brew" },
   { key: "kaffe.brew.water", kind: "text", area: "brew" },
   { key: "kaffe.brew.waterChoice", kind: "text", area: "brew" },
+  { key: "kaffe.brew.brewer.aeropress", kind: "map", area: "brew" },
+  { key: "kaffe.brew.brewer.frenchpress", kind: "map", area: "brew" },
+  { key: "kaffe.brew.brewer.clever", kind: "map", area: "brew" },
+  { key: "kaffe.brew.brewer.switch", kind: "map", area: "brew" },
+  { key: "kaffe.brew.brewer.siphon", kind: "map", area: "brew" },
   { key: "kaffe.brew.kitchenAltitudeM", kind: "text", area: "brew" },
   { key: "kaffe.extract.target", kind: "text", area: "brew" },
   { key: "kaffe.timer.sound", kind: "text", area: "brew" },
@@ -71,6 +76,7 @@ export const BACKUP_EXCLUDED: string[] = [
   "kaffe.brew.peekedRecipes",
   "kaffe.brew.peeked",
   "kaffe.brew.rate",
+  "kaffe.theme", // per-device appearance (System / Light / Dark)
 ];
 
 /** IndexedDB records by store name (today only Coach chats). Optional: older files and devices without IndexedDB have none. */

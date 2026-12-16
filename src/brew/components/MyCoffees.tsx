@@ -32,7 +32,7 @@ function Goals({ coffee, tasted, onGoals }: { coffee: Coffee; tasted: Set<Flavor
       <div className="mb-1 flex items-center gap-2">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.aiming")}</span>
         <span className="text-[11px] text-muted">{aim.length}/2</span>
-        <button type="button" className="ml-auto text-[12px] font-semibold text-blue" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+        <button type="button" className="ml-auto text-[12px] font-semibold text-accent-ink" aria-expanded={editing} onClick={() => setEditing(!editing)}>
           {editing ? t("coffees.done") : t("journal.goalsEdit")}
         </button>
       </div>
@@ -47,7 +47,7 @@ function Goals({ coffee, tasted, onGoals }: { coffee: Coffee; tasted: Set<Flavor
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggle(f.id)}
-                  className={`${chip} ${on ? "bg-blue text-white" : "bg-card2 text-label"}`}
+                  className={`${chip} ${on ? "bg-accent text-on-accent" : "bg-card2 text-label"}`}
                 >
                   {f.icon} {t(`flavor.${f.id}` as MessageKey)}
                 </button>
@@ -103,7 +103,7 @@ function Detail({
   const aim = coffee.bag.flavors ?? [];
   const tasted = new Set(rows.flatMap((e) => e.taste?.flavors ?? []));
   const chip = "rounded-full px-2 py-0.5 text-[11px] font-medium";
-  const pill = "rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-blue";
+  const pill = "rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-semibold text-accent-ink";
 
   const sentence = () => {
     if (!next) return "";
@@ -126,7 +126,7 @@ function Detail({
         <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("journal.next")}</div>
         {next ? (
           <>
-            <p className="mt-1 text-[13px] leading-relaxed text-white">{sentence()}</p>
+            <p className="mt-1 text-[13px] leading-relaxed text-fg">{sentence()}</p>
             <button type="button" className={`mt-2 ${pill} bg-card`} onClick={() => onApply(coffee, next.from, { suggestion: true })}>
               {t("journal.use")}
             </button>
@@ -189,7 +189,7 @@ function Detail({
               </div>
             ) : null}
             {e.taste?.note && <div className="mt-1 italic text-muted">“{e.taste.note}”</div>}
-            <button type="button" className="mt-1.5 text-[12px] font-semibold text-blue" onClick={() => onApply(coffee, e, { suggestion: false })}>
+            <button type="button" className="mt-1.5 text-[12px] font-semibold text-accent-ink" onClick={() => onApply(coffee, e, { suggestion: false })}>
               {t("journal.again")}
             </button>
           </li>
@@ -240,7 +240,7 @@ function Item({
       <div className="flex items-center gap-3 px-4 py-3">
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onToggle} aria-expanded={open}>
           <div className="flex items-center gap-1.5">
-            <span className="truncate text-[15px] font-medium text-white">{coffee.name || t("brew.thisBag")}</span>
+            <span className="truncate text-[15px] font-medium text-fg">{coffee.name || t("brew.thisBag")}</span>
             {coffee.fromRoast && (
               <span className="shrink-0 rounded-full bg-card2 px-2 py-0.5 text-[10px] font-medium text-label">{t("coffees.fromRoast")}</span>
             )}
@@ -250,7 +250,7 @@ function Item({
         {active ? (
           <button
             type="button"
-            className="rounded-lg bg-blue px-3 py-1.5 text-[12px] font-semibold text-white"
+            className="rounded-lg bg-accent px-3 py-1.5 text-[12px] font-semibold text-on-accent"
             onClick={onStop}
             aria-label={t("coffees.stopAria", { name: coffee.name })}
             title={t("coffees.stopAria", { name: coffee.name })}
@@ -258,7 +258,7 @@ function Item({
             {t("coffees.inUse")} ✕
           </button>
         ) : (
-          <button type="button" className={`${btn} text-blue`} onClick={onPick}>
+          <button type="button" className={`${btn} text-accent-ink`} onClick={onPick}>
             {t("coffees.use")}
           </button>
         )}
@@ -266,7 +266,7 @@ function Item({
       {open && (
         <>
           <div className="flex flex-wrap gap-2 px-4 pb-3">
-            <button type="button" className={`${btn} text-blue`} onClick={onEdit}>
+            <button type="button" className={`${btn} text-accent-ink`} onClick={onEdit}>
               {t("coffees.edit")}
             </button>
             <button type="button" className={`${btn} text-label`} onClick={onArchive}>
@@ -336,7 +336,7 @@ export function MyCoffees({
   );
   return (
     <div>
-      <button type="button" className="mb-2 rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-blue" onClick={onNew}>
+      <button type="button" className="mb-2 rounded-lg bg-card2 px-3 py-2 text-[13px] font-semibold text-accent-ink" onClick={onNew}>
         {t("coffees.new")}
       </button>
       {coffees.length === 0 ? (

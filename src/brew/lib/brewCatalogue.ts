@@ -84,6 +84,8 @@ export interface BrewQuery {
   roastBrew?: BrewId;
   /** Kitchen brew water, by alkalinity. */
   water?: WaterId;
+  /** What the brewer holds, water + grounds (ml). Water beyond it becomes bypass; the cup stays the same. */
+  brewerMl?: number;
 }
 
 /**
@@ -176,6 +178,16 @@ export function stepMotion(step: BrewStep, method: BrewMethod): StepMotion | und
   }
 }
 
+/** How a recipe sits in the brewer: what fits, whether it was brewed as a concentrate, and how many rounds it takes. */
+export interface BrewCapacity {
+  brewerMl: number;
+  /** Most brew water (g) the brewer takes at this dose. */
+  fitG: number;
+  concentrated: boolean;
+  /** 1 when one brew does it; more when the dose is split (the recipe then shows one round). */
+  rounds: number;
+}
+
 export interface BrewRecipe {
   method: BrewMethod;
   roastStyle: RoastStyleId;
@@ -185,6 +197,8 @@ export interface BrewRecipe {
   waterG: number;
   bypassG?: number;
   cupG: number;
+  /** Set when the recipe was fitted to a brewer size (see brewRecommend.ts, "Brewer size"). */
+  capacity?: BrewCapacity;
   wantedC: number;
   kettleC: number;
   boilC?: number;

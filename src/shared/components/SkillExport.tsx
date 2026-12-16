@@ -40,16 +40,16 @@ export function SkillExport({ configs }: { configs: CoachAreaConfig[] }) {
       setCopied("fail");
     }
   }
-  const btn = "rounded-lg bg-card2 px-2.5 py-1 font-semibold text-white";
+  const btn = "rounded-lg bg-card2 px-2.5 py-1 font-semibold text-fg";
 
   return (
     <details className="mt-3 text-[12px]">
-      <summary className="cursor-pointer text-blue underline">{t("coach.skillsExportTitle")}</summary>
+      <summary className="cursor-pointer text-accent-ink underline">{t("coach.skillsExportTitle")}</summary>
       <div className="mt-2 text-muted"><Short text={t("coach.skillsExportBlurb")} title={t("coach.skillsExportTitle")} max={80} /></div>
       <ul className="mt-2 space-y-2">
         {list.map((e) => (
           <li key={e.skill.id} className="rounded-lg bg-card px-2.5 py-2">
-            <div className="font-semibold text-white">{e.title}</div>
+            <div className="font-semibold text-fg">{e.title}</div>
             <div className="text-muted">{e.description}</div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2">
               <button type="button" className={btn} onClick={() => void copy(e)}>

@@ -1,6 +1,6 @@
 /**
- * Calm dark theme shared by the roast charts (dark surface #1c1c1e). Bean is the only saturated element;
- * RoR and fan are muted so the panes, not the hue, separate the series. Palette checked against #1c1c1e.
+ * Light and dark palettes shared by the roast charts (card surface #ffffff / #111816). Bean is the accent ink,
+ * RoR is orange and fan purple; the panes separate the series.
  */
 export interface ChartTheme {
   bean: string;
@@ -23,45 +23,83 @@ export interface ChartTheme {
   surface: string;
 }
 
-const BASE: ChartTheme = {
-  bean: "#0a84ff",
-  ror: "#c08a3e",
-  fan: "#9b7be0",
+const DARK: ChartTheme = {
+  bean: "#6fe0b8",
+  ror: "#e8893a",
+  fan: "#7c6bd6",
   beanW: 2.5,
   rorW: 1.75,
   fanW: 1.5,
-  event: "#636366",
-  label: "#aeaeb2",
-  muted: "#8e8e93",
-  grid: "#2c2c2e",
-  band: "rgba(255,255,255,0.05)",
-  zoneFill: "#0a84ff1a",
-  zoneHatch: "#0a84ff4d",
-  zoneEdge: "#0a84ff66",
-  surface: "#1c1c1e",
+  event: "#5d7068",
+  label: "#b4c2bd",
+  muted: "#93a49e",
+  grid: "#24302c",
+  band: "rgba(236,243,239,0.05)",
+  zoneFill: "rgba(111,224,184,0.1)",
+  zoneHatch: "rgba(111,224,184,0.3)",
+  zoneEdge: "rgba(111,224,184,0.4)",
+  surface: "#111816",
 };
 
-/** Brighter, thicker variant for the high-contrast mode (data-contrast / prefers-contrast: more). */
-const HIGH: ChartTheme = {
-  ...BASE,
-  bean: "#5ac8fa",
-  ror: "#ff9f0a",
-  fan: "#bf5af2",
+const LIGHT: ChartTheme = {
+  ...DARK,
+  bean: "#137a58",
+  event: "#8a9a94",
+  label: "#3f4f49",
+  muted: "#566761",
+  grid: "#dbe5e0",
+  band: "rgba(16,34,29,0.05)",
+  zoneFill: "rgba(19,122,88,0.1)",
+  zoneHatch: "rgba(19,122,88,0.3)",
+  zoneEdge: "rgba(19,122,88,0.4)",
+  surface: "#ffffff",
+};
+
+/** Brighter, thicker variants for the high-contrast mode (data-contrast / prefers-contrast: more). */
+const HIGH_DARK: ChartTheme = {
+  ...DARK,
+  bean: "#8ff0cc",
+  ror: "#ffa24d",
+  fan: "#a597ff",
   beanW: 3.25,
   rorW: 2.5,
   fanW: 2.25,
-  event: "#aeaeb2",
+  event: "#b4c2bd",
   label: "#ffffff",
-  muted: "#e5e5ea",
-  grid: "#48484a",
-  band: "rgba(255,255,255,0.1)",
-  zoneFill: "rgba(90,200,250,0.18)",
-  zoneHatch: "rgba(90,200,250,0.5)",
-  zoneEdge: "rgba(90,200,250,0.7)",
+  muted: "#e0ebe6",
+  grid: "#3d4f49",
+  band: "rgba(236,243,239,0.1)",
+  zoneFill: "rgba(143,240,204,0.18)",
+  zoneHatch: "rgba(143,240,204,0.5)",
+  zoneEdge: "rgba(143,240,204,0.7)",
 };
 
-export function chartTheme(high = false): ChartTheme {
-  return high ? HIGH : BASE;
+const HIGH_LIGHT: ChartTheme = {
+  ...LIGHT,
+  bean: "#0b5a40",
+  ror: "#b45d00",
+  fan: "#5b49b8",
+  beanW: 3.25,
+  rorW: 2.5,
+  fanW: 2.25,
+  event: "#3f4f49",
+  label: "#10221d",
+  muted: "#26352f",
+  grid: "#9fb3aa",
+  band: "rgba(16,34,29,0.1)",
+  zoneFill: "rgba(11,90,64,0.18)",
+  zoneHatch: "rgba(11,90,64,0.5)",
+  zoneEdge: "rgba(11,90,64,0.7)",
+};
+
+/** True when the page is in the light theme (`data-theme="light"` on the root). */
+export function isLightTheme(): boolean {
+  return typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
+}
+
+/** Palette for the resolved theme; charts call `useTheme()` so they re-render when it changes. */
+export function chartTheme(high = false, light = isLightTheme()): ChartTheme {
+  return high ? (light ? HIGH_LIGHT : HIGH_DARK) : light ? LIGHT : DARK;
 }
 
 /** True when a high-contrast root (data-contrast="high") is on the page or the OS asks for more contrast. */

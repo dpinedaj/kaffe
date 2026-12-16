@@ -1,7 +1,7 @@
-import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`obsidian rounded-2xl ${className}`}>{children}</div>;
+  return <div className={`obsidian rounded-3xl ${className}`}>{children}</div>;
 }
 
 export function Row({
@@ -17,12 +17,22 @@ export function Row({
   inline?: boolean;
 }) {
   const border = last ? "" : "border-b border-line";
+  const labelId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  // The row's label names its control: a row with one input, select or switch and no name of its own gets
+  // aria-labelledby pointing at the label (rows with several buttons carry their own text).
+  useLayoutEffect(() => {
+    const controls = box.current?.querySelectorAll("input, select, textarea, [role=switch]");
+    if (controls?.length !== 1) return;
+    const c = controls[0];
+    if (!c.hasAttribute("aria-label") && !c.hasAttribute("aria-labelledby")) c.setAttribute("aria-labelledby", labelId);
+  });
   if (inline) {
     return (
       <div className={`flex items-center justify-between gap-4 px-4 py-3 ${border}`}>
         {/* A long label wraps; the control keeps its size so switches and inputs are never clipped. */}
-        <span className="min-w-0 text-[15px] leading-snug text-white">{label}</span>
-        <div className="max-w-[75%] shrink-0 truncate text-right [&>*]:text-right">{children}</div>
+        <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
+        <div ref={box} className="max-w-[75%] shrink-0 truncate text-right [&>*]:text-right">{children}</div>
       </div>
     );
   }
@@ -30,8 +40,8 @@ export function Row({
     <div
       className={`flex flex-col items-stretch gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${border}`}
     >
-      <span className="text-[13px] text-muted sm:text-[15px] sm:text-white">{label}</span>
-      <div className="flex min-w-0 justify-end sm:block sm:text-right">{children}</div>
+      <span id={labelId} className="text-[13px] text-muted sm:text-[15px] sm:text-fg">{label}</span>
+      <div ref={box} className="flex min-w-0 justify-end sm:block sm:text-right">{children}</div>
     </div>
   );
 }
@@ -49,21 +59,22 @@ export function Select({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full max-w-none appearance-none bg-transparent text-left text-[15px] font-medium text-blue outline-none sm:max-w-[220px] sm:text-right"
+      className="w-full max-w-none appearance-none bg-transparent text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[220px] sm:text-right"
     >
       {children}
     </select>
   );
 }
 
-export function Toggle({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; /** Name, when it is not in a Row. */ label?: string }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-[31px] w-[51px] rounded-full transition-colors ${on ? "bg-blue" : "bg-[#39393d]"}`}
+      className={`relative h-[31px] w-[51px] rounded-full transition-colors ${on ? "bg-accent" : "bg-muted/40"}`}
     >
       <span
         className={`absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white transition-transform ${
@@ -155,7 +166,7 @@ export function Field({
     >
       <span className={`shrink-0 text-[13px] text-muted ${compact ? "" : "sm:text-[15px] sm:text-label"}`}>{label}</span>
       <span
-        className={`min-w-0 text-[15px] font-medium leading-snug break-words text-white ${
+        className={`min-w-0 text-[15px] font-medium leading-snug break-words text-fg ${
           compact ? "flex-1 text-right" : "w-full sm:flex-1 sm:text-right"
         }`}
       >
@@ -166,9 +177,9 @@ export function Field({
 }
 
 const BUTTON_VARIANT = {
-  primary: "bg-blue font-semibold text-white",
-  secondary: "bg-card2 font-medium text-blue",
-  ghost: "font-medium text-blue",
+  primary: "bg-accent font-semibold text-on-accent",
+  secondary: "bg-card2 font-medium text-accent-ink",
+  ghost: "font-medium text-accent-ink",
 } as const;
 const BUTTON_SIZE = {
   sm: "rounded-xl px-4 py-2 text-[13px]",
@@ -218,7 +229,7 @@ export function Segmented<T extends string>({
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={`flex-1 whitespace-nowrap rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
-            value === id ? "bg-blue text-white" : "text-muted"
+            value === id ? "bg-accent text-on-accent" : "text-muted"
           }`}
         >
           {label}

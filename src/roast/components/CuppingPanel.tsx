@@ -16,7 +16,7 @@ import {
   type CuppingKind,
 } from "../lib/cupping";
 
-const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-white outline-none placeholder:text-muted";
+const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-fg outline-none placeholder:text-muted";
 
 /** Cupping (SCA CVA descriptive + affective) for one roast. Shows raw ratings; no computed score. */
 export function CuppingPanel({
@@ -65,7 +65,7 @@ export function CuppingPanel({
       <div className="flex flex-wrap items-center gap-2 text-muted">
         <span>{t("cupping.title")}</span>
         {mine.length > 0 && <span>{t("cupping.count", { n: mine.length })}</span>}
-        <button type="button" className="text-blue" onClick={() => setOpen(!open)}>
+        <button type="button" className="text-accent-ink" onClick={() => setOpen(!open)}>
           {open ? t("library.less") : t("cupping.add")}
         </button>
       </div>
@@ -150,7 +150,7 @@ export function CuppingPanel({
                     type="button"
                     aria-pressed={picked}
                     onClick={() => setDescriptors(picked ? descriptors.filter((x) => x !== d) : [...descriptors, d])}
-                    className={`rounded-md px-2 py-1 ${picked ? "bg-blue text-white" : "bg-card2 text-muted"}`}
+                    className={`rounded-md px-2 py-1 ${picked ? "bg-accent text-on-accent" : "bg-card2 text-muted"}`}
                   >
                     {t(`cupping.cata.${d}` as MessageKey)}
                   </button>

@@ -7,7 +7,7 @@ import { roastDateFor } from "../../shared/lib/storage";
 import { lotDensityClass, upsertLot, type GreenLot } from "../lib/green";
 import type { MessageKey } from "../../i18n/en";
 
-const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-white outline-none placeholder:text-muted";
+const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-fg outline-none placeholder:text-muted";
 
 function blankLot(): GreenLot {
   const o = ORIGINS[0];

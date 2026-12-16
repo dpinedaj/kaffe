@@ -11,10 +11,10 @@ A local-first coffee studio for **brewing** and **roasting**. Free, open source,
 
 **[dpinedaj.github.io/kaffe](https://dpinedaj.github.io/kaffe/)**. It is an installable web app (PWA) and works offline:
 
-- **Chrome / Edge / Android**: tap **Install** in the top bar.
+- **Chrome / Edge / Android**: open the **⋯** menu and tap **Install**.
 - **iPhone / iPad**: Safari → Share → **Add to Home Screen**.
 
-Updates install themselves; the top bar shows **Update ready** when one arrives. English and Spanish.
+Updates install themselves; the **⋯** menu shows **Update ready** when one arrives. English and Spanish.
 
 ## The science, in short
 

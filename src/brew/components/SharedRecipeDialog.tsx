@@ -21,7 +21,7 @@ export function SharedRecipeDialog({
       onClose={onClose}
       labelledBy="shared-recipe-title"
       z="z-[80]"
-      scrimClassName="bg-black/70"
+      scrimClassName="bg-ink/70"
       className="max-h-[88vh] max-w-md bg-card"
     >
       {(close) => (
@@ -30,7 +30,7 @@ export function SharedRecipeDialog({
           <p className="text-[12px] font-semibold uppercase tracking-wide text-muted">{t("share.incomingTitle")}</p>
           {recipe ? (
             <>
-              <h2 id="shared-recipe-title" className="mt-1 text-[20px] font-semibold text-white">
+              <h2 id="shared-recipe-title" className="mt-1 text-[20px] font-semibold text-fg">
                 {recipe.name}
               </h2>
               <p className="mt-1 text-[13px] text-label">{recipeSummary(recipe).split(" · ").slice(1).join(" · ")}</p>
@@ -49,8 +49,8 @@ export function SharedRecipeDialog({
           <ol className="min-h-0 flex-1 divide-y divide-line overflow-y-auto border-y border-line">
             {timed.map((step, i) => (
               <li key={`${i}-${step.title}`} className="flex gap-3 px-5 py-2.5">
-                <span className="w-12 shrink-0 text-[12px] font-semibold text-blue">{step.at}</span>
-                <span className="text-[14px] text-white">{step.title}</span>
+                <span className="w-12 shrink-0 text-[12px] font-semibold text-accent-ink">{step.at}</span>
+                <span className="text-[14px] text-fg">{step.title}</span>
               </li>
             ))}
           </ol>

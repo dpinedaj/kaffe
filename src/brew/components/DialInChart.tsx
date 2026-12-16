@@ -6,8 +6,8 @@ import { grindStepValue, niceDomain, type NextDial } from "../lib/dialIn";
 import type { DialPoint } from "../lib/journal";
 import { TasteSummary, useBrewHeadline } from "./DialInParts";
 
-const TASTE_COLOR = { sour: "#ff9f0a", balanced: "#30d158", bitter: "#bf5af2" } as const;
-const NO_TASTE = "#8e8e93";
+const TASTE_COLOR = { sour: "var(--color-orange)", balanced: "var(--color-green)", bitter: "var(--color-purple)" } as const;
+const NO_TASTE = "var(--color-muted)";
 
 interface Row {
   n: number;
@@ -74,7 +74,7 @@ export default function DialInChart({
     if (!payload) return <g />;
     const d = shortDate(payload.value);
     return (
-      <g transform={`translate(${x},${y})`} fill="#8e8e93" fontSize={10} textAnchor="middle">
+      <g transform={`translate(${x},${y})`} fill="var(--color-muted)" fontSize={10} textAnchor="middle">
         <text dy={10}>{payload.value > points.length ? t("journal.nextPoint") : `#${payload.value}`}</text>
         {d && <text dy={21} fontSize={9}>{d}</text>}
       </g>
@@ -95,11 +95,11 @@ export default function DialInChart({
             cy={props.cy}
             r={(axis === "grind" ? 4 : 3) + (stars >= 4 ? 1.5 : 0)}
             fill={color(row.point)}
-            stroke={axis === "ratio" ? "#000" : "none"}
+            stroke={axis === "ratio" ? "var(--color-ink)" : "none"}
             strokeWidth={1}
           />
           {label && (
-            <text x={props.cx} y={props.cy - 8} fontSize={9} fill="#d1d1d6" textAnchor="middle">
+            <text x={props.cx} y={props.cy - 8} fontSize={9} fill="var(--color-label)" textAnchor="middle">
               {label}
             </text>
           )}
@@ -117,7 +117,7 @@ export default function DialInChart({
           cy={props.cy}
           r={axis === "grind" ? 4 : 3}
           fill="none"
-          stroke={axis === "grind" ? "#aeaeb2" : "#0a84ff"}
+          stroke={axis === "grind" ? "var(--color-label)" : "var(--color-accent-ink)"}
           strokeWidth={1.5}
           strokeDasharray="2 2"
         />
@@ -127,11 +127,11 @@ export default function DialInChart({
   function Tip({ active, payload }: { active?: boolean; payload?: { payload?: Row }[] }) {
     const row = payload?.[0]?.payload;
     if (!active || !row) return null;
-    const box = "max-w-[260px] rounded-xl border border-[#38383a] bg-[#1c1c1e] p-2.5 text-[12px] leading-relaxed text-label";
+    const box = "max-w-[260px] rounded-xl border border-line bg-card2 p-2.5 text-[12px] leading-relaxed text-label";
     if (row.ghost && next) {
       return (
         <div className={box}>
-          <div className="font-semibold text-white">{t("journal.nextPoint")}</div>
+          <div className="font-semibold text-fg">{t("journal.nextPoint")}</div>
           <div>
             {t("journal.tipGrind")}: {next.grind.kind === "setting" ? next.grind.toLabel : grindWord(next.grind.toGrind, t)}
           </div>
@@ -144,7 +144,7 @@ export default function DialInChart({
     const e = p.entry;
     return (
       <div className={box}>
-        <div className="font-semibold text-white">{`#${p.n} · ${headline(e)}`}</div>
+        <div className="font-semibold text-fg">{`#${p.n} · ${headline(e)}`}</div>
         <div>{t("journal.tipRatio", { ratio: Math.round(e.ratio * 10) / 10 })}</div>
         <div>
           <TasteSummary entry={e} />
@@ -159,33 +159,33 @@ export default function DialInChart({
       <div className="h-[220px] w-full">
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#2c2c2e" />
+            <CartesianGrid stroke="var(--color-line)" />
             <XAxis
               dataKey="n"
               type="number"
               domain={[1, Math.max(2, lastN)]}
               ticks={xTicks}
               allowDecimals={false}
-              stroke="#8e8e93"
+              stroke="var(--color-muted)"
               tick={<DateTick />}
               height={30}
             />
-            <YAxis yAxisId="grind" stroke="#8e8e93" tick={{ fontSize: 10 }} width={32} domain={gAxis.domain} ticks={gAxis.ticks} allowDataOverflow />
-            <YAxis yAxisId="ratio" orientation="right" stroke="#8e8e93" tick={{ fontSize: 10 }} width={36} domain={rAxis.domain} ticks={rAxis.ticks} allowDataOverflow />
+            <YAxis yAxisId="grind" stroke="var(--color-muted)" tick={{ fontSize: 10 }} width={32} domain={gAxis.domain} ticks={gAxis.ticks} allowDataOverflow />
+            <YAxis yAxisId="ratio" orientation="right" stroke="var(--color-muted)" tick={{ fontSize: 10 }} width={36} domain={rAxis.domain} ticks={rAxis.ticks} allowDataOverflow />
             {grindUnit === "setting" && band && (
-              <ReferenceArea yAxisId="grind" y1={band.lo} y2={band.hi} fill="#0a84ff" fillOpacity={0.07} ifOverflow="hidden" />
+              <ReferenceArea yAxisId="grind" y1={band.lo} y2={band.hi} fill="var(--color-accent-ink)" fillOpacity={0.07} ifOverflow="hidden" />
             )}
             {grindUnit === "setting" && sweet && (
-              <ReferenceArea yAxisId="grind" y1={sweet.lo} y2={sweet.hi} fill="#30d158" fillOpacity={0.16} ifOverflow="hidden" />
+              <ReferenceArea yAxisId="grind" y1={sweet.lo} y2={sweet.hi} fill="var(--color-green)" fillOpacity={0.16} ifOverflow="hidden" />
             )}
             <Tooltip content={<Tip />} />
-            <Line yAxisId="grind" dataKey="grind" name="grind" stroke="#aeaeb2" strokeWidth={1.5} dot={dot("grind")} activeDot={false} isAnimationActive={false} connectNulls />
-            <Line yAxisId="ratio" dataKey="ratio" name="ratio" stroke="#0a84ff" strokeWidth={1.5} strokeDasharray="4 3" dot={dot("ratio")} activeDot={false} isAnimationActive={false} connectNulls />
+            <Line yAxisId="grind" dataKey="grind" name="grind" stroke="var(--color-label)" strokeWidth={1.5} dot={dot("grind")} activeDot={false} isAnimationActive={false} connectNulls />
+            <Line yAxisId="ratio" dataKey="ratio" name="ratio" stroke="var(--color-accent-ink)" strokeWidth={1.5} strokeDasharray="4 3" dot={dot("ratio")} activeDot={false} isAnimationActive={false} connectNulls />
             {next && (
-              <Line yAxisId="grind" dataKey="gGrind" name="gGrind" stroke="#aeaeb2" strokeWidth={1} strokeDasharray="2 3" dot={ghostDot("grind")} activeDot={false} isAnimationActive={false} connectNulls legendType="none" />
+              <Line yAxisId="grind" dataKey="gGrind" name="gGrind" stroke="var(--color-label)" strokeWidth={1} strokeDasharray="2 3" dot={ghostDot("grind")} activeDot={false} isAnimationActive={false} connectNulls legendType="none" />
             )}
             {next && (
-              <Line yAxisId="ratio" dataKey="gRatio" name="gRatio" stroke="#0a84ff" strokeWidth={1} strokeDasharray="2 3" dot={ghostDot("ratio")} activeDot={false} isAnimationActive={false} connectNulls legendType="none" />
+              <Line yAxisId="ratio" dataKey="gRatio" name="gRatio" stroke="var(--color-accent-ink)" strokeWidth={1} strokeDasharray="2 3" dot={ghostDot("ratio")} activeDot={false} isAnimationActive={false} connectNulls legendType="none" />
             )}
           </ComposedChart>
         </ResponsiveContainer>
@@ -195,7 +195,7 @@ export default function DialInChart({
           <span className="inline-block h-0.5 w-4 bg-label" /> {grindLabel}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-0.5 w-4 border-t border-dashed border-blue" /> {t("journal.ratio")}
+          <span className="inline-block h-0.5 w-4 border-t border-dashed border-accent" /> {t("journal.ratio")}
         </span>
         {(["sour", "balanced", "bitter"] as const).map((b) => (
           <span key={b} className="flex items-center gap-1">

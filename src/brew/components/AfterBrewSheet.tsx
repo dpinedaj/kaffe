@@ -67,7 +67,7 @@ export function AfterBrewSheet({
       {(close) => (
         <>
           <div data-sheet-drag className="px-5 pt-3 pb-2">
-            <h3 id="after-brew-title" className="text-[18px] font-semibold text-white">
+            <h3 id="after-brew-title" className="text-[18px] font-semibold text-fg">
               {t("extract.title")}
             </h3>
           </div>
@@ -87,7 +87,7 @@ export function AfterBrewSheet({
                   aria-selected={tab === id}
                   aria-controls={`after-panel-${id}`}
                   onClick={() => pickTab(id)}
-                  className={`min-h-9 flex-1 rounded-md px-3 text-[13px] font-semibold ${tab === id ? "bg-blue text-white" : "text-muted"}`}
+                  className={`min-h-9 flex-1 rounded-md px-3 text-[13px] font-semibold ${tab === id ? "bg-accent text-on-accent" : "text-muted"}`}
                 >
                   {label}
                 </button>
@@ -131,7 +131,7 @@ export function AfterBrewSheet({
                     placeholder={saveCoffee.placeholder}
                     aria-label={t("coffees.name")}
                     enterKeyHint="done"
-                    className="w-full min-w-0 bg-transparent text-right text-[15px] text-white outline-none placeholder:text-label"
+                    className="w-full min-w-0 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-label"
                   />
                 </Row>
               </Card>

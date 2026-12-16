@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { chartTheme, isHighContrast } from "../lib/chartTheme";
+import { useTheme } from "../../shared/hooks/useTheme";
 import { clockTick, FAN_RPM_MAX, FAN_RPM_MIN, FAN_TICKS, ROR_TICKS, TEMP_TICKS, timeTicks } from "../lib/chart";
 import { useRef } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
@@ -35,7 +36,8 @@ export function PreviewChart({
   endTime?: number;
 }) {
   const { t } = useI18n();
-  const th = chartTheme(isHighContrast());
+  const { resolved: themeNow } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light");
   const rorMap = new Map(ror.map((p) => [Math.round(p.t), p.v]));
   const fanMap = new Map(fan.map((p) => [Math.round(p.t), p.v]));
   const data = roast.map((p) => ({
@@ -49,7 +51,7 @@ export function PreviewChart({
     <div className="h-[320px] w-full">
       <ResponsiveContainer>
         <ComposedChart data={data} margin={{ top: 12, right: 8, left: 8, bottom: 28 }}>
-          <CartesianGrid stroke="#2c2c2e" />
+          <CartesianGrid stroke={th.grid} />
           <XAxis
             dataKey="t"
             type="number"
@@ -58,21 +60,21 @@ export function PreviewChart({
             interval={0}
             minTickGap={36}
             tickFormatter={clockTick}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             height={36}
             padding={{ left: 8, right: 12 }}
-            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: th.muted, fontSize: 11 }}
           />
           <YAxis
             yAxisId="temp"
             domain={[20, 230]}
             ticks={TEMP_TICKS}
             interval={0}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             width={40}
-            label={{ value: "°C", angle: -90, position: "insideLeft", fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: "°C", angle: -90, position: "insideLeft", fill: th.muted, fontSize: 11 }}
           />
           <YAxis
             yAxisId="ror"
@@ -80,14 +82,14 @@ export function PreviewChart({
             domain={[-5, 40]}
             ticks={ROR_TICKS}
             interval={0}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             width={32}
-            label={{ value: "RoR", angle: 90, position: "insideRight", fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: "RoR", angle: 90, position: "insideRight", fill: th.muted, fontSize: 11 }}
           />
           <YAxis yAxisId="fan" domain={[FAN_RPM_MIN, FAN_RPM_MAX]} hide />
           <Tooltip
-            contentStyle={{ background: "#1c1c1e", border: "1px solid #38383a", borderRadius: 12 }}
+            contentStyle={{ background: th.surface, border: `1px solid ${th.grid}`, borderRadius: 12, color: th.label }}
             labelFormatter={(v) => clockTick(Number(v))}
             formatter={(value, name) => {
               const n = typeof value === "number" ? value : Number(value);
@@ -134,6 +136,8 @@ export function PreviewChart({
 export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]; right?: OverlayRightAxis }) {
   const { t } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
+  const { resolved: themeNow } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light");
   const plotW = Math.max(160, useElementWidth(boxRef, 600) - 100);
   const step = 2;
   let maxT = 60;
@@ -187,7 +191,7 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
     <div ref={boxRef} className="h-[320px] w-full sm:h-[380px]">
       <ResponsiveContainer>
         <ComposedChart data={series} margin={{ top: 12, right: 44, left: 8, bottom: 28 }}>
-          <CartesianGrid stroke="#2c2c2e" />
+          <CartesianGrid stroke={th.grid} />
           <XAxis
             dataKey="t"
             type="number"
@@ -196,21 +200,21 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
             interval={0}
             minTickGap={36}
             tickFormatter={clockTick}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             height={36}
             padding={{ left: 8, right: 12 }}
-            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: t("common.time"), position: "insideBottom", offset: -4, fill: th.muted, fontSize: 11 }}
           />
           <YAxis
             yAxisId="temp"
             domain={[20, 230]}
             ticks={TEMP_TICKS}
             interval={0}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             width={40}
-            label={{ value: "°C", angle: -90, position: "insideLeft", fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: "°C", angle: -90, position: "insideLeft", fill: th.muted, fontSize: 11 }}
           />
           <YAxis
             yAxisId="fan"
@@ -218,12 +222,12 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
             domain={[FAN_RPM_MIN, FAN_RPM_MAX]}
             ticks={FAN_TICKS}
             interval={0}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             width={44}
             hide={showRor}
             tickFormatter={(v) => String(v)}
-            label={{ value: "RPM", angle: 90, position: "insideRight", fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: "RPM", angle: 90, position: "insideRight", fill: th.muted, fontSize: 11 }}
           />
           <YAxis
             yAxisId="ror"
@@ -231,14 +235,14 @@ export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]
             domain={[-5, 40]}
             ticks={ROR_TICKS}
             interval={0}
-            stroke="#8e8e93"
+            stroke={th.muted}
             tick={{ fontSize: 10 }}
             width={32}
             hide={!showRor}
-            label={{ value: "RoR", angle: 90, position: "insideRight", fill: "#8e8e93", fontSize: 11 }}
+            label={{ value: "RoR", angle: 90, position: "insideRight", fill: th.muted, fontSize: 11 }}
           />
           <Tooltip
-            contentStyle={{ background: "#1c1c1e", border: "1px solid #38383a", borderRadius: 12 }}
+            contentStyle={{ background: th.surface, border: `1px solid ${th.grid}`, borderRadius: 12, color: th.label }}
             labelFormatter={(v) => clockTick(Number(v))}
             formatter={(value, name) => {
               const n = typeof value === "number" ? value : Number(value);

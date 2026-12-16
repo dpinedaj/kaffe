@@ -93,7 +93,7 @@ export function LiveMonitorPanel({ profile }: { profile: KproProfile | null }) {
         <select
           value={speed}
           onChange={(e) => setSpeed(Number(e.target.value))}
-          className="min-h-9 rounded-lg bg-card2 px-2 text-[13px] text-white"
+          className="min-h-9 rounded-lg bg-card2 px-2 text-[13px] text-fg"
           aria-label={t("live.replay.speed")}
         >
           {SPEEDS.map((s) => (

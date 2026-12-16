@@ -12,14 +12,14 @@ export function TechniqueMotion({ motion, method, withTip = true }: { motion: St
   return (
     <div className="mt-2 flex items-center gap-3 rounded-xl bg-card2/60 p-2">
       <div className="flex shrink-0 flex-col items-center">
-        <svg viewBox="0 0 48 48" className="h-[72px] w-[72px] text-white" role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <svg viewBox="0 0 48 48" className="h-[72px] w-[72px] text-fg" role="img" aria-label={label} fill="none" strokeLinecap="round" strokeLinejoin="round">
           <Live motion={motion} method={method} dirs={{ n: t("motion.dirN"), s: t("motion.dirS"), e: t("motion.dirE"), w: t("motion.dirW") }} />
           <Static motion={motion} method={method} />
         </svg>
         {(motion === "spiral" || motion === "stir-ns-ew" || motion === "stir-round") && <span className="text-[10px] leading-none text-muted">{t("motion.fromAbove")}</span>}
       </div>
       <div className="min-w-0 text-[13px] leading-snug text-label">
-        <div className="font-medium text-white">{label}</div>
+        <div className="font-medium text-fg">{label}</div>
         {withTip && <p>{t(`motion.tip.${motion}`)}</p>}
       </div>
     </div>
@@ -41,13 +41,13 @@ function TopView({ trail = false }: { trail?: boolean }) {
       <circle cx="24" cy="24" r="16" strokeWidth="1.6" opacity="0.4" />
       <circle cx="24" cy="24" r="12.5" strokeWidth="1" strokeDasharray="2 2" opacity="0.3" />
       <circle cx="24" cy="24" r="1" fill="currentColor" stroke="none" opacity="0.4" />
-      {trail && <path d="M24 24c2-2 4 0 3 3s-6 3-7-1 4-8 9-6 6 10 0 13" stroke="#0a84ff" strokeWidth="1" opacity="0.25" />}
+      {trail && <path d="M24 24c2-2 4 0 3 3s-6 3-7-1 4-8 9-6 6 10 0 13" stroke="var(--color-accent-ink)" strokeWidth="1" opacity="0.25" />}
     </g>
   );
 }
 
 function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod; dirs: { n: string; s: string; e: string; w: string } }) {
-  const dot = { fill: "#0a84ff", stroke: "none" } as const;
+  const dot = { fill: "var(--color-accent-ink)", stroke: "none" } as const;
   return (
     <g className="kaffe-live">
       {motion === "swirl" && <Ghost method={method} className="kaffe-swirl" />}
@@ -55,7 +55,7 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
       {motion === "press" && (
         <>
           <Ghost method={method} />
-          <g className="kaffe-press" stroke="#0a84ff" strokeWidth="2.4">
+          <g className="kaffe-press" stroke="var(--color-accent-ink)" strokeWidth="2.4">
             <path d="M24 4v8M18 4h12" />
           </g>
         </>
@@ -88,10 +88,10 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
       {motion === "stir-round" && (
         <>
           <TopView />
-          <circle cx="24" cy="24" r="6" stroke="#0a84ff" strokeWidth="1" strokeDasharray="2 2" opacity="0.3" />
-          <g className="kaffe-orbit" stroke="#0a84ff">
+          <circle cx="24" cy="24" r="6" stroke="var(--color-accent-ink)" strokeWidth="1" strokeDasharray="2 2" opacity="0.3" />
+          <g className="kaffe-orbit" stroke="var(--color-accent-ink)">
             <path d="M30 24h12" strokeWidth="2" />
-            <ellipse cx="30" cy="24" rx="3" ry="2.2" fill="#0a84ff" stroke="none" />
+            <ellipse cx="30" cy="24" rx="3" ry="2.2" fill="var(--color-accent-ink)" stroke="none" />
           </g>
         </>
       )}
@@ -99,14 +99,14 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
         <>
           <Ghost method={method} />
           <path d="M14 20h20" stroke="currentColor" strokeWidth="1.4" strokeDasharray="3 2" opacity="0.6" />
-          <g className="kaffe-sink" fill="#0a84ff" stroke="none">
+          <g className="kaffe-sink" fill="var(--color-accent-ink)" stroke="none">
             <circle cx="19" cy="18" r="1.2" />
             <circle cx="24" cy="19" r="1.2" />
             <circle cx="29" cy="18" r="1.2" />
           </g>
-          <g className="kaffe-break" stroke="#0a84ff">
+          <g className="kaffe-break" stroke="var(--color-accent-ink)">
             <path d="M24 2v14" strokeWidth="2" />
-            <ellipse cx="24" cy="18" rx="2.6" ry="3" fill="#0a84ff" stroke="none" />
+            <ellipse cx="24" cy="18" rx="2.6" ry="3" fill="var(--color-accent-ink)" stroke="none" />
           </g>
         </>
       )}
@@ -123,10 +123,10 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
       {(motion === "open" || motion === "close") && (
         <>
           <Ghost method={method} />
-          <g className={motion === "open" ? "kaffe-valve-open" : "kaffe-valve-close"} stroke="#0a84ff" strokeWidth="2.4">
+          <g className={motion === "open" ? "kaffe-valve-open" : "kaffe-valve-close"} stroke="var(--color-accent-ink)" strokeWidth="2.4">
             <path d="M14 42h20" />
           </g>
-          <g className={motion === "open" ? "kaffe-drain" : "kaffe-drain-stop"} fill="#0a84ff" stroke="none">
+          <g className={motion === "open" ? "kaffe-drain" : "kaffe-drain-stop"} fill="var(--color-accent-ink)" stroke="none">
             <circle cx="24" cy="44" r="1.4" />
           </g>
         </>
@@ -145,7 +145,7 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
           <g stroke="currentColor" strokeWidth="1.6" opacity="0.5">
             <path d="M30 36h12l-2 9h-8z" />
           </g>
-          <g className="kaffe-center" fill="#0a84ff" stroke="none">
+          <g className="kaffe-center" fill="var(--color-accent-ink)" stroke="none">
             <circle cx="36" cy="30" r="1.6" />
           </g>
         </>
@@ -157,9 +157,9 @@ function Live({ motion, method, dirs }: { motion: StepMotion; method: BrewMethod
 /** A spoon seen from the side at the surface: handle up-left, bowl at the water line. */
 function Spoon({ className }: { className: string }) {
   return (
-    <g className={className} stroke="#0a84ff">
+    <g className={className} stroke="var(--color-accent-ink)">
       <path d="M2 10l8 10" strokeWidth="2" />
-      <ellipse cx="11" cy="21.5" rx="3" ry="2" fill="#0a84ff" stroke="none" />
+      <ellipse cx="11" cy="21.5" rx="3" ry="2" fill="var(--color-accent-ink)" stroke="none" />
     </g>
   );
 }
@@ -170,14 +170,14 @@ function HeatBase({ method }: { method: BrewMethod }) {
   return (
     <g stroke="currentColor" opacity="0.5">
       <path d="M8 45h32" strokeWidth="1.4" />
-      {heated && <path d="M20 44c-2-3 2-4 1-7 3 2 4 5 3 7m2 0c-1-2 1-3 1-5 2 1 3 3 2 5" stroke="#ff9f0a" strokeWidth="1.4" opacity="1" />}
+      {heated && <path d="M20 44c-2-3 2-4 1-7 3 2 4 5 3 7m2 0c-1-2 1-3 1-5 2 1 3 3 2 5" stroke="var(--color-orange)" strokeWidth="1.4" opacity="1" />}
     </g>
   );
 }
 
 /** Reduced motion: the same idea as arrows. */
 function Static({ motion, method }: { motion: StepMotion; method: BrewMethod }) {
-  const arrow = { stroke: "#0a84ff", strokeWidth: 1.8 } as const;
+  const arrow = { stroke: "var(--color-accent-ink)", strokeWidth: 1.8 } as const;
   return (
     <g className="kaffe-static">
       {motion === "spiral" || motion === "stir-ns-ew" || motion === "stir-round" ? <TopView /> : <Ghost method={method} />}

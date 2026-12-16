@@ -153,7 +153,7 @@ export default function LibraryPanel({
               aria-label={t("library.renamePrompt")}
               value={renaming.name}
               onChange={(e) => setRenaming({ id: item.id, name: e.target.value })}
-              className="min-h-9 min-w-0 flex-1 rounded-lg bg-card2 px-3 text-[16px] text-white outline-none ring-1 ring-line focus:ring-blue"
+              className="min-h-9 min-w-0 flex-1 rounded-lg bg-card2 px-3 text-[16px] text-fg outline-none ring-1 ring-line focus:ring-accent"
             />
             <Button type="submit" size="sm">
               {t("common.save")}
@@ -276,7 +276,7 @@ export default function LibraryPanel({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("library.search")}
             aria-label={t("library.search")}
-            className="min-h-11 w-full rounded-xl bg-card px-3 text-[14px] text-white outline-none placeholder:text-muted"
+            className="min-h-11 w-full rounded-xl bg-card px-3 text-[14px] text-fg outline-none placeholder:text-muted"
           />
           {items.length === 0 ? (
             <Card className="p-6 text-center text-[14px] text-muted">{t("library.empty")}</Card>
@@ -369,11 +369,11 @@ function JournalRow({
             type="date"
             value={item.roastedOn ?? ""}
             onChange={(e) => onPatch({ roastedOn: e.target.value || undefined })}
-            className="rounded-md bg-card2 px-2 py-1 text-[12px] text-white outline-none"
+            className="rounded-md bg-card2 px-2 py-1 text-[12px] text-fg outline-none"
           />
         </label>
         {days != null && <span>{t("library.daysAgo", { days })}</span>}
-        <button type="button" className="text-blue" onClick={() => setOpen(!open)}>
+        <button type="button" className="text-accent-ink" onClick={() => setOpen(!open)}>
           {item.notes ? t("library.notesEdit") : t("library.notesAdd")}
         </button>
       </div>
@@ -393,7 +393,7 @@ function JournalRow({
           onBlur={() => onPatch({ notes: notes.trim() || undefined })}
           rows={3}
           placeholder={t("library.notesPh")}
-          className="mt-2 w-full rounded-xl bg-card2 px-3 py-2 text-[13px] text-white outline-none placeholder:text-muted"
+          className="mt-2 w-full rounded-xl bg-card2 px-3 py-2 text-[13px] text-fg outline-none placeholder:text-muted"
         />
       )}
     </div>

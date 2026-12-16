@@ -106,7 +106,7 @@ Implementation: `src/brew/lib/coffees.ts`, `journal.ts`, `dialIn.ts`, `brewPack.
 
 ## 2d. Water recipe calculator
 
-A sheet opened from the Brew page header. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
+A sheet opened from the **Water** row of the Kitchen card on Brew. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
 
 Maths (`src/brew/lib/waterRecipe.ts`): molar masses CaCO₃ 100.09, MgSO₄·7H₂O 246.47, NaHCO₃ 84.01, CaCl₂·2H₂O 147.01 g/mol. GH = mmol/L (Mg + Ca) × 100.09. KH = 0.5 × mmol/L HCO₃⁻ × 100.09 (CaCO₃ neutralises two H⁺, bicarbonate one). The two-bottle mode divides the salt mass by the bottle strength (default 100 g Epsom and 40 g baking soda per kg of solution — a **Kaffe heuristic**, editable; not a published recipe).
 
@@ -425,6 +425,25 @@ Ratio is **strength**. Grind is **extraction** (and, on a percolation bed, flow)
 The card dose/ratio are the method default. Editing them recomputes every pour weight in the steps.
 
 A `.kpro` import reads Kaffe `profile_description` (origin · variety · process · metres · brew · style, `Flavor:`, `Cup: Rest|RTD`) and `recommended_level`. Other designers still yield style from level and brew from the short name (`F-` / `E-` / `C-`).
+
+### Brewer size
+
+Some brewers hold less than a big cup needs (an AeroPress Original takes ~295 ml, water and grounds together). Brew sizes are set per method in the Cup phase (**Brewer**: a preset, **My own…** with 100–3000 ml, or **No limit**) and kept on this device. AeroPress starts at the Original (295 ml); the other sized brewers start at No limit. Kaffe keeps the cup and the dose you asked for, and fits the brew inside the brewer:
+
+- `fit = floor(0.95 × brewer ml − 1.0 × coffee g)`: wet grounds displace ~1 ml per g (bean solids ~1.2 g/ml plus trapped gas) and 5 % of the brewer stays empty for bloom, stir and press. **Kaffe heuristic.**
+- If the brew water is more than `fit`: brew water = `fit`, and the excess is added to the bypass (the cup total does not change). The recipe ends with a **Top up** pour step (a pour step, so the timer and scale weigh it) unless the technique already has its own bypass step. The top-up uses the kettle's temperature; a technique's own bypass temperature still wins.
+- The concentrate never goes below **1:5** (brew water / coffee). Below that the bed does not wet evenly; the WAC bypass recipes brew about 1:5 to 1:6. **Kaffe heuristic.** If even 1:5 does not fit, the dose is split into the smallest number of equal rounds that do, the card shows one round, and a warning says how many rounds to make.
+- Grind and time are left alone; Kaffe does not invent an extraction correction for the stronger concentrate.
+
+Example: AeroPress Original (295 ml), 23 g coffee, 350 g cup: brew 257 g (1:11), top up 93 g.
+
+| Brewer | Sizes (ml, water + grounds) | Source |
+|---|---|---|
+| AeroPress | Go 237 (8 oz), Original / Clear 295 (10 oz), XL 590 (20 oz) | aeropress.com/pages/compare-aeropress |
+| French press | Bodum Chambord 3-cup 350, 4-cup 500, 8-cup 1000, 12-cup 1500 | Bodum |
+| Clever Dripper | Small 296 (10 oz), Large 500 (18 oz nominal, ~500 ml practical) | Clever / retailer specs |
+| Hario Switch | 200, 360 (by volume; model numbering differs between listings) | Hario practical capacity |
+| Siphon | Hario Technica TCA-2 240, TCA-3 360, TCA-5 600 | Hario |
 
 ---
 

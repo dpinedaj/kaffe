@@ -30,7 +30,7 @@ function FlavorChips({ value, onToggle }: { value: FlavorId[]; onToggle: (id: Fl
             type="button"
             aria-pressed={on}
             disabled={full}
-            className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${on ? "bg-blue text-white" : "bg-card2 text-label"} ${full ? "opacity-40" : ""}`}
+            className={`rounded-full px-2.5 py-1 text-[12px] font-medium ${on ? "bg-accent text-on-accent" : "bg-card2 text-label"} ${full ? "opacity-40" : ""}`}
             onClick={() => onToggle(f.id)}
           >
             {f.icon} {t(`flavor.${f.id}` as MessageKey)}
@@ -59,7 +59,7 @@ function Segmented<T extends string>({
           key={o}
           type="button"
           className={`flex-1 rounded-md px-2 py-2 text-[13px] font-semibold sm:py-1.5 ${
-            value === o ? "bg-blue text-white" : "text-muted"
+            value === o ? "bg-accent text-on-accent" : "text-muted"
           }`}
           onClick={() => onChange(o)}
         >
@@ -168,7 +168,7 @@ export const TasteCard = forwardRef<
         {ready && (
           <div className="space-y-1">
             {tips.map((tip) => (
-              <p key={tip.key} className="text-[13px] leading-relaxed text-white">
+              <p key={tip.key} className="text-[13px] leading-relaxed text-fg">
                 {t(tip.key, tip.vars?.grind ? { ...tip.vars, grind: grindTipLabel(tip.vars, t) } : tip.vars)}
               </p>
             ))}
@@ -178,7 +178,7 @@ export const TasteCard = forwardRef<
         {ready && tunedHint && onTryTuned && (balance !== "balanced" || strength === "weak") && (
           <div className="rounded-xl bg-card2 p-3">
             <p className="text-[13px] leading-relaxed text-label">{t("taste.tryTunedBody", { name: tunedHint.name })}</p>
-            <button type="button" className="mt-2 text-[13px] font-semibold text-blue" onClick={onTryTuned}>
+            <button type="button" className="mt-2 text-[13px] font-semibold text-accent-ink" onClick={onTryTuned}>
               {t("taste.tryTuned")}
             </button>
           </div>
@@ -217,14 +217,14 @@ export const TasteCard = forwardRef<
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder={t("taste.notePh")}
-              className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-white outline-none placeholder:text-muted"
+              className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-fg outline-none placeholder:text-muted"
             />
             {embedded ? null : saved ? (
               <button type="button" className="rounded-xl px-3 py-2 text-[13px] font-semibold text-green" onClick={reset}>
                 {t("taste.saved")}
               </button>
             ) : (
-              <button type="button" className="rounded-xl bg-blue px-4 py-2 text-[13px] font-semibold text-white" onClick={() => save()}>
+              <button type="button" className="rounded-xl bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent" onClick={() => save()}>
                 {t("taste.save")}
               </button>
             )}

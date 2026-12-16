@@ -45,7 +45,7 @@ function GlossTerm({ id, text }: { id: GlossaryId; text: string }) {
         type="button"
         aria-describedby={tipId}
         aria-expanded={open}
-        className="cursor-help underline decoration-dotted decoration-blue underline-offset-2"
+        className="cursor-help underline decoration-dotted decoration-accent underline-offset-2"
         onClick={(e) => {
           e.stopPropagation();
           setPinned((p) => !p);
@@ -73,7 +73,7 @@ function GlossTerm({ id, text }: { id: GlossaryId; text: string }) {
         style={open ? ({ transform: place.dx ? `translateX(${place.dx}px)` : undefined } satisfies CSSProperties) : undefined}
         className={
           open
-            ? `absolute left-0 ${place.above ? "bottom-full mb-1" : "top-full mt-1"} z-30 block w-56 max-w-[calc(100vw-1rem)] rounded-lg bg-card2 p-2 text-[12px] leading-snug text-white shadow-lg ring-1 ring-line`
+            ? `absolute left-0 ${place.above ? "bottom-full mb-1" : "top-full mt-1"} z-30 block w-56 max-w-[calc(100vw-1rem)] rounded-lg bg-card2 p-2 text-[12px] leading-snug text-fg shadow-lg ring-1 ring-line`
             : "sr-only"
         }
       >

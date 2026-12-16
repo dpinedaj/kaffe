@@ -28,11 +28,11 @@ export function RoastDateField({
   const [y, m, d] = iso.split("-").map(Number);
   const shown = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(y, m - 1, d));
   const set = (n: number) => onChange(Math.max(0, Math.min(maxDays, n)));
-  const step = "flex h-8 w-8 items-center justify-center text-[18px] leading-none text-blue disabled:text-muted";
+  const step = "flex h-8 w-8 items-center justify-center text-[18px] leading-none text-accent-ink disabled:text-muted";
   return (
     <div className="flex items-center justify-end gap-2">
-      <label className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] text-white">
-        <span className="text-blue">
+      <label className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] text-fg">
+        <span className="text-accent-ink">
           <CalendarIcon />
         </span>
         <span>{shown}</span>
@@ -60,7 +60,7 @@ export function RoastDateField({
         <button type="button" className={step} aria-label={t("brew.dayLess")} disabled={days <= 0} onClick={() => set(days - 1)}>
           −
         </button>
-        <span className="min-w-[3.25rem] text-center text-[13px] tabular-nums text-white">
+        <span className="min-w-[3.25rem] text-center text-[13px] tabular-nums text-fg">
           {days === 0 ? t("brew.today") : t("library.daysAgo", { days })}
         </span>
         <button type="button" className={step} aria-label={t("brew.dayMore")} disabled={days >= maxDays} onClick={() => set(days + 1)}>

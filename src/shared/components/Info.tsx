@@ -65,7 +65,7 @@ export function Info({
             align === "end" ? "right-0" : "left-0"
           }`}
         >
-          <p id={titleId} className="text-[13px] font-semibold text-white">
+          <p id={titleId} className="text-[13px] font-semibold text-fg">
             {title}
           </p>
           <div className="mt-1 text-[13px] leading-relaxed text-label">{children}</div>
@@ -76,7 +76,7 @@ export function Info({
           {(close) => (
             <>
               <div data-sheet-drag className="px-5 pt-3 pb-2">
-                <h3 id={bodyId} className="text-[18px] font-semibold text-white">
+                <h3 id={bodyId} className="text-[18px] font-semibold text-fg">
                   {title}
                 </h3>
               </div>

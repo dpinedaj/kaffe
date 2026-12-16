@@ -115,7 +115,7 @@ async function floating(page: Page, mark = false): Promise<{ key: string; left: 
       const st = getComputedStyle(el);
       if (st.position !== "fixed" && st.position !== "absolute") continue;
       // The phone mini-chart strip shows and hides with scrolling: a bar, not a popover.
-      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only, [inert], [data-testid='studio-mini']")) continue;
+      if (st.visibility === "hidden" || st.display === "none" || el.closest(".sr-only, [inert], [data-testid='studio-mini'], [data-testid='brew-start-bar'], [data-testid='plan-roast-now']")) continue;
       const r = el.getBoundingClientRect();
       const text = (el.innerText || "").trim().replace(/\s+/g, " ");
       // Panels hold readable text; icons, badges, backdrops and full-screen sheets are not popovers.
@@ -196,7 +196,7 @@ for (const width of WIDTHS) {
     test("coach", async ({ page }) => {
       await seed(page, "brew");
       await page.goto("/");
-      await page.getByRole("button", { name: es["coach.fabLabel"] }).first().click();
+      await page.getByTestId("coach-fab").click();
       await expect(page.getByRole("dialog")).toBeVisible();
       expect.soft(await offscreen(page), "coach").toEqual([]);
       await checkPopovers(page, "coach");
@@ -207,19 +207,20 @@ for (const width of WIDTHS) {
       await page.goto("/");
       expect.soft(await offscreen(page), "roast studio").toEqual([]);
       await checkPopovers(page, "roast studio");
-      // The roast workspace: Plan is the first screen; the bottom bar switches Roast, Review and Library.
-      const bar = page.locator("nav").filter({ hasText: es["nav.plan"] });
-      for (const nav of ["nav.library", "nav.roastMode", "nav.review"] as const) {
-        await bar.getByRole("button", { name: es[nav], exact: true }).click();
+      // The roast workspace: Plan is the first screen; the mode bar switches Live and Review, the mode bar opens the Library.
+      for (const nav of ["nav.roastMode", "nav.review"] as const) {
+        await page.getByTestId("mode-bar").getByRole("tab", { name: es[nav] }).click();
         expect.soft(await offscreen(page), es[nav]).toEqual([]);
         await checkPopovers(page, es[nav]);
       }
+      await page.getByTestId("mode-bar").getByRole("tab", { name: es["nav.library"], exact: true }).click();
+      expect.soft(await offscreen(page), es["nav.library"]).toEqual([]);
     });
 
     test("app menu", async ({ page }) => {
       await seed(page, "brew");
       await page.goto("/");
-      await page.getByRole("button", { name: es["menu.label"] }).click();
+      await page.getByRole("button", { name: es["menu.label"], exact: true }).first().click();
       await expect(page.getByRole("menu")).toBeVisible();
       expect.soft(await offscreen(page), "menu open").toEqual([]);
       await page.mouse.click(4, 400);
@@ -284,19 +285,19 @@ for (const { width, height, locale } of PHASE_SCREENS) {
       for (const name of heads) {
         await expect(page.getByRole("heading", { name }).getByRole("button")).toHaveAttribute("aria-expanded", "false");
       }
-      // On phones the sticky bar carries Start (the heading's own Start is for md and up).
-      const bar = page.getByTestId("brew-start-bar");
-      const start = bar.getByRole("button", { name: new RegExp(msg["timer.start"]) });
+      // The banner carries Start; the sticky bar only shows once the banner has scrolled away.
+      const start = page.getByTestId("brew-hero-start");
       await expect(start).toBeVisible();
       const s = (await start.boundingBox())!;
       expect(s.y + s.height, "Start inside the first screen").toBeLessThanOrEqual(height);
-      // The recipe heading, the chips and the numbers block (ratio .. grind) sit above the sticky bar.
-      const panel = page.getByRole("tabpanel");
-      const numbers = panel.locator("> div").first().locator("> div").nth(0);
-      const nb = (await numbers.boundingBox())!;
-      const barTop = (await bar.boundingBox())!.y;
-      console.log(`phases ${width}x${height} ${locale}: numbers block bottom ${Math.round(nb.y + nb.height)}, bar top ${Math.round(barTop)}`);
-      expect(nb.y + nb.height, "numbers block above the sticky bar").toBeLessThanOrEqual(barTop + 1);
+      await expect(page.getByTestId("brew-start-bar")).toBeHidden();
+      // The numbers (ratio .. grind) sit in the first screen, above the bottom row.
+      const stats = (await page.getByTestId("brew-stats").boundingBox())!;
+      const tabsTop = (await page.getByTestId("coach-fab").boundingBox())!.y;
+      console.log(`phases ${width}x${height} ${locale}: stats bottom ${Math.round(stats.y + stats.height)}, bottom row top ${Math.round(tabsTop)}`);
+      expect(stats.y + stats.height, "numbers above the bottom row").toBeLessThanOrEqual(tabsTop + 1);
+      await page.mouse.wheel(0, 700);
+      await expect(page.getByTestId("brew-start-bar")).toBeVisible();
     });
 
     if (width === 375) {
@@ -363,26 +364,16 @@ for (const { width, height, locale } of PHASE_SCREENS) {
       await expect(page.getByRole("dialog")).toBeVisible();
     });
 
-    test("style switch is visible and the steps sit right under the numbers", async ({ page }) => {
+    test("style switch is visible in the banner and changes the steps", async ({ page }) => {
       await seedBrew(page, true);
       await page.goto("/");
       const group = page.getByRole("radiogroup", { name: msg["brew.style.label"] });
       await expect(group).toBeVisible();
-      const panel = page.getByRole("tabpanel");
-      const gap = async () =>
-        panel.evaluate((el) => {
-          const card = el.children[0];
-          const [a, b] = [card.children[0], card.children[1]].map((c) => c.getBoundingClientRect());
-          return { gap: b.top - a.bottom, steps: card.children[1].textContent ?? "" };
-        });
-      const before = await gap();
-      expect(before.gap, "steps directly under the numbers").toBeLessThan(24);
-      await panel.getByText(msg["common.ratio"]).first().waitFor();
+      const steps = () => page.getByRole("tabpanel").evaluate((el) => el.children[0].children[1].textContent ?? "");
+      const before = await steps();
       await group.getByRole("radio", { name: msg["brew.style.everyday"] }).click();
       await page.waitForTimeout(500);
-      const after = await gap();
-      expect(after.gap).toBeLessThan(24);
-      expect(after.steps, "the steps change with the style").not.toEqual(before.steps);
+      expect(await steps(), "the steps change with the style").not.toEqual(before);
     });
     test("first run: Coffee is open and Next advances to Kitchen", async ({ page }) => {
       await seedBrew(page, false);
@@ -443,7 +434,6 @@ for (const [dw, dh] of [
   [1100, 800],
   [1024, 768],
 ] as const) {
-  const wide = dw >= 1280;
   test.describe(`brew page at ${dw} x ${dh}`, () => {
     test.use({ viewport: { width: dw, height: dh } });
 
@@ -471,83 +461,61 @@ for (const [dw, dh] of [
       await page.goto("/");
     });
 
-    // Recipes: a list at xl+ (aria-pressed rows), a single chip row below that.
+    // Recipes: an always-open list in the Recipes card (aria-pressed rows).
     const rows = (page: Page) =>
-      wide
-        ? page.getByRole("navigation", { name: en["common.recipe"] }).locator("button[aria-pressed]")
-        : page.getByRole("tablist", { name: en["common.recipe"] }).getByRole("tab");
+      page.getByRole("navigation", { name: en["common.recipe"] }).locator("button[aria-pressed]");
 
-    test("two columns like Studio: 420 px inputs, open phases, recipe workspace", async ({ page }) => {
-      const panel = page.locator("#recipe-panel");
-      await expect(panel).toBeVisible();
-      const p = (await panel.boundingBox())!;
-      const phase = page.getByRole("heading", { name: en["brew.yourCoffee"] });
-      const ph = (await phase.boundingBox())!;
-      expect(ph.x + ph.width, "inputs are the left column").toBeLessThan(p.x);
-      const lb = (await page.getByTestId("brew-inputs").boundingBox())!;
-      expect(Math.abs(lb.width - 420)).toBeLessThanOrEqual(4);
-      // Phases are open: no collapsed toggles, and their form controls are visible.
-      await expect(page.locator("[aria-expanded='false']").filter({ hasText: /Your coffee|Kitchen|Cup/ })).toHaveCount(0);
-      await expect(page.getByRole("button", { name: en["brew.thisBag"] })).toBeVisible();
-      await expect(page.getByText(en["brew.dose"], { exact: true })).toBeVisible();
-      // The stat strip and the first steps are in the first screen.
-      const strip = page.getByTestId("brew-stats");
-      await expect(strip).toBeVisible();
-      const sb = (await strip.boundingBox())!;
-      expect(sb.y + sb.height).toBeLessThanOrEqual(dh);
-      const steps = panel.locator("p[title]");
-      for (let i = 0; i < 3; i++) {
-        const b = (await steps.nth(i).boundingBox())!;
-        expect(b.y + b.height, `step ${i + 1} detail inside the first screen`).toBeLessThanOrEqual(dh);
-      }
-      // Steps are open: no per-row toggle, details visible without a click.
-      await expect(panel.locator("[aria-expanded]")).toHaveCount(0);
-      await expect(page.getByTestId("brew-start-bar")).toBeHidden();
-      const start = page.getByRole("button", { name: new RegExp(en["timer.start"]) }).filter({ visible: true }).first();
+    test("dashboard: rail, banner with Start, card grid, collapsible Kitchen and Cup", async ({ page }) => {
+      // The rail replaces the top header; nothing overflows sideways.
+      await expect(page.getByTestId("app-rail")).toBeVisible();
+      await expect(page.locator("header:not([data-testid='app-rail'])")).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      // The banner and its Start button are in the first screen.
+      const banner = page.getByTestId("brew-banner");
+      await expect(banner).toBeVisible();
+      await expect(banner.getByRole("heading", { level: 1 })).toBeVisible();
+      const bb = (await banner.boundingBox())!;
+      expect(bb.y + bb.height).toBeLessThanOrEqual(dh);
+      const start = banner.getByRole("button", { name: new RegExp(en["timer.start"]) });
       const s = (await start.boundingBox())!;
       expect(s.y + s.height).toBeLessThanOrEqual(dh);
-      // The inputs column fills the height of the workspace beside it.
-      expect(lb.height).toBeGreaterThanOrEqual(0.7 * p.height);
+      await expect(page.getByTestId("brew-start-bar")).toBeHidden();
+      // Your coffee is open; Kitchen and Cup are collapsed groups that open on a click.
+      await expect(page.getByRole("heading", { name: en["brew.yourCoffee"] })).toBeVisible();
+      await expect(page.getByRole("button", { name: en["brew.thisBag"] })).toBeVisible();
+      const cup = page.getByRole("button", { name: new RegExp(`^${en["brew.cup"]}`) });
+      await expect(cup).toHaveAttribute("aria-expanded", "false");
+      await cup.click();
+      await expect(page.getByText(en["brew.dose"], { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: new RegExp(`^${en["brew.kitchen"]}`) })).toHaveAttribute("aria-expanded", "false");
+      // The ratio and water cards, the first step and the recipe list sit on the page.
+      await expect(page.getByTestId("brew-stats")).toBeVisible();
+      const panel = page.locator("#recipe-panel");
+      await expect(panel).toBeVisible();
+      const first = (await panel.locator("p[title]").first().boundingBox())!;
+      expect(first.y + first.height, "first step detail inside the first screen").toBeLessThanOrEqual(dh);
+      // Steps are open: no per-row toggle, details visible without a click.
+      await expect(panel.locator("[aria-expanded]")).toHaveCount(0);
       await expect(page.getByRole("button", { name: en["brew.brewerMore"] })).toHaveCount(0);
     });
 
-    if (wide) {
-      test("recipes are an open list; a row picks the recipe", async ({ page }) => {
-        await page.getByRole("radiogroup", { name: en["brew.style.label"] }).getByRole("radio", { name: en["brew.style.tuned"] }).click();
-        const list = rows(page);
-        await expect(list.first()).toBeVisible();
-        expect(await list.count()).toBeGreaterThan(4);
-        await expect(page.getByRole("tablist", { name: en["common.recipe"] })).toHaveCount(0);
-        await expect(page.getByRole("button", { name: /^See all/ })).toHaveCount(0);
-        // Every row is reachable inside the list (it scrolls), and one click updates the card.
-        const last = list.nth((await list.count()) - 1);
-        await last.scrollIntoViewIfNeeded();
-        const before = await page.locator("#recipe-panel").innerText();
-        const target = list.filter({ hasText: "Zeta Test Brew" });
-        await target.click();
-        await expect(target).toHaveAttribute("aria-pressed", "true");
-        expect(await page.locator("#recipe-panel").innerText()).not.toEqual(before);
-        await expect(page.locator("#recipe-panel")).toContainText("Zeta bloom");
-      });
-    } else {
-      test("recipe chips sit in one row, no list", async ({ page }) => {
-        const tabs = rows(page);
-        await expect(tabs.first()).toBeVisible();
-        await expect(page.getByRole("navigation", { name: en["common.recipe"] })).toHaveCount(0);
-        const tops = await tabs.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-        expect(new Set(tops).size, "all chips share one top").toBe(1);
-        // Every chip, and "See all", sits fully inside the row.
-        const all = page.getByRole("button", { name: /^See all/ });
-        if (await all.count()) {
-          const row = (await all.locator("xpath=..").boundingBox())!;
-          const boxes = [...(await tabs.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))), (await all.boundingBox())!];
-          for (const b of boxes) {
-            expect(b.x).toBeGreaterThanOrEqual(row.x - 0.5);
-            expect(b.x + b.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
-          }
-        }
-      });
-    }
+    test("recipes are an open list; a row picks the recipe", async ({ page }) => {
+      await page.getByRole("radiogroup", { name: en["brew.style.label"] }).getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      const list = rows(page);
+      await expect(list.first()).toBeVisible();
+      expect(await list.count()).toBeGreaterThan(4);
+      await expect(page.getByRole("tablist", { name: en["common.recipe"] })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: /^See all/ })).toHaveCount(0);
+      // Every row is reachable inside the list (it scrolls), and one click updates the card.
+      const last = list.nth((await list.count()) - 1);
+      await last.scrollIntoViewIfNeeded();
+      const before = await page.locator("#recipe-panel").innerText();
+      const target = list.filter({ hasText: "Zeta Test Brew" });
+      await target.click();
+      await expect(target).toHaveAttribute("aria-pressed", "true");
+      expect(await page.locator("#recipe-panel").innerText()).not.toEqual(before);
+      await expect(page.locator("#recipe-panel")).toContainText("Zeta bloom");
+    });
 
     test("picking the standard recipe in Tuned leaves the switch on Tuned", async ({ page }) => {
       const style = page.getByRole("radiogroup", { name: en["brew.style.label"] });
@@ -555,8 +523,7 @@ for (const [dw, dh] of [
       const list = rows(page);
       await expect(list.first()).toBeVisible();
       const before = await list.count();
-      if (!wide) await page.getByRole("button", { name: /^See all/ }).click();
-      await (wide ? list : page.locator("#recipe-grid button[data-recipe-card]")).filter({ hasText: /^(★ )?Standard/ }).first().click();
+      await list.filter({ hasText: /^(★ )?Standard/ }).first().click();
       await expect(style.getByRole("radio", { name: en["brew.style.tuned"] })).toHaveAttribute("aria-checked", "true");
       expect(await list.count()).toBe(before);
     });

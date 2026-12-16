@@ -76,40 +76,40 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
         <div className="flex items-center gap-3">
           <img src="./icons/icon-192.png" alt="" className="h-12 w-12 rounded-2xl" />
           <div className="min-w-0">
-            <div className="text-[17px] font-semibold text-white">{t("install.guide.title")}</div>
+            <div className="text-[17px] font-semibold text-fg">{t("install.guide.title")}</div>
             <div className="text-[13px] text-muted">{t("install.guide.subtitle")}</div>
           </div>
         </div>
         {kind === "iosInApp" ? (
           <>
             <div className="mt-4 text-[14px] leading-relaxed text-label"><Short text={t("install.iosInApp")} title={t("install.title")} max={80} /></div>
-            <button type="button" onClick={copy} className="mt-4 w-full rounded-2xl bg-blue px-4 py-3 text-[15px] font-semibold text-white">
+            <button type="button" onClick={copy} className="mt-4 w-full rounded-2xl bg-accent px-4 py-3 text-[15px] font-semibold text-on-accent">
               {copied ? t("install.copied") : t("install.copyLink")}
             </button>
           </>
         ) : (
           <ol className="mt-4 space-y-2.5">
             <li className="flex items-center gap-3 rounded-2xl bg-card2 px-3 py-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue/15 text-blue">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                 <ShareGlyph />
               </span>
-              <span className="text-[15px] text-white">{t(`install.guide.share.${kind}` as MessageKey)}</span>
+              <span className="text-[15px] text-fg">{t(`install.guide.share.${kind}` as MessageKey)}</span>
             </li>
             <li className="flex items-center gap-3 rounded-2xl bg-card2 px-3 py-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue/15 text-blue">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent-ink">
                 <AddGlyph />
               </span>
-              <span className="text-[15px] text-white">{t("install.guide.add")}</span>
+              <span className="text-[15px] text-fg">{t("install.guide.add")}</span>
             </li>
           </ol>
         )}
         {kind !== "iosInApp" && <div className="mt-3 text-[12px] leading-relaxed text-muted"><Short text={t("install.guide.hint")} title={t("install.title")} /></div>}
-        <button type="button" onClick={onClose} className="mt-4 w-full rounded-2xl px-4 py-2.5 text-[15px] font-medium text-blue">
+        <button type="button" onClick={onClose} className="mt-4 w-full rounded-2xl px-4 py-2.5 text-[15px] font-medium text-accent-ink">
           {t("install.guide.done")}
         </button>
       </div>
       {arrow && (
-        <div className={`pointer-events-none fixed ${pos} animate-bounce text-blue`} aria-hidden="true">
+        <div className={`pointer-events-none fixed ${pos} animate-bounce text-accent-ink`} aria-hidden="true">
           <svg viewBox="0 0 24 24" className={`h-10 w-10 ${arrow === "top-right" ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 3v17M5 13l7 7 7-7" />
           </svg>

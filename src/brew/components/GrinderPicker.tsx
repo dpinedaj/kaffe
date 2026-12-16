@@ -50,7 +50,7 @@ export function GrinderPicker({
     <>
       <button
         type="button"
-        className="w-full max-w-none text-left text-[15px] font-medium text-blue outline-none sm:max-w-[260px] sm:text-right"
+        className="w-full max-w-none text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[260px] sm:text-right"
         onClick={() => setOpen(true)}
       >
         {selected ? `${selected.brand} ${selected.name}` : t("grinders.none")}
@@ -61,7 +61,7 @@ export function GrinderPicker({
             <>
               <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">
                 <div>
-                  <h3 id="grinder-picker-title" className="text-[18px] font-semibold text-white">
+                  <h3 id="grinder-picker-title" className="text-[18px] font-semibold text-fg">
                     {t("grinders.label")}
                   </h3>
                   <div className="mt-0.5 text-[12px] leading-relaxed text-muted">
@@ -75,7 +75,7 @@ export function GrinderPicker({
                 </div>
                 <button
                   type="button"
-                  className="text-[15px] font-medium text-blue"
+                  className="text-[15px] font-medium text-accent-ink"
                   onClick={close}
                 >
                   {t("common.close")}
@@ -90,7 +90,7 @@ export function GrinderPicker({
                   autoComplete="off"
                   autoCorrect="off"
                   spellCheck={false}
-                  className="w-full rounded-xl bg-card2 px-3 py-2.5 text-[15px] text-white outline-none placeholder:text-muted"
+                  className="w-full rounded-xl bg-card2 px-3 py-2.5 text-[15px] text-fg outline-none placeholder:text-muted"
                 />
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-4">
@@ -101,11 +101,11 @@ export function GrinderPicker({
                   }`}
                   onClick={() => pick(undefined)}
                 >
-                  <span className="text-[15px] text-white">
+                  <span className="text-[15px] text-fg">
                     {t("grinders.none")}
                   </span>
                   {!value && (
-                    <span className="shrink-0 text-[13px] text-blue">●</span>
+                    <span className="shrink-0 text-[13px] text-accent-ink">●</span>
                   )}
                 </button>
                 {query ? (
@@ -183,14 +183,14 @@ function GrinderRow({
         {brand && (
           <span className="mr-1.5 text-[13px] text-muted">{brand}</span>
         )}
-        <span className="text-[15px] text-white">{name}</span>
+        <span className="text-[15px] text-fg">{name}</span>
         {community && (
           <span className="ml-1.5 text-[11px] text-muted">
             {t("grinders.community", { user: community })}
           </span>
         )}
       </span>
-      {active && <span className="shrink-0 text-[13px] text-blue">●</span>}
+      {active && <span className="shrink-0 text-[13px] text-accent-ink">●</span>}
     </button>
   );
 }

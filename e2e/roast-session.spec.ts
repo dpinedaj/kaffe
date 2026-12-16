@@ -61,7 +61,8 @@ test.describe("Roast session", () => {
     await tab(page, "Review").click();
     await expect(page.getByTestId("roast-pill").first()).toBeVisible();
     await page.waitForTimeout(600);
-    await page.getByTestId("roast-pill").first().click(); // the pill returns to Roast
+    // The mode bar's pill (the rail's Roast icon carries a live dot with the same test id).
+    await page.getByTestId("mode-bar").getByTestId("roast-pill").click(); // the pill returns to Roast
     await expect(tab(page, "Live")).toHaveAttribute("aria-selected", "true");
 
     expect(await clockSecs(page)).toBeGreaterThan(before);
@@ -71,7 +72,7 @@ test.describe("Roast session", () => {
     await expect(page.getByTestId("roast-pill")).toHaveCount(0);
 
     // Library "Roast this now" is disabled while the roast runs.
-    await page.getByTestId("mode-bar").getByRole("button", { name: "Library" }).click();
+    await page.getByTestId("mode-bar").getByRole("tab", { name: "Library" }).click();
     const lib = page.getByTestId("library-layer");
     await expect(lib.getByRole("button", { name: "Roast this now" }).first()).toBeDisabled();
     await lib.getByRole("button", { name: "More actions" }).first().click();
@@ -133,16 +134,15 @@ test.describe("Roast session", () => {
 test.describe("Roast session on a phone", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true });
 
-  test("the Roast tab shows a dot while another mode is open", async ({ page }) => {
+  test("the Live tab shows a dot while another mode is open", async ({ page }) => {
     await open(page);
-    const nav = page.locator("nav").filter({ hasText: "Library" });
-    await nav.getByRole("button", { name: "Live", exact: true }).click();
+    await tab(page, "Live").click();
     await page.getByTestId("roast-primary").click();
     await expect.poll(() => gum(page)).toBe(1);
-    await nav.getByRole("button", { name: "Plan" }).click();
-    await expect(nav.getByTestId("roast-pill")).toBeVisible();
-    await nav.getByRole("button", { name: "Review" }).click();
-    await nav.getByRole("button", { name: "Live" }).click();
+    await tab(page, "Plan").click();
+    await expect(page.getByTestId("mode-bar").getByTestId("roast-pill")).toBeVisible();
+    await tab(page, "Review").click();
+    await tab(page, "Live").click();
     await expect(page.getByTestId("roast-primary")).toHaveText("Charge");
     await page.waitForTimeout(600);
     await shot(page, "roast-375");
@@ -152,8 +152,8 @@ test.describe("Roast session on a phone", () => {
   test("the profile picker is a sheet, and picking a Library roast shows its name", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "Save to library" }).first().click();
-    const nav = page.locator("nav").filter({ hasText: "Library" });
-    await nav.getByRole("button", { name: "Live", exact: true }).click();
+    await page.getByTestId("library-sheet").getByRole("button", { name: "Close" }).click(); // saving opens the Library sheet
+    await tab(page, "Live").click();
     const picker = page.getByTestId("profile-picker");
     await expect(picker).toContainText("No profile (clock only)");
     await expect(page.locator("select:visible")).toHaveCount(0);

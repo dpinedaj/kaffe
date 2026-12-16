@@ -22,7 +22,7 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
     <div className="space-y-1">
       <button
         type="button"
-        className="mb-2 w-full rounded-lg bg-blue px-3 py-2 text-[13px] font-semibold text-white"
+        className="mb-2 w-full rounded-lg bg-accent px-3 py-2 text-[13px] font-semibold text-on-accent"
         onClick={() => {
           void chat.create();
           onPicked?.();
@@ -37,7 +37,7 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
             type="button"
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
-            className={`rounded-full px-3 py-1 text-[12px] font-semibold ${filter === id ? "bg-card2 text-white" : "text-muted"}`}
+            className={`rounded-full px-3 py-1 text-[12px] font-semibold ${filter === id ? "bg-card2 text-fg" : "text-muted"}`}
           >
             {label}
           </button>
@@ -60,9 +60,9 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
                 value={renaming.draft}
                 onChange={(e) => setRenaming({ id: c.id, draft: e.target.value })}
                 onKeyDown={(e) => e.key === "Escape" && setRenaming(null)}
-                className="min-w-0 flex-1 rounded bg-ink px-2 py-1 text-[13px] text-white outline-none"
+                className="min-w-0 flex-1 rounded bg-ink px-2 py-1 text-[13px] text-fg outline-none"
               />
-              <button type="submit" className="text-[12px] text-blue">
+              <button type="submit" className="text-[12px] text-accent-ink">
                 {t("common.save")}
               </button>
             </form>
@@ -70,7 +70,7 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
             <>
               <button
                 type="button"
-                className="block w-full truncate text-left text-[13px] text-white"
+                className="block w-full truncate text-left text-[13px] text-fg"
                 onClick={() => {
                   chat.setActiveId(c.id);
                   onPicked?.();
@@ -83,7 +83,7 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
                   {(c.area ?? "roast") === "brew" ? t("coach.area.brew") : t("coach.area.roast")}
                 </span>
                 <span>{new Date(c.updatedAt).toLocaleDateString()}</span>
-                <button type="button" className="hover:text-white" onClick={() => setRenaming({ id: c.id, draft: c.title || title(c) })}>
+                <button type="button" className="hover:text-fg" onClick={() => setRenaming({ id: c.id, draft: c.title || title(c) })}>
                   {t("common.rename")}
                 </button>
                 <button

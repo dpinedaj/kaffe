@@ -69,7 +69,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
           onClick={press}
           aria-label={label}
           title={connected ? `${label} (${statusText}${s.brand && !s.brand.confirmed ? `, ${t("scale.community")}` : ""})` : label}
-          className={`flex h-9 items-center gap-1 rounded-full bg-card2 px-2.5 ${connected ? "text-green" : "text-white"} ${s.supported ? "" : "opacity-60"}`}
+          className={`flex h-9 items-center gap-1 rounded-full bg-card2 px-2.5 ${connected ? "text-green" : "text-fg"} ${s.supported ? "" : "opacity-60"}`}
         >
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 9l14 8-7 4.5V2.5L19 7 5 15" />
@@ -90,7 +90,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
     <div ref={wrap} className="relative px-4 py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[15px] text-white">{t("scale.label")}</div>
+          <div className="text-[15px] text-fg">{t("scale.label")}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] leading-snug text-muted">
             {s.supported ? (
               statusText || (
@@ -114,7 +114,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
         <button
           type="button"
           onClick={press}
-          className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[14px] font-medium text-blue"
+          className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[14px] font-medium text-accent-ink"
         >
           {label}
         </button>
@@ -141,7 +141,7 @@ function ScaleDebugPanel() {
       <div>
         grams {s.reading?.grams ?? "—"} · flow {s.reading?.flowGps ?? "—"} · battery {s.reading?.battery ?? "—"} · timer {s.reading?.timerMs ?? "—"} ms
       </div>
-      <button type="button" onClick={() => void s.sendTareDebug()} className="mt-1.5 rounded-lg bg-card px-2.5 py-1 text-[12px] font-semibold text-blue">
+      <button type="button" onClick={() => void s.sendTareDebug()} className="mt-1.5 rounded-lg bg-card px-2.5 py-1 text-[12px] font-semibold text-accent-ink">
         Send tare
       </button>
       {d.tare && (
@@ -163,7 +163,7 @@ export function ScaleTareStrip() {
       <span className="text-[13px] tabular-nums text-label" data-testid="scale-grams-strip">
         {s.status === "reconnecting" ? t("scale.reconnecting") : t("scale.grams", { g: fmt(s.reading?.grams ?? 0) })}
       </span>
-      <button type="button" onClick={() => void s.tare()} className="rounded-full bg-card2 px-3.5 py-1 text-[13px] font-semibold text-white">
+      <button type="button" onClick={() => void s.tare()} className="rounded-full bg-card2 px-3.5 py-1 text-[13px] font-semibold text-fg">
         {t("scale.tare")}
       </button>
     </div>
@@ -192,15 +192,15 @@ export function PrepWeigh({
   const outOfRange = g >= MIN_DOSE_G && !rescaleInRange(doseG, g);
   const changed = rescale != null && rescale.factor !== 1;
   return (
-    <div className="mb-2 rounded-xl bg-blue/10 p-3" role="status">
-      <div className="text-[15px] font-semibold text-white">{t("scale.weigh", { dose: doseG })}</div>
-      <div className="mt-1 text-[28px] font-semibold tabular-nums leading-none text-white">{t("scale.grams", { g: fmt(g) })}</div>
+    <div className="mb-2 rounded-xl bg-accent-soft p-3" role="status">
+      <div className="text-[15px] font-semibold text-fg">{t("scale.weigh", { dose: doseG })}</div>
+      <div className="mt-1 text-[28px] font-semibold tabular-nums leading-none text-fg">{t("scale.grams", { g: fmt(g) })}</div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={g < MIN_DOSE_G || outOfRange || locked}
           onClick={() => onUse(g)}
-          className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue disabled:opacity-50"
+          className="rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-accent-ink disabled:opacity-50"
           data-testid="use-dose"
         >
           {t("scale.useDose", { g: fmt(g) })}
@@ -218,7 +218,7 @@ export function PrepWeigh({
       )}
       {changed && (
         <div className="mt-2 text-[13px] leading-snug text-label" data-testid="dose-rescaled">
-          <div className="font-semibold text-white">{t("scale.rescaled", { from: rescale.recipeDoseG, to: rescale.doseG, ratio: rescale.ratio })}</div>
+          <div className="font-semibold text-fg">{t("scale.rescaled", { from: rescale.recipeDoseG, to: rescale.doseG, ratio: rescale.ratio })}</div>
           <div className="mt-0.5 text-muted"><Short text={t("scale.rescaledNote", { from: rescale.recipeDoseG, to: rescale.doseG })} /></div>
         </div>
       )}
@@ -256,17 +256,17 @@ export function PourScale({ coach, grams, toG }: { coach: PourCoach; grams: numb
   return (
     <div className="mt-2" data-testid="pour-scale">
       <div className="flex items-baseline gap-2">
-        <span className="text-[34px] font-semibold tabular-nums leading-none text-white" data-testid="scale-grams">
+        <span className="text-[34px] font-semibold tabular-nums leading-none text-fg" data-testid="scale-grams">
           {fmt(grams)} g
         </span>
         <span className="text-[13px] tabular-nums text-muted">{t("scale.expected", { g: Math.round(coach.expectedG), target: toG })}</span>
       </div>
       <div className="mt-2 space-y-1" aria-hidden="true">
         <div className="h-2 overflow-hidden rounded-full bg-card2">
-          <div className="h-full bg-white transition-[width] duration-150" style={{ width: pct(grams) }} />
+          <div className="h-full bg-fg transition-[width] duration-150" style={{ width: pct(grams) }} />
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-card2">
-          <div className="h-full bg-blue/70 transition-[width] duration-200" style={{ width: pct(coach.expectedG) }} />
+          <div className="h-full bg-accent/70 transition-[width] duration-200" style={{ width: pct(coach.expectedG) }} />
         </div>
       </div>
       <div className={`mt-2 text-[16px] font-semibold ${HINT_TONE[coach.status]}`} data-testid="pour-hint">
@@ -306,7 +306,7 @@ export function WaitScale({
               <button
                 type="button"
                 onClick={() => onShift?.(r)}
-                className="mt-1.5 rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-blue"
+                className="mt-1.5 rounded-lg bg-card2 px-3 py-1.5 text-[13px] font-semibold text-accent-ink"
               >
                 {t("scale.retarget.apply")}
               </button>

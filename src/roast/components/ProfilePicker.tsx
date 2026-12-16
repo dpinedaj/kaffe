@@ -58,7 +58,7 @@ export function ProfilePicker({
         <span className="block truncate text-[15px] font-semibold">{name}</span>
         {sub && <span className="block truncate text-[12px] text-muted">{sub}</span>}
       </span>
-      {value === id && <span className="text-blue" aria-hidden="true">✓</span>}
+      {value === id && <span className="text-accent-ink" aria-hidden="true">✓</span>}
     </button>
   );
 
@@ -70,7 +70,7 @@ export function ProfilePicker({
         data-testid="profile-picker"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-lg bg-card2 px-3 text-left text-[15px] text-white disabled:opacity-60"
+        className="mt-1 flex min-h-11 w-full items-center gap-2 rounded-lg bg-card2 px-3 text-left text-[15px] text-fg disabled:opacity-60"
       >
         <span className="min-w-0 flex-1 truncate">{current}</span>
         <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -80,7 +80,7 @@ export function ProfilePicker({
       {open && (
         <Sheet onClose={() => setOpen(false)} label={label}>
           <div className="flex max-h-[88vh] flex-col gap-2 p-4">
-            <h2 className="text-[17px] font-semibold text-white">{label}</h2>
+            <h2 className="text-[17px] font-semibold text-fg">{label}</h2>
             {library.length > SEARCH_AFTER && (
               <input
                 type="search"
@@ -88,7 +88,7 @@ export function ProfilePicker({
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("library.search")}
                 aria-label={t("library.search")}
-                className="min-h-11 rounded-lg bg-card2 px-3 text-[15px] text-white outline-none"
+                className="min-h-11 rounded-lg bg-card2 px-3 text-[15px] text-fg outline-none"
               />
             )}
             <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">

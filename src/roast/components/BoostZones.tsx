@@ -93,7 +93,7 @@ export function BoostZones({
               <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[14px] font-semibold text-white">{t(`boost.${id}` as MessageKey)}</div>
+                    <div className="text-[14px] font-semibold text-fg">{t(`boost.${id}` as MessageKey)}</div>
                     <div className="text-[11px] text-muted">{on ? formatZoneSummary(z, roleLabel) : t("common.off")}</div>
                   </div>
                   {on && (
@@ -130,7 +130,7 @@ export function BoostZones({
                   <label className="block">
                     <div className="mb-1 flex justify-between text-[12px] text-muted">
                       <span>{t("common.start")}</span>
-                      <span className="text-white">{formatClock(z.startS)}</span>
+                      <span className="text-fg">{formatClock(z.startS)}</span>
                     </div>
                     <input
                       type="range"
@@ -145,7 +145,7 @@ export function BoostZones({
                   <label className="block">
                     <div className="mb-1 flex justify-between text-[12px] text-muted">
                       <span>{t("common.end")}</span>
-                      <span className="text-white">{formatClock(z.endS)}</span>
+                      <span className="text-fg">{formatClock(z.endS)}</span>
                     </div>
                     <input
                       type="range"
@@ -160,7 +160,7 @@ export function BoostZones({
                   <label className="block">
                     <div className="mb-1 flex justify-between text-[12px] text-muted">
                       <span>{t("common.boost")}</span>
-                      <span className="text-white">
+                      <span className="text-fg">
                         {z.boost > 0 ? "+" : ""}
                         {z.boost} °C/min
                       </span>

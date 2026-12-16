@@ -79,7 +79,7 @@ export default function BrewRecipeSheet({
         <>
         <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">
           <div>
-            <h3 id="recipe-sheet-title" className="text-[18px] font-semibold text-white">{saved ? t("sheet.edit") : t("sheet.new")}</h3>
+            <h3 id="recipe-sheet-title" className="text-[18px] font-semibold text-fg">{saved ? t("sheet.edit") : t("sheet.new")}</h3>
             <div className="mt-0.5 text-[12px] leading-relaxed text-muted">
               <Short
                 text={
@@ -88,7 +88,7 @@ export default function BrewRecipeSheet({
               />
             </div>
           </div>
-          <button type="button" className="text-[15px] font-medium text-blue" onClick={close}>
+          <button type="button" className="text-[15px] font-medium text-accent-ink" onClick={close}>
             {t("common.close")}
           </button>
         </div>
@@ -99,7 +99,7 @@ export default function BrewRecipeSheet({
               value={rec.name}
               onChange={(e) => patch({ name: e.target.value })}
               placeholder={t("sheet.namePh")}
-              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none placeholder:text-muted"
+              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none placeholder:text-muted"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -111,7 +111,7 @@ export default function BrewRecipeSheet({
                   const method = e.target.value as BrewMethod;
                   patch(method === "espresso" ? { method } : { method, gaggiuino: undefined });
                 }}
-                className="mt-1 w-full appearance-none rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none"
+                className="mt-1 w-full appearance-none rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none"
               >
                 {BREW_METHODS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -125,7 +125,7 @@ export default function BrewRecipeSheet({
               <input
                 value={rec.origin}
                 onChange={(e) => patch({ origin: e.target.value })}
-                className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none"
+                className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none"
               />
             </label>
           </div>
@@ -135,7 +135,7 @@ export default function BrewRecipeSheet({
               value={rec.flavor}
               onChange={(e) => patch({ flavor: e.target.value })}
               placeholder={t("sheet.flavorPh")}
-              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none placeholder:text-muted"
+              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none placeholder:text-muted"
             />
           </label>
           <label className="block">
@@ -144,7 +144,7 @@ export default function BrewRecipeSheet({
               value={rec.mechanic}
               onChange={(e) => patch({ mechanic: e.target.value })}
               placeholder={t("sheet.howPh")}
-              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none placeholder:text-muted"
+              className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none placeholder:text-muted"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -158,7 +158,7 @@ export default function BrewRecipeSheet({
             <select
               value={rec.grind}
               onChange={(e) => patch({ grind: e.target.value as UserBrewRecipe["grind"] })}
-              className="mt-1 w-full appearance-none rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none"
+              className="mt-1 w-full appearance-none rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none"
             >
               {GRIND_OPTIONS.map((g) => (
                 <option key={g} value={g}>
@@ -174,7 +174,7 @@ export default function BrewRecipeSheet({
                 value={rec.gaggiuino ?? ""}
                 onChange={(e) => patch({ gaggiuino: e.target.value || undefined })}
                 placeholder="Adaptive for Light Roast"
-                className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none placeholder:text-muted"
+                className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none placeholder:text-muted"
               />
             </label>
           )}
@@ -184,7 +184,7 @@ export default function BrewRecipeSheet({
               <span className="text-[12px] font-semibold uppercase tracking-wide text-muted">{t("sheet.steps")}</span>
               <button
                 type="button"
-                className="text-[13px] font-medium text-blue"
+                className="text-[13px] font-medium text-accent-ink"
                 onClick={() =>
                   patch({
                     steps: [...rec.steps, { at: "", title: t("sheet.stepDefault"), detail: "" }],
@@ -200,7 +200,7 @@ export default function BrewRecipeSheet({
                   key={i}
                   data-step={i}
                   className={`rounded-2xl bg-card2 p-3 motion-safe:transition-shadow motion-safe:duration-300 ${
-                    moved === i ? "ring-2 ring-blue" : ""
+                    moved === i ? "ring-2 ring-accent" : ""
                   }`}
                 >
                   <div className="mb-2 flex items-center gap-2">
@@ -208,20 +208,20 @@ export default function BrewRecipeSheet({
                       value={step.at}
                       onChange={(e) => patchStep(i, { at: e.target.value })}
                       placeholder="0:00"
-                      className="w-20 bg-transparent text-[13px] font-semibold text-blue outline-none"
+                      className="w-20 bg-transparent text-[13px] font-semibold text-accent-ink outline-none"
                     />
                     <input
                       value={step.title}
                       onChange={(e) => patchStep(i, { title: e.target.value })}
                       placeholder={t("sheet.stepTitle")}
-                      className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-white outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[14px] font-medium text-fg outline-none"
                     />
                     {rec.steps.length > 1 && (
                       <div className="flex shrink-0 items-center rounded-lg bg-card">
                         <button
                           type="button"
                           data-move="up"
-                          className="flex h-7 w-7 items-center justify-center text-blue disabled:text-muted/40"
+                          className="flex h-7 w-7 items-center justify-center text-accent-ink disabled:text-muted/40"
                           disabled={i === 0}
                           onClick={() => move(i, i - 1)}
                           aria-label={t("sheet.moveUp")}
@@ -234,7 +234,7 @@ export default function BrewRecipeSheet({
                         <button
                           type="button"
                           data-move="down"
-                          className="flex h-7 w-7 items-center justify-center text-blue disabled:text-muted/40"
+                          className="flex h-7 w-7 items-center justify-center text-accent-ink disabled:text-muted/40"
                           disabled={i === rec.steps.length - 1}
                           onClick={() => move(i, i + 1)}
                           aria-label={t("sheet.moveDown")}
@@ -281,7 +281,7 @@ export default function BrewRecipeSheet({
             </button>
             <button
               type="button"
-              className="rounded-xl bg-blue px-4 py-2 text-[14px] font-semibold text-white"
+              className="rounded-xl bg-accent px-4 py-2 text-[14px] font-semibold text-on-accent"
               onClick={() => onSave({ ...rec, name: rec.name.trim() || "Untitled" })}
             >
               {saved ? t("common.save") : t("common.create")}
@@ -312,7 +312,7 @@ function Num({
         value={value}
         step={step}
         onChange={onChange}
-        className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-white outline-none"
+        className="mt-1 w-full rounded-xl bg-card2 px-3 py-2 text-[15px] text-fg outline-none"
       />
     </label>
   );

@@ -7,7 +7,8 @@ import { openScience } from "../lib/science";
 import { BackupDialog } from "./BackupDialog";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
-import { Toggle } from "./ui";
+import { Segmented, Toggle } from "./ui";
+import { useTheme } from "../hooks/useTheme";
 import { useLearningMode } from "../hooks/useLearningMode";
 import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
 
@@ -16,10 +17,13 @@ export function AppMenu({
   roaster,
   onRoaster,
   onWelcome,
+  rail = false,
 }: {
   roaster: RoasterId;
   onRoaster: (id: RoasterId) => void;
   onWelcome: () => void;
+  /** In the wide-screen side rail: a rail-sized trigger, and the menu opens beside the rail. */
+  rail?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -28,6 +32,7 @@ export function AppMenu({
   const [guide, setGuide] = useState(false);
   const [backup, setBackup] = useState(false);
   const [learning, setLearning] = useLearningMode();
+  const { pref: themePref, setPref: setThemePref } = useTheme();
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => subscribePwa(setPwa), []);
@@ -36,7 +41,8 @@ export function AppMenu({
   useEffect(() => {
     if (!open) return;
     function onDown(e: PointerEvent) {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+      const el = e.target as Element;
+      if (box.current && !box.current.contains(el)) setOpen(false);
     }
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setOpen(false);
@@ -57,10 +63,14 @@ export function AppMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={t("menu.label")}
-        className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-card2 text-white"
+        className={
+          rail
+            ? "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-rail-icon hover:bg-white/10 hover:text-on-hero"
+            : "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-card2 text-fg"
+        }
       >
         {pwa.updateReady && (
-          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-blue ring-2 ring-ink" aria-hidden="true" />
+          <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-ink" aria-hidden="true" />
         )}
         <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true">
           <circle cx="3" cy="8" r="1.5" />
@@ -71,14 +81,18 @@ export function AppMenu({
       {open && (
         <div
           role="menu"
-          className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+          className={
+            rail
+              ? "fixed bottom-5 left-[104px] z-50 max-h-[calc(100dvh-2.5rem)] w-80 overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line"
+              : "fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+          }
         >
           {pwa.updateReady && (
             <button
               type="button"
               role="menuitem"
               onClick={applyUpdate}
-              className="mb-1 flex w-full items-center justify-between rounded-xl bg-blue px-3 py-2.5 text-left text-[14px] font-semibold text-white"
+              className="mb-1 flex w-full items-center justify-between rounded-xl bg-accent px-3 py-2.5 text-left text-[14px] font-semibold text-on-accent"
             >
               {t("install.update")}
               <span aria-hidden="true">↻</span>
@@ -98,7 +112,7 @@ export function AppMenu({
                     setGuide(true);
                   } else setHowTo((v) => !v);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] text-white hover:bg-card2"
+                className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] text-fg hover:bg-card2"
               >
                 {t("install.title")}
                 <span className="text-muted" aria-hidden="true">⬇</span>
@@ -120,7 +134,7 @@ export function AppMenu({
             className="mb-1 flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
           >
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("science.title")}</span>
+              <span className="block text-[14px] text-fg">{t("science.title")}</span>
               <span className="block text-[12px] text-muted">{t("science.menuBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">→</span>
@@ -134,15 +148,28 @@ export function AppMenu({
             <p className="mt-1 text-[12px] leading-relaxed text-muted">{t("roaster.help")}</p>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
-            <span className="text-[14px] text-white">{t("nav.lang")}</span>
+            <span className="text-[14px] text-fg">{t("nav.lang")}</span>
             <LocaleSwitch />
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+            <span className="text-[14px] text-fg">{t("theme.label")}</span>
+            <Segmented
+              size="sm"
+              value={themePref}
+              onChange={setThemePref}
+              options={[
+                ["system", t("theme.system")],
+                ["light", t("theme.light")],
+                ["dark", t("theme.dark")],
+              ]}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("learning.label")}</span>
+              <span className="block text-[14px] text-fg">{t("learning.label")}</span>
               <span className="block text-[12px] text-muted">{t("learning.body")}</span>
             </span>
-            <Toggle on={learning} onChange={setLearning} />
+            <Toggle on={learning} onChange={setLearning} label={t("learning.label")} />
           </div>
           <button
             type="button"
@@ -151,7 +178,7 @@ export function AppMenu({
               setOpen(false);
               onWelcome();
             }}
-            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] text-white hover:bg-card2"
+            className="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] text-fg hover:bg-card2"
           >
             {t("menu.welcome")}
             <span className="text-muted" aria-hidden="true">→</span>
@@ -166,7 +193,7 @@ export function AppMenu({
             className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
           >
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("backup.title")}</span>
+              <span className="block text-[14px] text-fg">{t("backup.title")}</span>
               <span className="block text-[12px] text-muted">{t("backup.menuBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">→</span>
@@ -180,7 +207,7 @@ export function AppMenu({
             className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
           >
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("menu.kofi")}</span>
+              <span className="block text-[14px] text-fg">{t("menu.kofi")}</span>
               <span className="block text-[12px] text-muted">{t("menu.kofiBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">↗</span>
@@ -194,7 +221,7 @@ export function AppMenu({
             className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
           >
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("menu.sponsor")}</span>
+              <span className="block text-[14px] text-fg">{t("menu.sponsor")}</span>
               <span className="block text-[12px] text-muted">{t("menu.sponsorBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">↗</span>
@@ -208,7 +235,7 @@ export function AppMenu({
             className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
           >
             <span className="min-w-0">
-              <span className="block text-[14px] text-white">{t("menu.source")}</span>
+              <span className="block text-[14px] text-fg">{t("menu.source")}</span>
               <span className="block text-[12px] text-muted">{t("menu.sourceBody")}</span>
             </span>
             <span className="text-muted" aria-hidden="true">↗</span>

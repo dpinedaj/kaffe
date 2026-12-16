@@ -3,6 +3,7 @@ import { useElementWidth } from "../hooks/useElementWidth";
 import { useI18n } from "../../i18n/LocaleContext";
 import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
 import { chartTheme, fanTickLabel, isHighContrast, niceScale, paneLayout, placeChips, type NiceScale } from "../lib/chartTheme";
+import { useTheme } from "../../shared/hooks/useTheme";
 import { deleteAnchor, formatClock, insertAnchor, sampleAtTime, smoothAnchors } from "../lib/curve";
 import type { ActiveZone, Point } from "../../shared/lib/kpro";
 import { Info } from "../../shared/components/Info";
@@ -65,7 +66,7 @@ export function InteractiveCurve({
     ro.observe(el);
     return () => ro.disconnect();
   }, [fill]);
-  const H = fill ? Math.max(260, fillH) : compact ? Math.round(W * 0.9) + 20 : W >= 760 ? 560 : 470;
+  const H = fill ? Math.max(260, fillH) : compact ? Math.round(W * 0.75) + 20 : W >= 760 ? 560 : 470;
   const PAD = compact ? { l: 40, r: 12, t: 24, b: 28 } : { l: 52, r: 20, t: 26, b: 28 };
   const PLOT_W = W - PAD.l - PAD.r;
   const [drag, setDrag] = useState<number | null>(null);
@@ -75,8 +76,9 @@ export function InteractiveCurve({
   const [hover, setHover] = useState(false);
   const [hoverHandle, setHoverHandle] = useState<number | null>(null);
   const uid = useId().replace(/:/g, "");
+  const { resolved: themeNow } = useTheme();
   const high = isHighContrast();
-  const th = chartTheme(high);
+  const th = chartTheme(high, themeNow === "light");
   const [bean$, ror$, fan$] = paneLayout(PAD.t, H - PAD.t - PAD.b, PANE_GAP).map((p) => ({
     top: p.top + TITLE_BAND,
     height: Math.max(20, p.height - TITLE_BAND),
@@ -463,7 +465,7 @@ export function InteractiveCurve({
 
           {chips.map((c) => (
             <g key={c.key} data-testid="zone-chip" pointerEvents="none">
-              <rect x={c.x} y={bean$.top - TITLE_BAND + 2} width={c.w} height={14} rx="4" fill="#2c2c2e" />
+              <rect x={c.x} y={bean$.top - TITLE_BAND + 2} width={c.w} height={14} rx="4" fill={th.grid} />
               <text x={c.x + c.w / 2} y={bean$.top - TITLE_BAND + 13} textAnchor="middle" fill={th.label} fontSize="11">
                 {c.text}
               </text>
@@ -534,7 +536,7 @@ export function InteractiveCurve({
         {activeT != null && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-white shadow-none ring-1 ring-line"
+            className="pointer-events-none absolute rounded-lg bg-card2 px-2.5 py-1.5 text-[12px] leading-snug text-fg shadow-none ring-1 ring-line"
             style={{
               top: bean$.top + 22,
               ...(tipRight ? { right: W - x(activeT) + 10 } : { left: x(activeT) + 10 }),
