@@ -42,6 +42,53 @@ export function brewerFitG(brewerMl: number, coffeeG: number): number {
   return Math.floor(BREWER_FILL_FRAC * brewerMl - GROUNDS_ML_PER_G * coffeeG);
 }
 
+export interface BrewerFitInput {
+  coffeeG: number;
+  waterG: number;
+  bypassG?: number;
+  cupG: number;
+  brewerMl: number;
+}
+
+export interface BrewerFit {
+  coffeeG: number;
+  waterG: number;
+  bypassG?: number;
+  cupG: number;
+  capacity: BrewCapacity;
+}
+
+/** Keep the cup, brew a concentrate that fits the brewer and top up after; split the dose when even that cannot fit. */
+export function fitToBrewer(input: BrewerFitInput): BrewerFit {
+  const { brewerMl } = input;
+  let { coffeeG, waterG, bypassG, cupG } = input;
+  const fitG = brewerFitG(brewerMl, coffeeG);
+  let capacity: BrewCapacity = { brewerMl, fitG, concentrated: false, rounds: 1 };
+  if (fitG / coffeeG < MIN_CONCENTRATE_RATIO && waterG > fitG) {
+    // Smallest n whose dose / n brews at 1:5 or looser inside the brewer; the card shows one round.
+    let n = 2;
+    while (n < 40) {
+      const c = Math.max(1, Math.round(coffeeG / n));
+      if (brewerFitG(brewerMl, c) / c >= MIN_CONCENTRATE_RATIO) break;
+      n++;
+    }
+    const c = Math.max(1, Math.round(coffeeG / n));
+    const cupRound = Math.round(cupG / n);
+    const fitRound = brewerFitG(brewerMl, c);
+    waterG = Math.min(Math.round(waterG / n), fitRound);
+    bypassG = Math.max(0, cupRound - waterG) || undefined;
+    cupG = waterG + (bypassG ?? 0);
+    coffeeG = c;
+    capacity = { brewerMl, fitG: fitRound, concentrated: !!bypassG, rounds: n };
+  } else if (waterG > fitG) {
+    const excess = waterG - fitG;
+    waterG = fitG;
+    bypassG = (bypassG ?? 0) + excess;
+    capacity = { ...capacity, concentrated: true };
+  }
+  return { coffeeG, waterG, bypassG, cupG, capacity };
+}
+
 /**
  * Pick a Switch valve pattern from roast style, flavor goals, and process.
  * Acid Light → Fukahori open pour. Heavy / Dark / natural → full steep.
@@ -248,32 +295,9 @@ export function recommendBrew(query: BrewQuery): BrewRecipe {
   let capacity: BrewCapacity | undefined;
   let tooMuchRounds = 0;
   if (query.brewerMl != null && query.brewerMl > 0) {
-    const brewerMl = query.brewerMl;
-    const fitG = brewerFitG(brewerMl, coffeeG);
-    capacity = { brewerMl, fitG, concentrated: false, rounds: 1 };
-    if (fitG / coffeeG < MIN_CONCENTRATE_RATIO && waterG > fitG) {
-      // Smallest n whose dose / n brews at 1:5 or looser inside the brewer; the card shows one round.
-      let n = 2;
-      while (n < 40) {
-        const c = Math.max(1, Math.round(coffeeG / n));
-        if (brewerFitG(brewerMl, c) / c >= MIN_CONCENTRATE_RATIO) break;
-        n++;
-      }
-      const c = Math.max(1, Math.round(coffeeG / n));
-      const cupRound = Math.round(cupG / n);
-      const fitRound = brewerFitG(brewerMl, c);
-      waterG = Math.min(Math.round(waterG / n), fitRound);
-      bypassG = Math.max(0, cupRound - waterG) || undefined;
-      cupG = waterG + (bypassG ?? 0);
-      coffeeG = c;
-      capacity = { brewerMl, fitG: fitRound, concentrated: !!bypassG, rounds: n };
-      tooMuchRounds = n;
-    } else if (waterG > fitG) {
-      const excess = waterG - fitG;
-      waterG = fitG;
-      bypassG = (bypassG ?? 0) + excess;
-      capacity = { ...capacity, concentrated: true };
-    }
+    const fit = fitToBrewer({ coffeeG, waterG, bypassG, cupG, brewerMl: query.brewerMl });
+    ({ coffeeG, waterG, bypassG, cupG, capacity } = fit);
+    tooMuchRounds = fit.capacity.rounds;
   }
 
   if (tech?.timeS != null) {

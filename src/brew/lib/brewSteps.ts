@@ -863,21 +863,87 @@ function hasBypassStep(ctx: BrewStepCtx, steps: BrewStep[]): boolean {
   return restarts.length >= 2;
 }
 
-/** Bypass water the recipe does not mention (the brewer's size forced a concentrate): a last pour to top up the cup. */
-function withTopUp(ctx: BrewStepCtx, steps: BrewStep[]): BrewStep[] {
-  const bypass = ctx.bypassG ?? 0;
-  if (bypass <= 0 || !TOP_UP_METHODS.includes(ctx.method) || hasBypassStep(ctx, steps)) return steps;
+/** The closing "Top up" pour: `bypass` g onto an empty scale, `total` g of water counting the brew. */
+function topUpStep(ctx: BrewStepCtx, steps: BrewStep[], bypass: number, total: number): BrewStep {
   const lastS = steps.reduce((m, st) => Math.max(m, stepSeconds(st.at) ?? 0), 0);
-  const top = pourStep(
+  return pourStep(
     {
       at: clock(Math.max(ctx.timeS, lastS)),
       title: tx(ctx, "step.topup.title"),
-      detail: tx(ctx, "step.topup.detail", { bypass, total: ctx.waterG + bypass }),
+      detail: tx(ctx, "step.topup.detail", { bypass, total }),
     },
     0,
     bypass,
   );
-  return [...steps, top];
+}
+
+/** Bypass water the recipe does not mention (the brewer's size forced a concentrate): a last pour to top up the cup. */
+function withTopUp(ctx: BrewStepCtx, steps: BrewStep[]): BrewStep[] {
+  const bypass = ctx.bypassG ?? 0;
+  if (bypass <= 0 || !TOP_UP_METHODS.includes(ctx.method) || hasBypassStep(ctx, steps)) return steps;
+  return [...steps, topUpStep(ctx, steps, bypass, ctx.waterG + bypass)];
+}
+
+export interface FitSavedStepsOpts {
+  method: BrewMethod;
+  /** Brew water before / after fitting the brewer. */
+  oldWaterG: number;
+  waterG: number;
+  /** Bypass after fitting, and how much of it the fit added. */
+  bypassG: number;
+  addedBypassG: number;
+  timeS: number;
+  locale: Locale;
+}
+
+/** Swap standalone "250 g" / "250g" in a text for the new reading when the number is an old reading of the step. */
+function swapGrams(text: string, map: Map<number, number>): string {
+  return text.replace(/(?<![\d.,])(\d+)(\s?g)\b/g, (m, n: string, unit: string) => {
+    const to = map.get(Number(n));
+    return to == null ? m : `${to}${unit}`;
+  });
+}
+
+/**
+ * A saved recipe's steps for a brewer that forced a concentrate (or split rounds): the brew pours scale with the water,
+ * the recipe's own bypass pour grows by what the fit added, and a recipe without one gets the "Top up" pour.
+ */
+export function fitSavedSteps(steps: BrewStep[], o: FitSavedStepsOpts): BrewStep[] {
+  if (o.addedBypassG <= 0 && o.waterG === o.oldWaterG) return steps;
+  const isPour = (s: BrewStep) => s.kind === "pour" || s.kind === "bloom";
+  const firstPour = steps.findIndex(isPour);
+  if (firstPour < 0) return steps;
+  const restart = steps.findIndex((s, i) => i > firstPour && isPour(s) && s.fromG === 0 && (s.toG ?? 0) > 0);
+  const brewEnd = restart < 0 ? steps.length : restart;
+  const k = o.oldWaterG > 0 ? o.waterG / o.oldWaterG : 1;
+  const retext = (s: BrewStep, map: Map<number, number>): BrewStep => ({
+    ...s,
+    title: swapGrams(s.title, map),
+    detail: swapGrams(s.detail, map),
+    ...(s.note ? { note: swapGrams(s.note, map) } : {}),
+  });
+  const out = steps.map((s, i) => {
+    if (!isPour(s)) return s;
+    const map = new Map<number, number>();
+    let next = s;
+    if (i < brewEnd) {
+      const from = s.fromG != null ? Math.round(s.fromG * k) : undefined;
+      const to = s.toG != null ? Math.round(s.toG * k) : undefined;
+      if (s.fromG != null && from != null) map.set(s.fromG, from);
+      if (s.toG != null && to != null) map.set(s.toG, to);
+      next = { ...s, ...(from != null ? { fromG: from } : {}), ...(to != null ? { toG: to } : {}) };
+    } else if (i === restart && o.addedBypassG > 0 && s.toG != null) {
+      map.set(s.toG, s.toG + o.addedBypassG);
+      next = { ...s, toG: s.toG + o.addedBypassG };
+    } else return s;
+    for (const [a, b] of [...map]) if (a === b) map.delete(a);
+    return map.size ? retext(next, map) : next;
+  });
+  if (restart < 0 && o.addedBypassG > 0 && TOP_UP_METHODS.includes(o.method)) {
+    const ctx = { locale: o.locale, method: o.method, timeS: o.timeS } as BrewStepCtx;
+    out.push(topUpStep(ctx, out, o.addedBypassG, o.waterG + o.bypassG));
+  }
+  return out;
 }
 
 export function buildBrewSteps(ctx: BrewStepCtx): BrewStep[] {

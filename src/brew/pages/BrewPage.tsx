@@ -417,7 +417,7 @@ export default function BrewPage({
   const mine = mineItems.find((r) => r.id === mineId && r.method === method);
   const lotKey = activeCoffee && usingBag ? lotOf(activeCoffee.id) : usingBag ? `bag:${bag.originId ?? "-"}:${bag.varietyId ?? "-"}:${bag.roastStyle}` : attachKeyOf(attach);
   const lotLabel = activeCoffee && usingBag ? activeCoffee.name : usingBag ? bagFields.varietyName ?? t("brew.thisBag") : snap?.label;
-  const shown = mine ? viewUserRecipe(mine, kitchenM, locale) : recipe;
+  const shown = mine ? viewUserRecipe(mine, kitchenM, locale, brewerMl) : recipe;
   // The floating coach button reads this when it opens, and steps aside while the timer is up.
   // Phones: the banner's Start is the one on screen; the sticky bar takes over once it has scrolled away.
   const [heroStart, setHeroStart] = useState<HTMLElement | null>(null);
