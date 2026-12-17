@@ -463,6 +463,15 @@ const ROAST_EN: ScienceTab = {
       ],
       refs: ["sca-cva"],
     },
+    {
+      id: "roast-dial",
+      title: "Roast log dial-in",
+      body: [
+        "On Plan, the Roast log card lists the last five roasts of the lot. After cupping, mark each one Under, Right or Over developed. Under raises the Kaffelogic level by 0.3 for the next roast, Over lowers it by 0.3, Right keeps it. If an earlier roast went the other way on the far side, Kaffe suggests the midpoint between the two. Use locks that level in the plan.",
+        "This is a Kaffe heuristic, not a published rule. Level is the lever because it is the drop stop on Kaffelogic; 0.3 is about 0.65 °C of drop on the Nordic table, small enough to taste one change at a time. The verdict is yours, from the cup: under-developed tends to taste grassy, sour or astringent, over-developed roasty or bitter.",
+      ],
+      refs: [],
+    },
   ],
   groups: [
     {
@@ -916,6 +925,15 @@ const ROAST_ES: ScienceTab = {
         "El formulario de cata sigue el Coffee Value Assessment de SCA: uno descriptivo (intensidad 0–15 por atributo y descriptores) y uno afectivo (agrado de 9 puntos por atributo). Kaffe no pudo verificar la fórmula del puntaje afectivo de SCA en un documento de SCA, así que muestra las calificaciones y su suma y no calcula un puntaje; para eso usa la calculadora de SCA. La lista de descriptores es una simplificación de Kaffe de la rueda de sabores de SCA.",
       ],
       refs: ["sca-cva"],
+    },
+    {
+      id: "roast-dial",
+      title: "Ajuste con el registro de tuestes",
+      body: [
+        "En Plan, la tarjeta Registro de tuestes muestra los últimos cinco tuestes del lote. Después de catar, marca cada uno como Sub, Bien o Sobre desarrollado. Sub sube el nivel de Kaffelogic 0,3 para el próximo tueste, Sobre lo baja 0,3 y Bien lo mantiene. Si un tueste anterior fue al revés del otro lado, Kaffe sugiere el punto medio entre los dos. Usar fija ese nivel en el plan.",
+        "Es una heurística de Kaffe, no una regla publicada. El nivel es la palanca porque en Kaffelogic es el punto de descarga; 0,3 equivale a unos 0,65 °C de descarga en la tabla nórdica, un cambio pequeño para probar uno a la vez. El veredicto es tuyo, desde la taza: un tueste subdesarrollado suele saber herbáceo, ácido o astringente, y uno sobredesarrollado tostado o amargo.",
+      ],
+      refs: [],
     },
   ],
   groups: [

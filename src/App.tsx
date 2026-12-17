@@ -314,6 +314,13 @@ export default function App() {
             },
             tab: studioTab,
             setTab: setStudioTab,
+            library,
+            lotId,
+            onPatchProfile: (id, partial) => {
+              const next = library.map((p) => (p.id === id ? { ...p, ...partial } : p));
+              saveLibrary(next);
+              setLibrary(next);
+            },
             onSave: saveCurrent,
             onBrew: () => brewRoast({ kind: "generate" }),
             onRoastNow: async () => {

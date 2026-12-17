@@ -8,7 +8,7 @@ async function openStudio(page: Page) {
     localStorage.setItem("kaffe.locale", "en");
   });
   await page.goto("/");
-  await expect(page.getByTestId("studio-stats")).toBeVisible();
+  await expect(page.getByTestId("chart-stage")).toBeVisible();
 }
 
 for (const width of [320, 375]) {
@@ -23,38 +23,24 @@ for (const width of [320, 375]) {
       expect(box.y + 60).toBeLessThan(812);
       if (width === 375) await shot(page, `studio-phone-top`);
 
-      const bean = page.getByRole("button", { name: /^Bean info/ });
-      const roast = page.getByRole("button", { name: /^Roast/ }).first();
-      await expect(bean).toHaveAttribute("aria-expanded", "true");
-      await roast.click();
-      await expect(roast).toHaveAttribute("aria-expanded", "true");
-      await expect(bean).toHaveAttribute("aria-expanded", "false");
-      await bean.click();
-      await expect(bean).toHaveAttribute("aria-expanded", "true");
-      await expect(roast).toHaveAttribute("aria-expanded", "false");
-
-      // Change the roast level: the hero line follows.
-      await roast.click();
+      // Change the roast level in the target sheet: the hero line follows.
       const hero = page.getByTestId("studio-stats").locator("xpath=following-sibling::div[1]");
       const before = await hero.textContent();
-      await page.getByRole("switch").first().click();
-      await page.locator("input[type=range][max='6']").fill("4");
+      await page.getByTestId("roast-tile-target").click();
+      const sheet = page.getByRole("dialog");
+      await sheet.getByRole("switch").first().click();
+      await sheet.locator("input[type=range][max='6']").fill("4");
+      await page.keyboard.press("Escape");
+      await expect(sheet).toHaveCount(0);
       await expect(hero).not.toHaveText(before!);
 
-      await page.evaluate(() => window.scrollTo(0, 800));
-      await page.waitForTimeout(400);
-      const mini = page.getByTestId("studio-mini");
-      await expect(mini).toHaveCSS("opacity", "1");
-      const mb = (await mini.boundingBox())!;
-      expect(mb.y).toBeGreaterThanOrEqual(0);
-      expect(mb.y).toBeLessThan(130);
+      // The six tiles are short: the page may not scroll far enough for the pinned mini chart, which only shows once the
+      // hero chart has left the screen. At the top it is hidden.
+      await expect(page.getByTestId("studio-mini")).toHaveCSS("opacity", "0");
       if (width === 375) await shot(page, `studio-phone-scrolled`);
 
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(over).toBeLessThanOrEqual(0);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(400);
-      await expect(mini).toHaveCSS("opacity", "0");
     });
   });
 }

@@ -54,8 +54,13 @@ test("Brew: V60 recipe timer shows a pour phase, then the wait phase", async ({ 
 test("Roast: change style and download a .kpro profile", async ({ page }) => {
   await seedMode(page, "roast");
   await page.goto("/");
-  // The style picker is a native <select>; its option values are the style ids.
-  await page.locator('select:has(option[value="dark"])').first().selectOption("dark");
+  // Wide screens: the Roast target card's style switch; phones: the select in the target sheet.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) await page.getByRole("button", { name: "Dark", exact: true }).click();
+  else {
+    await page.getByTestId("roast-tile-target").click();
+    await page.getByRole("dialog").locator('select:has(option[value="dark"])').first().selectOption("dark");
+    await page.keyboard.press("Escape");
+  }
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download .kpro" }).click(),

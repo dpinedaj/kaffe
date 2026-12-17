@@ -23,7 +23,12 @@ export interface SavedProfile {
   batchG?: number;
   /** Roasts run from the Live screen with this profile (newest last, capped). */
   roasts?: RoastRecord[];
+  /** How this roast developed in the cup, as you judged it: the Roast log's dial-in reads it. */
+  development?: RoastDevelopment;
 }
+
+export type RoastDevelopment = "under" | "right" | "over";
+const DEVELOPMENTS: readonly RoastDevelopment[] = ["under", "right", "over"];
 
 /** What the Live screen stored about one roast: your first-crack mark (mic alert or button), not audio. */
 export interface RoastRecord {
@@ -68,6 +73,7 @@ export function migrateProfile(item: SavedProfile): SavedProfile {
   }
   if (out.batchG !== undefined && !(typeof out.batchG === "number" && out.batchG > 0)) delete out.batchG;
   if (out.lotId !== undefined && typeof out.lotId !== "string") delete out.lotId;
+  if (out.development !== undefined && !DEVELOPMENTS.includes(out.development)) delete out.development;
   return out;
 }
 

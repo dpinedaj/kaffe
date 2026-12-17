@@ -19,41 +19,20 @@ for (const vp of [
   test.describe(`Studio desktop ${vp.width}x${vp.height}`, () => {
     test.use({ viewport: vp });
 
-    test("right column is sticky, stats and bean pane fit the first viewport", async ({ page }) => {
+    test("the chart fits the first viewport beside the cards", async ({ page }) => {
       await openStudio(page);
       const chart = page.locator("svg[role=img]").first();
-      const stats = page.getByTestId("studio-stats");
-      await expect(stats).toBeVisible();
-      const before = (await chart.boundingBox())!;
-      await page.mouse.move(5, 5);
-      await page.evaluate(() => window.scrollTo(0, 600));
-      await page.waitForTimeout(150);
-      const after = (await chart.boundingBox())!;
-      expect(Math.abs(after.y - before.y)).toBeLessThan(1.5);
-
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const s = (await stats.boundingBox())!;
-      expect(s.y).toBeGreaterThanOrEqual(0);
       const bean = (await page.getByText("Bean °C", { exact: true }).boundingBox())!;
       const fan = (await page.getByText("Fan RPM", { exact: true }).boundingBox())!;
+      expect(bean.y).toBeGreaterThan(0);
       expect(fan.y + fan.height).toBeLessThanOrEqual(vp.height);
-      expect(bean.y).toBeGreaterThan(s.y);
       if (vp.width === 1440) await shot(page, `studio-desktop-new`);
       if (vp.width === 1440 || vp.width === 1600) await shot(page, `studio-${vp.width}`);
-      // The chart is viewport-fit: nothing of it sits below the fold.
       const card = (await chart.boundingBox())!;
       expect(card.y + card.height).toBeLessThanOrEqual(vp.height);
-    });
-
-    test("two columns, three tabs, Result tab works", async ({ page }) => {
-      await openStudio(page);
-      for (const name of ["Parameters", "Flavor", "Result"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
-      const cols = await page.getByTestId("studio-stats").evaluate((n) => getComputedStyle(n.parentElement!.parentElement!).gridTemplateColumns.split(" ").length);
-      expect(cols).toBe(2);
-      const left = await page.getByRole("button", { name: "Parameters", exact: true }).evaluate((n) => n.parentElement!.getBoundingClientRect().width);
-      expect(Math.abs(left - 420)).toBeLessThanOrEqual(4);
-      await page.getByRole("button", { name: "Result", exact: true }).click();
-      await expect(page.getByText("Adjustment breakdown")).toBeVisible();
+      // Six cards: a wide window (720 px tall or more) needs no page scroll.
+      await expect(page.getByTestId("plan-cards")).toBeVisible();
+      expect(await page.evaluate(() => document.scrollingElement!.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(1);
     });
 
     test("three panes, calm palette, handles only in edit mode", async ({ page }) => {

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { AllBrewersGrid, BrewerCard } from "../components/BrewerStrip";
 import { CupDots, DialInDetail, useNextShort } from "../components/DialInJournal";
 import { scaleConnected, useScale } from "../hooks/useScale";
-import { ScrollFade } from "../components/ScrollFade";
+import { ScrollFade } from "../../shared/components/ScrollFade";
 import { loadRecentBrewers, saveRecentBrewers, stripBrewers, withRecentBrewer } from "../lib/recentBrewers";
 import { KITCHEN_EVENT } from "../../shared/lib/kitchen";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";

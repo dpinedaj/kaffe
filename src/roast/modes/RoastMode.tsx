@@ -6,12 +6,13 @@ import { Short } from "../../shared/components/Short";
 import { ProfilePicker } from "../components/ProfilePicker";
 import { Phase } from "../../shared/components/Phase";
 import { Button, Card } from "../../shared/components/ui";
-import { useIsLg } from "../../shared/hooks/useMediaQuery";
+import { useIsLg, useMediaQuery } from "../../shared/hooks/useMediaQuery";
+import { ScrollFade } from "../../shared/components/ScrollFade";
 import { isReplayEnabled, LiveMonitorPanel } from "../components/LiveMonitorPanel";
 import { LiveImport } from "../components/LiveImport";
 import { LiveChart } from "../components/LiveChart";
 import { exportSessionJson } from "../lib/crackListen/session";
-import { formatClock } from "../lib/curve";
+import { formatClock, levelToTemp } from "../lib/curve";
 import { downloadText } from "../lib/generate";
 import { NONE_ID, STUDIO_ID, useLiveSession, useLiveTick, type MicState } from "../lib/live/LiveSessionProvider";
 import { bagFromSession } from "../lib/roastBag";
@@ -90,6 +91,32 @@ function RoastStrip() {
   );
 }
 
+/** Desk clock card: the same numbers as the phone strip, in a card. */
+function ClockCard() {
+  const v = useStripValues();
+  const stat = (value: string, label: string) => (
+    <div className="min-w-0 rounded-xl bg-card2 px-3 py-2">
+      <div className="truncate text-[18px] leading-none font-semibold text-fg tabular-nums">{value}</div>
+      <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
+    </div>
+  );
+  return (
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="roast-strip">
+      <div data-testid="roast-clock">
+        <div className="text-[clamp(44px,5vw,72px)] leading-none font-bold tracking-tight tabular-nums" aria-live="off">
+          {v.clock}
+        </div>
+        <div className="mt-1 truncate text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</div>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {v.showFc && stat(v.fc.value, v.fc.label)}
+        {v.showDtr && stat(v.dtr.value, v.dtr.label)}
+        {v.hasPlan && stat(v.end.value, v.end.label)}
+      </div>
+    </div>
+  );
+}
+
 function StripNote() {
   const v = useStripValues();
   if (!v.hasPlan && !v.showDtr) return null;
@@ -163,7 +190,8 @@ export function RoastPillText() {
   return <>{s.charged ? `● ${formatClock(k.roastS)}` : "●"}</>;
 }
 
-function RunControls() {
+/** `primary`: just the step button (the desktop banner); `rest`: the secondary marks (the Marks card); `all`: both (phones). */
+function RunControls({ part = "all" }: { part?: "all" | "primary" | "rest" }) {
   const { t } = useI18n();
   const s = useLiveSession();
   const k = useLiveTick();
@@ -171,11 +199,20 @@ function RunControls() {
   if (stage === "done") return null;
   const primary = { idle: ["live.start", s.start], started: ["live.charge", s.charge], charged: ["live.markFc", () => s.mark("manual")], marked: ["live.done", s.finish] } as const;
   const [label, action] = primary[stage];
+  const main = (
+    <Button
+      type="button"
+      onClick={action}
+      className={part === "primary" ? "min-h-12 rounded-full bg-warm! px-8 text-[16px] font-bold text-on-warm!" : "min-h-16 w-full rounded-2xl bg-warm! text-[22px] font-bold text-on-warm!"}
+      data-testid="roast-primary"
+    >
+      {t(label)}
+    </Button>
+  );
+  if (part === "primary") return main;
   return (
-    <div className="space-y-2 max-lg:sticky max-lg:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] max-lg:z-[15] max-lg:bg-ink/95 max-lg:py-2 max-lg:pr-[4.5rem]">
-      <Button type="button" onClick={action} className="min-h-16 w-full rounded-2xl bg-warm! text-[22px] font-bold text-on-warm!" data-testid="roast-primary">
-        {t(label)}
-      </Button>
+    <div className={part === "rest" ? "space-y-2" : "space-y-2 max-lg:sticky max-lg:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] max-lg:z-[15] max-lg:bg-ink/95 max-lg:py-2 max-lg:pr-[4.5rem]"}>
+      {part === "all" && main}
       {charged && k.ccS == null && stage === "charged" && (
         <Button type="button" variant="secondary" onClick={s.markCc} className="w-full">
           {t("live.markCc")}
@@ -286,6 +323,43 @@ export function useRoastMode({
   const { plan, stage } = s;
   const idleLike = stage === "idle" || stage === "done";
 
+  const profileBlock = (
+    <>
+      <ProfilePicker
+        label={t("live.profile")}
+        value={s.profileId}
+        noneId={NONE_ID}
+        noneLabel={t("live.noProfile")}
+        extra={s.preset ? { id: STUDIO_ID, label: t("live.fromStudio", { name: s.preset.name }) } : undefined}
+        library={s.library}
+        disabled={s.running}
+        onPick={s.setProfileId}
+      />
+      {plan?.fcS != null && (
+        <p className="text-[13px] text-label" data-testid="live-expected">
+          {t("live.expected", { t: formatClock(plan.fcS), c: plan.fcTemp?.toFixed(0) ?? "—" })}
+          {plan.endS != null && ` · ${t("live.planEnd", { t: formatClock(plan.endS) })}`}
+          {plan.targetDtr != null && ` · ${t("live.targetDtr", { p: (plan.targetDtr * 100).toFixed(0) })}`}
+        </p>
+      )}
+      {s.profile && plan?.fcS == null && <p className="text-[13px] text-orange">{t("live.noFcPlan")}</p>}
+    </>
+  );
+  const listenBlock = (
+    <>
+      <MicStatus />
+      {s.aiConfigured && (
+        <label className="flex items-start gap-2 text-[13px] text-label">
+          <input type="checkbox" className="mt-1" checked={s.commentaryOn} onChange={(e) => s.setCommentaryOn(e.target.checked)} />
+          <span>
+            {t("live.ai.toggle")}
+            <span className="block text-[12px] text-muted"><Short text={t("live.ai.hint")} title={t("live.ai.toggle")} /></span>
+          </span>
+        </label>
+      )}
+      {stage === "idle" && isReplayEnabled() && <LiveMonitorPanel profile={s.profile} />}
+    </>
+  );
   const setup = (
     <Phase
       tone="orange"
@@ -297,35 +371,8 @@ export function useRoastMode({
       onToggle={() => setSetupOpen((o) => !o)}
     >
       <div className="space-y-3">
-        <ProfilePicker
-          label={t("live.profile")}
-          value={s.profileId}
-          noneId={NONE_ID}
-          noneLabel={t("live.noProfile")}
-          extra={s.preset ? { id: STUDIO_ID, label: t("live.fromStudio", { name: s.preset.name }) } : undefined}
-          library={s.library}
-          disabled={s.running}
-          onPick={s.setProfileId}
-        />
-        {plan?.fcS != null && (
-          <p className="text-[13px] text-label" data-testid="live-expected">
-            {t("live.expected", { t: formatClock(plan.fcS), c: plan.fcTemp?.toFixed(0) ?? "—" })}
-            {plan.endS != null && ` · ${t("live.planEnd", { t: formatClock(plan.endS) })}`}
-            {plan.targetDtr != null && ` · ${t("live.targetDtr", { p: (plan.targetDtr * 100).toFixed(0) })}`}
-          </p>
-        )}
-        {s.profile && plan?.fcS == null && <p className="text-[13px] text-orange">{t("live.noFcPlan")}</p>}
-        <MicStatus />
-        {s.aiConfigured && (
-          <label className="flex items-start gap-2 text-[13px] text-label">
-            <input type="checkbox" className="mt-1" checked={s.commentaryOn} onChange={(e) => s.setCommentaryOn(e.target.checked)} />
-            <span>
-              {t("live.ai.toggle")}
-              <span className="block text-[12px] text-muted"><Short text={t("live.ai.hint")} title={t("live.ai.toggle")} /></span>
-            </span>
-          </label>
-        )}
-        {stage === "idle" && isReplayEnabled() && <LiveMonitorPanel profile={s.profile} />}
+        {profileBlock}
+        {listenBlock}
       </div>
     </Phase>
   );
@@ -425,6 +472,110 @@ export function useRoastMode({
       <div className="px-1 text-[12px] text-muted"><Short text={t("live.privacy")} title={t("live.mic")} /></div>
     </div>
   );
+
+  const tall = useMediaQuery("(min-height: 720px)");
+  const fit = lg && tall;
+  const level = Number(s.profile?.raw.recommended_level);
+  const dropC = s.profile && Number.isFinite(level) ? levelToTemp(s.profile.roastLevels, level) : null;
+  const bannerSummary =
+    plan?.fcS != null
+      ? [t("live.followLead"), t("live.fcDue", { t: formatClock(plan.fcS) }), dropC ? t("plan.sumDrop", { c: Math.round(dropC) }) : ""].filter(Boolean).join(" · ")
+      : t("live.noPlanLine");
+
+  if (lg) {
+    const card = `flex min-w-0 flex-col p-4 ${fit ? "min-h-0" : ""}`;
+    const head = (title: string, info?: ReactNode) => (
+      <div className="mb-2 flex items-center gap-1.5">
+        <h3 className="text-[17px] font-semibold text-fg">{title}</h3>
+        {info}
+      </div>
+    );
+    const body = (children: ReactNode) => (
+      <ScrollFade inner={fit} className="-mx-4 px-4">
+        {children}
+      </ScrollFade>
+    );
+    const desk = (
+      <div data-testid="live-cards" className={`grid min-w-0 grid-cols-3 gap-3.5 ${fit ? "h-full min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
+        <Card className={card}>
+          {head(t("live.cardPlan"), <Info title={t("live.title")}>{t("live.blurb")}</Info>)}
+          {body(<div className="space-y-3">{profileBlock}</div>)}
+        </Card>
+        <Card className={card}>
+          {head(t("live.cardClock"))}
+          {body(<ClockCard />)}
+        </Card>
+        <Card className={card}>
+          {head(t("live.cardMarks"))}
+          {body(
+            <div className="space-y-3">
+              <RunControls part="rest" />
+              <DevWarning />
+              {stage === "started" && <p className="text-[13px] text-label">{t("live.hint.started")}</p>}
+              {stage === "idle" && <p className="text-[12px] text-muted">{t("live.marksIdle")}</p>}
+              {s.note && (
+                <div>
+                  <div className="text-[12px] text-muted">
+                    {t("live.ai.title")} · {t(`live.ai.event.${s.note.event}` as MessageKey)}
+                  </div>
+                  <p className="mt-1 text-[14px] text-label">{s.note.text}</p>
+                </div>
+              )}
+            </div>,
+          )}
+        </Card>
+        <Card className={card}>
+          {head(t("live.cardListen"))}
+          {body(
+            <div className="space-y-3">
+              {listenBlock}
+              <div className="text-[12px] text-muted">
+                <Short text={t("live.privacy")} title={t("live.mic")} />
+              </div>
+            </div>,
+          )}
+        </Card>
+        {stage === "done" && s.summary ? (
+          <div className={`col-span-2 min-w-0 space-y-3 ${fit ? "min-h-0 overflow-y-auto" : ""}`}>
+            {summary}
+            <LiveImport
+              session={s.summary.session}
+              runStartMs={s.summary.runStartMs}
+              plan={plan}
+              onLog={(log) => {
+                const sum = s.summary!;
+                if (sum.libraryId) s.onRecordRoast(sum.libraryId, { ...sum.record, logName: log.fileName, logFcS: log.firstCrack ?? undefined });
+              }}
+              onCompare={(log) => s.onCompare(s.profile, log)}
+            />
+          </div>
+        ) : (
+          <Card className={`${card} col-span-2`}>
+            {head(t("live.cardAfter"))}
+            {body(
+              <div className="space-y-3">
+                <p className="text-[12px] text-muted">{t("live.afterHint")}</p>
+                {s.aiConfigured && s.running && (
+                  <Button type="button" variant="secondary" onClick={s.openCoachPanel}>
+                    {t("coach.open")}
+                  </Button>
+                )}
+              </div>,
+            )}
+          </Card>
+        )}
+      </div>
+    );
+    return {
+      panel: desk,
+      tiles: [],
+      strip: <RoastStrip />,
+      note: <StripNote />,
+      summary: bannerSummary,
+      bannerAction: <RunControls part="primary" />,
+      chart: <RoastChartCard lg={lg} />,
+    };
+  }
 
   return {
     panel,
