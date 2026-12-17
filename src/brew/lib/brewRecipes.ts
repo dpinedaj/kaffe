@@ -9,7 +9,9 @@ import {
   type BrewStep,
   type Grind,
 } from "./brewCatalogue";
-import { clampDose, clampRatio } from "./brewRecommend";
+import { clampDose, clampRatio, fitToBrewer } from "./brewRecommend";
+import { fitSavedSteps } from "./brewSteps";
+import { hasCapacity } from "./brewerSizes";
 import { cardBody } from "./cardCode";
 
 export const USER_RECIPE_KIND = "kaffe.brew-recipe";
@@ -100,8 +102,27 @@ export function viewUserRecipe(
   mine: UserBrewRecipe,
   kitchenAltitudeM?: number,
   locale: Locale = "en",
+  brewerMl?: number,
 ): BrewRecipe {
-  const waterG = Math.round(mine.coffeeG * mine.ratioN) - (mine.bypassG ?? 0);
+  const storedWaterG = Math.round(mine.coffeeG * mine.ratioN) - (mine.bypassG ?? 0);
+  let coffeeG = mine.coffeeG;
+  let waterG = storedWaterG;
+  let bypassG = mine.bypassG;
+  let capacity: BrewRecipe["capacity"];
+  let steps = mine.steps;
+  if (brewerMl != null && brewerMl > 0 && hasCapacity(mine.method)) {
+    const fit = fitToBrewer({ coffeeG, waterG, bypassG, cupG: waterG + (bypassG ?? 0), brewerMl });
+    ({ coffeeG, waterG, bypassG, capacity } = fit);
+    steps = fitSavedSteps(mine.steps, {
+      method: mine.method,
+      oldWaterG: storedWaterG,
+      waterG,
+      bypassG: bypassG ?? 0,
+      addedBypassG: Math.max(0, (bypassG ?? 0) - (mine.bypassG ?? 0)),
+      timeS: mine.timeS,
+      locale,
+    });
+  }
   const boilC =
     kitchenAltitudeM != null && Number.isFinite(kitchenAltitudeM)
       ? Math.round(boilingPointC(kitchenAltitudeM) * 10) / 10
@@ -116,7 +137,7 @@ export function viewUserRecipe(
       cappedByBoil = true;
     }
   }
-  const cupG = waterG + (mine.bypassG ?? 0);
+  const cupG = waterG + (bypassG ?? 0);
   const ratio = Number.isInteger(mine.ratioN) ? `1:${mine.ratioN}` : `1:${mine.ratioN.toFixed(1)}`;
   const t = (key: MessageKey, vars?: Record<string, string | number>) => translate(locale, key, vars);
   return {
@@ -124,10 +145,11 @@ export function viewUserRecipe(
     roastStyle: "light",
     ratio,
     ratioN: mine.ratioN,
-    coffeeG: mine.coffeeG,
+    coffeeG,
     waterG,
-    bypassG: mine.bypassG,
+    bypassG,
     cupG,
+    capacity,
     wantedC: mine.wantedC,
     kettleC,
     boilC,
@@ -152,16 +174,17 @@ export function viewUserRecipe(
     restLabel: t("brew.yours"),
     origin: mine.origin,
     gaggiuino: mine.method === "espresso" ? mine.gaggiuino : undefined,
-    steps: mine.steps,
+    steps,
     why: [
       t("brew.mineSaved", { name: mine.name }),
       mine.forkedFrom ? t("brew.mineForked", { name: mine.forkedFrom }) : t("brew.mineWritten"),
+      ...(capacity?.concentrated && bypassG ? [t("why.brewerFit", { ml: capacity.brewerMl, g: bypassG })] : []),
     ],
     sources: [t("brew.mineSource")],
-    warnings:
-      cappedByBoil && boilC != null
-        ? [t("brew.warnCapped", { wanted: mine.wantedC.toFixed(0) })]
-        : [],
+    warnings: [
+      ...(cappedByBoil && boilC != null ? [t("brew.warnCapped", { wanted: mine.wantedC.toFixed(0) })] : []),
+      ...(capacity && capacity.rounds > 1 ? [t("warn.brewerRounds", { n: capacity.rounds })] : []),
+    ],
   };
 }
 

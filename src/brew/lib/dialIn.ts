@@ -226,3 +226,24 @@ export function biasedSetting(base: GrindSetting, bias: number): number {
 export function sameBand(cal: CoffeeCalibration, method: BrewMethod): boolean {
   return cal.band === bandForMethod(method);
 }
+
+/** The short form of a suggestion, for the Grind card and tile: which grind move, and the new ratio when it moves. */
+export interface NextMove {
+  grind: "keep" | "finer" | "coarser";
+  /** Whole dial clicks, when the grinder counts in clicks and the move is at least one. */
+  clicks?: number;
+  /** Set when the ratio changes. */
+  ratio?: number;
+}
+
+export function nextMove(next: NextDial): NextMove {
+  const g = next.grind;
+  const out: NextMove = { grind: g.direction === "same" ? "keep" : g.direction };
+  const from = next.from.setting;
+  if (out.grind !== "keep" && g.kind === "setting" && g.clicks && g.toValue != null && from != null) {
+    const n = Math.round(Math.abs(g.toValue - from));
+    if (n > 0) out.clicks = n;
+  }
+  if (next.ratio.to !== next.ratio.from) out.ratio = next.ratio.to;
+  return out;
+}

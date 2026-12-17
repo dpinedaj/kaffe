@@ -1,11 +1,16 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { BrewIcon } from "../components/BrewIcon";
+import { AllBrewersGrid, BrewerCard } from "../components/BrewerStrip";
+import { CupDots, DialInDetail, useNextShort } from "../components/DialInJournal";
+import { scaleConnected, useScale } from "../hooks/useScale";
+import { ScrollFade } from "../../shared/components/ScrollFade";
+import { loadRecentBrewers, saveRecentBrewers, stripBrewers, withRecentBrewer } from "../lib/recentBrewers";
+import { KITCHEN_EVENT } from "../../shared/lib/kitchen";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
 import { cupLot, offerSaveCoffee } from "../lib/afterSave";
 import { AfterBrewSheet } from "../components/AfterBrewSheet";
 import { BrewTimer } from "../components/BrewTimer";
 import { ScaleButton } from "../components/ScalePanels";
-import { pourBars, weekStrip } from "../lib/dashboard";
+import { weekStrip } from "../lib/dashboard";
 import { loadScaleAutoStart, saveScaleAutoStart } from "../lib/scale/prefs";
 import { loadAfterTab, loadPendingRate, ratePending, savePendingRate, type AfterTab, type PendingRate } from "../lib/afterBrew";
 import { loadExtractHistory } from "../lib/extract";
@@ -43,7 +48,6 @@ import {
   withPick,
   type WaterChoice,
 } from "../lib/kitchenWater";
-import { Phase } from "../../shared/components/Phase";
 import { nextTab } from "../../shared/lib/tabs";
 import { Carousel } from "../../shared/components/Carousel";
 import { Short } from "../../shared/components/Short";
@@ -51,14 +55,13 @@ import { Info } from "../../shared/components/Info";
 import { Explain } from "../../shared/components/Explain";
 import { Sheet } from "../../shared/components/Sheet";
 import { useLearningMode } from "../../shared/hooks/useLearningMode";
-import { clock, coffeeSummary, cupSummary, degrees, kitchenSummary } from "../lib/phaseSummary";
+import { clock, degrees } from "../lib/phaseSummary";
 import {
   BREW_METHODS,
   METHOD_NAME,
   bagBrewFields,
   defaultDays,
   defaultMethod,
-  hasSavedBrewBag,
   leanFlavorsForVariety,
   loadBrewBag,
   defaultBrewBag,
@@ -105,7 +108,6 @@ import {
 } from "../lib/brewRecipes";
 import { useI18n } from "../../i18n/LocaleContext";
 import {
-  defText,
   flavorLabel,
   grindLabel,
   grindTipLabel,
@@ -153,18 +155,13 @@ import { WhyLink } from "../../shared/components/WhyLink";
 import { publishBrewScreen } from "../lib/ai/brewContext";
 import { smoothBehavior } from "../../shared/lib/motion";
 
-const PEEK_KEY = "kaffe.brew.peeked";
 const RECIPE_PEEK_KEY = "kaffe.brew.peekedRecipes";
 
 // The water sheet is rarely opened; keep it out of the first load.
 const WaterTool = lazy(() => import("../components/WaterTool"));
 
-type PhaseId = "coffee" | "kitchen" | "cup";
-const PHASES: PhaseId[] = ["coffee", "kitchen", "cup"];
 const CHIP_CLS = "flex h-9 max-w-[18ch] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold lg:max-w-[26ch]";
 const SEE_ALL_CLS = "flex h-9 shrink-0 items-center rounded-full bg-card2 px-3.5 text-[13px] font-semibold text-fg";
-/** The brewers shown first on wide screens; the rest sit behind a "more" tile. */
-const LG_METHODS: BrewMethod[] = ["v60", "kalita", "chemex", "aeropress", "frenchpress", "moka", "espresso"];
 
 export default function BrewPage({
   attach,
@@ -233,8 +230,15 @@ export default function BrewPage({
   const [ratioTyped, setRatio] = useState<number | undefined>();
   const [technique, setTechnique] = useState<string | undefined>();
   const [techMode, setTechMode] = useState<TechniqueMode>(() => loadBrewStyle());
-  const roastTab = source;
+  // My coffees is a sheet now, no longer a tab of the coffee: asking for "coffees" (Roast's "Open") opens that sheet
+  // over the bag.
+  const roastTab = source === "coffees" ? "bag" : source;
   const setRoastTab = setSource;
+  useEffect(() => {
+    if (source !== "coffees") return;
+    setSource("bag");
+    setCoffeesOpen(true);
+  }, [source, setSource]);
   const [grindOffKey, setGrindOffKey] = useState<string>();
   const [ratioOffKey, setRatioOffKey] = useState<string>();
   const [pendingSetting, setPendingSetting] = useState<number>();
@@ -267,21 +271,30 @@ export default function BrewPage({
   }
   const [stepsOpen, setStepsOpen] = useState(false);
   const [learning] = useLearningMode();
-  // Checkout-style phases: a returning user (a saved bag or coffee) starts with all closed; a first run is walked through.
-  const [returning] = useState(() => hasSavedBrewBag() || loadCoffees().some((c) => !c.archived));
-  // Phones keep one phase open at a time; with room (lg) any number may be open.
-  const [openPhases, setOpenPhases] = useState<PhaseId[]>(() => (returning ? [] : ["coffee"]));
   const lg = useMediaQuery("(min-width: 1024px)");
-  // lg+: the seven everyday brewers and a "+N more" tile; the picked brewer always shows.
-  const [allMethods, setAllMethods] = useState(false);
-  const lgMethods = allMethods
-    ? BREW_METHODS
-    : BREW_METHODS.filter((m) => LG_METHODS.includes(m.id)).map((m, i, all) =>
-        i === all.length - 1 && !LG_METHODS.includes(method) ? (BREW_METHODS.find((x) => x.id === method) ?? m) : m,
-      );
+  // lg+ and at least 720 px tall: the page fits the window and the long cards scroll inside themselves.
+  const tall = useMediaQuery("(min-height: 720px)");
+  const fit = lg && tall;
+  const [recentBrewers, setRecentBrewers] = useState(loadRecentBrewers);
+  const [cupOpen, setCupOpen] = useState(false);
+  const [kitchenOpen, setKitchenOpen] = useState(false);
+  const [coffeeOpen, setCoffeeOpen] = useState(false);
+  const [coffeesOpen, setCoffeesOpen] = useState(false);
+  const [dialOpen, setDialOpen] = useState(false);
+  const [brewerOpen, setBrewerOpen] = useState(false);
+  const [grindOpen, setGrindOpen] = useState(false);
+  const [timerSheetOpen, setTimerSheetOpen] = useState(false);
+  const scaleOn = scaleConnected(useScale());
+  const nextShort = useNextShort();
+  const [recipesOpen, setRecipesOpen] = useState(false);
+  // The ⋯ menu's "Kitchen setup".
+  useEffect(() => {
+    const open = () => setKitchenOpen(true);
+    window.addEventListener(KITCHEN_EVENT, open);
+    return () => window.removeEventListener(KITCHEN_EVENT, open);
+  }, []);
   const md = useMediaQuery("(min-width: 768px)");
   const [openStep, setOpenStep] = useState<string | null>(null);
-  const [guided, setGuided] = useState(!returning);
   const [packNote, setPackNote] = useState<string | null>(null);
   const activeCoffee = coffees.find((c) => c.id === coffeeId);
 
@@ -417,7 +430,7 @@ export default function BrewPage({
   const mine = mineItems.find((r) => r.id === mineId && r.method === method);
   const lotKey = activeCoffee && usingBag ? lotOf(activeCoffee.id) : usingBag ? `bag:${bag.originId ?? "-"}:${bag.varietyId ?? "-"}:${bag.roastStyle}` : attachKeyOf(attach);
   const lotLabel = activeCoffee && usingBag ? activeCoffee.name : usingBag ? bagFields.varietyName ?? t("brew.thisBag") : snap?.label;
-  const shown = mine ? viewUserRecipe(mine, kitchenM, locale) : recipe;
+  const shown = mine ? viewUserRecipe(mine, kitchenM, locale, brewerMl) : recipe;
   // The floating coach button reads this when it opens, and steps aside while the timer is up.
   // Phones: the banner's Start is the one on screen; the sticky bar takes over once it has scrolled away.
   const [heroStart, setHeroStart] = useState<HTMLElement | null>(null);
@@ -431,9 +444,8 @@ export default function BrewPage({
   const nonce0 = useRef(coffeesNonce);
   useEffect(() => {
     if (coffeesNonce === nonce0.current) return;
-    setOpenPhases((p) => (p.includes("coffee") ? p : [...p, "coffee"]));
-    const id = window.setTimeout(() => document.getElementById("brew-phases")?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 80);
-    return () => window.clearTimeout(id);
+    // Asked from elsewhere ("Open My coffees"): the My coffees sheet.
+    setCoffeesOpen(true);
   }, [coffeesNonce]);
   useEffect(() => {
     publishBrewScreen(() => ({ recipe: shown, coffee: activeCoffee, journal }));
@@ -631,7 +643,12 @@ export default function BrewPage({
     setSheet(blankRecipe(method));
   }
 
-  function pickMethod(id: BrewMethod) {
+  function pickMethod(id: BrewMethod, fromAll = false) {
+    if (fromAll) {
+      const next = withRecentBrewer(recentBrewers, id, method);
+      setRecentBrewers(next);
+      saveRecentBrewers(next);
+    }
     setMethod(id);
     setDose(undefined);
     setRatio(undefined);
@@ -779,8 +796,11 @@ export default function BrewPage({
       setRatioOffKey(key);
       if (entry.setting != null) setPendingSetting(entry.setting);
     }
-    // Stay on My coffees (the saved coffee stays in use) and bring the updated recipe into view.
-    setRoastTab("coffees");
+    // The saved coffee stays in use; close the sheet it came from and bring the updated recipe into view.
+    if (roastTab === "profile") setRoastTab("bag");
+    setCoffeesOpen(false);
+    setDialOpen(false);
+    setGrindOpen(false);
     window.setTimeout(() => recipeRef.current?.scrollIntoView({ behavior: smoothBehavior(), block: "start" }), 80);
   }
 
@@ -799,12 +819,16 @@ export default function BrewPage({
     setNewName("");
     setEditingCoffee(false);
     setRoastTab("bag");
+    setCoffeesOpen(false);
+    setCoffeeOpen(true);
   }
 
   function editCoffee(c: Coffee) {
     pickCoffee(c);
     setEditingCoffee(true);
     setRoastTab("bag");
+    setCoffeesOpen(false);
+    setCoffeeOpen(true);
   }
 
   function toggleArchive(c: Coffee) {
@@ -865,7 +889,13 @@ export default function BrewPage({
   const profileDefaultName = profileItem ? profileItem.name || profileItem.curveName : snap?.label || t("brew.thisBag");
   function openCoffeeFromProfile(c: Coffee) {
     pickCoffee(c);
-    setRoastTab("coffees");
+    setRoastTab("bag");
+    showCoffees();
+  }
+  /** The My coffees sheet (from the Coffee card, the coffee sheet's link, or a saved coffee's "Saved as"). */
+  function showCoffees() {
+    setCoffeeOpen(false);
+    setCoffeesOpen(true);
   }
   function saveFromProfile() {
     if (!profileBag) return;
@@ -1107,56 +1137,6 @@ export default function BrewPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridOpen]);
 
-  function togglePhase(id: PhaseId) {
-    setOpenPhases((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : lg ? [...cur, id] : [id]));
-  }
-  /** "Next" (or "Done" on the last phase) while a first run is being walked through. */
-  function phaseNext(id: PhaseId) {
-    if (!guided || lg) return undefined;
-    const i = PHASES.indexOf(id);
-    const last = i === PHASES.length - 1;
-    return (
-      <Button
-        size="sm"
-        onClick={() => {
-          if (last) {
-            setOpenPhases([]);
-            setGuided(false);
-          } else setOpenPhases([PHASES[i + 1]]);
-        }}
-      >
-        {last ? t("brew.phase.done") : t("brew.phase.next")}
-      </Button>
-    );
-  }
-
-  const coffeeName = usingBag
-    ? (activeCoffee?.name ?? (bag.originId ? originLabel(bag.originId, t, originById(bag.originId).name) : undefined))
-    : snap?.label;
-  const coffeeSum = coffeeSummary({
-    name: coffeeName,
-    variety: usingBag && bag.varietyId && bag.varietyId !== "unknown" ? bagFields.varietyName : undefined,
-    process: usingBag ? processLabel(bag.process, t) : snap?.process ? processLabel(snap.process, t) : undefined,
-    roast: styleLabel(style, t),
-    days,
-  });
-  const kitchenSum = kitchenSummary({
-    grinder: kitchenGrinder ? kitchenGrinder.brand : undefined,
-    water: t("brew.waterIs", { name: t(waterLabelKey(waterChoice.pick) as MessageKey) }),
-    altitudeM: kitchenM,
-  });
-  const cupSum = cupSummary({
-    doseG: shown.coffeeG,
-    ratio: shown.ratio,
-    cupG: cupTarget ?? drinkG(method, shown.coffeeG, shown.ratioN),
-    cupWord: t("brew.inCupShort"),
-  });
-  // The dot means a warning the card already shows: a boil that caps or lowers the temperature, or a grinder that does
-  // not suit the brewer. An unset altitude or "not sure" water is a valid answer, not missing input.
-  const kitchenNeeds =
-    shown.cappedByBoil ||
-    (shown.boilC != null && shown.boilC < 92 && method !== "espresso" && method !== "coldbrew") ||
-    (kitchenGrinder != null && !grinderFitsMethod(kitchenGrinder, method));
 
   const CHIP_MAX = 16;
   const chipItems = md ? limitChips(recipeItems, CHIP_MAX, selKey) : recipeItems;
@@ -1212,604 +1192,680 @@ export default function BrewPage({
   );
 
 
-  const phasesEl = (
-      <div id="brew-phases" className="scroll-mt-24 space-y-2 lg:space-y-4">
-        <Phase
-          tone="orange"
-          title={t("brew.yourCoffee")}
-          summary={coffeeSum}
-          open={lg || openPhases.includes("coffee")}
-          fixed={lg}
-          onToggle={() => togglePhase("coffee")}
-          needs={restShown.restWarn ? t("brew.phase.needs") : undefined}
-          explain={{
-            title: t("brew.yourCoffee"),
-            body: (
-              <>
-                {roastTab === "bag" && <p className="mb-2">{t("brew.bagHelp")}</p>}
-                <p>{restShown.restLabel}</p>
-              </>
-            ),
+  // ---- Your coffee: the tabs, then the content of the active tab (a bag also splits into two columns on wide screens) ----
+  const coffeeTabs = (cls: string) => (
+    <div className={`flex rounded-lg bg-card2 p-0.5 ${cls}`}>
+      {(
+        [
+          ["bag", t("brew.thisBag")],
+          ["profile", t("brew.profile")],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          aria-pressed={roastTab === id}
+          className={`min-h-8 flex-1 rounded-md px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap ${
+            roastTab === id ? "bg-accent text-on-accent" : "text-muted"
+          }`}
+          onClick={() => {
+            setRoastTab(id);
+            setTechnique(undefined);
+            setEditingCoffee(false);
+            setNewName("");
           }}
-          footer={phaseNext("coffee")}
         >
-          <div className="mb-2 flex rounded-lg bg-card2 p-0.5">
-            {(
-              [
-                ["coffees", t("coffees.tab")],
-                ["bag", t("brew.thisBag")],
-                ["profile", t("brew.profile")],
-              ] as const
-            ).map(([id, label]) => (
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+  const profileBody = (
+    <>
+      <Card>
+        <Row label={t("brew.attached")}>
+          <select
+            value={selectValue}
+            onChange={(e) => setAttach(parseAttach(e.target.value, attach))}
+            className="w-full max-w-none appearance-none bg-transparent text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[240px] sm:text-right"
+          >
+            <option value="generate">{t("brew.currentGenerate")}</option>
+            <option value="none">{t("brew.noRoast")}</option>
+            {attach.kind === "kpro" && <option value="kpro">{snap?.label ?? t("brew.importedKpro")}</option>}
+            {library.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.curveName}
+              </option>
+            ))}
+          </select>
+        </Row>
+        {snap ? (
+          <Row label={t("brew.plannedAs")} last={!snap.flavors.length}>
+            <span className="text-[15px] text-fg">
+              {styleLabel(snap.roastStyle, t)}
+              {snap.level != null ? ` L${snap.level.toFixed(1)}` : ""} · {cap(snap.drinkPlan)} · {cap(snap.brew)}
+              {snap.varietyName ? ` · ${snap.varietyName}` : ""}
+            </span>
+          </Row>
+        ) : (
+          <Row label={t("studio.roastStyle")} last>
+            <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
+              {STYLES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
+                    looseStyle === s.id ? "bg-accent text-on-accent" : "text-muted"
+                  }`}
+                  onClick={() => setLooseStyle(s.id)}
+                >
+                  {styleLabel(s.id, t)}
+                </button>
+              ))}
+            </div>
+          </Row>
+        )}
+        {snap != null && snap.flavors.length > 0 && (
+          <Row label={t("brew.flavorGoal")} last>
+            <span className="text-[15px] text-fg">{snap.flavors.map((id) => flavorLabel(id, t)).join(" · ")}</span>
+          </Row>
+        )}
+      </Card>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={onDrop}
+        className={`mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-5 text-center ${
+          dragging ? "border-accent bg-card2" : "border-line bg-card"
+        }`}
+      >
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".kpro"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void importKpro(file);
+            e.target.value = "";
+          }}
+        />
+        <div className="text-[13px] font-medium text-fg">{t("brew.dropKpro")}</div>
+        <div className="mt-0.5 text-[12px] text-muted">{t("brew.orImport")}</div>
+      </label>
+      {importError && <p className="mt-2 px-1 text-[12px] text-red">{importError}</p>}
+    </>
+  );
+  const coffeesBody = (
+    <MyCoffees
+      coffees={coffees}
+      activeId={coffeeId}
+      journal={withTasteNotes(journal, tastes)}
+      onPick={pickCoffee}
+      onNew={newCoffee}
+      onStop={stopUsingCoffee}
+      onApply={applyDial}
+      onGoals={setCoffeeGoals}
+      onEdit={editCoffee}
+      onArchive={toggleArchive}
+      onDelete={deleteCoffee}
+    />
+  );
+  const bagTop = (twoCols: boolean) => (
+    <>
+      {activeCoffee && editingCoffee && (
+        <Card className="mb-2 p-4">
+          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+            {t("coffees.editing", { name: activeCoffee.name })}
+          </div>
+          <div className="flex gap-2">
+            <input
+              value={activeCoffee.name}
+              onChange={(e) => setCoffees(upsertCoffee({ ...activeCoffee, name: e.target.value }, coffees))}
+              placeholder={t("coffees.namePh")}
+              aria-label={t("coffees.name")}
+              className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-fg outline-none placeholder:text-muted"
+            />
+            <button
+              type="button"
+              className="rounded-xl bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent"
+              onClick={() => setEditingCoffee(false)}
+            >
+              {t("coffees.done")}
+            </button>
+          </div>
+        </Card>
+      )}
+      {activeCoffee && !editingCoffee && (
+        <Card className="mb-2 flex items-center gap-2 px-4 py-2.5">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted">{t("coffees.inUse")}</span>
+            <span className="block truncate text-[14px] font-medium text-fg">{activeCoffee.name || t("brew.thisBag")}</span>
+          </span>
+          <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-accent-ink" onClick={newCoffee}>
+            {t("coffees.newShort")}
+          </button>
+          <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-label" onClick={stopUsingCoffee}>
+            {t("coffees.stop")}
+          </button>
+        </Card>
+      )}
+      <Card>
+        <Row label={t("brew.roast")} stacked={twoCols}>
+          <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
+            {STYLES.map((s) => (
               <button
-                key={id}
+                key={s.id}
                 type="button"
-                aria-pressed={roastTab === id}
-                className={`flex-1 rounded-md px-3 py-2 text-[13px] font-semibold ${
-                  roastTab === id ? "bg-accent text-on-accent" : "text-muted"
+                className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
+                  bag.roastStyle === s.id ? "bg-accent text-on-accent" : "text-muted"
                 }`}
-                onClick={() => {
-                  setRoastTab(id);
-                  setTechnique(undefined);
-                  setEditingCoffee(false);
-                  setNewName("");
-                }}
+                onClick={() => patchBag({ roastStyle: s.id })}
               >
-                {label}
+                {styleLabel(s.id, t)}
               </button>
             ))}
           </div>
-          {roastTab === "profile" ? (
-            <>
-              <Card>
-                <Row label={t("brew.attached")}>
-                  <select
-                    value={selectValue}
-                    onChange={(e) => setAttach(parseAttach(e.target.value, attach))}
-                    className="w-full max-w-none appearance-none bg-transparent text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[240px] sm:text-right"
-                  >
-                    <option value="generate">{t("brew.currentGenerate")}</option>
-                    <option value="none">{t("brew.noRoast")}</option>
-                    {attach.kind === "kpro" && <option value="kpro">{snap?.label ?? t("brew.importedKpro")}</option>}
-                    {library.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.curveName}
-                      </option>
-                    ))}
-                  </select>
-                </Row>
-                {snap ? (
-                  <Row label={t("brew.plannedAs")} last={!snap.flavors.length}>
-                    <span className="text-[15px] text-fg">
-                      {styleLabel(snap.roastStyle, t)}
-                      {snap.level != null ? ` L${snap.level.toFixed(1)}` : ""} · {cap(snap.drinkPlan)} ·{" "}
-                      {cap(snap.brew)}
-                      {snap.varietyName ? ` · ${snap.varietyName}` : ""}
-                    </span>
-                  </Row>
-                ) : (
-                  <Row label={t("studio.roastStyle")} last>
-                    <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
-                      {STYLES.map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
-                            looseStyle === s.id ? "bg-accent text-on-accent" : "text-muted"
-                          }`}
-                          onClick={() => setLooseStyle(s.id)}
-                        >
-                          {styleLabel(s.id, t)}
-                        </button>
-                      ))}
-                    </div>
-                  </Row>
-                )}
-                {snap != null && snap.flavors.length > 0 && (
-                  <Row label={t("brew.flavorGoal")} last>
-                    <span className="text-[15px] text-fg">
-                      {snap.flavors.map((id) => flavorLabel(id, t)).join(" · ")}
-                    </span>
-                  </Row>
-                )}
-              </Card>
-              <label
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragging(true);
-                }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={onDrop}
-                className={`mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-5 text-center ${
-                  dragging ? "border-accent bg-card2" : "border-line bg-card"
-                }`}
-              >
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept=".kpro"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void importKpro(file);
-                    e.target.value = "";
-                  }}
-                />
-                <div className="text-[13px] font-medium text-fg">{t("brew.dropKpro")}</div>
-                <div className="mt-0.5 text-[12px] text-muted">{t("brew.orImport")}</div>
-              </label>
-              {importError && <p className="mt-2 px-1 text-[12px] text-red">{importError}</p>}
-            </>
-          ) : roastTab === "coffees" ? (
-            <MyCoffees
-              coffees={coffees}
-              activeId={coffeeId}
-              journal={withTasteNotes(journal, tastes)}
-              onPick={pickCoffee}
-              onNew={newCoffee}
-              onStop={stopUsingCoffee}
-              onApply={applyDial}
-              onGoals={setCoffeeGoals}
-              onEdit={editCoffee}
-              onArchive={toggleArchive}
-              onDelete={deleteCoffee}
-            />
-          ) : (
-            <>
-              {activeCoffee && editingCoffee && (
-                <Card className="mb-2 p-4">
-                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-                    {t("coffees.editing", { name: activeCoffee.name })}
-                  </div>
-                  <div className="flex gap-2">
-                    <input
-                      value={activeCoffee.name}
-                      onChange={(e) => setCoffees(upsertCoffee({ ...activeCoffee, name: e.target.value }, coffees))}
-                      placeholder={t("coffees.namePh")}
-                      aria-label={t("coffees.name")}
-                      className="min-w-0 flex-1 rounded-xl bg-card2 px-3 py-2 text-[14px] text-fg outline-none placeholder:text-muted"
-                    />
-                    <button
-                      type="button"
-                      className="rounded-xl bg-accent px-4 py-2 text-[13px] font-semibold text-on-accent"
-                      onClick={() => {
-                        setEditingCoffee(false);
-                        setRoastTab("coffees");
-                      }}
-                    >
-                      {t("coffees.done")}
-                    </button>
-                  </div>
-                </Card>
-              )}
-              {activeCoffee && !editingCoffee && (
-                <Card className="mb-2 flex items-center gap-2 px-4 py-2.5">
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted">{t("coffees.inUse")}</span>
-                    <span className="block truncate text-[14px] font-medium text-fg">{activeCoffee.name || t("brew.thisBag")}</span>
-                  </span>
-                  <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-accent-ink" onClick={newCoffee}>
-                    {t("coffees.newShort")}
-                  </button>
-                  <button type="button" className="shrink-0 rounded-lg bg-card2 px-3 py-1.5 text-[12px] font-medium text-label" onClick={stopUsingCoffee}>
-                    {t("coffees.stop")}
-                  </button>
-                </Card>
-              )}
-              <Card>
-                <Row label={t("brew.roast")}>
-                  <div className="flex w-full rounded-lg bg-card2 p-0.5 sm:w-auto">
-                    {STYLES.map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        className={`flex-1 rounded-md px-2.5 py-1.5 text-[12px] font-semibold sm:flex-none ${
-                          bag.roastStyle === s.id ? "bg-accent text-on-accent" : "text-muted"
-                        }`}
-                        onClick={() => patchBag({ roastStyle: s.id })}
-                      >
-                        {styleLabel(s.id, t)}
-                      </button>
-                    ))}
-                  </div>
-                </Row>
-                <Row label={t("studio.origin")}>
-                  <Select value={bag.originId ?? ""} onChange={setBagOrigin}>
-                    <option value="">{t("origin.unknown")}</option>
-                    {ORIGINS.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {originLabel(o.id, t, o.name)}
-                      </option>
-                    ))}
-                  </Select>
-                </Row>
-                <Row label={t("studio.variety")}>
-                  <Select value={bag.varietyId ?? "unknown"} onChange={setBagVariety}>
-                    {varietiesForSelect((v) => varietyLabel(v.id, t, v.name), locale).map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {varietyLabel(v.id, t, v.name)}
-                      </option>
-                    ))}
-                  </Select>
-                </Row>
-                <Row label={t("studio.process")}>
-                  <Select
-                    value={bag.process}
-                    onChange={(id) => patchBag({ process: id as BrewBag["process"] })}
-                  >
-                    {PROCESSES.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {processLabel(p.id, t)}
-                      </option>
-                    ))}
-                  </Select>
-                </Row>
-                <Row label={t("brew.farmM")} last inline>
-                  <input
-                    type="number"
-                    min={0}
-                    max={4500}
-                    step={50}
-                    placeholder={t("brew.altPh", { m: 1800 })}
-                    value={bag.farmAltitudeM ?? ""}
-                    onChange={(e) => {
-                      if (e.target.value === "") {
-                        patchBag({ farmAltitudeM: undefined });
-                        return;
-                      }
-                      const n = Number(e.target.value);
-                      if (Number.isFinite(n)) patchBag({ farmAltitudeM: Math.max(0, Math.min(4500, n)) });
-                    }}
-                    className="w-24 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
-                  />
-                </Row>
-              </Card>
-              <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between px-1">
-                  <h4 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.iWant")}</h4>
-                  <span className="rounded-full bg-card2 px-2 py-0.5 text-[11px] text-muted">
-                    {bag.flavors.length}/2
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {FLAVORS.map((f) => {
-                    const idx = bag.flavors.indexOf(f.id);
-                    const selected = idx >= 0;
-                    const rec = recommendFlavor(
-                      f.id,
-                      bag.process,
-                      bag.roastStyle,
-                      bagOrigin,
-                      bag.varietyId ? varietyById(bag.varietyId) : undefined,
-                      bagFields.densityClass,
-                    );
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() => toggleBagFlavor(f.id)}
-                        className={`relative flex items-center gap-2.5 rounded-2xl bg-card py-2.5 pr-7 pl-3 text-left sm:block sm:p-3 ${
-                          selected ? "ring-2 ring-accent" : ""
-                        }`}
-                      >
-                        {selected && (
-                          <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-on-accent">
-                            {idx + 1}
-                          </span>
-                        )}
-                        <div className="text-xl leading-none">{f.icon}</div>
-                        <div className="min-w-0">
-                          <div className="text-[13px] leading-tight font-semibold sm:mt-1">{flavorLabel(f.id, t)}</div>
-                          <Pill tone={rec === "recommended" ? "green" : rec === "avoid" ? "orange" : "muted"}>
-                            {rec === "recommended"
-                              ? t("common.recommended")
-                              : rec === "avoid"
-                                ? t("common.notRecommended")
-                                : t("common.neutral")}
-                          </Pill>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
-          {lastCup && (
-            <Card className="mt-2 space-y-1 p-4">
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.lastCup")}</div>
-              <p className="text-[13px] leading-relaxed text-fg">
-                {t("coffees.lastCupLine", {
-                  date: new Date(lastCup.at).toLocaleDateString(locale === "es" ? "es" : "en"),
-                  method: METHOD_NAME[lastCup.method] ?? lastCup.method,
-                  balance: t(`taste.balance.${lastCup.balance}` as MessageKey),
-                  strength: t(`taste.strength.${lastCup.strength}` as MessageKey),
-                })}
-                {lastCup.stars ? ` · ${"★".repeat(lastCup.stars)}` : ""}
-                {lastCup.flavors?.length ? ` · ${lastCup.flavors.map((f) => t(`flavor.${f}` as MessageKey)).join(", ")}` : ""}
-                {lastCup.note ? ` · ${lastCup.note}` : ""}
-              </p>
-              <div className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.next")}</div>
-              {lastTips.map((tip) => (
-                <p key={tip.key} className="text-[13px] leading-relaxed text-fg">
-                  {t(tip.key, tip.vars?.grind ? { ...tip.vars, grind: grindTipLabel(tip.vars, t) } : tip.vars)}
-                </p>
-              ))}
-            </Card>
-          )}
-          <Card className="mt-2">
-            <Row label={t("brew.days")} last inline>
-              <RoastDateField days={days} onChange={setDays} />
-            </Row>
-          </Card>
-          {restShown.restWarn && (
-            <div className="mt-2 px-1 text-[12px] leading-relaxed text-orange">
-              <Short text={restShown.restWarn} />
-            </div>
-          )}
-          {/* One Save block for a bag and a profile, last in the card: name it, then save. */}
-          {roastTab === "bag" &&
-            (canSaveBag ? (
-              <SaveCoffee name={newName} onName={setNewName} placeholder={defaultCoffeeName} onSave={saveAsCoffee} />
-            ) : activeCoffee ? (
-              <SaveCoffee
-                name=""
-                onName={() => {}}
-                placeholder=""
-                onSave={() => {}}
-                existing={{
-                  label: justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name }),
-                  onOpen: () => setRoastTab("coffees"),
-                }}
-              />
-            ) : null)}
-          {roastTab === "profile" && attach.kind !== "none" && profileBag && (
-            <SaveCoffee
-              name={newName}
-              onName={setNewName}
-              placeholder={profileDefaultName}
-              onSave={saveFromProfile}
-              existing={profileCoffee ? { onOpen: () => openCoffeeFromProfile(profileCoffee) } : undefined}
-              hint={profileItem ? undefined : t("coffees.linkHint")}
-            />
-          )}
-        </Phase>
-        <Phase
-          tone="teal"
-          title={t("brew.kitchen")}
-          summary={kitchenSum}
-          open={openPhases.includes("kitchen")}
-          onToggle={() => togglePhase("kitchen")}
-          needs={kitchenNeeds ? t("brew.phase.needs") : undefined}
-          explain={{
-            title: t("brew.kitchen"),
-            body: (
-              <>
-                <p>{t("scale.autoStartHelp")}</p>
-                {grindSetting && <p className="mt-1">{t("grinders.offsetHelp")}</p>}
-                {kitchenGrinder?.note && <p className="mt-1">{kitchenGrinder.note}</p>}
-              </>
-            ),
-          }}
-          footer={phaseNext("kitchen")}
-        >
-          <Card>
-            <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-3">
-              <div className="min-w-0">
-                <div className="text-[15px] text-fg">{t("brew.kitchenAlt")}</div>
-                <div className={`mt-0.5 text-[12px] leading-snug ${shown.boilC != null ? "text-muted" : "text-orange"}`}>
-                  {shown.boilC != null ? t("brew.boilsAt", { c: shown.boilC.toFixed(1) }) : <Short text={t("brew.altHint")} />}{" "}
-                  <WhyLink target={{ topic: "brew", section: "altitude" }} />
-                </div>
-              </div>
-              <label className="flex shrink-0 items-baseline gap-1 rounded-lg bg-card2 px-2.5 py-1.5">
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min={0}
-                  max={4500}
-                  step={50}
-                  placeholder="—"
-                  value={kitchenM ?? ""}
-                  onChange={(e) => patchKitchen(e.target.value)}
-                  aria-label={t("studio.altitude")}
-                  className="w-16 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
-                />
-                <span className="text-[13px] text-muted">m</span>
-              </label>
-            </div>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            onClick={() => (isRecipe(waterChoice.pick) ? setWaterOpen(true) : setWaterPickOpen(true))}
-            className="flex min-h-11 w-full items-center gap-3 border-b border-line px-4 py-2.5 text-left"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />
-            </svg>
-            <span className="shrink-0 text-[15px] text-fg">{t("brew.water")}</span>
-            <span className="min-w-0 flex-1 truncate text-right text-[15px] text-accent-ink">
-              {t(waterLabelKey(waterChoice.pick) as MessageKey)}
-            </span>
-            <span className="text-muted" aria-hidden="true">▸</span>
-          </button>
-          <ScaleButton variant="row" />
-            <div className="border-t border-line" />
-            <Row inline label={t("scale.autoStart")}>
-              <Toggle
-                on={scaleAuto}
-                onChange={(v) => {
-                  setScaleAuto(v);
-                  saveScaleAutoStart(v);
-                }}
-              />
-            </Row>
-            <Row inline label={t("grinders.label")} last={!grindSetting}>
-              <GrinderPicker value={grinderId} onChange={patchGrinder} method={method} />
-            </Row>
-            {grindSetting && (
-              <Row inline label={t("grinders.offset")} last>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    aria-label="-"
-                    disabled={grinderOffset <= -OFFSET_MAX}
-                    onClick={() => patchOffset(-1)}
-                    className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
-                  >
-                    −
-                  </button>
-                  <span className="w-8 text-center text-[14px] tabular-nums">
-                    {grinderOffset > 0 ? `+${grinderOffset}` : grinderOffset}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="+"
-                    disabled={grinderOffset >= OFFSET_MAX}
-                    onClick={() => patchOffset(1)}
-                    className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
-                  >
-                    +
-                  </button>
-                </div>
-              </Row>
-            )}
-          </Card>
-          {kitchenGrinder && !grinderFitsMethod(kitchenGrinder, method) && (
-            <div className="mt-1 px-1 text-[12px] leading-relaxed text-orange">
-              <Short text={t("grinders.notEspresso", { name: `${kitchenGrinder.brand} ${kitchenGrinder.name}` })} />
-            </div>
-          )}
-          {shown.cappedByBoil ? (
-            <div className="mt-2 px-1 text-[12px] leading-relaxed text-orange">
-              <Short text={t("brew.warnCapped", { wanted: shown.wantedC.toFixed(0) })} />
-            </div>
-          ) : (
-            shown.boilC != null &&
-            shown.boilC < 92 &&
-            method !== "espresso" &&
-            method !== "coldbrew" && (
-              <div className="mt-2 px-1 text-[12px] leading-relaxed text-orange">
-                <Short text={t("brew.warnSca", { boil: shown.boilC.toFixed(1) })} />
-              </div>
-            )
-          )}
-        </Phase>
-        <Phase
-          tone="blue"
-          title={t("brew.cup")}
-          summary={cupSum}
-          open={openPhases.includes("cup")}
-          onToggle={() => togglePhase("cup")}
-          explain={{
-            title: t("brew.cup"),
-            body: (
-              <>
-                <p>{t("brew.cupHelp")}</p>
-                {hasCapacity(method) && <p className="mt-2">{t("brew.brewerHelp")}</p>}
-              </>
-            ),
-          }}
-          footer={phaseNext("cup")}
-        >
-          <Card>
-            <Row label={t("brew.dose")} inline>
-              <DraftNumber
-                key={`${method}-dose`}
-                value={mine ? shown.coffeeG : (dose ?? recipe.coffeeG)}
-                disabled={Boolean(mine)}
-                step={0.5}
-                onChange={setDose}
-                onEmpty={() => setDose(undefined)}
-                className="w-20 bg-transparent text-right text-[15px] text-fg outline-none disabled:text-muted"
-              />
-            </Row>
-            <Row label={t("brew.ratio")} inline>
-              <DraftNumber
-                key={`${method}-ratio`}
-                value={mine ? shown.ratioN : (ratio ?? recipe.ratioN)}
-                disabled={Boolean(mine)}
-                step={method === "espresso" ? 0.1 : 0.5}
-                onChange={(v) => {
-                  setRatioOffKey(dialKey);
-                  setRatio(v);
-                }}
-                onEmpty={() => {
-                  setRatioOffKey(dialKey);
-                  setRatio(undefined);
-                }}
-                className="w-20 bg-transparent text-right text-[15px] text-fg outline-none disabled:text-muted"
-              />
-            </Row>
-            <Row label={t("brew.inCup")} last={!hasCapacity(method) || Boolean(mine)} inline>
-              <span className="flex items-baseline gap-1">
-                <DraftNumber
-                  key={`${method}-cup`}
-                  value={cupTarget ?? Math.round(drinkG(method, shown.coffeeG, shown.ratioN))}
-                  disabled={Boolean(mine)}
-                  step={5}
-                  onChange={(n) => setCupTarget(Math.max(10, Math.min(1500, n)))}
-                  onEmpty={() => setCupTarget(undefined)}
-                  className="w-20 bg-transparent text-right text-[15px] text-fg outline-none disabled:text-muted"
-                />
-                <span className="text-[12px] text-muted">g</span>
-              </span>
-            </Row>
-            {hasCapacity(method) && !mine && (
-              <Row label={t("brew.brewerSize")} last={brewerChoice.kind !== "custom"} inline>
-                <select
-                  value={brewerChoice.kind === "preset" ? (brewerChoice.id ?? "none") : brewerChoice.kind}
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (v === "none") setBrewerChoice({ kind: "none" });
-                    else if (v === "custom") setBrewerChoice({ kind: "custom", ml: brewerChoice.ml ?? brewerMl ?? 500 });
-                    else {
-                      const size = BREWER_SIZES[method]?.find((x) => x.id === v);
-                      if (size) setBrewerChoice({ kind: "preset", id: size.id, ml: size.ml });
-                    }
-                  }}
-                  className="appearance-none bg-transparent text-right text-[15px] font-medium text-accent-ink outline-none"
-                >
-                  {BREWER_SIZES[method]?.map((x) => (
-                    <option key={x.id} value={x.id}>
-                      {x.name} · {x.ml} ml
-                    </option>
-                  ))}
-                  <option value="custom">{t("brew.brewerCustom")}</option>
-                  <option value="none">{t("brew.brewerNone")}</option>
-                </select>
-              </Row>
-            )}
-            {hasCapacity(method) && !mine && brewerChoice.kind === "custom" && (
-              <Row label={t("brew.brewerMl")} last inline>
-                <span className="flex items-baseline gap-1">
-                  <DraftNumber
-                    key={`${method}-brewer-ml`}
-                    value={brewerChoice.ml ?? 500}
-                    step={50}
-                    onChange={(n) => setBrewerChoice({ kind: "custom", ml: clampCustomMl(n) })}
-                    onEmpty={() => setBrewerChoice({ kind: "custom", ml: 500 })}
-                    className="w-20 bg-transparent text-right text-[15px] text-fg outline-none"
-                  />
-                  <span className="text-[12px] text-muted">ml ({CUSTOM_MIN_ML}–{CUSTOM_MAX_ML})</span>
-                </span>
-              </Row>
-            )}
-          </Card>
-          {!mine && shown.capacity?.concentrated && shown.bypassG != null && (
-            <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
-              <Short text={t("brew.brewerNote", { brew: shown.waterG, top: shown.bypassG })} />
-            </div>
-          )}
-          {(mine || cupTarget != null) && (
-            <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted">
-              <Short text={mine ? t("brew.cupMine") : t("brew.cupScaled", { cup: cupTarget ?? 0, coffee: shown.coffeeG, ratio: shown.ratio })} />
-            </div>
-          )}
-        </Phase>
-      </div>
+        </Row>
+        <Row label={t("studio.origin")}>
+          <Select value={bag.originId ?? ""} onChange={setBagOrigin}>
+            <option value="">{t("origin.unknown")}</option>
+            {ORIGINS.map((o) => (
+              <option key={o.id} value={o.id}>
+                {originLabel(o.id, t, o.name)}
+              </option>
+            ))}
+          </Select>
+        </Row>
+        <Row label={t("studio.variety")}>
+          <Select value={bag.varietyId ?? "unknown"} onChange={setBagVariety}>
+            {varietiesForSelect((v) => varietyLabel(v.id, t, v.name), locale).map((v) => (
+              <option key={v.id} value={v.id}>
+                {varietyLabel(v.id, t, v.name)}
+              </option>
+            ))}
+          </Select>
+        </Row>
+        <Row label={t("studio.process")}>
+          <Select value={bag.process} onChange={(id) => patchBag({ process: id as BrewBag["process"] })}>
+            {PROCESSES.map((p) => (
+              <option key={p.id} value={p.id}>
+                {processLabel(p.id, t)}
+              </option>
+            ))}
+          </Select>
+        </Row>
+        <Row label={t("brew.farmM")} last inline>
+          <input
+            type="number"
+            min={0}
+            max={4500}
+            step={50}
+            placeholder={t("brew.altPh", { m: 1800 })}
+            value={bag.farmAltitudeM ?? ""}
+            onChange={(e) => {
+              if (e.target.value === "") {
+                patchBag({ farmAltitudeM: undefined });
+                return;
+              }
+              const n = Number(e.target.value);
+              if (Number.isFinite(n)) patchBag({ farmAltitudeM: Math.max(0, Math.min(4500, n)) });
+            }}
+            className="w-24 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
+          />
+        </Row>
+      </Card>
+    </>
   );
+  const iWantEl = (
+    <div className="mt-3">
+      <div className="mb-1 flex items-center justify-between px-1">
+        <h4 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.iWant")}</h4>
+        <span className="rounded-full bg-card2 px-2 py-0.5 text-[11px] text-muted">{bag.flavors.length}/2</span>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+        {FLAVORS.map((f) => {
+          const idx = bag.flavors.indexOf(f.id);
+          const selected = idx >= 0;
+          const rec = recommendFlavor(
+            f.id,
+            bag.process,
+            bag.roastStyle,
+            bagOrigin,
+            bag.varietyId ? varietyById(bag.varietyId) : undefined,
+            bagFields.densityClass,
+          );
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => toggleBagFlavor(f.id)}
+              className={`relative flex items-center gap-2.5 rounded-2xl bg-card py-2.5 pr-7 pl-3 text-left sm:block sm:p-3 ${
+                selected ? "ring-2 ring-accent" : ""
+              }`}
+            >
+              {selected && (
+                <span className="absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-on-accent">
+                  {idx + 1}
+                </span>
+              )}
+              <div className="text-xl leading-none">{f.icon}</div>
+              <div className="min-w-0">
+                <div className="text-[13px] leading-tight font-semibold sm:mt-1">{flavorLabel(f.id, t)}</div>
+                <Pill tone={rec === "recommended" ? "green" : rec === "avoid" ? "orange" : "muted"}>
+                  {rec === "recommended" ? t("common.recommended") : rec === "avoid" ? t("common.notRecommended") : t("common.neutral")}
+                </Pill>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+  const lastCupEl = lastCup && (
+    <Card className="mt-2 space-y-1 p-4">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.lastCup")}</div>
+      <p className="text-[13px] leading-relaxed text-fg">
+        {t("coffees.lastCupLine", {
+          date: new Date(lastCup.at).toLocaleDateString(locale === "es" ? "es" : "en"),
+          method: METHOD_NAME[lastCup.method] ?? lastCup.method,
+          balance: t(`taste.balance.${lastCup.balance}` as MessageKey),
+          strength: t(`taste.strength.${lastCup.strength}` as MessageKey),
+        })}
+        {lastCup.stars ? ` · ${"★".repeat(lastCup.stars)}` : ""}
+        {lastCup.flavors?.length ? ` · ${lastCup.flavors.map((f) => t(`flavor.${f}` as MessageKey)).join(", ")}` : ""}
+        {lastCup.note ? ` · ${lastCup.note}` : ""}
+      </p>
+      <div className="pt-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{t("coffees.next")}</div>
+      {lastTips.map((tip) => (
+        <p key={tip.key} className="text-[13px] leading-relaxed text-fg">
+          {t(tip.key, tip.vars?.grind ? { ...tip.vars, grind: grindTipLabel(tip.vars, t) } : tip.vars)}
+        </p>
+      ))}
+    </Card>
+  );
+  const daysEl = (twoCols: boolean) => (
+    <>
+      <Card className="mt-2">
+        <Row label={t("brew.days")} last inline={!twoCols} stacked={twoCols}>
+          <RoastDateField days={days} onChange={setDays} />
+        </Row>
+      </Card>
+      {restShown.restWarn && (
+        <div className="mt-2 px-1 text-[12px] leading-relaxed text-orange">
+          <Short text={restShown.restWarn} />
+        </div>
+      )}
+    </>
+  );
+  // One Save block for a bag and a profile, last in the card: name it, then save.
+  const saveEl = (
+    <>
+      {roastTab === "bag" &&
+        (canSaveBag ? (
+          <SaveCoffee name={newName} onName={setNewName} placeholder={defaultCoffeeName} onSave={saveAsCoffee} />
+        ) : activeCoffee ? (
+          <SaveCoffee
+            name=""
+            onName={() => {}}
+            placeholder=""
+            onSave={() => {}}
+            existing={{
+              label: justSaved ? t("coffees.saved") : t("coffees.savedAs", { name: activeCoffee.name }),
+              onOpen: showCoffees,
+            }}
+          />
+        ) : null)}
+      {roastTab === "profile" && attach.kind !== "none" && profileBag && (
+        <SaveCoffee
+          name={newName}
+          onName={setNewName}
+          placeholder={profileDefaultName}
+          onSave={saveFromProfile}
+          existing={profileCoffee ? { onOpen: () => openCoffeeFromProfile(profileCoffee) } : undefined}
+          hint={profileItem ? undefined : t("coffees.linkHint")}
+        />
+      )}
+    </>
+  );
+  const coffeeContent = (twoCols: boolean) =>
+    roastTab === "profile" ? (
+      <>
+        {profileBody}
+        {lastCupEl}
+        {daysEl(false)}
+        {saveEl}
+      </>
+    ) : twoCols ? (
+      <div className="grid grid-cols-2 items-start gap-4">
+        <div className="min-w-0">
+          {bagTop(true)}
+          {daysEl(true)}
+        </div>
+        <div className="min-w-0 [&>*:first-child]:mt-0">
+          {iWantEl}
+          {lastCupEl}
+          {saveEl}
+        </div>
+      </div>
+    ) : (
+      <>
+        {bagTop(false)}
+        {iWantEl}
+        {lastCupEl}
+        {daysEl(false)}
+        {saveEl}
+      </>
+    );
+  const coffeeExplainBody = (
+    <>
+      {roastTab === "bag" && <p className="mb-2">{t("brew.bagHelp")}</p>}
+      <p>{restShown.restLabel}</p>
+    </>
+  );
+
+  // ---- Cup, Water and Grind: the rows live on the card that shows what they change (and in the phone sheets) ----
+  const cardHead = "text-[17px] font-semibold text-fg";
+  const locked = Boolean(mine);
+  const lockIcon = locked ? (
+    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  ) : null;
+  const lockInfo = locked ? (
+    <>
+      {lockIcon}
+      <Info title={t("brew.cup")}>
+        <p>{t("brew.cupLocked")}</p>
+      </Info>
+    </>
+  ) : null;
+  const numCls = "w-20 bg-transparent text-right text-[15px] text-fg outline-none disabled:text-muted";
+  const cupRows = (
+    <>
+      <Row dense label={t("brew.dose")} inline>
+        <span className="flex items-center justify-end gap-1.5">
+          {lockIcon}
+          <DraftNumber
+            key={`${method}-dose`}
+            value={mine ? shown.coffeeG : (dose ?? recipe.coffeeG)}
+            disabled={locked}
+            step={0.5}
+            onChange={setDose}
+            onEmpty={() => setDose(undefined)}
+            className={numCls}
+          />
+        </span>
+      </Row>
+      <Row dense label={t("brew.ratio")} inline>
+        <span className="flex items-center justify-end gap-1.5">
+          {lockIcon}
+          <DraftNumber
+            key={`${method}-ratio`}
+            value={mine ? shown.ratioN : (ratio ?? recipe.ratioN)}
+            disabled={locked}
+            step={method === "espresso" ? 0.1 : 0.5}
+            onChange={(v) => {
+              setRatioOffKey(dialKey);
+              setRatio(v);
+            }}
+            onEmpty={() => {
+              setRatioOffKey(dialKey);
+              setRatio(undefined);
+            }}
+            className={numCls}
+          />
+        </span>
+      </Row>
+      <Row
+        dense
+        label={t("brew.inCup")}
+        inline
+        hint={
+          cupTarget != null && !locked ? (
+            <Info title={t("brew.inCup")}>
+              <p>{t("brew.cupScaled", { cup: cupTarget, coffee: shown.coffeeG, ratio: shown.ratio })}</p>
+            </Info>
+          ) : undefined
+        }
+      >
+        <span className="flex items-center justify-end gap-1.5">
+          {lockIcon}
+          <DraftNumber
+            key={`${method}-cup`}
+            value={cupTarget ?? Math.round(drinkG(method, shown.coffeeG, shown.ratioN))}
+            disabled={locked}
+            step={5}
+            onChange={(n) => setCupTarget(Math.max(10, Math.min(1500, n)))}
+            onEmpty={() => setCupTarget(undefined)}
+            className={numCls}
+          />
+          <span className="text-[12px] text-muted">g</span>
+        </span>
+      </Row>
+      <Row
+        dense
+        label={t("brew.brewerSize")}
+        inline
+        last={!(hasCapacity(method) && brewerChoice.kind === "custom")}
+        hint={
+          hasCapacity(method) ? (
+            <Info title={t("brew.brewerSize")}>
+              <p>{t("brew.brewerHelp")}</p>
+            </Info>
+          ) : (
+            <Info title={t("brew.brewerSize")}>
+              <p>{t("brew.brewerNoLimit")}</p>
+            </Info>
+          )
+        }
+      >
+        {hasCapacity(method) ? (
+          <select
+            value={brewerChoice.kind === "preset" ? (brewerChoice.id ?? "none") : brewerChoice.kind}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "none") setBrewerChoice({ kind: "none" });
+              else if (v === "custom") setBrewerChoice({ kind: "custom", ml: brewerChoice.ml ?? brewerMl ?? 500 });
+              else {
+                const size = BREWER_SIZES[method]?.find((x) => x.id === v);
+                if (size) setBrewerChoice({ kind: "preset", id: size.id, ml: size.ml });
+              }
+            }}
+            className="max-w-full appearance-none bg-transparent text-right text-[15px] font-medium text-accent-ink outline-none"
+          >
+            {BREWER_SIZES[method]?.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name} · {x.ml} ml
+              </option>
+            ))}
+            <option value="custom">{t("brew.brewerCustom")}</option>
+            <option value="none">{t("brew.brewerNone")}</option>
+          </select>
+        ) : (
+          <span className="text-[15px] text-muted">
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">{t("brew.brewerNoLimit")}</span>
+          </span>
+        )}
+      </Row>
+      {hasCapacity(method) && brewerChoice.kind === "custom" && (
+        <Row dense label={t("brew.brewerMl")} last inline>
+          <span className="flex items-baseline gap-1">
+            <DraftNumber
+              key={`${method}-brewer-ml`}
+              value={brewerChoice.ml ?? 500}
+              step={50}
+              onChange={(n) => setBrewerChoice({ kind: "custom", ml: clampCustomMl(n) })}
+              onEmpty={() => setBrewerChoice({ kind: "custom", ml: 500 })}
+              className="w-20 bg-transparent text-right text-[15px] text-fg outline-none"
+            />
+            <span className="text-[12px] text-muted">
+              ml ({CUSTOM_MIN_ML}–{CUSTOM_MAX_ML})
+            </span>
+          </span>
+        </Row>
+      )}
+    </>
+  );
+  const topUpLine =
+    shown.capacity?.concentrated && shown.bypassG != null ? (
+      <Short text={t("brew.brewerNote", { brew: shown.waterG, top: shown.bypassG })} />
+    ) : null;
+  const waterBtn = (last: boolean) => (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => (isRecipe(waterChoice.pick) ? setWaterOpen(true) : setWaterPickOpen(true))}
+      className={`flex min-h-9 w-full items-center gap-3 px-4 py-2 text-left ${last ? "" : "border-b border-line"}`}
+    >
+      <svg viewBox="0 0 24 24" className="hidden h-5 w-5 shrink-0 text-accent-ink max-lg:block xl:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z" />
+      </svg>
+      <span className="shrink-0 text-[15px] text-fg">{t("brew.waterProfile")}</span>
+      <span className="min-w-0 flex-1 truncate text-right text-[15px] text-accent-ink">{t(waterLabelKey(waterChoice.pick) as MessageKey)}</span>
+      <span className="text-muted" aria-hidden="true">▸</span>
+    </button>
+  );
+  const altitudeRow = (last: boolean) => (
+    <Row
+      dense
+      inline
+      last={last}
+      label={t("studio.altitude")}
+      hint={
+        <Info title={t("studio.altitude")}>
+          <p>{t("brew.altHint")}</p>
+          {shown.boilC != null && <p className="mt-1">{t("brew.boilsAt", { c: shown.boilC.toFixed(1) })}</p>}
+          <p className="mt-1">
+            <WhyLink target={{ topic: "brew", section: "altitude" }} />
+          </p>
+        </Info>
+      }
+    >
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        max={4500}
+        step={50}
+        placeholder="—"
+        value={kitchenM ?? ""}
+        onChange={(e) => patchKitchen(e.target.value)}
+        className="w-20 bg-transparent text-right text-[15px] text-fg outline-none placeholder:text-muted"
+      />
+    </Row>
+  );
+  const boilWarn = shown.cappedByBoil ? (
+    <div className="mt-2 text-[12px] leading-relaxed text-orange">
+      <Short text={t("brew.warnCapped", { wanted: shown.wantedC.toFixed(0) })} />
+    </div>
+  ) : (
+    shown.boilC != null &&
+    shown.boilC < 92 &&
+    method !== "espresso" &&
+    method !== "coldbrew" && (
+      <div className="mt-2 text-[12px] leading-relaxed text-orange">
+        <Short text={t("brew.warnSca", { boil: shown.boilC.toFixed(1) })} />
+      </div>
+    )
+  );
+  const grinderRow = (last: boolean) => (
+    <Row dense inline label={t("grinders.label")} last={last}>
+      <GrinderPicker value={grinderId} onChange={patchGrinder} method={method} />
+    </Row>
+  );
+  const offsetRow = (
+    <Row dense inline label={t("grinders.offset")} last>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="-"
+          disabled={grinderOffset <= -OFFSET_MAX}
+          onClick={() => patchOffset(-1)}
+          className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
+        >
+          −
+        </button>
+        <span className="w-8 text-center text-[14px] tabular-nums">{grinderOffset > 0 ? `+${grinderOffset}` : grinderOffset}</span>
+        <button
+          type="button"
+          aria-label="+"
+          disabled={grinderOffset >= OFFSET_MAX}
+          onClick={() => patchOffset(1)}
+          className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
+        >
+          +
+        </button>
+      </div>
+    </Row>
+  );
+  const grinderWarn =
+    kitchenGrinder && !grinderFitsMethod(kitchenGrinder, method) ? (
+      <div className="mt-2 text-[12px] leading-relaxed text-orange">
+        <Short text={t("grinders.notEspresso", { name: `${kitchenGrinder.brand} ${kitchenGrinder.name}` })} />
+      </div>
+    ) : null;
+  const grindInfoBody = (
+    <>
+      <p>{t("grinders.help")}</p>
+      {grindSetting && <p className="mt-1">{t("grinders.offsetHelp")}</p>}
+      {kitchenGrinder?.note && <p className="mt-1">{kitchenGrinder.note}</p>}
+    </>
+  );
+  const autoStartToggle = (
+    <Toggle
+      on={scaleAuto}
+      onChange={(v) => {
+        setScaleAuto(v);
+        saveScaleAutoStart(v);
+      }}
+    />
+  );
+  /** The kitchen sheet: the same state as the cards (the ⋯ menu and the phone Water tile open it). */
+  const kitchenRows = (
+    <>
+      <Card>
+        {altitudeRow(false)}
+        {waterBtn(false)}
+        <ScaleButton variant="row" />
+        <div className="border-t border-line" />
+        <Row inline label={t("scale.autoStart")} hint={<Info title={t("scale.autoStart")}><p>{t("scale.autoStartHelp")}</p></Info>}>
+          {autoStartToggle}
+        </Row>
+        {grinderRow(!grindSetting)}
+        {grindSetting && offsetRow}
+      </Card>
+      {grinderWarn}
+      {boilWarn}
+    </>
+  );
+  const sheetShell = (titleKey: MessageKey, id: string, onClose: () => void, body: ReactNode, extra?: ReactNode) => (
+    <Sheet onClose={onClose} labelledBy={id} className="max-h-[88vh] max-w-md bg-card">
+      {(close) => (
+        <>
+          <div data-sheet-drag className="flex items-center gap-1.5 px-5 pt-3 pb-2">
+            <h3 id={id} className="text-[18px] font-semibold text-fg">
+              {t(titleKey)}
+            </h3>
+            {extra}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">{body}</div>
+          <div className="px-5 pt-2 pb-4">
+            <Button className="w-full" onClick={close}>
+              {t("brew.phase.done")}
+            </Button>
+          </div>
+        </>
+      )}
+    </Sheet>
+  );
+
   const recipeExplain = (
           <Explain title={t("common.recipe")}>
             <div className="space-y-2">
@@ -1972,6 +2028,306 @@ export default function BrewPage({
           )}
         </Card>
   );
+  // ---- Six cards (desktop) and six tiles + sheets (phone) share these pieces ----
+  const coffeeTitle = usingBag ? activeCoffee?.name || t("brew.thisBag") : (snap?.label ?? t("brew.noRoast"));
+  const roastSwitch = (
+    <div role="radiogroup" aria-label={t("brew.roast")} className="flex rounded-xl bg-card2 p-0.5">
+      {STYLES.map((s) => {
+        const on = style === s.id;
+        return (
+          <button
+            key={s.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={!usingBag && !!snap}
+            onClick={() => (usingBag ? patchBag({ roastStyle: s.id }) : setLooseStyle(s.id))}
+            className={`min-h-8 min-w-0 flex-1 rounded-lg px-1 text-[13px] font-semibold ${on ? "bg-accent text-on-accent" : "text-muted"}`}
+          >
+            {styleLabel(s.id, t)}
+          </button>
+        );
+      })}
+    </div>
+  );
+  const wantLabel = bag.flavors.length ? bag.flavors.map((id) => flavorLabel(id, t)).join(" · ") : t("common.neutral");
+  /** The Coffee card: the switch, then the four fields that move the recipe most, editable in place. */
+  const coffeeRows = usingBag ? (
+    <>
+      <Row dense inline label={t("studio.process")}>
+        <Select value={bag.process} onChange={(id) => patchBag({ process: id as BrewBag["process"] })}>
+          {PROCESSES.map((p) => (
+            <option key={p.id} value={p.id}>
+              {processLabel(p.id, t)}
+            </option>
+          ))}
+        </Select>
+      </Row>
+      <Row dense inline label={t("studio.origin")}>
+        <Select value={bag.originId ?? ""} onChange={setBagOrigin}>
+          <option value="">{t("origin.unknown")}</option>
+          {ORIGINS.map((o) => (
+            <option key={o.id} value={o.id}>
+              {originLabel(o.id, t, o.name)}
+            </option>
+          ))}
+        </Select>
+      </Row>
+      <Row
+        dense
+        inline
+        label={t("brew.days")}
+        hint={
+          restShown.restWarn ? (
+            <Info title={t("brew.days")}>
+              <p>{restShown.restWarn}</p>
+            </Info>
+          ) : undefined
+        }
+      >
+        <RoastDateField compact days={days} onChange={setDays} />
+      </Row>
+      <Row dense inline label={t("brew.iWant")} last>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setCoffeeOpen(true)}
+          className="min-h-8 min-w-0 truncate text-right text-[14px] font-medium text-accent-ink"
+        >
+          {wantLabel}
+        </button>
+      </Row>
+    </>
+  ) : (
+    <>
+      <Row dense inline label={t("brew.plannedAs")} last>
+        <span className="truncate text-[14px] text-fg">
+          {snap ? `${cap(snap.drinkPlan)} · ${cap(snap.brew)}` : t("brew.noRoast")}
+        </span>
+      </Row>
+    </>
+  );
+  /** The full "Your coffee": My coffees / This bag / Profile and everything in them (All details, the phone Coffee tile). */
+  const coffeeDetails = (
+    <>
+      {coffeeTabs("mb-2")}
+      {coffeeContent(false)}
+    </>
+  );
+  const weekCard = (() => {
+    const week = weekStrip(journal, new Date());
+    const loc = locale === "es" ? "es" : "en";
+    const month = cap(new Date().toLocaleDateString(loc, { month: "long", year: "numeric" }));
+    return (
+      <Card className="mb-3 p-4">
+        <h4 className="text-[15px] font-bold tracking-tight text-fg">{month}</h4>
+        <div className="mt-2 grid grid-cols-7 gap-1 text-center">
+          {week.map((d) => (
+            <div key={d.key} className={`rounded-2xl py-1.5 text-[12px] ${d.today ? "bg-hero text-hero-muted" : "text-muted"}`}>
+              {d.date.toLocaleDateString(loc, { weekday: "short" })}
+              <div className={`mt-0.5 text-[15px] font-semibold ${d.today ? "text-on-hero" : "text-fg"}`}>{d.date.getDate()}</div>
+              <div aria-hidden="true" className={`h-2.5 text-[12px] leading-[10px] ${d.today ? "text-accent" : "text-accent-ink"}`}>
+                {"•".repeat(Math.min(d.count, 3))}
+              </div>
+              {d.count > 0 && <span className="sr-only">{d.count}</span>}
+            </div>
+          ))}
+        </div>
+        <div className="mt-1 text-[12px] text-muted">{t("brew.week.dots")}</div>
+      </Card>
+    );
+  })();
+
+  // Grind · dial-in: the last cups of this coffee and the journal's next-brew suggestion, one tap from the card.
+  const grindHead = grindSetting ? `${grindSetting.grinder.name} · ${grindSetting.label.split(" · ")[0]}` : grindLabel(shown.grind, t);
+  const dialShort = dialNext ? nextShort(dialNext) : undefined;
+  function applyNext() {
+    if (activeCoffee && dialNext) applyDial(activeCoffee, dialNext.from, { suggestion: true });
+  }
+  const dialEl =
+    activeCoffee && usingBag ? (
+      dialRows.length ? (
+        <div data-testid="dial-in" className="mt-2">
+          <div className="text-[12px] text-muted">{t("dial.lastN", { n: Math.min(5, dialRows.length) })}</div>
+          <div className="mt-1.5">
+            <CupDots rows={dialRows} />
+          </div>
+          {dialNext && dialShort && (
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-card2 py-1.5 pr-1.5 pl-3">
+              <span className="min-w-0 text-[13px] leading-snug font-semibold text-fg">{t("dial.next", { what: dialShort })}</span>
+              <button
+                type="button"
+                aria-label={t("dial.useAria", { what: dialShort })}
+                onClick={applyNext}
+                className="min-h-8 shrink-0 rounded-full bg-accent px-3.5 text-[13px] font-semibold text-on-accent"
+              >
+                {t("dial.use")}
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              setGrindOpen(false);
+              setDialOpen(true);
+            }}
+            className="mt-2 min-h-6 text-[13px] font-semibold text-accent-ink"
+          >
+            {t("dial.allCups")} <span aria-hidden="true">›</span>
+          </button>
+        </div>
+      ) : (
+        <p data-testid="dial-in" className="mt-2 text-[12px] leading-relaxed text-muted">
+          {t("dial.first")}
+        </p>
+      )
+    ) : (
+      <button
+        type="button"
+        data-testid="dial-in"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setGrindOpen(false);
+          setCoffeeOpen(true);
+        }}
+        className="mt-2 min-h-6 text-left text-[12px] leading-relaxed font-semibold text-accent-ink"
+      >
+        {t("dial.saveFirst")} <span aria-hidden="true">›</span>
+      </button>
+    );
+  const grindRows = (
+    <>
+      {grinderRow(!grindSetting)}
+      {grindSetting && offsetRow}
+    </>
+  );
+
+  // Timer: the scale and auto-start; Rate and Measure once there is a brew to rate.
+  // A brew in the last 12 h (rated or not): Rate and Measure are about that cup.
+  const brewed = pending != null && ratePending({ ...pending, done: false });
+  const afterBtns = brewed ? (
+    <div className="grid shrink-0 grid-cols-2 gap-2 pt-2">
+      <Button variant="secondary" size="sm" onClick={() => openAfter("taste")}>
+        ★ {t("after.rate")}
+      </Button>
+      <Button variant="secondary" size="sm" onClick={() => openAfter("extract")}>
+        ◎ {t("after.measure")}
+      </Button>
+    </div>
+  ) : (
+    <p className="pt-2 text-[12px] leading-relaxed text-muted">{t("brew.afterBrewHint")}</p>
+  );
+  const timerRows = (
+    <>
+      <ScaleButton variant="row" dense />
+      <div className="border-t border-line" />
+      <Row dense inline label={t("scale.autoStart")} last hint={<Info title={t("scale.autoStart")}><p>{t("scale.autoStartHelp")}</p></Info>}>
+        {autoStartToggle}
+      </Row>
+    </>
+  );
+  const sideSheet = "max-h-[88vh] bg-card sm:mr-3 sm:ml-auto sm:h-[calc(100dvh-1.5rem)] sm:max-h-none";
+  const sheetHead = (id: string, title: ReactNode, close: () => void, eyebrow?: ReactNode) => (
+    <div data-sheet-drag className="flex items-start justify-between gap-2 px-5 pt-3 pb-2">
+      <div className="min-w-0">
+        {eyebrow}
+        <h3 id={id} className="text-[18px] font-semibold text-fg">
+          {title}
+        </h3>
+      </div>
+      <button type="button" className="min-h-8 shrink-0 px-1 text-[15px] font-medium text-accent-ink" onClick={close}>
+        {t("common.close")}
+      </button>
+    </div>
+  );
+  /** Sheets the six cards and tiles open (Recipes and the overlays are separate). */
+  const cardSheets = (
+    <>
+      {coffeeOpen &&
+        sheetShell(
+          "brew.coffee",
+          "brew-coffee-title",
+          () => setCoffeeOpen(false),
+          coffeeDetails,
+          <button type="button" aria-haspopup="dialog" onClick={showCoffees} className="ml-auto min-h-8 text-[14px] font-semibold text-accent-ink">
+            {t("coffees.tab")} <span aria-hidden="true">›</span>
+          </button>,
+        )}
+      {coffeesOpen && (
+        <Sheet onClose={() => setCoffeesOpen(false)} labelledBy="brew-coffees-title" className={`${sideSheet} max-w-md`}>
+          {(close) => (
+            <>
+              {sheetHead("brew-coffees-title", t("coffees.tab"), close)}
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
+                {weekCard}
+                {coffeesBody}
+              </div>
+            </>
+          )}
+        </Sheet>
+      )}
+      {dialOpen && activeCoffee && (
+        <Sheet onClose={() => setDialOpen(false)} labelledBy="brew-dial-title" className={`${sideSheet} max-w-[520px]`}>
+          {(close) => (
+            <>
+              {sheetHead(
+                "brew-dial-title",
+                t("dial.sheetTitle", { n: dialRows.length }),
+                close,
+                <div className="truncate text-[12px] font-bold text-orange">
+                  <span aria-hidden="true">● </span>
+                  {[activeCoffee.name || t("brew.thisBag"), methodInfo?.name].filter(Boolean).join(" · ")}
+                </div>,
+              )}
+              <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+                <DialInDetail coffee={activeCoffee} journal={withTasteNotes(journal, tastes)} onApply={applyDial} onGoals={setCoffeeGoals} showCount={false} />
+              </div>
+            </>
+          )}
+        </Sheet>
+      )}
+      {brewerOpen &&
+        sheetShell(
+          "brew.brewer",
+          "brew-brewer-title",
+          () => setBrewerOpen(false),
+          <div className="px-2 pb-2">
+            <AllBrewersGrid
+              method={method}
+              onPick={(id) => {
+                pickMethod(id, true);
+                setBrewerOpen(false);
+              }}
+            />
+          </div>,
+        )}
+      {grindOpen &&
+        sheetShell(
+          "common.grind",
+          "brew-grind-title",
+          () => setGrindOpen(false),
+          <>
+            <div className="px-2 pb-2 text-[22px] leading-tight font-bold">{grindHead}</div>
+            <Card>{grindRows}</Card>
+            {grinderWarn}
+            <div className="px-2">{dialEl}</div>
+          </>,
+          <Info title={t("grinders.label")}>{grindInfoBody}</Info>,
+        )}
+      {timerSheetOpen &&
+        sheetShell(
+          "brew.timer",
+          "brew-timer-title",
+          () => setTimerSheetOpen(false),
+          <>
+            <Card>{timerRows}</Card>
+            <div className="px-1">{afterBtns}</div>
+          </>,
+        )}
+    </>
+  );
+
   const overlays = (
     <>
       <input
@@ -2101,6 +2457,8 @@ export default function BrewPage({
         </Sheet>
       )}
 
+      {kitchenOpen && sheetShell("brew.kitchenSetup", "brew-kitchen-title", () => setKitchenOpen(false), kitchenRows)}
+
       {timerOpen && (
         <BrewTimer
           method={method}
@@ -2174,46 +2532,6 @@ export default function BrewPage({
       )}
     </>
   );
-  const lgBrewerGrid = (
-          <div className="grid grid-cols-3 gap-2">
-            {lgMethods.map((m) => {
-              const on = method === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  data-on={on || undefined}
-                  aria-pressed={on}
-                  onClick={() => pickMethod(m.id)}
-                  className={`flex h-16 flex-col items-center justify-center gap-1 rounded-xl px-1 ${
-                    on ? "bg-accent-soft text-fg ring-2 ring-accent ring-inset" : "bg-card2 text-muted"
-                  }`}
-                >
-                  <BrewIcon id={m.id} className={`h-6 w-6 ${on ? "text-accent-ink" : "text-label"}`} />
-                  <span className="w-full truncate text-center text-[11px] leading-tight font-semibold">{m.name}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              aria-expanded={allMethods}
-              onClick={() => setAllMethods((v) => !v)}
-              className="flex h-16 items-center justify-center rounded-xl border border-dashed border-line px-1 text-center text-[12px] font-semibold text-accent-ink"
-            >
-              {allMethods ? t("brew.showFewer") : t("brew.moreSteps", { n: BREW_METHODS.length - LG_METHODS.length })}
-            </button>
-          </div>
-  );
-  const brewerHead = (
-        <div className="mb-2 flex flex-wrap items-center gap-x-2 px-1">
-          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.brewer")}</h3>
-          {methodInfo && (
-            <Explain title={methodInfo.name}>
-              <p>{defText(`methodBlurb.${methodInfo.id}` as MessageKey, t, methodInfo.blurb)}</p>
-            </Explain>
-          )}
-        </div>
-  );
   const recipeNav = (
     <>
             {recipeGroups.map(([key, title, list]) =>
@@ -2262,226 +2580,247 @@ export default function BrewPage({
     </>
   );
 
+  const stepList = (
+    <div
+      id="recipe-panel"
+      className={`${swap ? "opacity-0" : "opacity-100"} flex flex-col gap-2 transition-opacity duration-150 motion-reduce:transition-none`}
+    >
+      {dialNotes}
+      {steps.map((step) => (
+        <div key={`${step.at}-${step.title}`} className="rounded-2xl bg-card2 px-3.5 py-2.5">
+          <div className="flex items-center gap-3">
+            <span className="w-12 shrink-0 text-[13px] font-bold text-accent-ink">{step.at}</span>
+            <span className="min-w-0 flex-1 text-[14px] font-semibold text-fg">{step.title}</span>
+            {step.toG != null && <span className="shrink-0 text-[13px] text-muted tabular-nums">{Math.round(step.toG)} g</span>}
+            {step.note && (
+              <Info title={step.title} align="end">
+                {step.note}
+              </Info>
+            )}
+          </div>
+          {step.detail && (
+            <p title={step.detail} className={`pl-[3.75rem] text-[12px] leading-relaxed text-muted ${learning ? "" : "line-clamp-2"}`}>
+              {step.detail}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+  const recipesSheet = recipesOpen && (
+    <Sheet onClose={() => setRecipesOpen(false)} labelledBy="brew-recipes-title" className={`${sideSheet} max-w-sm`}>
+      {(close) => (
+        <>
+          <div data-sheet-drag className="flex items-baseline justify-between gap-2 px-5 pt-3 pb-2">
+            <h3 id="brew-recipes-title" className="text-[18px] font-semibold text-fg">
+              {t("brew.recipes")} <span className="text-[13px] font-normal text-muted">{pages.length}</span>
+            </h3>
+            <button type="button" className="min-h-8 px-1 text-[15px] font-medium text-accent-ink" onClick={close}>
+              {t("common.close")}
+            </button>
+          </div>
+          <div
+            className="min-h-0 flex-1 overflow-y-auto px-4 pb-4"
+            onClick={(e) => {
+              if ((e.target as HTMLElement).closest("button")) close();
+            }}
+          >
+            <nav aria-label={t("common.recipe")} className="space-y-3">
+              {recipeNav}
+            </nav>
+          </div>
+        </>
+      )}
+    </Sheet>
+  );
+
   if (lg) {
-    const bars = pourBars(steps);
-    const barTones = ["bg-accent-ink", "bg-accent", "bg-accent/40"];
     const tech = mine ? undefined : techniques.find((x) => x.id === shown.technique);
     const title = mine ? mine.name : (tech?.name ?? methodInfo?.name ?? method);
     const styleDesc = mine ? mine.flavor : tech?.flavor;
     const totalG = shown.waterG + (shown.bypassG ?? 0);
-    const procName = usingBag ? processLabel(bag.process, t) : snap?.process ? processLabel(snap.process, t) : undefined;
     const lead = mine ? t("brew.mine") : shown.technique && shown.technique === recipe.suggestedTechnique ? t("brew.forYourCoffee") : undefined;
-    const eyebrow = [lead, coffeeName, procName, styleLabel(style, t)].filter(Boolean).join(" · ");
-    const summary = [methodInfo?.name, `${shown.coffeeG} g → ${totalG} g`, shown.timeLabel, styleDesc].filter(Boolean).join(" · ");
+    const eyebrow = [lead, methodInfo?.name].filter(Boolean).join(" · ");
+    const grams =
+      shown.capacity?.concentrated && shown.bypassG != null
+        ? `${shown.coffeeG} g · ${t("brew.brewerNote", { brew: shown.waterG, top: shown.bypassG })}`
+        : `${shown.coffeeG} g → ${totalG} g`;
+    const summary = [grams, degrees(shown.kettleC), shown.timeLabel, styleDesc].filter(Boolean).join(" · ");
     const tempPct = Math.round(Math.max(8, Math.min(100, ((shown.kettleC - 60) / 40) * 100)));
-    const keptCoffees = coffees.filter((c) => !c.archived);
-    const week = weekStrip(journal, new Date());
-    const loc = locale === "es" ? "es" : "en";
-    const month = cap(new Date().toLocaleDateString(loc, { month: "long", year: "numeric" }));
-    const cardHead = "text-[17px] font-semibold text-fg";
+    const card = `flex min-w-0 flex-col p-4 ${fit ? "min-h-0" : ""}`;
+    const body = (children: ReactNode) => (
+      <ScrollFade inner={fit} className="-mx-4 px-4">
+        {children}
+      </ScrollFade>
+    );
     return (
-      <div className="w-full">
+      <div className={`w-full ${fit ? "flex h-[calc(100dvh-2.5rem)] min-h-0 flex-col" : ""}`}>
         <h2 className="sr-only">{t("brew.title")}</h2>
         {learning && <p className="mb-3 text-[12px] leading-relaxed text-muted">{t("brew.intro")}</p>}
         {/* The timer is a full-screen dialog: the dashboard under it is inert (keyboard and screen readers stay in the timer). */}
-        <div inert={timerOpen} aria-hidden={timerOpen || undefined} className="grid min-h-[calc(100dvh-2.5rem)] min-w-0 grid-cols-[minmax(0,1fr)] items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-          <div className="flex min-w-0 flex-col gap-4">
-            <section
-              ref={recipeRef}
-              data-testid="brew-banner"
-              className="flex scroll-mt-5 flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl bg-hero px-7 py-6 text-on-hero"
-            >
-              <div className="min-w-0 flex-[1_1_320px]">
-                <div className="truncate text-[13px] font-semibold tracking-[0.04em] text-hero-muted uppercase">{eyebrow}</div>
-                <h1 className="mt-1.5 truncate text-[32px] leading-tight font-bold tracking-tight">{title}</h1>
-                <p className="mt-1.5 truncate text-[15px] text-hero-muted">{summary}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                {styleSwitch(true)}
-                <span className="text-hero-muted">{recipeExplain}</span>
-                {actionBtns(true)}
+        <div inert={timerOpen} aria-hidden={timerOpen || undefined} className={`flex min-w-0 flex-col gap-4 ${fit ? "min-h-0 flex-1" : ""}`}>
+          <section
+            ref={recipeRef}
+            data-testid="brew-banner"
+            className={`flex shrink-0 scroll-mt-5 flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-hero px-7 text-on-hero ${fit ? "py-4" : "py-5"}`}
+          >
+            <div className="min-w-0 flex-[1_1_360px]">
+              <div className="truncate text-[13px] font-semibold tracking-[0.04em] text-hero-muted uppercase">{eyebrow}</div>
+              <div className="mt-1 flex min-w-0 items-center gap-3">
+                <h1 className="min-w-0 truncate text-[30px] leading-tight font-bold tracking-tight">{title}</h1>
                 <button
                   type="button"
-                  className="flex items-center gap-2 rounded-full bg-warm px-6 py-3 text-[16px] font-bold text-on-warm"
-                  onClick={() => setTimerOpen(true)}
+                  aria-haspopup="dialog"
+                  onClick={() => setRecipesOpen(true)}
+                  className="flex h-8 shrink-0 items-center rounded-full border border-white/25 px-3 text-[14px] font-semibold text-hero-muted"
                 >
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-                    <path d="M6 4l14 8-14 8z" />
-                  </svg>
-                  {t("timer.start")}
+                  {t("brew.recipesPill", { n: pages.length })}
+                  <span aria-hidden="true" className="ml-1">▾</span>
                 </button>
               </div>
-            </section>
+              <p className="mt-1 truncate text-[15px] text-hero-muted">{summary}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {styleSwitch(true)}
+              <span className="text-hero-muted">{recipeExplain}</span>
+              {actionBtns(true)}
+              <button
+                type="button"
+                className="flex items-center gap-2 rounded-full bg-warm px-6 py-3 text-[16px] font-bold text-on-warm"
+                onClick={() => setTimerOpen(true)}
+              >
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+                  <path d="M6 4l14 8-14 8z" />
+                </svg>
+                {t("timer.start")}
+              </button>
+            </div>
+          </section>
 
-            <div className="grid min-w-0 flex-1 grid-cols-12 grid-rows-[auto_minmax(0,1fr)] gap-4">
-              <Card className="col-span-4 p-5">
-                {brewerHead}
-                {lgBrewerGrid}
+          <div
+            className={`grid min-w-0 grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] ${fit ? "min-h-0 flex-1" : ""}`}
+          >
+            <div data-testid="brew-cards" className={`grid min-w-0 grid-cols-3 gap-3.5 ${fit ? "min-h-0 grid-rows-[minmax(0,1fr)_minmax(0,1fr)]" : ""}`}>
+              <Card className={card}>
+                <BrewerCard method={method} recent={recentBrewers} onPick={pickMethod} />
               </Card>
 
-              <Card className="col-span-5 p-5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h3 className={cardHead}>{t("common.ratio")}</h3>
-                  <span className="text-[13px] text-muted tabular-nums">
-                    {shown.coffeeG} g : {shown.waterG} g{shown.bypassG ? ` + ${shown.bypassG} g` : ""}
+              <Card className={card}>
+                <div data-tone="orange" className="flex items-center gap-1.5">
+                  <h3 className={`${cardHead} text-orange`}>{t("brew.coffee")}</h3>
+                  {restShown.restWarn && (
+                    <>
+                      <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-orange" />
+                      <span className="sr-only">{t("brew.phase.needs")}</span>
+                    </>
+                  )}
+                  <Info title={t("brew.yourCoffee")}>{coffeeExplainBody}</Info>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={showCoffees}
+                    className="ml-auto min-h-6 shrink-0 text-[12px] font-semibold text-accent-ink"
+                  >
+                    {t("coffees.tab")} <span aria-hidden="true">›</span>
+                  </button>
+                </div>
+                <div className="mt-1 mb-2 truncate text-[18px] font-bold">{coffeeTitle}</div>
+                {body(
+                  <>
+                    {roastSwitch}
+                    <div className="-mx-4 mt-1">{coffeeRows}</div>
+                  </>,
+                )}
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setCoffeeOpen(true)}
+                  className="mt-1 min-h-6 shrink-0 self-start text-[13px] font-semibold text-accent-ink"
+                >
+                  {t("brew.allDetails")} <span aria-hidden="true">›</span>
+                </button>
+              </Card>
+
+              <Card className={card}>
+                <div className="flex items-center gap-1.5">
+                  <h3 className={cardHead}>{t("brew.cup")}</h3>
+                  {lockInfo}
+                  <span className="ml-auto min-w-0 text-right text-[12px] leading-tight text-muted tabular-nums">
+                    {topUpLine ?? `${shown.coffeeG} g : ${shown.waterG} g`}
                   </span>
                 </div>
-                <div className="my-2 text-[52px] leading-none font-bold tracking-tight tabular-nums">{shown.ratio}</div>
-                {bars.length > 0 && (
+                <div className="mt-1 text-[34px] leading-none font-bold tracking-tight tabular-nums">{shown.ratio}</div>
+                {body(<div className="-mx-4 mt-1">{cupRows}</div>)}
+              </Card>
+
+              <Card className={card}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className={cardHead}>{t("common.water")}</h3>
+                  <span className="text-[12px] text-muted">{t("brew.kettle")}</span>
+                </div>
+                <div className="mt-1 text-[34px] leading-none font-bold tracking-tight tabular-nums">{degrees(shown.kettleC)}</div>
+                <div aria-hidden="true" className="mt-2.5 h-1.5 shrink-0 overflow-hidden rounded-full bg-card2">
+                  <div className="h-full rounded-full bg-warm" style={{ width: `${tempPct}%` }} />
+                </div>
+                {body(
                   <>
-                    <div className="flex items-end gap-1.5">
-                      {bars.map((b, i) => (
-                        <div key={b.key} className="min-w-0" style={{ flex: `${b.deltaG} 1 0` }}>
-                          <div className="mb-1 truncate text-[11px] text-muted tabular-nums">{Math.round(b.toG)} g</div>
-                          <div className={`h-3 rounded-md ${barTones[i % barTones.length]}`} />
-                        </div>
-                      ))}
+                    <div className="-mx-4 mt-2">
+                      {waterBtn(false)}
+                      {altitudeRow(true)}
                     </div>
-                    <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted">
-                      {bars.map((b, i) => (
-                        <li key={b.key} className="flex items-center gap-1.5">
-                          <span aria-hidden="true" className={`h-2 w-2 rounded-full ${barTones[i % barTones.length]}`} />
-                          {b.title}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
+                    {boilWarn}
+                  </>,
                 )}
               </Card>
 
-              <Card className="col-span-3 flex gap-3.5 p-5">
-                <div data-testid="brew-stats" className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-                  <div>
-                    <div className="text-[13px] font-semibold text-muted">{t("common.water")}</div>
-                    <div className="text-[30px] leading-tight font-bold tracking-tight tabular-nums">{degrees(shown.kettleC)}</div>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[13px] font-semibold text-muted">{t("common.grind")}</div>
-                    <div className="text-[16px] font-semibold">{grindLabel(shown.grind, t)}</div>
-                    {grindSetting && <div className="truncate text-[12px] text-muted">{grindSetting.label}</div>}
-                  </div>
+              <Card className={card}>
+                <div className="flex items-center gap-1.5">
+                  <h3 className={cardHead}>{t("dial.title")}</h3>
+                  <Info title={t("grinders.label")}>{grindInfoBody}</Info>
                 </div>
-                <div aria-hidden="true" className="flex w-[34px] shrink-0 items-end rounded-[17px] bg-card2 p-1">
-                  <div className="w-full rounded-[13px] bg-warm" style={{ height: `${tempPct}%` }} />
-                </div>
+                <div className="mt-1 line-clamp-2 text-[20px] leading-tight font-bold tracking-tight">{grindHead}</div>
+                {body(
+                  <>
+                    <div className="-mx-4 mt-1">{grindRows}</div>
+                    {grinderWarn}
+                    {dialEl}
+                  </>,
+                )}
               </Card>
 
-              <Card className="col-span-7 flex flex-col p-5">
+              <Card className={card}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className={cardHead}>{t("brew.steps")}</h3>
-                  <span className="text-[13px] text-muted">{t("brew.totalTime", { time: shown.timeLabel })}</span>
+                  <h3 className={cardHead}>{t("brew.timer")}</h3>
+                  <span className="text-[12px] text-muted">{t("share.steps", { n: steps.length })}</span>
                 </div>
-                {recipeStatus}
-                <div
-                  id="recipe-panel"
-                  className={`${swap ? "opacity-0" : "opacity-100"} mt-3 flex flex-col gap-2 transition-opacity duration-150 motion-reduce:transition-none`}
-                >
-                  {dialNotes}
-                  {steps.map((step) => (
-                    <div key={`${step.at}-${step.title}`} className="rounded-2xl bg-card2 px-3.5 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className="w-12 shrink-0 text-[13px] font-bold text-accent-ink">{step.at}</span>
-                        <span className="min-w-0 flex-1 text-[14px] font-semibold text-fg">{step.title}</span>
-                        {step.toG != null && <span className="shrink-0 text-[13px] text-muted tabular-nums">{Math.round(step.toG)} g</span>}
-                        {step.note && <Info title={step.title}>{step.note}</Info>}
-                      </div>
-                      {step.detail && (
-                        <p
-                          title={step.detail}
-                          className={`pl-[3.75rem] text-[12px] leading-relaxed text-muted ${learning ? "" : "line-clamp-2"}`}
-                        >
-                          {step.detail}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <div className="mt-auto grid grid-cols-2 gap-2.5 pt-4">
-                  <Button variant="secondary" size="sm" onClick={() => openAfter("taste")}>
-                    ★ {t("after.rate")}
-                  </Button>
-                  <Button variant="secondary" size="sm" onClick={() => openAfter("extract")}>
-                    ◎ {t("after.measure")}
-                  </Button>
-                </div>
-                {shareNoteEl}
+                <div className="mt-1 text-[34px] leading-none font-bold tracking-tight tabular-nums">{shown.timeLabel}</div>
+                {body(
+                  <>
+                    <div className="-mx-4 mt-1">{timerRows}</div>
+                    {afterBtns}
+                  </>,
+                )}
               </Card>
-
-              <div data-testid="brew-inputs" className="col-span-5 flex min-w-0">
-                <Card className="h-full w-full min-w-0 p-5">{phasesEl}</Card>
-              </div>
             </div>
-            {warningsEl}
+
+            <Card className={`flex min-w-0 flex-col p-5 ${fit ? "min-h-0" : ""}`}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 id="brew-steps" className={`${cardHead} scroll-mt-5`}>
+                  {t("brew.steps")}
+                </h3>
+                <span className="text-[13px] text-muted">{t("brew.totalTime", { time: shown.timeLabel })}</span>
+              </div>
+              {recipeStatus}
+              <ScrollFade inner={fit} className="pt-3">
+                {stepList}
+              </ScrollFade>
+              {shareNoteEl}
+              {warningsEl && <div className="shrink-0 pt-3">{warningsEl}</div>}
+            </Card>
           </div>
-
-          <aside className="grid min-w-0 grid-cols-3 items-start gap-4 xl:flex xl:flex-col xl:items-stretch">
-            <Card className="p-5 xl:flex-1">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className={cardHead}>{t("brew.recipes")}</h3>
-                <span className="text-[13px] text-muted">{pages.length}</span>
-              </div>
-              <nav aria-label={t("common.recipe")} className="mt-3 max-h-[34rem] space-y-3 overflow-y-auto overscroll-contain">
-                {recipeNav}
-              </nav>
-            </Card>
-
-            <Card className="p-5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className={cardHead}>{t("coffees.tab")}</h3>
-                <button
-                  type="button"
-                  aria-label={t("coffees.new")}
-                  title={t("coffees.new")}
-                  onClick={newCoffee}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-card2 text-[18px] text-label"
-                >
-                  +
-                </button>
-              </div>
-              <div className="mt-3 space-y-2">
-                {keptCoffees.slice(0, 4).map((c) => {
-                  const d = daysSinceRoast(c.bag.roastedOn);
-                  const on = c.id === coffeeId;
-                  return (
-                    <button
-                      key={c.id}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => {
-                        pickCoffee(c);
-                        if (roastTab === "profile") setRoastTab("coffees");
-                      }}
-                      className={`block w-full rounded-2xl px-3 py-2.5 text-left ${on ? "bg-accent-soft" : "bg-card2"}`}
-                    >
-                      <span className="block truncate text-[14px] font-semibold text-fg">{c.name}</span>
-                      <span className="block truncate text-[12px] text-muted">{d != null ? t("brew.dayN", { n: d }) : t("coffees.noDate")}</span>
-                    </button>
-                  );
-                })}
-                <button type="button" onClick={() => setRoastTab("coffees")} className="px-1 text-[13px] font-semibold text-accent-ink">
-                  {t("brew.openCoffees")}
-                </button>
-              </div>
-            </Card>
-
-            <Card className="p-5">
-              <h3 className="text-[17px] font-bold tracking-tight text-fg">{month}</h3>
-              <div className="mt-3 grid grid-cols-7 gap-1 text-center">
-                {week.map((d) => (
-                  <div key={d.key} className={`rounded-2xl py-2 text-[12px] ${d.today ? "bg-hero text-hero-muted" : "text-muted"}`}>
-                    {d.date.toLocaleDateString(loc, { weekday: "short" })}
-                    <div className={`mt-1 text-[15px] font-semibold ${d.today ? "text-on-hero" : "text-fg"}`}>{d.date.getDate()}</div>
-                    <div aria-hidden="true" className={`h-2.5 text-[12px] leading-[10px] ${d.today ? "text-accent" : "text-accent-ink"}`}>
-                      {"•".repeat(Math.min(d.count, 3))}
-                    </div>
-                    {d.count > 0 && <span className="sr-only">{d.count}</span>}
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 text-[12px] text-muted">{t("brew.week.dots")}</div>
-            </Card>
-          </aside>
         </div>
+        {recipesSheet}
+        {cardSheets}
         {overlays}
       </div>
     );
@@ -2492,12 +2831,20 @@ export default function BrewPage({
   const phoneLead = mine ? t("brew.mine") : shown.technique && shown.technique === recipe.suggestedTechnique ? t("brew.forYourCoffee") : undefined;
   const phoneEyebrow = [phoneLead, methodInfo?.name].filter(Boolean).join(" · ");
   const phoneLine = [mine ? mine.flavor : phoneTech?.flavor, shown.timeLabel].filter(Boolean).join(" · ");
-  const phoneTempPct = Math.round(Math.max(8, Math.min(100, ((shown.kettleC - 60) / 40) * 100)));
+  const tile = "obsidian min-w-0 rounded-3xl p-3.5 text-left";
   const statLabel = "text-[12px] font-semibold text-muted";
-  const statValue = "text-[28px] leading-tight font-bold tracking-tight tabular-nums";
+  const statValue = "truncate text-[24px] leading-tight font-bold tracking-tight tabular-nums";
+  const sub = "truncate text-[12px] text-muted";
+  const recentOther = stripBrewers(recentBrewers, method).find((id) => id !== method);
+  const recentName = recentOther ? BREW_METHODS.find((m) => m.id === recentOther)?.name : undefined;
+  const tileHead = (label: string, cls = "") => (
+    <div className={`${statLabel} ${cls}`}>
+      {label} <span aria-hidden="true">›</span>
+    </div>
+  );
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-3 p-4 pb-44 lg:max-w-[1400px] lg:pb-4">
+    <div className="mx-auto w-full max-w-3xl space-y-3 p-4 pb-44">
       {/* The timer is a full-screen dialog: the page under it is inert. */}
       <div inert={timerOpen} aria-hidden={timerOpen || undefined} className="space-y-3">
       <h2 className="sr-only">{t("brew.title")}</h2>
@@ -2529,70 +2876,62 @@ export default function BrewPage({
         )}
       </section>
 
-      <div data-testid="brew-stats" className="grid grid-cols-2 gap-3">
-        <Card className="min-w-0 p-4">
-          <div className={statLabel}>{t("common.ratio")}</div>
+      <div data-testid="brew-stats" className="grid grid-cols-2 gap-2.5">
+        <button type="button" data-testid="tile-brewer" aria-haspopup="dialog" onClick={() => setBrewerOpen(true)} className={tile}>
+          {tileHead(t("brew.brewer"))}
+          <div className={statValue}>{methodInfo?.name ?? method}</div>
+          <div className={sub}>{recentName ? t("brew.recentOne", { name: recentName }) : " "}</div>
+        </button>
+        <button type="button" data-testid="tile-coffee" aria-haspopup="dialog" onClick={() => setCoffeeOpen(true)} className={`${tile} ring-2 ring-orange ring-inset`}>
+          {tileHead(t("brew.coffee"), "text-orange")}
+          <div className="truncate text-[18px] leading-tight font-bold">{coffeeTitle}</div>
+          <div className={sub}>
+            {[usingBag ? processLabel(bag.process, t) : snap?.process ? processLabel(snap.process, t) : undefined, styleLabel(style, t)].filter(Boolean).join(" · ")}
+          </div>
+        </button>
+        <button type="button" data-testid="tile-cup" aria-haspopup="dialog" onClick={() => setCupOpen(true)} className={tile}>
+          {tileHead(t("brew.cup"))}
           <div className={statValue}>{shown.ratio}</div>
-          <div className="truncate text-[12px] text-muted tabular-nums">
+          <div className={`${sub} tabular-nums`}>
             {shown.coffeeG} g : {shown.waterG} g{shown.bypassG ? ` + ${shown.bypassG} g` : ""}
           </div>
-        </Card>
-        <Card className="min-w-0 p-4">
-          <div className={statLabel}>{t("common.water")}</div>
+        </button>
+        <button type="button" data-testid="tile-kitchen" aria-haspopup="dialog" onClick={() => setKitchenOpen(true)} className={tile}>
+          {tileHead(t("brew.kitchen"))}
           <div className={statValue}>{degrees(shown.kettleC)}</div>
-          <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-card2">
-            <div className="h-full rounded-full bg-warm" style={{ width: `${phoneTempPct}%` }} />
+          <div className={sub}>
+            {t(waterLabelKey(waterChoice.pick) as MessageKey)} · {kitchenM != null ? `${kitchenM} m` : "— m"}
           </div>
-        </Card>
-        <Card className="min-w-0 p-4">
-          <div className={statLabel}>{t("common.time")}</div>
+        </button>
+        <button type="button" data-testid="tile-grind" aria-haspopup="dialog" onClick={() => setGrindOpen(true)} className={tile}>
+          {tileHead(t("common.grind"))}
+          <div className="truncate text-[18px] leading-tight font-bold">{grindHead}</div>
+          <div className={dialShort ? "truncate text-[12px] font-semibold text-accent-ink" : sub}>
+            {dialShort ? t("dial.tileNext", { what: dialShort }) : grindSetting ? grindLabel(shown.grind, t) : " "}
+          </div>
+        </button>
+        <button type="button" data-testid="tile-timer" aria-haspopup="dialog" onClick={() => setTimerSheetOpen(true)} className={tile}>
+          {tileHead(t("brew.timer"))}
           <div className={statValue}>{shown.timeLabel}</div>
-          <div className="truncate text-[12px] text-muted">{t("share.steps", { n: steps.length })}</div>
-        </Card>
-        <Card className="min-w-0 p-4">
-          <div className={statLabel}>{t("common.grind")}</div>
-          <div className="mt-1 line-clamp-2 text-[18px] leading-tight font-bold">{grindLabel(shown.grind, t)}</div>
-          {grindSetting && <div className="mt-1 truncate text-[12px] text-muted">{grindSetting.label}</div>}
-        </Card>
+          <div className={sub}>
+            {t("share.steps", { n: steps.length })} · {scaleOn ? t("scale.on") : t("scale.off")}
+          </div>
+        </button>
       </div>
+      {cupOpen &&
+        sheetShell(
+          "brew.cup",
+          "brew-cup-title",
+          () => setCupOpen(false),
+          <>
+            <Card>{cupRows}</Card>
+            {topUpLine && <div className="mt-2 px-1 text-[12px] leading-relaxed text-muted">{topUpLine}</div>}
+          </>,
+          lockInfo,
+        )}
+      {cardSheets}
 
-      <div className="space-y-3 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-4 lg:space-y-0">
-      <div data-testid="brew-inputs" className="min-w-0 space-y-3 lg:space-y-4">
-      <section>
-        <div className="mb-2 flex flex-wrap items-center gap-x-2 px-1">
-          <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted">{t("brew.brewer")}</h3>
-          {methodInfo && (
-            <Explain title={methodInfo.name}>
-              <p>{defText(`methodBlurb.${methodInfo.id}` as MessageKey, t, methodInfo.blurb)}</p>
-            </Explain>
-          )}
-        </div>
-        <Carousel selected={method} peekKey={PEEK_KEY} label={t("brew.brewerMore")} gridClass="sm:flex sm:flex-wrap sm:overflow-visible sm:px-0">
-          {BREW_METHODS.map((m) => {
-            const on = method === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                data-on={on || undefined}
-                aria-pressed={on}
-                onClick={() => pickMethod(m.id)}
-                className={`flex w-[76px] shrink-0 snap-start flex-col items-center gap-1.5 rounded-2xl px-1.5 py-2.5 sm:w-20 sm:gap-1 sm:px-1 sm:py-2 ${
-                  on ? "bg-card2 text-fg ring-1 ring-accent ring-inset" : "bg-card text-muted"
-                }`}
-              >
-                <BrewIcon id={m.id} className={`h-8 w-8 ${on ? "text-accent-ink" : "text-label"}`} />
-                <span className="text-center text-[11px] font-semibold leading-tight">{m.name}</span>
-              </button>
-            );
-          })}
-        </Carousel>
-      </section>
-
-      {phasesEl}
-      </div>
-
-      <div className="min-w-0 space-y-3 lg:sticky lg:top-[5.25rem] lg:max-h-[calc(100dvh-6.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:px-1 lg:pb-1">
+      <div className="min-w-0 space-y-3">
       <section ref={recipeRef} className="scroll-mt-28">
         <div className="mb-1 flex flex-wrap items-center gap-x-2 gap-y-1 px-1 lg:mb-3 lg:flex-nowrap">
           <h3 className="text-[13px] font-semibold uppercase tracking-wide text-muted max-[359px]:sr-only">{t("common.recipe")}</h3>
@@ -2712,7 +3051,7 @@ export default function BrewPage({
         {/* One card: the numbers, then the steps under a hairline, then what to do after the cup. */}
         <Card className="divide-y divide-line">
           <div className="flex items-baseline justify-between gap-2 px-4 pt-3.5 pb-2.5">
-            <h3 className="text-[15px] font-semibold text-fg">{t("brew.steps")}</h3>
+            <h3 id="brew-steps" className="scroll-mt-24 text-[15px] font-semibold text-fg">{t("brew.steps")}</h3>
             <span className="text-[12px] font-semibold text-accent-ink">{t("brew.totalTime", { time: shown.timeLabel })}</span>
           </div>
           <div className="divide-y divide-line">
@@ -2762,14 +3101,7 @@ export default function BrewPage({
               </button>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 p-3">
-            <Button variant="secondary" size="sm" onClick={() => openAfter("taste")}>
-              ★ {t("after.rate")}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => openAfter("extract")}>
-              ◎ {t("after.measure")}
-            </Button>
-          </div>
+          <div className="px-3 pb-3">{afterBtns}</div>
         </Card>
         {shareNoteEl}
             </>
@@ -2780,11 +3112,10 @@ export default function BrewPage({
       </section>
 
       {warningsEl}
-
-      </div>
       </div>
       </div>
 
+      {recipesSheet}
       {overlays}
     </div>
   );

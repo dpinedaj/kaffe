@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.4.0 — 2026-12-17
+
+A new look, and Brew and Roast both laid out as six cards beside the steps or the curve, so a desktop window shows everything at once and a phone opens one card at a time. Roast gains a dial-in: mark how each roast developed and Kaffe suggests the level for the next one.
+
+### Look
+- **New theme**: near-black glass cards in dark, a calm light theme, frosted floating bars, and a title switch for Brew / Roast on phones
+- **Desktop dashboard**: a side rail and a banner per page; on a window 720 px or taller, Brew and Roast Plan fit with no page scrolling
+
+### Brew
+- **Six cards**: Brewer, Coffee, Cup, Water, Grind · dial-in and Timer beside a full-height Steps card; on phones six tiles that each open a sheet
+- **Grind · dial-in**: the last cups of this coffee as coloured dots, the next move (finer, coarser, same) with **Use**, and an **All cups** sheet
+- **Brewer size**: recipes, your saved ones included, fit the brewer: a concentrate it can hold, then a top-up pour that keeps your cup
+- **Recipes**: an "N recipes" pill opens every recipe in a sheet; recent brewers come first, with all brewers grouped by family
+- **Kitchen setup** (altitude, water, grinder, scale) from the ⋯ menu
+- **My coffees**: stop using a coffee, or swap it for a new bag
+- **Coach recipes** keep Kaffe's card shape, one ending, and a concentrate with bypass when the batch is bigger than the brewer
+
+### Roast
+- **Six cards in Plan**: Green coffee, Roast target, Flavor, Boost zones, Roast log · dial-in and Result beside the curve, under a banner with the plan's numbers and an "N roasts" pill for the Library
+- **Roast log · dial-in** (a Kaffe heuristic): mark a roast Under, Right or Over developed; Under suggests the level 0.3 higher, Over 0.3 lower, and an opposite verdict narrows it to the midpoint. **Use** locks it into the plan
+- **Live** gets the same banner, with Plan, Clock, Marks, First crack listening and After the roast beside the live chart
+- **Steady banner**: the Plan / Live / Review / Library switch keeps its place in every mode, and the Library no longer slides over the side rail
+
+### Fixes
+- Phone sheets and dialogs make room for the keyboard; fields are 16 px so iOS no longer zooms
+- App icons refresh after the update
+
 ## 1.3.0 — 2026-12-11
 
 A smoother, app-like feel on phones, a Brew page that gets you to your recipe with less scrolling, and one Roast workspace where planning, roasting and reviewing share the same chart. Detail you don't need every day now sits behind an ⓘ.

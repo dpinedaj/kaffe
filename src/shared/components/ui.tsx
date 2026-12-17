@@ -9,14 +9,24 @@ export function Row({
   children,
   last = false,
   inline = false,
+  hint,
+  dense = false,
+  stacked = false,
 }: {
   label: string;
   children: ReactNode;
   last?: boolean;
+  /** An (i) or icon that sits right after the label, outside the clipped value box. */
+  hint?: ReactNode;
+  /** Tighter rows, for the dashboard cards. */
+  dense?: boolean;
+  /** Label above the control at every width (a wide control in a narrow column). */
+  stacked?: boolean;
   /** Keep label and value on one line on phones too — for short values. */
   inline?: boolean;
 }) {
   const border = last ? "" : "border-b border-line";
+  const py = dense ? "py-2" : "py-3";
   const labelId = useId();
   const box = useRef<HTMLDivElement>(null);
   // The row's label names its control: a row with one input, select or switch and no name of its own gets
@@ -29,19 +39,26 @@ export function Row({
   });
   if (inline) {
     return (
-      <div className={`flex items-center justify-between gap-4 px-4 py-3 ${border}`}>
+      <div className={`flex items-center justify-between gap-4 px-4 ${py} ${border}`}>
         {/* A long label wraps; the control keeps its size so switches and inputs are never clipped. */}
-        <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
+        {hint ? (
+          <span className="flex min-w-0 items-center gap-1.5">
+            <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
+            {hint}
+          </span>
+        ) : (
+          <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
+        )}
         <div ref={box} className="max-w-[75%] shrink-0 truncate text-right [&>*]:text-right">{children}</div>
       </div>
     );
   }
   return (
     <div
-      className={`flex flex-col items-stretch gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${border}`}
+      className={`flex flex-col items-stretch gap-1.5 px-4 ${py} ${stacked ? "" : "sm:flex-row sm:items-center sm:justify-between sm:gap-4"} ${border}`}
     >
-      <span id={labelId} className="text-[13px] text-muted sm:text-[15px] sm:text-fg">{label}</span>
-      <div ref={box} className="flex min-w-0 justify-end sm:block sm:text-right">{children}</div>
+      <span id={labelId} className={`text-[13px] text-muted ${stacked ? "" : "sm:text-[15px] sm:text-fg"}`}>{label}</span>
+      <div ref={box} className={`flex min-w-0 justify-end ${stacked ? "" : "sm:block sm:text-right"}`}>{children}</div>
     </div>
   );
 }

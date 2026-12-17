@@ -12,6 +12,8 @@ export function ChartStage({
   strip,
   note,
   fit = false,
+  desk = false,
+  deskFit = false,
   lead,
   footer,
   stageRef,
@@ -23,6 +25,10 @@ export function ChartStage({
   /** One muted line under the strip (phones: the numbers that did not fit in the tiles). */
   note?: ReactNode;
   fit?: boolean;
+  /** The card desk (Plan, Live on lg+): no stat strip (the banner carries the numbers), the chart fills its column. */
+  desk?: boolean;
+  /** The desk fits the window: the stage is as tall as the cards beside it. */
+  deskFit?: boolean;
   /** Rendered first (the mode switch). */
   lead?: ReactNode;
   footer?: ReactNode;
@@ -34,12 +40,13 @@ export function ChartStage({
       ref={stageRef}
       data-testid="chart-stage"
       style={{ viewTransitionName: "roast-stage" }}
-      className={fit ? "sticky top-[164px] flex h-[calc(100dvh-200px)] min-w-0 flex-col gap-3 self-start" : "scroll-mt-32 space-y-3"}
+      className={desk ? `flex min-w-0 flex-col gap-3 ${deskFit ? "min-h-0" : "min-h-[480px]"}` : fit ? "sticky top-[calc(var(--roast-banner-h,112px)+36px)] flex h-[calc(100dvh-var(--roast-banner-h,112px)-56px)] min-w-0 flex-col gap-3 self-start" : "scroll-mt-32 space-y-3"}
     >
       {lead}
       {/* Below lg the chart is the hero: it comes first, the numbers under it. */}
       {!fit && children}
       {/* Fixed height in every mode: only the tile count and widths change. */}
+      {!desk && (
       <div
         data-testid="studio-stats"
         className={`grid ${fit ? "h-[96px] gap-3" : "h-[72px] gap-2.5"}`}
@@ -57,6 +64,7 @@ export function ChartStage({
             </div>
           ))}
       </div>
+      )}
       {!fit && <div className="h-4 px-1 text-[12px] leading-4 text-muted">{note}</div>}
       {fit && children}
       {footer}

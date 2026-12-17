@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./shots";
+import { openMyCoffees } from "./brewNav";
 
 
 async function open(page: Page) {
@@ -8,7 +9,7 @@ async function open(page: Page) {
     localStorage.setItem("kaffe.locale", "en");
   });
   await page.goto("/");
-  await expect(page.getByTestId("studio-stats")).toBeVisible();
+  await expect(page.getByTestId("chart-stage")).toBeVisible();
 }
 
 /** Visible text nodes longer than `max` characters inside <main> (closed popovers and inert phases do not count). */
@@ -28,13 +29,16 @@ async function longTexts(page: Page, max = 120) {
 }
 
 async function addZone(page: Page, phone: boolean) {
-  if (phone) await page.getByRole("button", { name: /^Boost zones/ }).click();
-  else await page.getByRole("button", { name: "Zones", exact: true }).click();
-  const recommend = page.getByRole("switch").filter({ has: page.locator("xpath=self::*") }).first();
+  if (phone) await page.getByTestId("roast-tile-zones").click();
+  else await page.getByRole("button", { name: /^Edit zones/ }).click();
+  const dialog = page.getByRole("dialog");
+  const recommend = dialog.getByRole("switch").first();
   if ((await recommend.getAttribute("aria-checked")) === "true") await recommend.click();
-  await page.getByRole("button", { name: "+ Add" }).first().click();
-  await page.getByRole("button", { name: "Drying stall" }).first().click();
+  await dialog.getByRole("button", { name: "+ Add" }).first().click();
+  await dialog.getByRole("button", { name: "Drying stall" }).first().click();
   await expect(page.getByTestId("zone-band").first()).toBeAttached();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
 /** The Brew entry of the app shell: the rail's tab on wide screens, the title menu's item below lg. */
@@ -80,17 +84,7 @@ for (const vp of [
 
     test("plan: short text and zones", async ({ page }) => {
       await open(page);
-      if (!phone) {
-        for (const tab of ["Parameters", "Flavor", "Zones", "Result"]) {
-          await page.getByRole("button", { name: tab, exact: true }).click();
-          expect(await longTexts(page), tab).toEqual([]);
-        }
-      } else {
-        for (const name of [/^Bean info/, /^Roast/, /^Flavor/, /^Boost zones/, /^Result/]) {
-          await page.getByRole("button", { name }).first().click();
-          expect(await longTexts(page), String(name)).toEqual([]);
-        }
-      }
+      expect(await longTexts(page), "plan").toEqual([]);
       await addZone(page, phone);
       const rect = page.locator("[data-testid=zone-band] rect").first();
       const box = (await rect.boundingBox())!;
@@ -159,16 +153,20 @@ for (const vp of [
       for (const name of ["Review", "Roast", "Plan"] as const) {
         await switchTo(page, name);
         const now = await boxes(page);
-        if (lg) {
-          expect(now.stage).toEqual(before.stage);
-        }
-        expect(now.strip![3]).toBe(before.strip![3]);
+        // Plan and Live share the card desk (same stage box); Review keeps the 420 px panel, so its stage is narrower.
+        if (lg && name !== "Review") expect(now.stage).toEqual(before.stage);
+        if (!lg) expect(now.strip![3]).toBe(before.strip![3]);
         expect(await page.evaluate(() => (document.querySelector("[data-testid=chart-stage]") as HTMLElement).dataset.mark)).toBe("1");
       }
       if (planY > 0) expect(Math.abs((await page.evaluate(() => window.scrollY)) - planY)).toBeLessThanOrEqual(2);
       // Phones: the chart comes first and each mode's chart has its own height, so what sits under it moves by design
       // (and the switch is dispatched, not a trusted click, so the shift is not excused as input-driven).
-      if (lg) expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+      // Review reshapes the frame by design (420 px panel); Plan and Live share the card desk and must not shift.
+      if (lg) {
+        await page.evaluate(() => ((window as unknown as { __cls: number }).__cls = 0));
+        for (const name of ["Roast", "Plan"] as const) await switchTo(page, name);
+        expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+      }
     });
 
     if (!lg)
@@ -203,8 +201,10 @@ for (const vp of [
       const after = await boxes(page);
       if (lg) {
         expect(after.stage).toEqual(before.stage);
-        const w = await page.getByTestId("library-layer").locator("> div").evaluate((n) => n.getBoundingClientRect().width);
-        expect(Math.abs(w - 420)).toBeLessThanOrEqual(4);
+        // Over the card grid (the stage's neighbour column), not over the chart.
+        const [w, right] = await page.getByTestId("library-layer").locator("> div").evaluate((n) => [n.getBoundingClientRect().width, n.getBoundingClientRect().right]);
+        expect(w).toBeGreaterThan(420);
+        expect(right).toBeLessThanOrEqual(after.stage![0]);
       }
       await page.keyboard.press("Escape");
       await page.waitForTimeout(350);
@@ -236,7 +236,7 @@ for (const vp of [
     };
     const isMode = async (page: Page, name: string) => {
       if (lg) await expect(modeTab(page, name)).toHaveAttribute("aria-selected", "true");
-      else await expect(page.getByTestId(name === "Roast" ? "roast-primary" : "studio-stats").first()).toBeVisible();
+      else await expect(page.getByTestId(name === "Roast" ? "roast-primary" : lg ? "roast-summary" : "studio-stats").first()).toBeVisible();
     };
     /** Save the default plan as a roast (done on a desktop viewport, then the real viewport is restored). */
     async function seed(page: Page) {
@@ -245,7 +245,7 @@ for (const vp of [
       await page.getByRole("button", { name: "Save to library" }).first().click();
       await page.setViewportSize(vp);
       await page.reload();
-      await expect(page.getByTestId("studio-stats")).toBeVisible();
+      await expect(page.getByTestId("chart-stage")).toBeVisible();
     }
     const row = (page: Page) => panel(page).getByTestId("library-row").first();
     const openMenu = async (page: Page) => {
@@ -255,14 +255,15 @@ for (const vp of [
 
     test("row actions follow the mode and the menu holds the rest", async ({ page }) => {
       await seed(page);
-      const total = ((await page.getByTestId("studio-stats").textContent()) ?? "").replace(/\s+/g, " ");
+      const sum = (page: Page) => page.getByTestId(page.viewportSize()!.width >= 1024 ? "roast-summary" : "studio-stats");
+      const total = ((await sum(page).textContent()) ?? "").replace(/\s+/g, " ");
 
       // Plan: Open.
       await openLibrary(page);
       await row(page).getByRole("button", { name: "Open", exact: true }).click();
       await isMode(page, "Plan");
       await expect(closedMarker(page)).toHaveAttribute("aria-hidden", "true");
-      await expect(page.getByTestId("studio-stats")).toHaveText(total);
+      await expect(sum(page)).toHaveText(total);
 
       // Review: Add to compare.
       await modeTab(page, "Review").click();
@@ -364,10 +365,8 @@ for (const vp of [
       // Brew shows it, tagged and dated. On phones the Library is full screen: close it first.
       if (!lg) await panel(page).getByRole("button", { name: "Close" }).click();
       await goBrew(page);
-      const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
-      if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
-      await mine.click();
-      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      const mine = await openMyCoffees(page);
+      await expect(mine.getByText("Roasted by you").first()).toBeVisible();
       await shot(page, `my-coffees-${vp.width}`);
     });
 

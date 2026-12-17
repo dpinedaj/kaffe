@@ -42,6 +42,7 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.brew.brewer.switch", kind: "map", area: "brew" },
   { key: "kaffe.brew.brewer.siphon", kind: "map", area: "brew" },
   { key: "kaffe.brew.kitchenAltitudeM", kind: "text", area: "brew" },
+  { key: "kaffe.brew.recentBrewers", kind: "text", area: "brew" },
   { key: "kaffe.extract.target", kind: "text", area: "brew" },
   { key: "kaffe.timer.sound", kind: "text", area: "brew" },
   { key: "kaffe.timer.voice", kind: "text", area: "brew" },

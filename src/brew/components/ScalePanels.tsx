@@ -12,7 +12,7 @@ const INFO_MS = 8000;
 const fmt = (g: number) => (Math.abs(g) < 0.05 ? 0 : g).toFixed(1);
 
 /** Connect / name + battery / disconnect. `row` fits the Kitchen card, `icon` the timer header. */
-export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
+export function ScaleButton({ variant, dense = false }: { variant: "icon" | "row"; /** The dashboard card: hint behind the ⓘ, status line only when there is one. */ dense?: boolean }) {
   const { t } = useI18n();
   const s = useScale();
   const [info, setInfo] = useState(false);
@@ -87,11 +87,20 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
     );
   }
   return (
-    <div ref={wrap} className="relative px-4 py-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-[15px] text-fg">{t("scale.label")}</div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] leading-snug text-muted">
+    <div ref={wrap} className={`relative px-4 ${dense ? "py-2" : "py-3"}`}>
+      {/* Dense (narrow card): the label never shrinks under its ⓘ; the button wraps below instead. */}
+      <div className={`flex items-center justify-between ${dense ? "flex-wrap gap-x-2 gap-y-1.5" : "gap-4"}`}>
+        <div className={dense ? "shrink-0" : "min-w-0"}>
+          <div className="flex items-center gap-1.5 text-[15px] text-fg">
+            {t("scale.label")}
+            {dense && s.supported && !statusText && (
+              <Explain title={t("scale.label")}>
+                <p>{t("scale.hint")}</p>
+                <p className="mt-1">{t("scale.hintBrands")}</p>
+              </Explain>
+            )}
+          </div>
+          {(!dense || statusText || !s.supported) && <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] leading-snug text-muted">
             {s.supported ? (
               statusText || (
                 <>
@@ -109,7 +118,7 @@ export function ScaleButton({ variant }: { variant: "icon" | "row" }) {
                 {t("scale.community")}
               </span>
             )}
-          </div>
+          </div>}
         </div>
         <button
           type="button"

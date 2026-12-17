@@ -72,7 +72,7 @@ export function PhoneHeader({
       className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:glass lg:hidden"
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 min-[360px]:px-4">
-        <img src="./icons/icon.svg" alt="" className="h-9 w-9 shrink-0 rounded-xl" />
+        <img src="./icons/icon.svg?v=2" alt="" className="h-9 w-9 shrink-0 rounded-xl" />
         <div ref={box} className="relative min-w-0 flex-1">
           <button
             type="button"
@@ -141,7 +141,7 @@ export function PhoneHeader({
             <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" />
           </svg>
         </button>
-        <AppMenu roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
+        <AppMenu kitchen={current === "brew"} roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
       </div>
     </header>
   );

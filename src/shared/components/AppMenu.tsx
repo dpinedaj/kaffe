@@ -4,6 +4,7 @@ import type { MessageKey } from "../../i18n/en";
 import { applyUpdate, installHelp, promptInstall, pwaState, subscribePwa, type PwaState } from "../lib/pwa";
 import type { RoasterId } from "../lib/roasters";
 import { openScience } from "../lib/science";
+import { openKitchenSetup } from "../lib/kitchen";
 import { BackupDialog } from "./BackupDialog";
 import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
@@ -18,12 +19,15 @@ export function AppMenu({
   onRoaster,
   onWelcome,
   rail = false,
+  kitchen = false,
 }: {
   roaster: RoasterId;
   onRoaster: (id: RoasterId) => void;
   onWelcome: () => void;
   /** In the wide-screen side rail: a rail-sized trigger, and the menu opens beside the rail. */
   rail?: boolean;
+  /** Brew is in front: show Kitchen setup (only the Brew page answers it). */
+  kitchen?: boolean;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -171,6 +175,23 @@ export function AppMenu({
             </span>
             <Toggle on={learning} onChange={setLearning} label={t("learning.label")} />
           </div>
+          {kitchen && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                openKitchenSetup();
+              }}
+              className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-card2"
+            >
+              <span className="min-w-0">
+                <span className="block text-[14px] text-fg">{t("brew.kitchenSetup")}</span>
+                <span className="block text-[12px] text-muted">{t("brew.kitchenSetupBody")}</span>
+              </span>
+              <span className="text-muted" aria-hidden="true">→</span>
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

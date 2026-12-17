@@ -9,6 +9,10 @@ export interface ModeSlots {
   /** Custom strip content instead of tiles (Roast mode). */
   strip?: ReactNode;
   note?: ReactNode;
+  /** The one-line summary in the desktop banner (Plan: the numbers; Live: the plan being followed). */
+  summary?: string;
+  /** The primary action in the desktop banner (Live: Start, Charge, Mark first crack, Done). */
+  bannerAction?: ReactNode;
   /** The chart card shown inside the stage. */
   chart: ReactNode;
   /** Under the chart (actions, desktop). */

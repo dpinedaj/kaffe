@@ -88,6 +88,77 @@ describe("clone and view", () => {
     expect(view.why.some((line) => /Championship cards were not edited/.test(line))).toBe(true);
   });
 
+  describe("brewer size", () => {
+    const aero = () => {
+      const m = blankRecipe("aeropress");
+      m.coffeeG = 23;
+      m.ratioN = 15;
+      m.bypassG = undefined;
+      m.timeS = 120;
+      m.steps = [
+        { at: "0:00", title: "Pour 345 g", detail: "Pour to 345 g, stir.", kind: "pour", fromG: 0, toG: 345 },
+        { at: "1:30", title: "Press", detail: "Press gently.", kind: "press" },
+      ];
+      return m;
+    };
+
+    it("fits a saved recipe to the brewer and tops up", () => {
+      const m = aero();
+      const before = JSON.stringify(m);
+      const v = viewUserRecipe(m, undefined, "en", 295);
+      expect(v.waterG).toBe(257);
+      expect(v.bypassG).toBe(345 - 257);
+      expect(v.cupG).toBe(345);
+      expect(v.capacity?.concentrated).toBe(true);
+      expect(v.steps[0].toG).toBe(257);
+      expect(v.steps[0].title).toBe("Pour 257 g");
+      expect(v.steps[0].detail).toBe("Pour to 257 g, stir.");
+      const top = v.steps[v.steps.length - 1];
+      expect(top.title).toBe("Top up");
+      expect(top.toG).toBe(88);
+      expect(v.why.some((l) => l.includes("295"))).toBe(true);
+      expect(JSON.stringify(m)).toBe(before);
+    });
+
+    it("raises a recipe's own bypass pour instead of adding a step", () => {
+      const m = aero();
+      m.ratioN = 17;
+      m.bypassG = 100;
+      m.steps = [
+        { at: "0:00", title: "Pour", detail: "Pour to 291 g.", kind: "pour", fromG: 0, toG: 291 },
+        { at: "1:30", title: "Press", detail: "Press.", kind: "press" },
+        { at: "2:00", title: "Dilute", detail: "Add 100 g.", kind: "pour", fromG: 0, toG: 100 },
+      ];
+      const v = viewUserRecipe(m, undefined, "en", 295);
+      expect(v.waterG).toBe(257);
+      expect(v.bypassG).toBe(134);
+      expect(v.steps).toHaveLength(3);
+      expect(v.steps[0].toG).toBe(257);
+      expect(v.steps[0].detail).toBe("Pour to 257 g.");
+      expect(v.steps[2].toG).toBe(134);
+      expect(v.steps[2].detail).toBe("Add 134 g.");
+    });
+
+    it("leaves the recipe alone without a size or for brewers without one", () => {
+      const m = aero();
+      expect(viewUserRecipe(m).steps).toEqual(m.steps);
+      expect(viewUserRecipe(m).capacity).toBeUndefined();
+      const v = blankRecipe("v60");
+      expect(viewUserRecipe(v, undefined, "en", 295).capacity).toBeUndefined();
+      expect(viewUserRecipe(m, undefined, "en", 2000).steps).toEqual(m.steps);
+    });
+
+    it("splits into rounds when even 1:5 does not fit", () => {
+      const m = aero();
+      m.coffeeG = 60;
+      m.ratioN = 15;
+      const v = viewUserRecipe(m, undefined, "en", 295);
+      expect(v.capacity?.rounds).toBeGreaterThan(1);
+      expect(v.coffeeG).toBeLessThan(60);
+      expect(v.warnings.length).toBe(1);
+    });
+  });
+
   it("keeps Gaggiuino only on espresso cards", () => {
     const espresso = recommendBrew({
       method: "espresso",

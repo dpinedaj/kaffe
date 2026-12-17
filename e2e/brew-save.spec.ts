@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { en } from "../src/i18n/en";
+import { openCoffeeSheet } from "./brewNav";
 
 const ITEM = {
   id: "lib-1",
@@ -35,18 +36,23 @@ for (const viewport of [{ width: 375, height: 800 }, { width: 1440, height: 900 
         localStorage.setItem("kaffe.library.v1", JSON.stringify([item]));
       }, ITEM);
       await page.goto("/");
-      await page.getByRole("button", { name: en["brew.profile"], exact: true }).click();
-      await page.locator("select:has(option[value='lib-1'])").selectOption("lib-1");
-      await page.getByRole("button", { name: en["coffees.saveTo"] }).click();
+      let sheet = await openCoffeeSheet(page);
+      await sheet.getByRole("button", { name: en["brew.profile"], exact: true }).click();
+      await sheet.locator("select:has(option[value='lib-1'])").selectOption("lib-1");
+      await sheet.getByRole("button", { name: en["coffees.saveTo"] }).click();
 
-      // The coffee is selected in My coffees, tagged as roasted by you.
-      await expect(page.getByText(en["coffees.fromRoast"]).first()).toBeVisible();
-      await expect(page.getByText("Guji natural").first()).toBeVisible();
+      // Saving opens My coffees with the coffee in use, tagged as roasted by you.
+      const mine = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: en["coffees.tab"], exact: true }) });
+      await expect(mine.getByText(en["coffees.fromRoast"]).first()).toBeVisible();
+      await expect(mine.getByText("Guji natural").first()).toBeVisible();
+      await mine.getByRole("button", { name: en["common.close"] }).click();
+      await expect(mine).toHaveCount(0);
 
       // Attaching the same roast again offers Open instead of a second Save.
-      await page.getByRole("button", { name: en["brew.profile"], exact: true }).click();
-      await expect(page.getByText(en["coffees.inMine"])).toBeVisible();
-      await expect(page.getByRole("button", { name: en["coffees.saveTo"] })).toHaveCount(0);
+      sheet = await openCoffeeSheet(page);
+      await sheet.getByRole("button", { name: en["brew.profile"], exact: true }).click();
+      await expect(sheet.getByText(en["coffees.inMine"])).toBeVisible();
+      await expect(sheet.getByRole("button", { name: en["coffees.saveTo"] })).toHaveCount(0);
     });
   });
 }

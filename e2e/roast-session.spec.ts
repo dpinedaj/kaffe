@@ -13,7 +13,7 @@ async function open(page: Page) {
     };
   });
   await page.goto("/");
-  await expect(page.getByTestId("studio-stats")).toBeVisible();
+  await expect(page.getByTestId("chart-stage")).toBeVisible();
 }
 
 const gum = (page: Page) => page.evaluate(() => (window as unknown as { __gum: number }).__gum);

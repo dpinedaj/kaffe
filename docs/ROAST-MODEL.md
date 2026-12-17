@@ -152,6 +152,16 @@ For **medium and dark**, development time is 40% slope-based and 60% this DTR, t
 
 Community / official KL evidence: Nordic Light ~5:20–6:30; Classic / Ninja / Firestarter ~9:00–9:35; Nano 7 typical ~10 min at 120 g.
 
+### Roast log dial-in (Kaffe heuristic)
+
+The Plan screen's **Roast log · dial-in** card lists the last five roasts of the lot (the same green lot, or the same origin, variety and process when there is no lot), oldest first. After cupping you mark each one **Under**, **Right** or **Over** developed, and the card suggests the level for the next roast (`src/roast/lib/roastDial.ts`):
+
+- **Under** raises the Kaffelogic level by **0.3**; **Over** lowers it by 0.3; **Right** keeps it.
+- If an earlier roast was judged the other way on the far side (over at a higher level, or under at a lower one), the suggestion is the **midpoint** between the two, rounded to 0.1. Two roasts 0.1 apart settle on the last one.
+- Levels stay inside the Nano's **0.1–5.9**. **Use** locks that level in the plan (auto level off).
+
+All of this is a **Kaffe heuristic**, not a published rule. The lever is level because on Kaffelogic it is the drop stop: a higher level drops later and hotter, and Kaffe's model then reshapes development around the new drop (see above). One step of 0.3 is about **0.65 °C** of drop on the Nordic 205–218 °C table (~2.2 °C per level), small enough to taste one change at a time. Halving toward an opposite verdict is the same narrowing Brew's grind dial-in uses. The verdict is yours, from the cup: under-developed tends to taste grassy, sour or astringent, over-developed roasty, bitter or flat. Kaffe does not infer it from the curve, colour or cupping scores.
+
 ---
 
 ## 5. Density from altitude

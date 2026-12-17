@@ -57,12 +57,9 @@ const SCREENS: Screen[] = [
     name: "brew-coffees",
     mode: "brew",
     open: async ({ page, d, phone }) => {
-      if (phone) {
-        // The "Your coffee" card holds My coffees (collapsed at first).
-        const mine = btn(page, d["coffees.tab"]);
-        if (!(await mine.first().isVisible())) await clickVisible(page, page.getByRole("button", { name: new RegExp(`^${d["brew.yourCoffee"]}`) }));
-        await clickVisible(page, mine);
-      } else await clickVisible(page, btn(page, d["coffees.tab"]));
+      // The My coffees sheet: the Coffee card's link; on phones, the link in the Coffee tile's sheet.
+      if (phone) await clickVisible(page, page.getByTestId("tile-coffee"));
+      await clickVisible(page, page.getByRole("button", { name: new RegExp(`^${d["coffees.tab"]}`) }));
     },
   },
   {
@@ -86,12 +83,17 @@ const SCREENS: Screen[] = [
     },
   },
   { name: "roast-plan", mode: "roast", open: async () => {} },
-  ...(["studio.flavor", "studio.zonesTab", "studio.result"] as const).map(
-    (key): Screen => ({
-      name: `roast-plan-${key.split(".")[1]}`,
+  // Plan's long parts live in sheets: the phone tiles open them, on wide screens the cards' links do.
+  ...([
+    ["flavor", "plan.flavorEdit"],
+    ["zonesTab", "plan.editZones"],
+    ["result", "plan.fullResult"],
+  ] as const).map(
+    ([name, key]): Screen => ({
+      name: `roast-plan-${name}`,
       mode: "roast",
       open: async ({ page, d, phone }) => {
-        if (phone) await expandAccordions(page, key === "studio.flavor" ? 0 : key === "studio.zonesTab" ? 1 : 2);
+        if (phone) await clickVisible(page, page.getByTestId(`roast-tile-${name === "zonesTab" ? "zones" : name}`));
         else await clickVisible(page, btn(page, d[key]));
       },
     }),
@@ -101,20 +103,6 @@ const SCREENS: Screen[] = [
   { name: "roast-library", mode: "roast", open: async ({ page, d }) => clickVisible(page, page.getByTestId("mode-bar").getByRole("tab", { name: d["nav.library"] })) },
   { name: "roast-coach", mode: "roast", open: openCoach },
 ];
-
-/** Phone Plan: open the n-th collapsed full-width section (the accordion headers), so its content is audited. */
-async function expandAccordions(page: Page, n: number) {
-  const idx = await page.evaluate((n) => {
-    const heads = Array.from(document.querySelectorAll<HTMLElement>('main button[aria-expanded="false"]')).filter(
-      (b) => b.getBoundingClientRect().width > window.innerWidth * 0.75,
-    );
-    heads.forEach((b, i) => (b.dataset.uxHead = String(i)));
-    return Math.min(n, heads.length - 1);
-  }, n);
-  if (idx < 0) return;
-  await page.locator(`[data-ux-head="${idx}"]`).click();
-  await page.waitForTimeout(300);
-}
 
 async function openScreen(page: Page, s: Screen, theme: Theme, locale: Locale) {
   await seed(page, s.mode, theme, locale);
