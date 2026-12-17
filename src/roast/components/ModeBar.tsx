@@ -28,7 +28,8 @@ export function ModeBar({
   const index = MODES.indexOf(route as (typeof MODES)[number]);
   return (
     <div className="flex items-center gap-2" data-testid="mode-bar" onPointerEnter={onPreload} onFocus={onPreload}>
-      <div role="tablist" className={`relative flex p-1 ${banner ? "rounded-full bg-white/12" : "obsidian flex-1 rounded-2xl"}`}>
+      {/* Equal tabs (the banner track sizes to its widest word), so the pill's quarter steps land on each tab. */}
+      <div role="tablist" className={`relative p-1 ${banner ? "grid grid-cols-4 rounded-full bg-white/12" : "obsidian flex flex-1 rounded-2xl"}`}>
         {index >= 0 && (
           <span
             aria-hidden="true"
