@@ -88,8 +88,9 @@ test.describe("desktop 1440 x 900", () => {
     expect(ratio).toBeLessThan(16.7);
     await grind.getByRole("button", { name: /^Use the suggestion/ }).click();
     await expect(page.getByRole("spinbutton", { name: en["brew.ratio"] })).toHaveValue(new RegExp(`^${String(ratio).replace(".", "[.,]")}$`));
-    // The grinder of that cup is set: the card names it with its clicks.
-    await expect(page.getByTestId("brew-cards").getByText(/^C40 MK4 · \d+/)).toBeVisible();
+    // The grinder of that cup is set: the card leads with its clicks and names the grinder under them.
+    await expect(page.getByTestId("brew-cards").getByText(/^\d+ clicks$/)).toBeVisible();
+    await expect(page.getByTestId("brew-cards").getByText(/^C40 MK4 · /)).toBeVisible();
     // All cups opens the dial-in sheet for this coffee.
     await grind.getByRole("button", { name: new RegExp(`^${en["dial.allCups"]}`) }).click();
     const sheet = page.getByRole("dialog", { name: en["dial.sheetTitle"].replace("{n}", "3") });

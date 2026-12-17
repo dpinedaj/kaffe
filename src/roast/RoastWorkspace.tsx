@@ -188,7 +188,7 @@ export default function RoastWorkspace({
         data-testid="roast-banner"
         className="flex shrink-0 flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-hero px-7 py-4 text-on-hero"
       >
-        <div className="min-w-0 flex-[1_1_360px]">
+        <div className="min-w-0 flex-[1_1_480px]">
           <div className="truncate text-[13px] font-semibold tracking-[0.04em] text-hero-muted uppercase">{eyebrow}</div>
           <div className="mt-1 flex min-w-0 items-center gap-3">
             <h1 className="min-w-0 truncate text-[30px] leading-tight font-bold tracking-tight">{title}</h1>

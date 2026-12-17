@@ -193,10 +193,19 @@ input[type="range"] {
   min-height: 24px;
 }
 
-button,
-input,
-select {
-  font: inherit;
+/* Controls take the surrounding font by default. In the base layer, so a text-* utility on a button or select wins (it
+   used to sit unlayered here, which overrode every size class on every button). */
+@layer base {
+  button,
+  input,
+  select {
+    font: inherit;
+  }
+  /* A 24 px tap target at least (WCAG 2.5.8): at their intended 15 px a field's line box is 23 px. */
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]) {
+    min-height: 24px;
+  }
 }
 
 @layer base {

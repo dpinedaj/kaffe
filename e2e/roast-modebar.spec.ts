@@ -38,10 +38,15 @@ test("the switch and the banner keep their place in every mode, and a closing Li
   const banner = page.getByTestId("roast-banner");
   const bar = banner.getByRole("tablist");
   const where = async () => {
-    const b = (await bar.boundingBox())!;
-    const s = (await banner.boundingBox())!;
+    const b = await bar.boundingBox();
+    const s = await banner.boundingBox();
+    if (!b || !s) return "not drawn"; // mid re-render: the poll tries again
     return [Math.round(b.x), Math.round(b.y), Math.round(s.y), Math.round(s.height)].join(",");
   };
+  // Measure the start only once the banner is drawn in its final font: an earlier reading (fallback font, or no box
+  // yet) made this flaky under load.
+  await expect(bar).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   const start = await where();
   for (const key of ["nav.library", "nav.plan", "nav.roastMode", "nav.review", "nav.plan"] as const) {
     await bar.getByRole("tab", { name: en[key], exact: true }).click();

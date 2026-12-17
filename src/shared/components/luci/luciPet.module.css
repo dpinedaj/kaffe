@@ -1,0 +1,86 @@
+/* Luci the pet. The poses, scenes and their own moves live in luciFigure.module.css; this file is the corner, the
+   idle life (data-micro, set for a moment and removed), being carried, and the speech bubble. Transform and opacity
+   only. */
+
+/* The corner: bottom right, where the coach button used to be, above the phone's safe area. Luci floats over the
+   page and never reserves room in it; carried elsewhere, Luci is moved by a translate from this corner. Only the
+   figure itself takes the pointer. Below the coach panel and sheets (z-40), above the page. */
+.pet {
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: calc(6px + env(safe-area-inset-bottom));
+  z-index: 30;
+  user-select: none;
+  pointer-events: none;
+}
+@media (min-width: 1024px) { .pet { right: 16px; bottom: 16px; } }
+
+.luci {
+  display: block;
+  width: 68px;
+  height: 64px;
+  margin-left: auto;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (min-width: 1024px) { .luci { width: 84px; height: 80px; } }
+.luci:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 12px; }
+.luci :global(svg) { pointer-events: none; }   /* the props (a rolling ball, dirt) never catch a click */
+.pet[data-dragging] .luci { cursor: grabbing; }
+
+/* ---- the idle life: one short move at a time ---- */
+.pet[data-micro="blink"] :global(.luci-eyes-anim) { animation: blink 0.24s ease-in-out 1; }
+.pet[data-micro="blink2"] :global(.luci-eyes-anim) { animation: blink 0.24s ease-in-out 2; }
+@keyframes blink { 50% { transform: scaleY(0.1); } }
+.pet[data-micro="flickL"] :global(.luci-ear-l-anim) { animation: flickL 0.7s ease-in-out 1; }
+.pet[data-micro="flickR"] :global(.luci-ear-r-anim) { animation: flickR 0.7s ease-in-out 1; }
+@keyframes flickL { 30% { transform: rotate(-12deg); } 60% { transform: rotate(3deg); } }
+@keyframes flickR { 30% { transform: rotate(12deg); } 60% { transform: rotate(-3deg); } }
+/* a wag: the tail's middle and tip follow the base a beat late */
+.pet[data-micro="wag"] :global(.luci-tail-anim) { animation: wag 0.36s cubic-bezier(.45, 0, .55, 1) 4 alternate; }
+.pet[data-micro="wag"] :global(.luci-tail-mid-anim) { animation: wag 0.36s cubic-bezier(.45, 0, .55, 1) 70ms 4 alternate; }
+.pet[data-micro="wag"] :global(.luci-tail-tip-anim) { animation: wag 0.36s cubic-bezier(.45, 0, .55, 1) 140ms 4 alternate; }
+@keyframes wag { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+/* three slow breaths, then still */
+.pet[data-micro="breathe"] :global(.luci-body-anim) { animation: breathe 2.2s ease-in-out 3; }
+@keyframes breathe { 50% { transform: scale(1.012, 1.02); } }
+/* a curious head tilt, held a moment */
+.pet[data-micro="tilt"] :global(.luci-head-anim) { animation: tilt 1.6s ease-in-out 1; }
+@keyframes tilt { 30%, 70% { transform: rotate(8deg); } }
+
+/* being carried: Luci dangles; landing squashes */
+.pet[data-dragging] :global(.luci-root-anim) { animation: dangle 0.35s ease-in-out infinite alternate; }
+@keyframes dangle { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.pet[data-landed] :global(.luci-root-anim) { animation: land 0.45s cubic-bezier(.34, 1.56, .64, 1) 1; }
+@keyframes land { 0% { transform: scale(1.06, 0.9); } 60% { transform: scale(0.98, 1.03); } 100% { transform: scale(1); } }
+
+/* the tab is hidden: everything holds still */
+.pet[data-paused] :global(*) { animation-play-state: paused !important; }
+
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: max-content;
+  max-width: 15rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-card);
+  color: var(--color-fg);
+  padding: 0.25rem 0.5rem;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  animation: pop 220ms cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes pop { from { transform: scale(0.6) translateY(6px); opacity: 0; } }
+/* near the top of the screen the bubbles open underneath */
+.bubbleBelow { bottom: auto; top: calc(100% + 6px); }
+
+/* reduced motion: the component starts no scenes and sends only blinks and ear twitches; nothing else moves */
+@media (prefers-reduced-motion: reduce) {
+  .pet :global(*), .bubble { transition: none !important; }
+  .pet :global(*:not(.luci-eyes-anim):not(.luci-ear-l-anim):not(.luci-ear-r-anim)), .bubble { animation: none !important; }
+}

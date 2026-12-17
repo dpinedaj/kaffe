@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.5.0 — 2026-12-17
+
+Meet **Luci**, Kaffe's husky assistant: Luci floats in the corner, opens the AI coach and cheers when a brew or a first crack lands. Cards read cleanly at every window size, and buttons finally get the type they were designed with.
+
+### Luci
+- **Luci in the corner** on phones and desktops: tap for a tip for the screen you are on and **Ask Luci**, which opens the coach
+- **Alive but quiet**: blinks, ear flicks and a wag, a short play scene now and then, and a nap after three quiet minutes; reduced motion keeps blinks only
+- **Carry Luci anywhere** by mouse, touch or the arrow keys; Luci stays where you put it on this device
+- **Reacts** to a finished brew timer and a marked first crack, and barks at a first-crack alert
+- **Show Luci** in the ⋯ menu; hidden, the chat button (phones) and the rail (desktop) still open the coach
+- The coach panel, its replies and its buttons now speak as Luci, in English and Spanish
+
+### Brew
+- **Grind · dial-in** leads with the setting ("22.5", "18 clicks"), with the grinder and grind size under it, so the number you turn to is never cut off
+
+### Fixes
+- Card rows no longer overlap: a long value drops under its label instead of running over it (Grinder, Origin, Altitude, the grinder offset and more)
+- Buttons and selects get their intended size and weight; a global rule had been overriding them since 1.0
+- The desktop ⋯ menu draws above the cards instead of behind them
+- Switches keep their shape next to long labels; Light / Medium / Dark fits narrow cards
+- Card footers and headers wrap instead of running past the card edge; page titles get room before the banner squeezes them
+
 ## 1.4.0 — 2026-12-17
 
 A new look, and Brew and Roast both laid out as six cards beside the steps or the curve, so a desktop window shows everything at once and a phone opens one card at a time. Roast gains a dial-in: mark how each roast developed and Kaffe suggests the level for the next one.

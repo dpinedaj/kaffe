@@ -1,0 +1,478 @@
+/* Luci's rig in motion. A pose sets each part's transform and opacity inline; these transitions blend one
+   pose into the next. The pose's own moves animate the inner `luci-*-anim` groups, so they never fight the pose, and
+   each runs once or a few times and stops: nothing loops while Luci simply waits (an animation on part of an inline
+   SVG repaints the drawing every frame it runs). Sleep is the one exception: the zzz and breaths run while Luci sleeps,
+   and the pet pauses them while the tab is hidden. Transform and opacity only. */
+
+/* in a layer, so a size utility on the figure (h-8 w-8) wins over this default */
+@layer components { .figure { display: block; width: 100%; height: 100%; overflow: visible; } }
+.figure :global([data-part]) { transition: transform 0.45s cubic-bezier(.3, .7, .3, 1), opacity 0.22s ease; }
+/* eyes and mouths swap at once, so a face never shows two pairs of eyes */
+.figure :global(:is([data-part^="eyes"], [data-part^="mouth"])) { transition: transform 0.45s cubic-bezier(.3, .7, .3, 1), opacity 0s; }
+/* the ball and the bone pop in by scale (their keyframes), so they show and hide at once, never see-through */
+.figure :global(:is([data-part="ball"], [data-part="bone"])) { transition: transform 0.45s cubic-bezier(.3, .7, .3, 1), opacity 0s; }
+/* the hind leg never fades: it shows tucked at the haunch and swings out with an overshoot (luci-rig.ts TUCKED) */
+.figure :global([data-part="hindL"]) { transition: transform 0.5s cubic-bezier(.34, 1.5, .64, 1), opacity 0s; }
+/* the eyes follow the cursor (the pet writes --px/--py) */
+.figure :global(.luci-pupils-look) { transform: translate(var(--px, 0px), var(--py, 0px)); transition: transform 140ms ease-out; }
+
+/* talk: the jaw opens and closes a few times, then rests shut */
+.figure[data-pose="talk"] :global(.luci-mouth-open-anim) { opacity: 0; animation: luci-flap 0.3s steps(1, end) 5; }
+@keyframes luci-flap { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* think: the thought bubbles appear one after another */
+.figure[data-pose="think"] :global(.luci-thought-anim) { animation: luci-rise 0.9s ease-out both; }
+
+/* celebrate, calm: one small hop, three wags, sparkles that fade in and settle; no confetti */
+.figure[data-pose="celebrate"] :global(.luci-root-anim) { animation: luci-hop 0.6s cubic-bezier(.3, 0, .5, 1) 1; }
+.figure[data-pose="celebrate"] :global(.luci-sparkles-anim) { animation: luci-rise 1.2s ease-out both; }
+@keyframes luci-hop { 40% { transform: translateY(-5px); } 70% { transform: translateY(0) scale(1.02, 0.97); } }
+@keyframes luci-wag { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes luci-rise { from { opacity: 0; transform: translateY(6px); } }
+
+/* sleep, curled up: slow breaths and zzz that drift up while Luci sleeps */
+.figure[data-pose="sleep"] :global(.luci-zzz-anim) { opacity: 0.6; animation: luci-zzz 3s ease-out 1s infinite both; }
+.figure[data-pose="sleep"] :global(.luci-body-anim) { animation: luci-breathe 3.6s ease-in-out infinite; }
+@keyframes luci-zzz { from { opacity: 0; transform: translate(-4px, 6px); } 30% { opacity: 1; } to { opacity: 0; transform: translate(2px, -3px); } }
+@keyframes luci-breathe { 50% { transform: scale(1.015, 1.025); } }
+
+/* ---- the play scenes ----
+   Each runs once over the pet's scene length, then Luci rests. Classic principles, in transforms only: a wind-up
+   before each action, squash and stretch around the feet, overshoot and settle, the ears and the three tail segments
+   lagging the body (follow-through), clods that fly in arcs (x and y eased apart), and breathing under it all. Easing
+   is set per step inside the keyframes. */
+
+/* breathing carries on under every scene */
+.figure:is([data-pose="chase"], [data-pose="dig"], [data-pose="eat"], [data-pose="ball"], [data-pose="groom"],
+  [data-pose="stretch"], [data-pose="scratch"], [data-pose="ears"]) :global(.luci-body-anim) {
+  animation: luci-breathe 2.7s ease-in-out infinite;
+}
+
+/* the wag: the base swings, the middle and the tip follow 70 and 140 ms later, so the tail whips */
+.figure:is([data-pose="celebrate"], [data-pose="chase"], [data-pose="dig"], [data-pose="eat"], [data-pose="ball"],
+  [data-pose="scratch"]) :global(.luci-tail-anim) {
+  animation: luci-wag var(--wag) cubic-bezier(.45, 0, .55, 1) var(--wag-at, 0s) var(--wag-n) alternate both;
+}
+.figure:is([data-pose="celebrate"], [data-pose="chase"], [data-pose="dig"], [data-pose="eat"], [data-pose="ball"],
+  [data-pose="scratch"]) :global(.luci-tail-mid-anim) {
+  animation: luci-wag-mid var(--wag) cubic-bezier(.45, 0, .55, 1) calc(var(--wag-at, 0s) + 70ms) var(--wag-n) alternate both;
+}
+.figure:is([data-pose="celebrate"], [data-pose="chase"], [data-pose="dig"], [data-pose="eat"], [data-pose="ball"],
+  [data-pose="scratch"]) :global(.luci-tail-tip-anim) {
+  animation: luci-wag-tip var(--wag) cubic-bezier(.45, 0, .55, 1) calc(var(--wag-at, 0s) + 140ms) var(--wag-n) alternate both;
+}
+.figure[data-pose="celebrate"] { --wag: 0.36s; --wag-n: 6; }
+.figure[data-pose="chase"] { --wag: 0.2s; --wag-n: 18; }
+.figure[data-pose="dig"] { --wag: 0.32s; --wag-n: 16; }
+.figure[data-pose="eat"] { --wag: 0.28s; --wag-at: 4.5s; --wag-n: 5; }
+.figure[data-pose="ball"] { --wag: 0.26s; --wag-at: 0.9s; --wag-n: 14; }
+.figure[data-pose="scratch"] { --wag: 0.24s; --wag-at: 3s; --wag-n: 3; }
+@keyframes luci-wag-mid { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes luci-wag-tip { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+
+/* an ear's flick at the end of a move: back, past rest, settle */
+@keyframes luci-flick-l {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  35% { transform: rotate(-14deg) scaleY(0.92); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  75% { transform: rotate(3deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes luci-flick-r {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  35% { transform: rotate(14deg) scaleY(0.92); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  75% { transform: rotate(-3deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
+/* chase the tail: four hops round after it. Each is a crouch (squash), a rise (stretch), a quick turn at the top of the
+   hop and a squashy landing; the last landing overshoots, then a dizzy wobble. The turn is a body twist: Luci narrows
+   to 56 % with a lean and a skew, then mirrors in one step, so no frame is ever a sliver. Every step uses the same
+   transform list, so nothing falls back to matrix interpolation. The ears flop on each landing a beat late. */
+.figure[data-pose="chase"] :global(.luci-root-anim) { animation: luci-spin 4.2s linear 1 both; }
+.figure[data-pose="chase"] :global(.luci-ear-l-anim) { animation: luci-land-l 0.88s ease-out 0.9s 4; }
+.figure[data-pose="chase"] :global(.luci-ear-r-anim) { animation: luci-land-r 0.88s ease-out 0.96s 4; }
+@keyframes luci-spin {
+  0% { transform: translateY(0px) scale(1, 1) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  4% { transform: translateY(2px) scale(1.07, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  9% { transform: translateY(-8.5px) scale(0.8, 1.06) rotate(-3deg) skewY(4deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  10.5% { transform: translateY(-9.5px) scale(0.56, 1.05) rotate(-5deg) skewY(7deg); animation-timing-function: steps(1, end); }
+  12% { transform: translateY(-9.5px) scale(-0.56, 1.05) rotate(-5deg) skewY(7deg); animation-timing-function: ease-out; }
+  14% { transform: translateY(-7px) scale(-0.85, 1.04) rotate(-2deg) skewY(3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  20% { transform: translateY(1px) scale(-1.08, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  21% { transform: translateY(0px) scale(-1, 1) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  25% { transform: translateY(2px) scale(-1.07, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  30% { transform: translateY(-8.5px) scale(-0.8, 1.06) rotate(3deg) skewY(-4deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  31.5% { transform: translateY(-9.5px) scale(-0.56, 1.05) rotate(5deg) skewY(-7deg); animation-timing-function: steps(1, end); }
+  33% { transform: translateY(-9.5px) scale(0.56, 1.05) rotate(5deg) skewY(-7deg); animation-timing-function: ease-out; }
+  35% { transform: translateY(-7px) scale(0.85, 1.04) rotate(2deg) skewY(-3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  41% { transform: translateY(1px) scale(1.08, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  42% { transform: translateY(0px) scale(1, 1) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  46% { transform: translateY(2px) scale(1.07, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  51% { transform: translateY(-8.5px) scale(0.8, 1.06) rotate(-3deg) skewY(4deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  52.5% { transform: translateY(-9.5px) scale(0.56, 1.05) rotate(-5deg) skewY(7deg); animation-timing-function: steps(1, end); }
+  54% { transform: translateY(-9.5px) scale(-0.56, 1.05) rotate(-5deg) skewY(7deg); animation-timing-function: ease-out; }
+  56% { transform: translateY(-7px) scale(-0.85, 1.04) rotate(-2deg) skewY(3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  62% { transform: translateY(1px) scale(-1.08, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  63% { transform: translateY(0px) scale(-1, 1) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  67% { transform: translateY(2px) scale(-1.07, 0.9) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
+  72% { transform: translateY(-8.5px) scale(-0.8, 1.06) rotate(3deg) skewY(-4deg); animation-timing-function: cubic-bezier(.3, 0, .6, 1); }
+  73.5% { transform: translateY(-9.5px) scale(-0.56, 1.05) rotate(5deg) skewY(-7deg); animation-timing-function: steps(1, end); }
+  75% { transform: translateY(-9.5px) scale(0.56, 1.05) rotate(5deg) skewY(-7deg); animation-timing-function: ease-out; }
+  77% { transform: translateY(-7px) scale(0.85, 1.04) rotate(2deg) skewY(-3deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  83% { transform: translateY(2px) scale(1.1, 0.87) rotate(0deg) skewY(0deg); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  87% { transform: translateY(-1px) scale(0.97, 1.04) rotate(0deg) skewY(0deg); animation-timing-function: ease-in-out; }
+  90% { transform: translateY(0px) scale(1, 1) rotate(0deg) skewY(0deg); animation-timing-function: ease-in-out; }
+  93% { transform: translateY(0px) scale(1, 1) rotate(-4deg) skewY(0deg); animation-timing-function: ease-in-out; }
+  96% { transform: translateY(0px) scale(1, 1) rotate(3deg) skewY(0deg); animation-timing-function: ease-in-out; }
+  98.5% { transform: translateY(0px) scale(1, 1) rotate(-1deg) skewY(0deg); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0px) scale(1, 1) rotate(0deg) skewY(0deg); }
+}
+@keyframes luci-land-l { 0% { transform: none; } 30% { transform: rotate(-16deg) scaleY(0.88); } 65% { transform: rotate(4deg); } 100% { transform: none; } }
+@keyframes luci-land-r { 0% { transform: none; } 30% { transform: rotate(16deg) scaleY(0.88); } 65% { transform: rotate(-4deg); } 100% { transform: none; } }
+
+/* dig: a crouch, then the front paws take turns (pull back, strike, squash), the body rocks with them, clods fly to
+   both sides in arcs, and the hole grows a bit with each stroke; at the end Luci looks up and the ears flick */
+.figure[data-pose="dig"] :global(.luci-root-anim) { animation: luci-crouch 0.5s ease-in-out 1, luci-rock 0.84s ease-in-out 0.5s 6; }
+.figure[data-pose="dig"] :global(.luci-leg-l-anim) { animation: luci-dig-paw 0.42s linear 0.3s 12; }
+.figure[data-pose="dig"] :global(.luci-leg-r-anim) { animation: luci-dig-paw 0.42s linear 0.51s 12; }
+.figure[data-pose="dig"] :global(.luci-head-anim) { animation: luci-bob 0.42s ease-in-out 0.36s 12, luci-look-up 0.9s linear 5.3s 1; }
+.figure[data-pose="dig"] :global(.luci-ear-l-anim) { animation: luci-flick-l 0.6s linear 5.45s 1; }
+.figure[data-pose="dig"] :global(.luci-ear-r-anim) { animation: luci-flick-r 0.6s linear 5.55s 1; }
+.figure[data-pose="dig"] :global(.luci-hole-anim) { animation: luci-hole 6.2s linear 1 both; }
+.figure[data-pose="dig"] :global(.luci-clod) { opacity: 0; animation: luci-dirt-xl 0.84s cubic-bezier(.25, .6, .45, 1) 0.55s 6; }
+.figure[data-pose="dig"] :global(.luci-dirt-y) { animation: luci-dirt-y 0.84s linear 0.55s 6; }
+.figure[data-pose="dig"] :global(.luci-dirt-2) { animation-name: luci-dirt-xr; animation-delay: 0.76s; }
+.figure[data-pose="dig"] :global(.luci-dirt-2 .luci-dirt-y) { animation-delay: 0.76s; }
+.figure[data-pose="dig"] :global(.luci-dirt-3) { animation-name: luci-dirt-xl2; animation-delay: 0.97s; }
+.figure[data-pose="dig"] :global(.luci-dirt-3 .luci-dirt-y) { animation-name: luci-dirt-y2; animation-delay: 0.97s; }
+.figure[data-pose="dig"] :global(.luci-dirt-4) { animation-name: luci-dirt-xr2; animation-delay: 1.18s; }
+.figure[data-pose="dig"] :global(.luci-dirt-4 .luci-dirt-y) { animation-name: luci-dirt-y2; animation-delay: 1.18s; }
+.figure[data-pose="dig"] :global(.luci-dirt-5) { animation-name: luci-dirt-xr; animation-delay: 1.4s; animation-iteration-count: 5; }
+.figure[data-pose="dig"] :global(.luci-dirt-5 .luci-dirt-y) { animation-delay: 1.4s; animation-iteration-count: 5; }
+@keyframes luci-crouch { 50% { transform: translateY(2px) scale(1.05, 0.94); } }
+@keyframes luci-rock { 25% { transform: rotate(-1.4deg); } 75% { transform: rotate(1.4deg); } }
+@keyframes luci-dig-paw {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .4, 1); }
+  38% { transform: translateY(-10px) rotate(8deg); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  56% { transform: translateY(2px) rotate(-3deg) scale(1.1, 0.96); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  78% { transform: translateY(-0.5px) scale(0.98, 1.01); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes luci-bob { 55% { transform: translateY(1.8px) rotate(0.6deg); } }
+@keyframes luci-look-up {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  35% { transform: translateY(-6px) rotate(-3deg); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  70%, 100% { transform: translateY(-5px) rotate(-2deg); }
+}
+@keyframes luci-hole {
+  0% { opacity: 0; transform: scale(0.1, 0.2); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+  10% { opacity: 1; transform: scale(0.32, 0.5); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+  26% { transform: scale(0.52, 0.7); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+  44% { transform: scale(0.72, 0.84); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+  64% { transform: scale(0.9, 0.94); animation-timing-function: cubic-bezier(.34, 1.4, .64, 1); }
+  80% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: scale(0.94); }
+}
+@keyframes luci-dirt-xl { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-30px); } }
+@keyframes luci-dirt-xl2 { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(-20px); } }
+@keyframes luci-dirt-xr { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(32px); } }
+@keyframes luci-dirt-xr2 { 0% { opacity: 0; transform: none; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateX(21px); } }
+/* up decelerating, down accelerating: gravity */
+@keyframes luci-dirt-y {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  42% { transform: translateY(-22px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { transform: translateY(3px); }
+}
+@keyframes luci-dirt-y2 {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  45% { transform: translateY(-31px); animation-timing-function: cubic-bezier(.6, 0, .8, .4); }
+  100% { transform: translateY(1px); }
+}
+
+/* eat: a bone is tossed in on an arc (x eased apart from y, spinning as it comes), Luci looks up and opens wide
+   (anticipation), catches it with a little impact dip, chews at an uneven pace (the bone wobbles, the jaw works),
+   eats it in three bites, and comes up grinning with a wag, the ears lagging each move */
+.figure[data-pose="eat"] :global(.luci-bone-anim) { animation: luci-bone-x 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-bone-y) { animation: luci-bone-y 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-bone-chew) { animation: luci-bone-chew 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-head-anim) { animation: luci-eat-head 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-mouth-open-anim) { animation: luci-chew 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-ear-l-anim) { animation: luci-eat-ear-l 6s linear 1 both; }
+.figure[data-pose="eat"] :global(.luci-ear-r-anim) { animation: luci-eat-ear-r 6s linear 1 both; }
+@keyframes luci-bone-x {
+  0% { transform: translateX(46px) scale(0.2); animation-timing-function: ease-out; }
+  5% { transform: translateX(36px) scale(1.1); animation-timing-function: cubic-bezier(.25, .5, .45, 1); }
+  16%, 100% { transform: translateX(0px) scale(1); }
+}
+@keyframes luci-bone-y {
+  0% { transform: translateY(-40px); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  7% { transform: translateY(-74px); animation-timing-function: cubic-bezier(.6, 0, .85, .45); }
+  16% { transform: scale(1.1, 0.88); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  20%, 60% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  62% { transform: scaleX(0.7); animation-timing-function: ease-out; }
+  64%, 66% { transform: scaleX(0.75); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  68% { transform: scaleX(0.52); animation-timing-function: ease-out; }
+  70%, 72% { transform: scaleX(0.56); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  75% { transform: scale(0.3); animation-timing-function: ease-in; }
+  76%, 100% { transform: scale(0); }
+}
+/* the innermost group carries the spin, so it never swings the arc's offsets round */
+@keyframes luci-bone-chew {
+  0% { transform: translateY(0px) rotate(-200deg); animation-timing-function: cubic-bezier(.25, .5, .45, 1); }
+  16%, 20% { transform: translateY(0px) rotate(0deg); animation-timing-function: ease-in-out; }
+  23% { transform: translateY(1px) rotate(-5deg); animation-timing-function: ease-in-out; }
+  27% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
+  32% { transform: translateY(1.5px) rotate(-3deg); animation-timing-function: ease-in-out; }
+  36% { transform: rotate(5deg); animation-timing-function: ease-in-out; }
+  42% { transform: translateY(1px) rotate(-4deg); animation-timing-function: ease-in-out; }
+  45% { transform: rotate(2deg); animation-timing-function: ease-in-out; }
+  52% { transform: translateY(1.5px) rotate(-5deg); animation-timing-function: ease-in-out; }
+  57% { transform: rotate(3deg); animation-timing-function: ease-in-out; }
+  60%, 100% { transform: none; }
+}
+@keyframes luci-eat-head {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  6% { transform: translateY(-3px) rotate(-5deg); animation-timing-function: ease-in-out; }
+  13% { transform: translateY(-4px) rotate(-6deg); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  17% { transform: translateY(3px) rotate(2deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  22% { transform: none; animation-timing-function: ease-in-out; }
+  29% { transform: translateY(1.5px); animation-timing-function: ease-in-out; }
+  34% { transform: none; animation-timing-function: ease-in-out; }
+  43% { transform: translateY(1.5px) rotate(1deg); animation-timing-function: ease-in-out; }
+  48% { transform: none; animation-timing-function: ease-in-out; }
+  55% { transform: translateY(1.5px) rotate(-1deg); animation-timing-function: ease-in-out; }
+  60% { transform: none; animation-timing-function: ease-out; }
+  62% { transform: translateY(1.2px); animation-timing-function: ease-in-out; }
+  65% { transform: none; animation-timing-function: ease-out; }
+  68% { transform: translateY(1.2px); animation-timing-function: ease-in-out; }
+  71% { transform: none; animation-timing-function: ease-out; }
+  75% { transform: translateY(1.5px); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  81% { transform: translateY(-3px) rotate(-3deg); animation-timing-function: ease-in-out; }
+  88%, 100% { transform: none; }
+}
+@keyframes luci-chew {
+  0%, 5% { transform: scale(0); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  12% { transform: scale(1.1, 1.2); animation-timing-function: cubic-bezier(.6, 0, .9, .5); }
+  16% { transform: scaleY(0.4); animation-timing-function: ease-in-out; }
+  22% { transform: scaleY(0.65); animation-timing-function: ease-in-out; }
+  26% { transform: scaleY(0.3); animation-timing-function: ease-in-out; }
+  33% { transform: scaleY(0.6); animation-timing-function: ease-in-out; }
+  36% { transform: scaleY(0.3); animation-timing-function: ease-in-out; }
+  44% { transform: scaleY(0.65); animation-timing-function: ease-in-out; }
+  48% { transform: scaleY(0.3); animation-timing-function: ease-in-out; }
+  54% { transform: scaleY(0.6); animation-timing-function: ease-in-out; }
+  60% { transform: scaleY(0.35); animation-timing-function: ease-in; }
+  61.5% { transform: scaleY(0.75); animation-timing-function: ease-out; }
+  64% { transform: scaleY(0.3); animation-timing-function: ease-in; }
+  67.5% { transform: scaleY(0.75); animation-timing-function: ease-out; }
+  70% { transform: scaleY(0.3); animation-timing-function: ease-in; }
+  74% { transform: scaleY(0.7); animation-timing-function: ease-out; }
+  77% { transform: scaleY(0.2); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  83%, 100% { transform: none; }
+}
+@keyframes luci-eat-ear-l {
+  0%, 3% { transform: none; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  8% { transform: rotate(9deg); animation-timing-function: ease-in-out; }
+  19% { transform: rotate(-7deg) scaleY(0.94); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  26%, 78% { transform: none; animation-timing-function: ease-out; }
+  84% { transform: rotate(-12deg) scaleY(0.92); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  91% { transform: rotate(3deg); animation-timing-function: ease-in-out; }
+  96%, 100% { transform: none; }
+}
+@keyframes luci-eat-ear-r {
+  0%, 4% { transform: none; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  9% { transform: rotate(-9deg); animation-timing-function: ease-in-out; }
+  20% { transform: rotate(7deg) scaleY(0.94); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  27%, 79% { transform: none; animation-timing-function: ease-out; }
+  86% { transform: rotate(12deg) scaleY(0.92); animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+  93% { transform: rotate(-3deg); animation-timing-function: ease-in-out; }
+  97%, 100% { transform: none; }
+}
+
+/* ball: it rolls in, Luci crouches and pulls the paw back, swats (the ball squashes and rolls off, slowing), the head
+   and ears follow it a beat late, it rolls back, Luci pounces, and a second swat sends it off for good */
+.figure[data-pose="ball"] :global(.luci-ball-anim) { animation: luci-ball 5.2s linear 1 both; }
+.figure[data-pose="ball"] :global(.luci-leg-r-anim) { animation: luci-bat 5.2s linear 1 both; }
+.figure[data-pose="ball"] :global(.luci-root-anim) { animation: luci-ball-body 5.2s linear 1 both; }
+.figure[data-pose="ball"] :global(.luci-head-anim) { animation: luci-follow 5.2s linear 1 both; }
+.figure[data-pose="ball"] :global(.luci-ear-l-anim) { animation: luci-flick-l 0.6s linear 1.5s 1, luci-flick-l 0.6s linear 4.4s 1; }
+.figure[data-pose="ball"] :global(.luci-ear-r-anim) { animation: luci-flick-r 0.6s linear 1.6s 1, luci-flick-r 0.6s linear 4.5s 1; }
+@keyframes luci-ball {
+  0% { transform: translateX(26px) rotate(250deg) scale(0.2, 0.2); animation-timing-function: cubic-bezier(.2, .8, .4, 1.2); }
+  5% { transform: translateX(21px) rotate(200deg) scale(1.12, 1.12); animation-timing-function: ease-out; }
+  8% { transform: translateX(16px) rotate(155deg) scale(1, 1); animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  15%, 26% { transform: translateX(0px) rotate(0deg) scale(1, 1); animation-timing-function: ease-out; }
+  27.5% { transform: translateX(0px) rotate(0deg) scale(0.82, 1.12); animation-timing-function: cubic-bezier(.15, .75, .35, 1); }
+  43% { transform: translateX(36px) rotate(345deg) scale(1, 1); animation-timing-function: ease-in-out; }
+  46%, 57% { transform: translateX(34.5px) rotate(330deg) scale(1, 1); animation-timing-function: cubic-bezier(.45, 0, .45, 1); }
+  71% { transform: translateX(0.5px) rotate(5deg) scale(1, 1); animation-timing-function: ease-out; }
+  73%, 81% { transform: translateX(1.5px) rotate(15deg) scale(1, 1); animation-timing-function: ease-out; }
+  82.5% { transform: translateX(1.5px) rotate(15deg) scale(0.82, 1.12); animation-timing-function: cubic-bezier(.15, .75, .35, 1); }
+  96% { transform: translateX(58px) rotate(560deg) scale(1, 1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translateX(62px) rotate(600deg) scale(1, 1); opacity: 0; }
+}
+@keyframes luci-bat {
+  0%, 15% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  23% { transform: translateY(-10px) rotate(11deg); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  27% { transform: translateY(-2px) rotate(-24deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  31% { transform: translateY(-1px) rotate(-27deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  38% { transform: rotate(2deg); animation-timing-function: ease-in-out; }
+  42%, 72% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  78% { transform: translateY(-9px) rotate(10deg); animation-timing-function: cubic-bezier(.6, 0, .9, .4); }
+  82% { transform: translateY(-2px) rotate(-28deg); animation-timing-function: cubic-bezier(.2, .7, .4, 1); }
+  86% { transform: rotate(-30deg); animation-timing-function: cubic-bezier(.4, 0, .3, 1); }
+  93% { transform: rotate(2deg); animation-timing-function: ease-in-out; }
+  97%, 100% { transform: none; }
+}
+@keyframes luci-ball-body {
+  0%, 14% { transform: none; animation-timing-function: ease-in-out; }
+  22% { transform: translateY(1.5px) scale(1.04, 0.95); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  27% { transform: rotate(-2.5deg); animation-timing-function: ease-out; }
+  36% { transform: none; }
+  60% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
+  64% { transform: translateY(2px) scale(1.06, 0.92); animation-timing-function: cubic-bezier(.3, .4, .5, 1); }
+  68% { transform: translateY(-5px) scale(0.96, 1.05); animation-timing-function: cubic-bezier(.5, 0, .9, .5); }
+  72% { transform: translateY(1px) scale(1.05, 0.94); animation-timing-function: ease-out; }
+  75% { transform: none; animation-timing-function: ease-in-out; }
+  78% { transform: translateY(1.5px) scale(1.04, 0.95); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  82% { transform: rotate(-2.5deg); animation-timing-function: ease-out; }
+  92%, 100% { transform: none; }
+}
+@keyframes luci-follow {
+  0%, 28% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  38% { transform: translateX(2px) rotate(8deg); animation-timing-function: ease-in-out; }
+  45% { transform: translateX(2px) rotate(6.5deg); }
+  58% { transform: translateX(2px) rotate(6.5deg); animation-timing-function: ease-in-out; }
+  71% { transform: translateX(-1px) rotate(-2deg); animation-timing-function: ease-in-out; }
+  76%, 83% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  92%, 100% { transform: translateX(2px) rotate(9deg); }
+}
+
+/* groom: the raised paw strokes up along the mouth and back, the tongue flicks out with each stroke, the head nods
+   into it at a slower, drifting beat, and an ear flicks at the end */
+.figure[data-pose="groom"] :global(.luci-arm-r-anim) { animation: luci-lick 0.62s linear 0.5s 6; }
+.figure[data-pose="groom"] :global(.luci-mouth-open-anim) { animation: luci-tongue 0.62s linear 0.5s 6 both; }
+.figure[data-pose="groom"] :global(.luci-head-anim) { animation: luci-nod 0.93s ease-in-out 0.55s 4; }
+.figure[data-pose="groom"] :global(.luci-ear-l-anim) { animation: luci-flick-l 0.6s linear 4.15s 1; }
+@keyframes luci-lick {
+  0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  45% { transform: translate(-1.5px, -3.5px) rotate(-5deg); animation-timing-function: ease-in-out; }
+  58% { transform: translate(-2px, -3.8px) rotate(-6deg); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { transform: none; }
+}
+@keyframes luci-tongue {
+  0% { transform: scaleY(0.25); animation-timing-function: ease-out; }
+  45% { transform: none; animation-timing-function: ease-in-out; }
+  60% { transform: scaleY(0.9); animation-timing-function: ease-in; }
+  100% { transform: scaleY(0.25); }
+}
+@keyframes luci-nod { 50% { transform: translateY(1.5px) rotate(2deg); } }
+
+/* stretch and yawn: a bow (squash), a long stretch up (stretch) with the yawn at its top, a squashy settle, then a
+   shake that the ears and tail drag behind */
+.figure[data-pose="stretch"] :global(.luci-root-anim) { animation: luci-stretch 3.5s linear 1 both; }
+.figure[data-pose="stretch"] :global(.luci-head-anim) { animation: luci-yawn-head 3.5s linear 1 both; }
+.figure[data-pose="stretch"] :global(.luci-mouth-open-anim) { animation: luci-yawn 3.5s linear 1 both; }
+.figure[data-pose="stretch"] :global(.luci-ear-l-anim),
+.figure[data-pose="stretch"] :global(.luci-ear-r-anim) { animation: luci-shake-ears 3.5s linear 1 both; }
+.figure[data-pose="stretch"] :global(.luci-tail-anim) { animation: luci-shake-tail 3.5s linear 1 both; }
+@keyframes luci-stretch {
+  0% { transform: none; animation-timing-function: cubic-bezier(.4, 0, .5, 1); }
+  16% { transform: translateY(3px) scale(1.07, 0.88); animation-timing-function: ease-in-out; }
+  24% { transform: translateY(3.5px) scale(1.08, 0.87); animation-timing-function: cubic-bezier(.2, .8, .3, 1.1); }
+  44% { transform: translateY(-3px) scale(0.95, 1.08); animation-timing-function: ease-in-out; }
+  60% { transform: translateY(-3.5px) scale(0.94, 1.09); animation-timing-function: cubic-bezier(.5, 0, .8, .5); }
+  69% { transform: translateY(1px) scale(1.05, 0.95); animation-timing-function: ease-out; }
+  75% { transform: none; animation-timing-function: ease-in-out; }
+  80% { transform: rotate(-5deg); animation-timing-function: ease-in-out; }
+  85% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
+  90% { transform: rotate(-2.4deg); animation-timing-function: ease-in-out; }
+  95% { transform: rotate(1deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes luci-yawn-head {
+  0%, 24% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  42% { transform: translateY(-2px) rotate(-5deg); animation-timing-function: ease-in-out; }
+  60% { transform: translateY(-2.5px) rotate(-4deg); animation-timing-function: ease-in-out; }
+  72%, 100% { transform: none; }
+}
+@keyframes luci-yawn {
+  0%, 30% { transform: scale(0); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  48% { transform: scale(1.05, 1.12); animation-timing-function: ease-in-out; }
+  60% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .8, .4); }
+  70%, 100% { transform: scale(0); }
+}
+@keyframes luci-shake-ears {
+  0%, 81% { transform: none; animation-timing-function: ease-in-out; }
+  84% { transform: rotate(12deg); animation-timing-function: ease-in-out; }
+  89% { transform: rotate(-11deg); animation-timing-function: ease-in-out; }
+  94% { transform: rotate(6deg); animation-timing-function: ease-in-out; }
+  98% { transform: rotate(-2deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes luci-shake-tail {
+  0%, 82% { transform: none; animation-timing-function: ease-in-out; }
+  86% { transform: rotate(10deg); animation-timing-function: ease-in-out; }
+  91% { transform: rotate(-9deg); animation-timing-function: ease-in-out; }
+  96% { transform: rotate(4deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+
+/* scratch: the hind leg swings up from the haunch with an overshoot, scratches in two bursts with a pause between,
+   the head leans into it and the scratched ear jiggles; then the leg folds away and Luci wags */
+.figure[data-pose="scratch"] :global(.luci-hind-l-scratch) { animation: luci-scratch 2.6s linear 0.55s 1 both; }
+.figure[data-pose="scratch"] :global(.luci-head-anim) { animation: luci-lean 0.26s ease-in-out 0.55s 10 alternate; }
+.figure[data-pose="scratch"] :global(.luci-ear-l-anim) { animation: luci-jiggle 0.13s ease-in-out 0.6s 20 alternate; }
+@keyframes luci-scratch {
+  0%, 10%, 20%, 30%, 40% { transform: none; animation-timing-function: ease-in-out; }
+  5%, 15%, 25%, 35% { transform: rotate(-7deg) translateY(-1.5px); animation-timing-function: ease-in-out; }
+  50%, 56%, 62%, 68%, 74%, 80%, 86% { transform: rotate(-1deg); animation-timing-function: ease-in-out; }
+  53%, 59%, 65%, 71%, 77%, 83% { transform: rotate(-7.5deg) translateY(-1.5px); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+@keyframes luci-lean { to { transform: rotate(-2.5deg) translateX(-1px); } }
+@keyframes luci-jiggle { to { transform: rotate(-5deg) scaleY(0.95); } }
+
+/* ear play: each ear flops (falling, easing in) and springs back up past rest (overshoot), then settles, the two out of
+   step and at different holds; the head tilts after the ear that moved */
+.figure[data-pose="ears"] :global(.luci-ear-l-anim) { animation: luci-flop-l 3.5s linear 1 both; }
+.figure[data-pose="ears"] :global(.luci-ear-r-anim) { animation: luci-flop-r 3.5s linear 1 both; }
+.figure[data-pose="ears"] :global(.luci-head-anim) { animation: luci-tilt-ears 3.5s linear 1 both; }
+@keyframes luci-flop-l {
+  0%, 6% { transform: none; animation-timing-function: cubic-bezier(.55, 0, .9, .45); }
+  15% { transform: rotate(-42deg) scaleY(0.8); animation-timing-function: ease-out; }
+  20% { transform: rotate(-38deg) scaleY(0.82); animation-timing-function: cubic-bezier(.34, 1.7, .64, 1); }
+  29% { transform: rotate(4deg) scaleY(1.04); animation-timing-function: ease-in-out; }
+  34%, 56% { transform: none; animation-timing-function: cubic-bezier(.55, 0, .9, .45); }
+  64% { transform: rotate(-36deg) scaleY(0.82); animation-timing-function: ease-out; }
+  74% { transform: rotate(-33deg) scaleY(0.84); animation-timing-function: cubic-bezier(.34, 1.7, .64, 1); }
+  83% { transform: rotate(4deg) scaleY(1.04); animation-timing-function: ease-in-out; }
+  89%, 100% { transform: none; }
+}
+@keyframes luci-flop-r {
+  0%, 24% { transform: none; animation-timing-function: cubic-bezier(.55, 0, .9, .45); }
+  33% { transform: rotate(42deg) scaleY(0.8); animation-timing-function: ease-out; }
+  41% { transform: rotate(38deg) scaleY(0.82); animation-timing-function: cubic-bezier(.34, 1.7, .64, 1); }
+  50% { transform: rotate(-4deg) scaleY(1.04); animation-timing-function: ease-in-out; }
+  55%, 66% { transform: none; animation-timing-function: cubic-bezier(.55, 0, .9, .45); }
+  74% { transform: rotate(36deg) scaleY(0.82); animation-timing-function: ease-out; }
+  78% { transform: rotate(33deg) scaleY(0.84); animation-timing-function: cubic-bezier(.34, 1.7, .64, 1); }
+  86% { transform: rotate(-4deg) scaleY(1.04); animation-timing-function: ease-in-out; }
+  92%, 100% { transform: none; }
+}
+@keyframes luci-tilt-ears {
+  0%, 9% { transform: none; animation-timing-function: ease-in-out; }
+  19% { transform: rotate(-6deg); animation-timing-function: ease-in-out; }
+  31% { transform: none; animation-timing-function: ease-in-out; }
+  37% { transform: rotate(6deg); animation-timing-function: ease-in-out; }
+  52%, 62% { transform: none; animation-timing-function: ease-in-out; }
+  70% { transform: rotate(-5deg) translateY(1px); animation-timing-function: ease-in-out; }
+  79% { transform: rotate(4deg) translateY(1px); animation-timing-function: ease-in-out; }
+  90%, 100% { transform: none; }
+}
+
+/* reduced motion: still poses; only the pet's blinks and ear twitches move */
+@media (prefers-reduced-motion: reduce) {
+  .figure :global(*) { transition: none !important; }
+  .figure :global(*:not(.luci-eyes-anim):not(.luci-ear-l-anim):not(.luci-ear-r-anim)) { animation: none !important; }
+}

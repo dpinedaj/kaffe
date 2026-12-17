@@ -1392,11 +1392,11 @@ export function usePlanMode({
                 </div>,
               )}
               {/* The lots link sits by All details: in the header it squeezed the card's title. */}
-              <div className="mt-1 flex min-w-0 items-center justify-between gap-2">
+              <div className="mt-1 flex min-w-0 flex-wrap items-center justify-between gap-x-2">
                 <button type="button" aria-haspopup="dialog" onClick={() => setSheet("coffee")} className={`${link} text-[13px]`}>
                   {t("plan.allDetails")} <span aria-hidden="true">›</span>
                 </button>
-                <button type="button" onClick={onOpenLibrary} className={`${link} min-w-0 truncate text-[13px]`}>
+                <button type="button" onClick={onOpenLibrary} className={`${link} text-[13px]`}>
                   {t("plan.greenLots")} <span aria-hidden="true">›</span>
                 </button>
               </div>
@@ -1412,7 +1412,7 @@ export function usePlanMode({
                 L{level.toFixed(1)}
               </div>
               <Segmented
-                className="mt-2 w-full shrink-0 [&>button]:flex-1! [&>button]:px-1.5!"
+                className="@container mt-2 w-full shrink-0 [&>button]:flex-1! [&>button]:px-1!"
                 value={intent.roastStyle}
                 options={STYLES.map((x) => [x.id, styleLabel(x.id, t)] as const)}
                 onChange={(id) => patch({ roastStyle: id })}
@@ -1537,7 +1537,7 @@ export function usePlanMode({
             </Card>
 
             <Card className={card}>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-x-1.5">
                 <h3 className={cardHead}>{t("studio.result")}</h3>
                 <button type="button" aria-haspopup="dialog" onClick={() => setSheet("result")} className={`${link} ml-auto`}>
                   {t("plan.fullResult")} <span aria-hidden="true">›</span>
