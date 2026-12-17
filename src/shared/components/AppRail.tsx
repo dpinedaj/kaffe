@@ -65,7 +65,7 @@ export function AppRail({
       className="sticky top-5 hidden h-[calc(100dvh-2.5rem)] w-[76px] shrink-0 self-start rounded-[28px] bg-rail py-[18px] shadow-[0_0_0_1px_rgb(255_255_255/0.06)] lg:block"
     >
       <nav aria-label="Kaffe" className="flex h-full flex-col items-center gap-1.5">
-        <img src="./icons/icon.svg" alt="" className="mb-3.5 h-11 w-11 shrink-0 rounded-2xl" />
+        <img src="./icons/icon.svg?v=2" alt="" className="mb-3.5 h-11 w-11 shrink-0 rounded-2xl" />
         <div role="tablist" aria-label={t("mode.label")} className="flex flex-col items-center gap-1.5">
           {modes.map(([id, label, glyph]) => (
             <button

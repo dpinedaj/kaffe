@@ -64,9 +64,11 @@ for (const width of WIDTHS) {
         await term.click();
         const tip = page.locator(`[id="${await term.getAttribute("aria-describedby")}"]`);
         await expect(tip).toBeVisible();
-        const b = await box(tip);
-        expect(b.x, `tip ${i} left edge`).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.width, `tip ${i} right edge`).toBeLessThanOrEqual(width);
+        // The tip places itself after it opens: wait for its settled position.
+        await expect.poll(async () => (await box(tip)).x, { message: `tip ${i} left edge` }).toBeGreaterThanOrEqual(0);
+        await expect
+          .poll(async () => { const b = await box(tip); return b.x + b.width; }, { message: `tip ${i} right edge` })
+          .toBeLessThanOrEqual(width);
         await term.click(); // close it again
       }
     });
