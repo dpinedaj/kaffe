@@ -1,6 +1,6 @@
 # AI coach
 
-The coach is an optional side panel (button "AI coach" in the roast workspace). Review mode itself never depends on it: with no key and no server it works exactly the same. The panel reads what you are viewing (loaded profiles and logs), answers questions, and can propose a new Generate intent that Kaffe turns into a `.kpro` locally (the model never writes curve points).
+The coach is an optional side panel, presented as **Luci**, Kaffe's husky assistant (button "Ask Luci"). Review mode itself never depends on it: with no key and no server it works exactly the same. The panel reads what you are viewing (loaded profiles and logs), answers questions, and can propose a new Generate intent that Kaffe turns into a `.kpro` locally (the model never writes curve points).
 
 There are two ways to connect it:
 
@@ -10,6 +10,12 @@ There are two ways to connect it:
 | Bring your own key | Any build, including GitHub Pages | This browser's localStorage, opt-in |
 
 In dev, when the server coach is configured it is the default; the panel offers a switch to your own key.
+
+## Luci
+
+Luci is the coach's face: an inline SVG husky (`src/shared/components/luci/`) floating in the bottom-right corner on phones and desktops. Tapping Luci opens a short note with a tip for the current screen and "Ask Luci", which opens this panel. Luci can be dragged (pointer, touch or arrow keys) and stays where put on this device; the app menu's "Show Luci" brings Luci back after "Hide Luci", and meanwhile the round chat button (phones) and the rail button (desktop) open the coach.
+
+Between blinks, ear flicks and wags Luci plays a short scene every 20 to 40 seconds and falls asleep after three quiet minutes. The app sends moods through `luciReact()` (`src/shared/lib/luci.ts`): a finished brew timer and a marked first crack get a celebration, a first-crack alert a bark. Every move is a CSS transform or opacity that runs once; reduced motion keeps blinks and ear twitches only, and a hidden tab pauses everything. Automated browsers get the plain button unless `kaffe.luci.e2e` is `"1"`.
 
 ## The coach
 

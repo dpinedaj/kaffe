@@ -11,6 +11,7 @@ import { RoasterSelect } from "./RoasterSelect";
 import { Segmented, Toggle } from "./ui";
 import { useTheme } from "../hooks/useTheme";
 import { useLearningMode } from "../hooks/useLearningMode";
+import { useLuciHidden } from "../hooks/useLuciHidden";
 import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
 
 
@@ -36,6 +37,7 @@ export function AppMenu({
   const [guide, setGuide] = useState(false);
   const [backup, setBackup] = useState(false);
   const [learning, setLearning] = useLearningMode();
+  const [luciHidden, setLuciHidden] = useLuciHidden();
   const { pref: themePref, setPref: setThemePref } = useTheme();
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
@@ -174,6 +176,13 @@ export function AppMenu({
               <span className="block text-[12px] text-muted">{t("learning.body")}</span>
             </span>
             <Toggle on={learning} onChange={setLearning} label={t("learning.label")} />
+          </div>
+          <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+            <span className="min-w-0">
+              <span className="block text-[14px] text-fg">{t("luci.show")}</span>
+              <span className="block text-[12px] text-muted">{t("luci.showBody")}</span>
+            </span>
+            <Toggle on={!luciHidden} onChange={(on) => setLuciHidden(!on)} label={t("luci.show")} />
           </div>
           {kitchen && (
             <button

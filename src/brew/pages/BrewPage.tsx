@@ -2031,7 +2031,7 @@ export default function BrewPage({
   // ---- Six cards (desktop) and six tiles + sheets (phone) share these pieces ----
   const coffeeTitle = usingBag ? activeCoffee?.name || t("brew.thisBag") : (snap?.label ?? t("brew.noRoast"));
   const roastSwitch = (
-    <div role="radiogroup" aria-label={t("brew.roast")} className="flex rounded-xl bg-card2 p-0.5">
+    <div role="radiogroup" aria-label={t("brew.roast")} className="@container flex rounded-xl bg-card2 p-0.5">
       {STYLES.map((s) => {
         const on = style === s.id;
         return (
@@ -2042,7 +2042,7 @@ export default function BrewPage({
             aria-checked={on}
             disabled={!usingBag && !!snap}
             onClick={() => (usingBag ? patchBag({ roastStyle: s.id }) : setLooseStyle(s.id))}
-            className={`min-h-8 min-w-0 flex-1 rounded-lg px-1 text-[13px] font-semibold ${on ? "bg-accent text-on-accent" : "text-muted"}`}
+            className={`min-h-8 flex-1 whitespace-nowrap rounded-lg px-1 text-[13px] font-semibold @max-[11rem]:px-0.5 @max-[11rem]:text-[12px] ${on ? "bg-accent text-on-accent" : "text-muted"}`}
           >
             {styleLabel(s.id, t)}
           </button>
@@ -2139,7 +2139,10 @@ export default function BrewPage({
   })();
 
   // Grind · dial-in: the last cups of this coffee and the journal's next-brew suggestion, one tap from the card.
-  const grindHead = grindSetting ? `${grindSetting.grinder.name} · ${grindSetting.label.split(" · ")[0]}` : grindLabel(shown.grind, t);
+  // The setting leads (it is the number you turn the grinder to), so it never truncates away behind the grinder's
+  // name; the name and the grind size sit on a smaller line under it.
+  const grindHead = grindSetting ? grindSetting.label.split(" · ")[0] : grindLabel(shown.grind, t);
+  const grindSub = grindSetting ? `${grindSetting.grinder.name} · ${grindLabel(shown.grind, t)}` : "";
   const dialShort = dialNext ? nextShort(dialNext) : undefined;
   function applyNext() {
     if (activeCoffee && dialNext) applyDial(activeCoffee, dialNext.from, { suggestion: true });
@@ -2308,7 +2311,10 @@ export default function BrewPage({
           "brew-grind-title",
           () => setGrindOpen(false),
           <>
-            <div className="px-2 pb-2 text-[22px] leading-tight font-bold">{grindHead}</div>
+            <div className="px-2 pb-2">
+              <div className="text-[22px] leading-tight font-bold tabular-nums">{grindHead}</div>
+              {grindSub && <div className="mt-0.5 text-[13px] text-muted">{grindSub}</div>}
+            </div>
             <Card>{grindRows}</Card>
             {grinderWarn}
             <div className="px-2">{dialEl}</div>
@@ -2664,7 +2670,7 @@ export default function BrewPage({
             data-testid="brew-banner"
             className={`flex shrink-0 scroll-mt-5 flex-wrap items-center gap-x-6 gap-y-3 rounded-3xl bg-hero px-7 text-on-hero ${fit ? "py-4" : "py-5"}`}
           >
-            <div className="min-w-0 flex-[1_1_360px]">
+            <div className="min-w-0 flex-[1_1_480px]">
               <div className="truncate text-[13px] font-semibold tracking-[0.04em] text-hero-muted uppercase">{eyebrow}</div>
               <div className="mt-1 flex min-w-0 items-center gap-3">
                 <h1 className="min-w-0 truncate text-[30px] leading-tight font-bold tracking-tight">{title}</h1>
@@ -2778,7 +2784,8 @@ export default function BrewPage({
                   <h3 className={cardHead}>{t("dial.title")}</h3>
                   <Info title={t("grinders.label")}>{grindInfoBody}</Info>
                 </div>
-                <div className="mt-1 line-clamp-2 text-[20px] leading-tight font-bold tracking-tight">{grindHead}</div>
+                <div className={`mt-1 font-bold tracking-tight tabular-nums ${grindSetting ? "text-[30px] leading-none" : "text-[20px] leading-tight"}`}>{grindHead}</div>
+                {grindSub && <div className="mt-1 truncate text-[12px] text-muted" title={grindSub}>{grindSub}</div>}
                 {body(
                   <>
                     <div className="-mx-4 mt-1">{grindRows}</div>
@@ -2905,9 +2912,9 @@ export default function BrewPage({
         </button>
         <button type="button" data-testid="tile-grind" aria-haspopup="dialog" onClick={() => setGrindOpen(true)} className={tile}>
           {tileHead(t("common.grind"))}
-          <div className="truncate text-[18px] leading-tight font-bold">{grindHead}</div>
+          <div className={statValue}>{grindHead}</div>
           <div className={dialShort ? "truncate text-[12px] font-semibold text-accent-ink" : sub}>
-            {dialShort ? t("dial.tileNext", { what: dialShort }) : grindSetting ? grindLabel(shown.grind, t) : " "}
+            {dialShort ? t("dial.tileNext", { what: dialShort }) : grindSub || " "}
           </div>
         </button>
         <button type="button" data-testid="tile-timer" aria-haspopup="dialog" onClick={() => setTimerSheetOpen(true)} className={tile}>

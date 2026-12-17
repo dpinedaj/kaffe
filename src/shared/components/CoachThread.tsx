@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LuciFigure } from "./luci/LuciFigure";
 import { Short } from "./Short";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
@@ -142,7 +143,10 @@ export function CoachThread({
           <div className={`mb-3 space-y-2 ${compact ? "min-h-[22dvh]" : "min-h-[40dvh] md:max-h-[55dvh] md:overflow-y-auto"}`}>
             {(!active || active.messages.length === 0) && (
               <div>
-                <div className="text-[13px] text-muted"><Short text={emptyText} max={80} /></div>
+                <div className="flex items-end gap-3">
+                  <LuciFigure pose="sitting" className="h-16 w-16 shrink-0" />
+                  <div className="min-w-0 text-[13px] text-muted"><Short text={emptyText} max={80} /></div>
+                </div>
                 {!conn.transport && (
                   <NoAiCard
                     conn={conn}
@@ -181,7 +185,10 @@ export function CoachThread({
                 </div>
               ) : (
                 <div key={i} className="rounded-xl bg-ink px-3 py-2 text-[13px] text-label">
-                  <div className="mb-1.5 text-[11px] uppercase tracking-wide text-muted">{t("coach.coach")}</div>
+                  <div className="mb-1.5 flex items-center gap-1.5 text-[11px] uppercase tracking-wide text-muted">
+                    <LuciFigure pose="front" avatar className="h-5 w-5 rounded-full bg-card2" />
+                    {t("coach.coach")}
+                  </div>
                   {stripBlocks(m.content) && <CoachMarkdown text={stripBlocks(m.content)} />}
                   {skill && <div className="mt-2 text-[11px] uppercase tracking-wide text-muted">{t(skill.titleKey)}</div>}
                   {renderExtras?.(m, skill, area)}

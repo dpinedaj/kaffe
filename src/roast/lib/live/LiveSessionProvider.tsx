@@ -5,6 +5,7 @@ import type { MessageKey } from "../../../i18n/en";
 import { createAudioListener, holdWakeLock, ListenError, vibrateAlert, type AudioListener } from "../crackListen/audio";
 import { createCrackDetector, DETECTOR_VERSION, type CrackDetector, type DetectorState } from "../crackListen/detector";
 import { armAtFor, developmentNow, planFromProfile, shortDevelopmentS } from "../crackListen/plan";
+import { luciReact } from "../../../shared/lib/luci";
 import { createTraceRecorder, saveSession, type ListenSession } from "../crackListen/session";
 import { expandCurve, formatClock } from "../curve";
 import { defaultIntent } from "../generate";
@@ -320,6 +321,7 @@ function useLiveEngine({
           onAlertRef.current?.();
           r.listener?.beep();
           vibrateAlert();
+          luciReact("alert");
           persist();
         }
       }
@@ -381,6 +383,7 @@ function useLiveEngine({
       r.fcMarkMs = nowMs;
       setStage("marked");
       noteEvent("firstCrack", (nowMs - r.chargeMs) / 1000);
+      luciReact("happy");
     }
     if (r.fcMarkMs != null) r.detector?.stop();
     else if (source === "alert" || open) r.detector?.dismiss();

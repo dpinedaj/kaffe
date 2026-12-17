@@ -39,17 +39,19 @@ export function Row({
   });
   if (inline) {
     return (
-      <div className={`flex items-center justify-between gap-4 px-4 ${py} ${border}`}>
-        {/* A long label wraps; the control keeps its size so switches and inputs are never clipped. */}
+      // Label and value share the line when the label's longest word, the gap and the value fit; otherwise the value
+      // drops under it, right-aligned and full width. Nothing overlaps and switches or steppers are never clipped; only a
+      // value wider than the whole row truncates. Selects size to their chosen option (Select: field-sizing).
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 ${py} ${border}`}>
         {hint ? (
-          <span className="flex min-w-0 items-center gap-1.5">
-            <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
-            {hint}
+          <span className="flex grow basis-0 items-center gap-1.5">
+            <span id={labelId} className="text-[15px] leading-snug text-fg">{label}</span>
+            <span className="shrink-0">{hint}</span>
           </span>
         ) : (
-          <span id={labelId} className="min-w-0 text-[15px] leading-snug text-fg">{label}</span>
+          <span id={labelId} className="grow basis-0 text-[15px] leading-snug text-fg">{label}</span>
         )}
-        <div ref={box} className="max-w-[75%] shrink-0 truncate text-right [&>*]:text-right">{children}</div>
+        <div ref={box} className="ml-auto min-w-0 max-w-full truncate text-right [&>*]:text-right">{children}</div>
       </div>
     );
   }
@@ -76,7 +78,7 @@ export function Select({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full max-w-none appearance-none bg-transparent text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[220px] sm:text-right"
+      className="w-full max-w-none appearance-none bg-transparent [field-sizing:content] text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[220px] sm:text-right"
     >
       {children}
     </select>
@@ -91,7 +93,7 @@ export function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className={`relative h-[31px] w-[51px] rounded-full transition-colors ${on ? "bg-accent" : "bg-muted/40"}`}
+      className={`relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors ${on ? "bg-accent" : "bg-muted/40"}`}
     >
       <span
         className={`absolute top-[2px] left-[2px] h-[27px] w-[27px] rounded-full bg-white transition-transform ${
@@ -238,6 +240,8 @@ export function Segmented<T extends string>({
   size?: "sm" | "md";
 }) {
   return (
+    // A full-width switch can pass `@container` in className: under 11rem its labels shrink a step to stay inside the
+    // pill. Not a container by default: a container has no natural width, so a content-sized switch would collapse.
     <div role="group" className={`flex rounded-lg bg-card2 p-0.5 ${className}`}>
       {options.map(([id, label]) => (
         <button
@@ -245,7 +249,7 @@ export function Segmented<T extends string>({
           type="button"
           aria-pressed={value === id}
           onClick={() => onChange(id)}
-          className={`flex-1 whitespace-nowrap rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none ${
+          className={`flex-1 whitespace-nowrap rounded-md font-semibold ${size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-2.5 py-1.5 text-[12px]"} sm:flex-none @max-[11rem]:text-[11px] ${
             value === id ? "bg-accent text-on-accent" : "text-muted"
           }`}
         >

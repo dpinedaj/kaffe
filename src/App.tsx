@@ -39,6 +39,10 @@ import { bagFromSaved } from "./roast/lib/roastBag";
 import { addCoffeeFromRoast, loadCoffees, saveCoffees } from "./brew/lib/coffees";
 import type { RoastToBag } from "./shared/lib/roastToBag";
 import { deductBatch, intentFromLot, loadLots, saveLots, type GreenLot } from "./roast/lib/green";
+import { LuciFigure } from "./shared/components/luci/LuciFigure";
+import { LuciPet } from "./shared/components/luci/LuciPet";
+import { useLuciHidden } from "./shared/hooks/useLuciHidden";
+import { LUCI_E2E_KEY } from "./shared/lib/luci";
 
 const RoastWorkspace = lazy(() => import("./roast/RoastWorkspace"));
 const loadLibraryPage = () => import("./roast/components/LibraryPanel");
@@ -80,6 +84,15 @@ export default function App() {
   const [brewAttach, setBrewAttach] = useState<BrewAttach>({ kind: "generate" });
   const [brewSource, setBrewSource] = useState<BrewSource>("bag");
   const [science, setScience] = useState<ScienceTarget | null>(null);
+  const [luciHidden] = useLuciHidden();
+  // Automated browsers (Playwright) keep the plain coach button unless a spec asks for Luci.
+  const [luciOff] = useState(() => {
+    try {
+      return navigator.webdriver === true && localStorage.getItem(LUCI_E2E_KEY) !== "1";
+    } catch {
+      return false;
+    }
+  });
   const closeScience = useCallback(() => setScience(null), []);
   /** Science is a page with its own history entry: leaving it goes Back, which closes it. */
   const leaveScience = () => {
@@ -494,19 +507,24 @@ export default function App() {
         </Suspense>
       )}
 
-      {/* Phones: the coach is a round button in the bottom row, beside the screen's own action. */}
-      {!coach && (
+      {/* Luci floats in the corner on every size and opens the coach. Hidden (menu) or under automation, phones get a
+          round button with Luci's face instead; desktops always have Luci in the rail. */}
+      {!coach && !luciHidden && !luciOff && (
+        <LuciPet
+          screen={science ? "science" : mode === "brew" ? "brew" : roastRoute}
+          onAsk={() => setCoach({ key: Date.now(), request: null })}
+        />
+      )}
+      {!coach && (luciHidden || luciOff) && (
         <button
           type="button"
           data-testid="coach-fab"
           aria-label={t("coach.fabLabel")}
           title={t("coach.fabLabel")}
           onClick={() => setCoach({ key: Date.now(), request: null })}
-          className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[15] flex h-14 w-14 items-center justify-center rounded-full bg-accent text-on-accent shadow-[var(--float-shadow)] lg:hidden"
+          className="fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[15] flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-accent-soft shadow-[var(--float-shadow)] ring-2 ring-accent lg:hidden"
         >
-          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-7l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z" />
-          </svg>
+          <LuciFigure pose="front" avatar className="h-12 w-12" />
         </button>
       )}
     </div>

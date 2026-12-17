@@ -63,6 +63,7 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.brewStyle", kind: "text", area: "settings" },
   { key: "kaffe.brew.afterTab", kind: "text", area: "settings" },
   { key: "kaffe.learning", kind: "text", area: "settings" },
+  { key: "kaffe.luci.hidden", kind: "text", area: "settings" },
 ];
 
 /** `kaffe.*` strings in the code that are not stored data, or that must never be exported. */
@@ -78,6 +79,8 @@ export const BACKUP_EXCLUDED: string[] = [
   "kaffe.brew.peeked",
   "kaffe.brew.rate",
   "kaffe.theme", // per-device appearance (System / Light / Dark)
+  "kaffe.luci.pos", // where Luci was carried on this screen size
+  "kaffe.luci.e2e", // a test-only switch
 ];
 
 /** IndexedDB records by store name (today only Coach chats). Optional: older files and devices without IndexedDB have none. */

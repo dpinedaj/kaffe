@@ -8,6 +8,7 @@ import type { CoachAreaConfig, CoachSkill } from "../lib/ai/skills/types";
 import { AttachMenu, type AttachItem } from "./AttachMenu";
 import { ChatList } from "./ChatList";
 import { CoachThread } from "./CoachThread";
+import { LuciFigure } from "./luci/LuciFigure";
 
 /** A chat the shell asks the coach to open: seeded with attachments (and a thread, from Live). */
 export interface CoachRequest {
@@ -89,6 +90,7 @@ export default function CoachHost({
   );
   const header = (
     <div className="flex items-center gap-2 border-b border-line px-4 py-3">
+      <LuciFigure pose={chat.busyId ? "think" : "front"} avatar className="h-8 w-8 shrink-0 rounded-full bg-card2" />
       <h2 className="shrink-0 text-[15px] font-semibold text-fg">
         {full ? (
           <>

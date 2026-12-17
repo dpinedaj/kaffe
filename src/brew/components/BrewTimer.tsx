@@ -21,6 +21,7 @@ import { Info } from "../../shared/components/Info";
 import type { AfterTab } from "../lib/afterBrew";
 import { smoothBehavior } from "../../shared/lib/motion";
 import { Short } from "../../shared/components/Short";
+import { luciReact } from "../../shared/lib/luci";
 
 const SOUND_KEY = "kaffe.timer.sound";
 /** Seconds before a step change when the timer turns red and counts down. */
@@ -229,6 +230,7 @@ export function BrewTimer({
     startedAt.current = null;
     if (sound) chime(audio.current, 2);
     fireCueRef.current({ type: "done" });
+    luciReact("happy");
   }, [done, running, sound, timeline.totalS]);
 
   useEffect(() => {

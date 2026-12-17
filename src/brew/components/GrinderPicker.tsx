@@ -65,7 +65,8 @@ export function GrinderPicker({
         <button
           type="button"
           aria-haspopup="dialog"
-          className="w-full max-w-none text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[260px] sm:text-right"
+          className="min-h-6 w-full max-w-none truncate text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[260px] sm:text-right"
+          title={selected ? `${selected.brand} ${selected.name}` : undefined}
           onClick={() => setOpen(true)}
         >
           {selected ? `${selected.brand} ${selected.name}` : t("grinders.none")}
