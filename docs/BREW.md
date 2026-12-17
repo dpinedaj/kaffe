@@ -14,7 +14,7 @@ Brew is its own section, the same page whether you roast or not. It does not dep
 
 Implementation: `src/brew/lib/brewRecommend.ts` (`recommendBrew`) and `src/brew/lib/brewCatalogue.ts` (`snapshotFromKpro`, `boilingPointC`, methods and techniques). Farm altitude stays on the lot (This bag or the roast). **Kitchen** altitude is a separate, persisted input.
 
-**Your coffee** has two tabs. **This bag** (the default) is for a bought coffee: origin, variety, style, process, farm metres, and up to two flavor icons. **Profile** attaches a Generate / library / .kpro roast; Generate’s **Brew →** and Library’s **Brew recipe** open Brew on this tab with that roast attached. Origin / variety move **density**, **seed size**, and a **flavor lean** (when you have not picked I want) — not a separate origin-indexed recipe table. Same `recommendBrew` path; no .kpro required.
+The **Coffee** card and sheet have two tabs. **This bag** (the default) is for a bought coffee: origin, variety, style, process, farm metres, and up to two flavor icons. **Profile** attaches a Generate / library / .kpro roast; Generate’s **Brew →** and Library’s **Brew recipe** open Brew on this tab with that roast attached. Origin / variety move **density**, **seed size**, and a **flavor lean** (when you have not picked I want) — not a separate origin-indexed recipe table. Same `recommendBrew` path; no .kpro required.
 
 ---
 
@@ -31,6 +31,20 @@ UC Davis (Liang et al., 2021, full immersion): equilibrium PE is about **21%** a
 So the Brew page’s job is: pick a method skeleton → set a sea-level **wanted** temperature → **cap** it at local boil → spend the deficit on grind, time, and (if large) a slightly tighter ratio.
 
 ---
+
+## 1b. The Brew page layout
+
+Wide screens (lg+) show one dashboard. A banner holds the recipe (with an "N recipes ▾" pill that opens the Recipes side sheet), a one-line summary, Everyday / Tuned and Start. Below it, six cards sit in a 3 × 2 grid beside a full-height **Steps** card:
+- **Brewer**: the current brewer, up to five recent chips, and "All N ›" (every brewer grouped Pour-over / Immersion / Pressure / Cold).
+- **Coffee**: This bag / My coffees ›, light / medium / dark, process, origin, roast date (with the day count) and I want; "All details ›" opens the Coffee sheet (This bag / Profile).
+- **Cup**: dose, ratio, grams in the cup, brewer size, and the "brew X g · top up Y g" line for a concentrate.
+- **Water**: kettle temperature, water profile and altitude.
+- **Grind · dial-in**: the grind word or the grinder's clicks, the grinder, the coffee's last five cups as coloured dots (sour, balanced, bitter), and the journal's next move with **Use**. "All cups ›" opens the dial-in sheet (next move, chart, goals, every cup).
+- **Timer**: total time and steps, the scale, and "start on first pour". Rate and Measure show only after a brew.
+
+The week card sits at the top of the My coffees sheet. When the window is at least 720 px tall the page fits the window and the cards and Steps scroll inside themselves; on a shorter window the page scrolls. A saved recipe locks dose, ratio and cup (duplicate it to change them); the brewer size stays editable. Altitude, water, grinder and scale also sit together in **Kitchen setup** (the ⋯ menu).
+
+Phones show the banner, six tiles (Brewer, Coffee, Cup, Kitchen, Grind with the next move, Timer) that each open a sheet, then the recipe and its steps.
 
 ## 2. Kitchen altitude (not farm metres)
 
@@ -90,7 +104,7 @@ Implementation: `src/brew/lib/brewRecipes.ts`, sheet `src/brew/components/BrewRe
 
 ## 2c. My coffees and the brew journal (this device)
 
-- The Brew "Your coffee" selector reads **My coffees / This bag / Profile**. Save a configured bag under **This bag** with a name; it gets a stable lot id (`coffee:<id>`), so taste cups attach to that coffee. A cup saved after a brew of a bag that is not yet a saved coffee never stays loose: the After-brew sheet shows Roasted and Name (prefilled) above Save, and Save keeps the coffee too, so the cup lands in its journal (`src/brew/lib/afterSave.ts`). Profile lots are unchanged.
+- The Brew **Coffee** card reads **This bag / Profile**, with **My coffees** as its own sheet. Save a configured bag under **This bag** with a name; it gets a stable lot id (`coffee:<id>`), so taste cups attach to that coffee. A cup saved after a brew of a bag that is not yet a saved coffee never stays loose: the After-brew sheet shows Roasted and Name (prefilled) above Save, and Save keeps the coffee too, so the cup lands in its journal (`src/brew/lib/afterSave.ts`). Profile lots are unchanged.
 - **My coffees** lists saved coffees (name, origin, variety, days since roast). **Use** loads the bag and brings back the method, recipe (My recipe or technique) and kitchen grinder last used with it; you can change any of them. **Edit** opens the bag form for that coffee (changes save to it). **Archive** is manual only; archived coffees sit in a collapsed list. **Delete** also removes its journal; cup notes stay.
 - Picking a coffee with tasted cups shows the **last cup** (date, method, sour / balanced / bitter, strength, stars, note) and the same next-cup tips as the taste card (`tasteTips`), computed on the current card. No tastes, no notice.
 - **Journal:** when the timer finishes, or a cup is saved, an entry is stored for the active coffee: date, lot, method, recipe, dose, water, ratio, grind word, grinder and setting, and the taste summary. A cup saved within 3 h of a finished brew joins that entry; otherwise it records a new one. The newest **20 per coffee** are kept. The coffee detail draws grind and ratio over the brews as a small chart, each dot coloured sour / balanced / bitter. The grind axis is the grinder dial when every brew used the same grinder with a setting; otherwise a 1 (fine) to 5 (coarse) step.
@@ -106,7 +120,7 @@ Implementation: `src/brew/lib/coffees.ts`, `journal.ts`, `dialIn.ts`, `brewPack.
 
 ## 2d. Water recipe calculator
 
-A sheet opened from the **Water** row of the Kitchen card on Brew. Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
+A sheet opened from the **Water profile** row of the Water card on Brew (also in the Kitchen setup sheet). Inputs: target GH / KH (mg/L as CaCO₃), volume, calcium share of GH, and either **dry salts** (Epsom salt MgSO₄·7H₂O, baking soda NaHCO₃, optional CaCl₂·2H₂O) or **two concentrate bottles** (hardness and buffer). Output is grams to 0.01 g, plus the resulting Mg, Ca, Na, sulfate and chloride in mg/L. It always warns that tap water is not distilled: its minerals add to the dose.
 
 Maths (`src/brew/lib/waterRecipe.ts`): molar masses CaCO₃ 100.09, MgSO₄·7H₂O 246.47, NaHCO₃ 84.01, CaCl₂·2H₂O 147.01 g/mol. GH = mmol/L (Mg + Ca) × 100.09. KH = 0.5 × mmol/L HCO₃⁻ × 100.09 (CaCO₃ neutralises two H⁺, bicarbonate one). The two-bottle mode divides the salt mass by the bottle strength (default 100 g Epsom and 40 g baking soda per kg of solution — a **Kaffe heuristic**, editable; not a published recipe).
 
@@ -428,7 +442,7 @@ A `.kpro` import reads Kaffe `profile_description` (origin · variety · process
 
 ### Brewer size
 
-Some brewers hold less than a big cup needs (an AeroPress Original takes ~295 ml, water and grounds together). Brew sizes are set per method in the Cup phase (**Brewer**: a preset, **My own…** with 100–3000 ml, or **No limit**) and kept on this device. AeroPress starts at the Original (295 ml); the other sized brewers start at No limit. Kaffe keeps the cup and the dose you asked for, and fits the brew inside the brewer:
+Some brewers hold less than a big cup needs (an AeroPress Original takes ~295 ml, water and grounds together). Brew sizes are set per method on the Cup card (**Brewer size**: a preset, **My own…** with 100–3000 ml, or **No limit**) and kept on this device. AeroPress starts at the Original (295 ml); the other sized brewers start at No limit. Kaffe keeps the cup and the dose you asked for, and fits the brew inside the brewer:
 
 - `fit = floor(0.95 × brewer ml − 1.0 × coffee g)`: wet grounds displace ~1 ml per g (bean solids ~1.2 g/ml plus trapped gas) and 5 % of the brewer stays empty for bloom, stir and press. **Kaffe heuristic.**
 - If the brew water is more than `fit`: brew water = `fit`, and the excess is added to the bypass (the cup total does not change). The recipe ends with a **Top up** pour step (a pour step, so the timer and scale weigh it) unless the technique already has its own bypass step. The top-up uses the kettle's temperature; a technique's own bypass temperature still wins.
@@ -436,6 +450,8 @@ Some brewers hold less than a big cup needs (an AeroPress Original takes ~295 ml
 - Grind and time are left alone; Kaffe does not invent an extraction correction for the stronger concentrate.
 
 Example: AeroPress Original (295 ml), 23 g coffee, 350 g cup: brew 257 g (1:11), top up 93 g.
+
+Saved recipes adapt the same way: their stored numbers are kept and only what you brew changes (the brew pours scale with the water, the recipe's own bypass pour grows, or a Top up step is added).
 
 | Brewer | Sizes (ml, water + grounds) | Source |
 |---|---|---|
@@ -482,7 +498,7 @@ Measure at room temperature, zero the meter with your brew water, filter espress
 
 Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressure pushes CO₂ through the puck; the day counts are café practice, not a paper.
 
-**Water.** SCA’s standard targets ~150 mg/L TDS, ~68 mg/L calcium hardness and **~40 mg/L alkalinity**. High-alkalinity tap water buffers acids and flattens Light / acid cups — the card warns. The Kitchen water row is by effect (recipe, soft, hard), not a lab reading.
+**Water.** SCA’s standard targets ~150 mg/L TDS, ~68 mg/L calcium hardness and **~40 mg/L alkalinity**. High-alkalinity tap water buffers acids and flattens Light / acid cups — the card warns. The Water profile row is by effect (recipe, soft, hard), not a lab reading.
 
 ## 8. Limits
 
@@ -490,7 +506,7 @@ Espresso rests longer than filter (Light: gassy to ~day 14, good to ~30). Pressu
 - **Light** competition calibrates Light filter / espresso only. Medium is SCA + compulsory-coffee adjacent. **Dark is craft.**
 - WBrC 2024–25 winners used OREA / SOLO, not a V60. We keep a V60 card because people own one.
 - No water chemistry (ppm, Ca/Mg). Medina specified ~65 ppm; we do not.
-- Grind stays a five-step word. Kitchen can search a grinder (Honest Coffee Guide charts, ~210 mills; one-letter typos and squashed model codes still match) and we print **starting clicks**. Zero is burrs touching. Each HCG band is already that method — **medium sits near the middle of the V60 / steep / espresso window**, not the fine edge. Light V60 starts **medium**; acid flavors do not change it. On pour-over / Switch / Clever / espresso / moka the click number also follows **dose vs this card** (full immersion does not — Liang). 1Zpresso / Timemore ESP read as rotation.number.tick. **My grinder offset** (Kitchen, −3…+3, saved per grinder) shifts the clicks by half a grind word per step, positive = coarser, for a mill that always tastes too sour or too bitter. Not a lock — burr wear and bean density move the number. On espresso the picker lists only espresso-capable mills: filter-only models (Timemore C2 / C3 / C3S non-ESP, Baratza Encore, Fellow Ode, 1Zpresso ZP6 / JX, Hario Mini Mill…) are hidden even though HCG extrapolates an espresso band for them. Filter methods list every mill. Cera+ CGE01 has no HCG chart; its clicks are an estimate from the maker’s 20 µm step (HCG micron ranges ÷ 20).
+- Grind stays a five-step word. The Grind card (and Kitchen setup) can search a grinder (Honest Coffee Guide charts, ~210 mills; one-letter typos and squashed model codes still match) and we print **starting clicks**. Zero is burrs touching. Each HCG band is already that method — **medium sits near the middle of the V60 / steep / espresso window**, not the fine edge. Light V60 starts **medium**; acid flavors do not change it. On pour-over / Switch / Clever / espresso / moka the click number also follows **dose vs this card** (full immersion does not — Liang). 1Zpresso / Timemore ESP read as rotation.number.tick. **My grinder offset** (Grind card, −3…+3, saved per grinder) shifts the clicks by half a grind word per step, positive = coarser, for a mill that always tastes too sour or too bitter. Not a lock — burr wear and bean density move the number. On espresso the picker lists only espresso-capable mills: filter-only models (Timemore C2 / C3 / C3S non-ESP, Baratza Encore, Fellow Ode, 1Zpresso ZP6 / JX, Hario Mini Mill…) are hidden even though HCG extrapolates an espresso band for them. Filter methods list every mill. Cera+ CGE01 has no HCG chart; its clicks are an estimate from the maker’s 20 µm step (HCG micron ranges ÷ 20).
 - After brew takes a **measured** Brix or TDS. We do not invent a TDS target.
 - Flavor / variety nudges are **not** a paper. They will be wrong for some lots.
 - Moka and espresso are different machines. Moka is not a cheap espresso.

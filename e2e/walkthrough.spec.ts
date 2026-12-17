@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
+import { countPattern, openRecipes, pickBrewer } from "./brewNav";
 
 /**
  * Walkthrough at phone widths: every main screen, and every popover a collapsed button opens on it. Catches the bugs
@@ -165,12 +166,13 @@ for (const width of WIDTHS) {
       expect.soft(await offscreen(page), "brew page").toEqual([]);
       await checkPopovers(page, "brew page");
 
-      await page.getByRole("button", { name: "V60", exact: true }).click();
+      await pickBrewer(page, "V60");
       expect.soft(await offscreen(page), "brew page, V60").toEqual([]);
 
-      const kitchenHead = page.getByRole("heading", { name: es["brew.kitchen"] }).getByRole("button");
-      if ((await kitchenHead.getAttribute("aria-expanded")) !== "true") await kitchenHead.click();
-      await page.getByRole("button", { name: /^Agua/ }).first().click();
+      await page.getByRole("button", { name: new RegExp(`^${es["brew.kitchen"]}`) }).click();
+      await expect(page.getByRole("dialog", { name: es["brew.kitchenSetup"] })).toBeVisible();
+      expect.soft(await offscreen(page), "kitchen sheet").toEqual([]);
+      await page.getByRole("button", { name: new RegExp(`^${es["brew.waterProfile"]}`) }).click();
       if ((await page.getByRole("dialog", { name: es["water.title"] }).count()) === 0) {
         // A tap water is set: the picker sheet opens, and a recipe in it goes straight to its grams.
         await page.getByRole("radio", { name: /Rao/ }).click();
@@ -180,6 +182,8 @@ for (const width of WIDTHS) {
       expect.soft(await offscreen(page), "water recipe").toEqual([]);
       await page.keyboard.press("Escape");
       await expect(water, "water recipe closes with Escape").toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
 
       await page.getByRole("button", { name: new RegExp(es["timer.start"]) }).first().click();
       await expect(page.getByTestId("timer-footer")).toBeVisible();
@@ -281,10 +285,10 @@ for (const { width, height, locale } of PHASE_SCREENS) {
     test("returning user: Start and the top of the recipe card are in the first screen", async ({ page }) => {
       await seedBrew(page, true);
       await page.goto("/");
-      const heads = [msg["brew.yourCoffee"], msg["brew.kitchen"], msg["brew.cup"]];
-      for (const name of heads) {
-        await expect(page.getByRole("heading", { name }).getByRole("button")).toHaveAttribute("aria-expanded", "false");
-      }
+      // Six tiles (Brewer, Coffee, Cup, Kitchen, Grind, Timer) open sheets: no accordion, no panels.
+      await expect(page.getByTestId("brew-stats").getByRole("button")).toHaveCount(6);
+      await expect(page.getByRole("heading", { name: msg["brew.kitchen"] })).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: msg["brew.cup"] })).toHaveCount(0);
       // The banner carries Start; the sticky bar only shows once the banner has scrolled away.
       const start = page.getByTestId("brew-hero-start");
       await expect(start).toBeVisible();
@@ -375,16 +379,20 @@ for (const { width, height, locale } of PHASE_SCREENS) {
       await page.waitForTimeout(500);
       expect(await steps(), "the steps change with the style").not.toEqual(before);
     });
-    test("first run: Coffee is open and Next advances to Kitchen", async ({ page }) => {
+    test("the Coffee tile opens its sheet with the bag's fields, and Done closes it", async ({ page }) => {
       await seedBrew(page, false);
       await page.goto("/");
-      const coffee = page.getByRole("heading", { name: msg["brew.yourCoffee"] }).getByRole("button");
-      const kitchen = page.getByRole("heading", { name: msg["brew.kitchen"] }).getByRole("button");
-      await expect(coffee).toHaveAttribute("aria-expanded", "true");
-      await expect(kitchen).toHaveAttribute("aria-expanded", "false");
-      await page.getByRole("button", { name: msg["brew.phase.next"] }).filter({ visible: true }).click();
-      await expect(kitchen).toHaveAttribute("aria-expanded", "true");
-      await expect(coffee).toHaveAttribute("aria-expanded", "false");
+      const tile = page.getByTestId("tile-coffee");
+      await tile.click();
+      const sheet = page.getByRole("dialog").filter({ has: page.getByRole("heading", { name: msg["brew.coffee"], exact: true }) });
+      await expect(sheet).toBeVisible();
+      for (const key of ["studio.origin", "studio.variety", "studio.process", "brew.farmM", "brew.iWant"] as const) {
+        await expect(sheet.getByText(msg[key], { exact: true }).first(), key).toBeVisible();
+      }
+      await expect(sheet.getByRole("button", { name: new RegExp(`^${msg["coffees.tab"]}`) })).toBeVisible();
+      await sheet.getByRole("button", { name: msg["brew.phase.done"], exact: true }).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(tile).toBeFocused();
     });
 
     test("see-all grid lists every recipe and picks without scrolling across", async ({ page }) => {
@@ -461,11 +469,18 @@ for (const [dw, dh] of [
       await page.goto("/");
     });
 
-    // Recipes: an always-open list in the Recipes card (aria-pressed rows).
+    // Recipes: a side sheet behind the banner's "N recipes ▾" pill (aria-pressed rows); it closes when a row is picked.
     const rows = (page: Page) =>
       page.getByRole("navigation", { name: en["common.recipe"] }).locator("button[aria-pressed]");
+    const openList = async (page: Page) => {
+      await openRecipes(page);
+    };
+    const closeList = async (page: Page) => {
+      if (await page.getByRole("dialog").count()) await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    };
 
-    test("dashboard: rail, banner with Start, card grid, collapsible Kitchen and Cup", async ({ page }) => {
+    test("dashboard: rail, banner with Start, the six cards and Steps", async ({ page }) => {
       // The rail replaces the top header; nothing overflows sideways.
       await expect(page.getByTestId("app-rail")).toBeVisible();
       await expect(page.locator("header:not([data-testid='app-rail'])")).toBeHidden();
@@ -480,16 +495,19 @@ for (const [dw, dh] of [
       const s = (await start.boundingBox())!;
       expect(s.y + s.height).toBeLessThanOrEqual(dh);
       await expect(page.getByTestId("brew-start-bar")).toBeHidden();
-      // Your coffee is open; Kitchen and Cup are collapsed groups that open on a click.
-      await expect(page.getByRole("heading", { name: en["brew.yourCoffee"] })).toBeVisible();
-      await expect(page.getByRole("button", { name: en["brew.thisBag"] })).toBeVisible();
-      const cup = page.getByRole("button", { name: new RegExp(`^${en["brew.cup"]}`) });
-      await expect(cup).toHaveAttribute("aria-expanded", "false");
-      await cup.click();
+      // Six cards: Brewer, Coffee, Cup (with its rows), Water, Grind, Timer; no collapsible Kitchen or Cup.
+      await expect(page.getByTestId("brewer-card")).toHaveAttribute("data-brewer", "V60");
+      for (const key of ["brew.brewer", "brew.coffee", "brew.cup", "common.water", "dial.title", "brew.timer"] as const) {
+        await expect(page.getByTestId("brew-cards").getByRole("heading", { name: en[key], exact: true }), key).toBeVisible();
+      }
       await expect(page.getByText(en["brew.dose"], { exact: true })).toBeVisible();
-      await expect(page.getByRole("button", { name: new RegExp(`^${en["brew.kitchen"]}`) })).toHaveAttribute("aria-expanded", "false");
-      // The ratio and water cards, the first step and the recipe list sit on the page.
-      await expect(page.getByTestId("brew-stats")).toBeVisible();
+      await expect(page.getByText(en["brew.brewerSize"], { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: new RegExp(`^${en["brew.waterProfile"]}`) })).toBeVisible();
+      await expect(page.getByRole("button", { name: new RegExp(`^${en["brew.kitchen"]}`) })).toHaveCount(0);
+      await expect(page.getByTestId("brew-cards").getByText(en["brew.thisBag"], { exact: true })).toBeVisible();
+      // The right column of Recipes / My coffees / month is gone: Recipes open from the banner's pill.
+      await expect(page.getByRole("navigation", { name: en["common.recipe"] })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: countPattern(en["brew.recipesPill"]) })).toBeVisible();
       const panel = page.locator("#recipe-panel");
       await expect(panel).toBeVisible();
       const first = (await panel.locator("p[title]").first().boundingBox())!;
@@ -501,6 +519,7 @@ for (const [dw, dh] of [
 
     test("recipes are an open list; a row picks the recipe", async ({ page }) => {
       await page.getByRole("radiogroup", { name: en["brew.style.label"] }).getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      await openList(page);
       const list = rows(page);
       await expect(list.first()).toBeVisible();
       expect(await list.count()).toBeGreaterThan(4);
@@ -512,7 +531,10 @@ for (const [dw, dh] of [
       const before = await page.locator("#recipe-panel").innerText();
       const target = list.filter({ hasText: "Zeta Test Brew" });
       await target.click();
+      await closeList(page);
+      await openList(page);
       await expect(target).toHaveAttribute("aria-pressed", "true");
+      await closeList(page);
       expect(await page.locator("#recipe-panel").innerText()).not.toEqual(before);
       await expect(page.locator("#recipe-panel")).toContainText("Zeta bloom");
     });
@@ -520,12 +542,16 @@ for (const [dw, dh] of [
     test("picking the standard recipe in Tuned leaves the switch on Tuned", async ({ page }) => {
       const style = page.getByRole("radiogroup", { name: en["brew.style.label"] });
       await style.getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      await openList(page);
       const list = rows(page);
       await expect(list.first()).toBeVisible();
       const before = await list.count();
       await list.filter({ hasText: /^(★ )?Standard/ }).first().click();
+      await closeList(page);
       await expect(style.getByRole("radio", { name: en["brew.style.tuned"] })).toHaveAttribute("aria-checked", "true");
+      await openList(page);
       expect(await list.count()).toBe(before);
+      await closeList(page);
     });
 
     test("Everyday keeps one standard recipe plus your own; Tuned has more", async ({ page }) => {
@@ -533,10 +559,14 @@ for (const [dw, dh] of [
       const list = rows(page);
       const nonOwn = async () => (await list.count()) - (await list.filter({ hasText: "Zeta Test Brew" }).count());
       await style.getByRole("radio", { name: en["brew.style.tuned"] }).click();
+      await openList(page);
       await expect(list.first()).toBeVisible();
       expect(await nonOwn()).toBeGreaterThan(1);
+      await closeList(page);
       await style.getByRole("radio", { name: en["brew.style.everyday"] }).click();
+      await openList(page);
       await expect(async () => expect(await nonOwn()).toBe(1)).toPass();
+      await closeList(page);
     });
   });
 }

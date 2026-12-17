@@ -57,12 +57,9 @@ const SCREENS: Screen[] = [
     name: "brew-coffees",
     mode: "brew",
     open: async ({ page, d, phone }) => {
-      if (phone) {
-        // The "Your coffee" card holds My coffees (collapsed at first).
-        const mine = btn(page, d["coffees.tab"]);
-        if (!(await mine.first().isVisible())) await clickVisible(page, page.getByRole("button", { name: new RegExp(`^${d["brew.yourCoffee"]}`) }));
-        await clickVisible(page, mine);
-      } else await clickVisible(page, btn(page, d["coffees.tab"]));
+      // The My coffees sheet: the Coffee card's link; on phones, the link in the Coffee tile's sheet.
+      if (phone) await clickVisible(page, page.getByTestId("tile-coffee"));
+      await clickVisible(page, page.getByRole("button", { name: new RegExp(`^${d["coffees.tab"]}`) }));
     },
   },
   {

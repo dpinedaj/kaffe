@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { en } from "../src/i18n/en";
 import { es } from "../src/i18n/es";
 import { KOFI_URL } from "../src/shared/lib/sponsor";
+import { pickBrewer } from "./brewNav";
 
 /** localStorage keys read by src/shared/lib/appMode.ts and src/i18n/LocaleContext.tsx. */
 async function seedMode(page: Page, mode: "brew" | "roast") {
@@ -38,7 +39,7 @@ test("Brew: V60 recipe timer shows a pour phase, then the wait phase", async ({ 
   await seedMode(page, "brew");
   await page.clock.install();
   await page.goto("/");
-  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await pickBrewer(page, "V60");
   // Open the timer for the suggested V60 recipe.
   await page.getByRole("button", { name: /Start/ }).first().click();
   await page.getByRole("button", { name: en["timer.start"], exact: true }).click();
@@ -89,7 +90,7 @@ test("No console errors while navigating Brew, Roast and Review", async ({ page 
   const errors = collectErrors(page);
   await seedMode(page, "brew");
   await page.goto("/");
-  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await pickBrewer(page, "V60");
   await page.getByRole("tab", { name: en["mode.roast"] }).filter({ visible: true }).click();
   await page.getByRole("tab", { name: en["nav.review"], exact: true }).filter({ visible: true }).click();
   await page.getByRole("button", { name: en["nav.library"], exact: true }).first().click();
@@ -101,7 +102,7 @@ test("No console errors while navigating Brew, Roast and Review", async ({ page 
 test("Brew: simulated scale shows live grams and a pour hint in the timer", async ({ page }) => {
   await seedMode(page, "brew");
   await page.goto("/?scale=sim");
-  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await pickBrewer(page, "V60");
   await page.getByRole("button", { name: /Start/ }).first().click();
   await page.getByRole("button", { name: en["scale.connect"] }).last().click();
   await expect(page.getByRole("button", { name: en["scale.disconnect"] }).first()).toBeVisible();

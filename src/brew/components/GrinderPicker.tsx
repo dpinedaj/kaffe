@@ -15,13 +15,26 @@ export function GrinderPicker({
   value,
   onChange,
   method,
+  open: openProp,
+  onOpenChange,
+  hideTrigger = false,
 }: {
   value?: string;
   onChange: (id: string | undefined) => void;
   method: BrewMethod;
+  /** Controlled open state, for a picker opened from another control (the phone Grinder tile). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** No button of its own: something else opens it. */
+  hideTrigger?: boolean;
 }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState(false);
+  const open = openProp ?? openState;
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    onOpenChange?.(v);
+  };
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const selected = grinderById(value);
@@ -48,15 +61,18 @@ export function GrinderPicker({
 
   return (
     <>
-      <button
-        type="button"
-        className="w-full max-w-none text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[260px] sm:text-right"
-        onClick={() => setOpen(true)}
-      >
-        {selected ? `${selected.brand} ${selected.name}` : t("grinders.none")}
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className="w-full max-w-none text-left text-[15px] font-medium text-accent-ink outline-none sm:max-w-[260px] sm:text-right"
+          onClick={() => setOpen(true)}
+        >
+          {selected ? `${selected.brand} ${selected.name}` : t("grinders.none")}
+        </button>
+      )}
       {open && (
-        <Sheet onClose={() => setOpen(false)} labelledBy="grinder-picker-title" z="z-40">
+        <Sheet onClose={() => setOpen(false)} labelledBy="grinder-picker-title">
           {(close) => (
             <>
               <div data-sheet-drag className="flex items-start justify-between gap-3 px-5 pt-3 pb-3">

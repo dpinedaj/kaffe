@@ -18,10 +18,13 @@ export function RoastDateField({
   days,
   onChange,
   maxDays = 60,
+  compact = false,
 }: {
   days: number;
   onChange: (days: number) => void;
   maxDays?: number;
+  /** One chip, "12 Dec · day 4", that opens the date picker (the dashboard's Coffee card). */
+  compact?: boolean;
 }) {
   const { t, locale } = useI18n();
   const iso = roastDateFor(days);
@@ -29,13 +32,13 @@ export function RoastDateField({
   const shown = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }).format(new Date(y, m - 1, d));
   const set = (n: number) => onChange(Math.max(0, Math.min(maxDays, n)));
   const step = "flex h-8 w-8 items-center justify-center text-[18px] leading-none text-accent-ink disabled:text-muted";
-  return (
-    <div className="flex items-center justify-end gap-2">
-      <label className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] text-fg">
-        <span className="text-accent-ink">
+  const chipText = compact ? t("brew.roastedDay", { date: shown, n: days }) : shown;
+  const chip = (
+      <label className={`relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] ${compact ? "min-w-0 font-medium text-accent-ink" : "text-fg"}`}>
+        <span className="shrink-0 text-accent-ink">
           <CalendarIcon />
         </span>
-        <span>{shown}</span>
+        <span className="truncate">{chipText}</span>
         <input
           type="date"
           value={iso}
@@ -56,6 +59,11 @@ export function RoastDateField({
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         />
       </label>
+  );
+  if (compact) return chip;
+  return (
+    <div className="flex items-center justify-end gap-2">
+      {chip}
       <div className="flex h-8 items-center rounded-lg bg-card2">
         <button type="button" className={step} aria-label={t("brew.dayLess")} disabled={days <= 0} onClick={() => set(days - 1)}>
           −

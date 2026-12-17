@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { es } from "../src/i18n/es";
+import { pickBrewer } from "./brewNav";
 
 /** Phone widths in CSS pixels: small Android / iPhone SE (1st gen), common Android, iPhone SE / mini. */
 const WIDTHS = [320, 360, 375];
@@ -20,7 +21,7 @@ async function box(l: Locator) {
 
 async function openV60Timer(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await pickBrewer(page, "V60");
   await page.getByRole("button", { name: new RegExp(es["timer.start"]) }).first().click();
   await expect(page.getByTestId("timer-footer")).toBeVisible();
 }
@@ -145,7 +146,8 @@ async function infoProblems(page: Page): Promise<string[]> {
     };
     const infos = Array.from(document.querySelectorAll<HTMLElement>(`button[aria-label="${label}"]`)).filter(live);
     const others = Array.from(document.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [role='button'], [role='switch']")).filter(
-      (el) => live(el) && el.getAttribute("aria-label") !== label,
+      // A sheet's scrim (a tab-less Close button behind the panel) is not a control in the way of an (i).
+      (el) => live(el) && el.getAttribute("aria-label") !== label && el.getAttribute("tabindex") !== "-1",
     );
     const out: string[] = [];
     for (const i of infos) {
@@ -179,22 +181,25 @@ for (const width of [320, 375]) {
     }
     const head = (page: Page, name: string) => page.getByRole("heading", { name }).getByRole("button");
 
-    test("returning user, every phase in turn", async ({ page }) => {
+    test("returning user: the Coffee, Grind, Cup and Kitchen sheets", async ({ page }) => {
       await seedBrew(page, true);
       await page.goto("/");
       expect(await infoProblems(page), "all closed").toEqual([]);
-      for (const key of ["brew.yourCoffee", "brew.kitchen", "brew.cup"] as const) {
-        await head(page, es[key]).click();
-        await expect(head(page, es[key])).toHaveAttribute("aria-expanded", "true");
-        await page.waitForTimeout(350);
-        expect(await infoProblems(page), key).toEqual([]);
+      for (const id of ["coffee", "grind", "cup", "kitchen"] as const) {
+        await page.getByTestId(`tile-${id}`).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await page.waitForTimeout(400);
+        expect(await infoProblems(page), id).toEqual([]);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
       }
     });
 
-    test("first run, Coffee open", async ({ page }) => {
+    test("first run: six tiles, no accordion", async ({ page }) => {
       await seedBrew(page, false);
       await page.goto("/");
-      await expect(head(page, es["brew.yourCoffee"])).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByTestId("brew-stats").getByRole("button")).toHaveCount(6);
+      await expect(page.locator("[aria-expanded]").filter({ hasText: es["brew.yourCoffee"] })).toHaveCount(0);
       await page.waitForTimeout(350);
       expect(await infoProblems(page)).toEqual([]);
     });
@@ -202,26 +207,32 @@ for (const width of [320, 375]) {
     test("brew sheets", async ({ page }) => {
       await seedBrew(page, true);
       await page.goto("/");
-      await head(page, es["brew.kitchen"]).click();
+      await page.getByTestId("tile-kitchen").click();
+      const kitchen = page.getByRole("dialog", { name: es["brew.kitchenSetup"] });
+      await expect(kitchen).toBeVisible();
       await page.waitForTimeout(350);
       // Water: the picker first, then the recipe sheet it leads to.
-      await page.getByRole("button", { name: `${es["brew.water"]} ${es["water.unknown"]}`, exact: true }).click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await kitchen.getByRole("button", { name: `${es["brew.waterProfile"]} ${es["water.unknown"]}`, exact: true }).click();
+      await expect(page.getByRole("dialog", { name: es["brew.water"] })).toBeVisible();
       expect(await infoProblems(page), "water picker").toEqual([]);
       await page.getByRole("radio", { name: es["water.preset.raoPerger"] }).click();
       await expect(page.getByRole("dialog", { name: es["water.title"] })).toBeVisible();
       await page.waitForTimeout(400);
       expect(await infoProblems(page), "water recipe").toEqual([]);
       await page.keyboard.press("Escape");
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: es["water.title"] })).toHaveCount(0);
       // Grinder list.
-      await page.getByRole("button", { name: es["grinders.none"], exact: true }).first().click();
-      await expect(page.getByRole("dialog")).toBeVisible();
+      await kitchen.getByRole("button", { name: es["grinders.none"], exact: true }).click();
+      await expect(page.getByRole("dialog", { name: es["grinders.label"] })).toBeVisible();
       await page.waitForTimeout(400);
       expect(await infoProblems(page), "grinders").toEqual([]);
       await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog", { name: es["grinders.label"] })).toHaveCount(0);
+      await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      // Rate sheet.
+      // Rate sheet (offered after a brew: one is pending).
+      await page.evaluate(() => localStorage.setItem("kaffe.brew.rate", JSON.stringify({ at: new Date().toISOString() })));
+      await page.reload();
       await page.getByRole("button", { name: /Calificar/ }).first().click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.waitForTimeout(400);

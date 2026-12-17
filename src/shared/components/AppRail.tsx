@@ -147,7 +147,7 @@ export function AppRail({
         >
           {LOCALES.find((l) => l.id === locale)?.label ?? locale.toUpperCase()}
         </button>
-        <AppMenu rail roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
+        <AppMenu rail kitchen={mode === "brew" && !scienceActive} roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
       </nav>
     </header>
   );

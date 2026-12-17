@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestOffset, nextDial } from "./dialIn";
+import { closestOffset, nextDial, nextMove } from "./dialIn";
 import type { JournalEntry } from "./journal";
 import type { TasteBalance, TasteStrength } from "../../shared/lib/tasteLog";
 
@@ -161,5 +161,25 @@ describe("coffeeCalibration", () => {
     const cal = coffeeCalibration([row(2, undefined, "balanced", "weak")], undefined);
     expect(cal?.strength).toBe("weak");
     expect(cal?.grindBias).toBeUndefined();
+  });
+});
+
+describe("nextMove", () => {
+  it("keeps the grind and leaves the ratio out for a balanced, right cup", () => {
+    expect(nextMove(nextDial([row(2, 20, "balanced")])!)).toEqual({ grind: "keep" });
+  });
+
+  it("counts whole clicks on a click grinder", () => {
+    const sour = nextMove(nextDial([row(2, 20, "sour")])!);
+    expect(sour.grind).toBe("finer");
+    expect(sour.clicks).toBeGreaterThanOrEqual(1);
+    expect(nextMove(nextDial([row(2, 20, "bitter")])!).grind).toBe("coarser");
+  });
+
+  it("has no clicks without a grinder, and carries a ratio that moves", () => {
+    const m = nextMove(nextDial([row(2, undefined, "sour", "weak")])!);
+    expect(m.grind).toBe("finer");
+    expect(m.clicks).toBeUndefined();
+    expect(m.ratio).toBeLessThan(16.7);
   });
 });

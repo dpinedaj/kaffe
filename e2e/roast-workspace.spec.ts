@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { shot } from "./shots";
+import { openMyCoffees } from "./brewNav";
 
 
 async function open(page: Page) {
@@ -364,10 +365,8 @@ for (const vp of [
       // Brew shows it, tagged and dated. On phones the Library is full screen: close it first.
       if (!lg) await panel(page).getByRole("button", { name: "Close" }).click();
       await goBrew(page);
-      const mine = page.getByRole("button", { name: "My coffees", exact: true }).first();
-      if (!(await mine.isVisible())) await page.getByRole("button", { name: /^Your coffee/ }).first().click(); // phones: the coffee group is collapsed
-      await mine.click();
-      await expect(page.getByText("Roasted by you").first()).toBeVisible();
+      const mine = await openMyCoffees(page);
+      await expect(mine.getByText("Roasted by you").first()).toBeVisible();
       await shot(page, `my-coffees-${vp.width}`);
     });
 

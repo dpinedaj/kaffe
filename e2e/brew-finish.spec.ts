@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { en } from "../src/i18n/en";
+import { pickBrewer } from "./brewNav";
 
 /** The timer ends like the recipe card: a Finish step, then the Rate / Measure pair (no "How did it taste?"). */
 async function runToEnd(page: Page) {
   await page.addInitScript(() => localStorage.setItem("kaffe.mode", "brew"));
   await page.clock.install();
   await page.goto("/");
-  await page.getByRole("button", { name: "V60", exact: true }).click();
+  await pickBrewer(page, "V60");
   await page.getByRole("button", { name: /Start/ }).first().click();
   await page.getByRole("button", { name: en["timer.start"], exact: true }).click();
   await page.clock.fastForward(300_000);

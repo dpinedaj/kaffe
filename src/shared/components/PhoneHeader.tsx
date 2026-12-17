@@ -141,7 +141,7 @@ export function PhoneHeader({
             <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" />
           </svg>
         </button>
-        <AppMenu roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
+        <AppMenu kitchen={current === "brew"} roaster={roaster} onRoaster={onRoaster} onWelcome={onWelcome} />
       </div>
     </header>
   );
