@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#060a09">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<meta name="mock-shell" content="app">
+<meta name="mock-states" content="default">
+<title>Kaffe — Roast library</title>
+<style>
+:root{
+  --ink:#060a09;--card:#111816;--card2:#19221f;--line:#24302c;
+  --fg:#ecf3ef;--muted:#93a49e;--label:#b4c2bd;
+  --accent:#6fe0b8;--on-accent:#062a20;--accent-ink:#6fe0b8;--accent-soft:#173a2f;
+  --hero:#103a30;--on-hero:#fff;--hero-muted:#b5d3c8;
+  --warm:#f7a35c;--on-warm:#2b1400;
+  --rail:#0c1311;--rail-icon:#7fa597;
+  --f:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--ink);color:var(--fg);font-family:var(--f);font-size:16px;-webkit-font-smoothing:antialiased;}
+body{overflow:hidden;}
+a{color:inherit;text-decoration:none;cursor:pointer;}
+button{border:none;background:none;font:inherit;color:inherit;cursor:pointer;}
+img{display:block;max-width:100%;}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);border:0;}
+.icon{display:inline-block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+
+/* ---------- app frame: topbar (mobile) ---------- */
+[data-app-shell="topbar"]{
+  position:fixed;inset-inline:0;top:0;z-index:20;
+  display:flex;align-items:center;gap:8px;
+  padding:max(0.75rem,env(safe-area-inset-top)) 12px 0 12px;
+  border-bottom:1px solid var(--line);background:var(--ink);height:60px;}
+
+[data-app-shell="topbar"]>.tb-wrap{width:100%;max-width:420px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:12px;}
+.tb-brand{display:flex;align-items:center;gap:8px;}
+.tb-logo{width:36px;height:36px;border-radius:12px;}
+.tb-name{font-size:17px;font-weight:600;}
+.tb-center{flex:1;min-width:0;}
+.tb-menu{display:flex;align-items:center;gap:6px;min-height:44px;border-radius:14px;padding:0 10px;color:var(--fg);min-width:0;}
+.tb-topline{font-size:12px;font-weight:600;color:var(--muted);display:block;}
+.tb-title{font-size:18px;font-weight:700;letter-spacing:-0.01em;display:block;width:48px;min-width:48px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tb-arrow{width:16px;height:16px;flex-shrink:0;color:var(--muted);}
+.tb-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tb-sponsor,.tb-science,.tb-more{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:var(--fg);font-size:18px;}
+
+/* ---------- app frame: rail (desktop) ---------- */
+[data-app-shell="rail"]{
+  position:sticky;top:5px;z-index:30;
+  height:calc(100dvh-2.5rem);width:76px;flex-shrink:0;
+  border-radius:28px;background:var(--rail);padding:18px 0;
+  box-shadow:0 0 0 1px rgba(255,255,255,0.06);}
+
+[data-app-shell="rail"]>nav{display:flex;flex-direction:column;align-items:center;gap:1.5px;height:100%;padding:0 4px;}
+.rail-logo{width:44px;height:44px;border-radius:12px;margin-bottom:14px;}
+.rail-group{display:flex;flex-direction:column;align-items:center;gap:1.5px;}
+.rail-btn{width:44px;height:44px;border-radius:20px;display:grid;place-items:center;color:var(--rail-icon);}
+.rail-btn.on{background:var(--accent);color:var(--on-accent);}
+.rail-btn svg{width:22px;height:22px;}
+.rail-sep{width:7px;height:1px;background:rgba(255,255,255,0.15);margin:12px 0;}
+.rail-spacer{flex:1;}
+.rail-footer{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.rail-footer a,.rail-footer button{width:44px;height:44px;border-radius:20px;display:grid;place-items:center;color:var(--rail-icon);font-size:13px;font-weight:700;}
+
+/* ---------- layout shell ---------- */
+.app{display:flex;height:100dvh;overflow:hidden;}
+
+@media (min-width:1024px){
+  .app>[data-app-shell="rail"]{margin:0 0 0 10px;}
+}
+.main{flex:1;min-width:0;overflow-y:auto;padding-top:70px;}
+
+.page{padding:20px 16px 30px 16px;max-width:700px;margin:0 auto;}
+@media (min-width:1024px){
+  .page{padding-left:100px;padding-right:30px;max-width:1100px;}
+}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;}
+
+/* component */
+.choice{display:flex;align-items:center;gap:12px;border-radius:24px;background:var(--card);border:1px solid var(--line);padding:16px;text-align:left;}
+.choice .g{width:48px;height:48px;border-radius:16px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-size:20px;flex-shrink:0;}
+.choice .t{flex:1;min-width:0;}
+.choice .tt{font-size:18px;font-weight:600;color:var(--fg);display:block;}
+.choice .tb{font-size:14px;color:var(--label);display:block;margin-top:4px;}
+.choice .pts{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;}
+.choice .p{font-size:12px;padding:2px 10px;border-radius:999px;background:var(--card2);color:var(--muted);}
+.arrow{color:var(--muted);font-size:16px;}
+h1{font-size:28px;font-weight:600;line-height:1.25;color:var(--fg);}
+h2{font-size:20px;font-weight:600;color:var(--fg);margin:10px 0;}
+p{font-size:15px;line-height:1.5;color:var(--label);}
+.muted{color:var(--muted);font-size:12px;text-align:center;}
+.btn{display:inline-block;padding:10px 16px;border-radius:12px;font-size:15px;font-weight:600;}
+.btn-accent{background:var(--accent);color:var(--on-accent);}
+.btn-warm{background:var(--warm);color:var(--on-warm);}
+.btn-ghost{border:1px solid var(--line);background:var(--card);color:var(--fg);}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;}
+.state-box{display:none;}
+.state-box.active{display:block;}
+.footer{margin-top:26px;font-size:12px;line-height:1.5;color:var(--muted);text-align:center;}
+.footer a{color:var(--fg);font-weight:600;text-decoration:underline;}
+.sponsor{margin-top:8px;font-size:12px;line-height:1.5;text-align:center;color:var(--muted);}
+.sponsor a{color:var(--fg);font-weight:600;text-decoration:underline;color:#ea4aaa;}
+/* pill controls */
+.pill{display:inline-flex;border-radius:999px;border:1px solid var(--line);background:var(--card2);padding:2px 8px;font-size:12px;color:var(--label);}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:10px;background:var(--card2);color:var(--label);font-size:12px;}
+.status-ok{color:#30d158;}
+/* library-specific */
+.list{display:flex;flex-direction:column;gap:8px;}
+.list .item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);}
+.target{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);}
+.target .v{font-size:16px;font-weight:600;color:var(--fg);}
+.target .l{font-size:12px;color:var(--muted);}
+.actions{display:flex;gap:10px;margin-top:12px;}
+.actions .btn{flex:1;text-align:center;}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- topbar frame (mobile) -->
+  <header data-app-shell="topbar" class="topbar">
+    <div class="tb-wrap">
+      <div class="tb-brand">
+        <img src="./icons/icon.svg?v=2" alt="" class="tb-logo">
+        <span class="tb-name">Kaffe</span>
+      </div>
+      <div class="tb-center">
+        <button class="tb-menu" aria-haspopup="menu" aria-expanded="false" aria-label="Switch section">
+          <span class="tb-topline" data-shell-varies>Wednesday</span>
+          <span class="tb-title" data-shell-varies>Library</span>
+          <svg class="tb-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="tb-actions">
+        <a href="#" class="tb-sponsor" aria-label="Buy me a coffee" title="Buy me a coffee">♥</a>
+        <button class="tb-science" aria-label="How Kaffe works" title="How Kaffe works">?</button>
+        <button class="tb-more" aria-label="Menu" title="Menu">⋯</button>
+      </div>
+    </div>
+  </header>
+  <!-- rail frame (desktop) -->
+  <header data-app-shell="rail" class="rail">
+    <nav aria-label="Kaffe">
+      <img src="./icons/icon.svg?v=2" alt="" class="rail-logo">
+      <div class="rail-group">
+        <button class="rail-btn on" role="tab" aria-selected="true" aria-label="Brew" title="Brew"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5.5a5.5 5.5 0 01-11 0V9z" /><path d="M16 10.5h1.5a2.5 2.5 0 010 5H16" /><path d="M8 3.5c0 1.2 1 1.3 1 2.5M11.5 3.5c0 1.2 1 1.3 1 2.5" /></svg></button>
+        <button class="rail-btn" role="tab" aria-selected="false" aria-label="Roast" title="Roast"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="6" ry="8.5" transform="rotate(-28 12 12)" /><path d="M10.6 4.3c2.6 3.5-1.9 6.2 .9 9.6 2 2.5-1 4.9-.2 6" /></svg></button>
+      </div>
+      <div class="rail-sep"></div>
+      <button class="rail-btn" role="button" aria-label="Library" title="Library"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="1.5" /><path d="M9 9h6M9 13h6" /></svg></button>
+      <button class="rail-btn" role="button" aria-label="Coach" title="Coach">💬</button>
+      <button class="rail-btn" role="button" aria-current="page" aria-label="Science" title="Science"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" /></svg></button>
+      <div class="rail-spacer"></div>
+      <div class="rail-footer">
+        <a href="#" class="rail-sponsor" aria-label="Buy me a coffee" title="Buy me a coffee">♥</a>
+        <button class="rail-theme" aria-label="Theme" title="Theme">☀</button>
+        <button class="rail-lang" aria-label="Language" title="Language">EN</button>
+      </div>
+    </nav>
+  </header>
+  <main class="main">
+    <div class="page">
+      <!-- roast-library: default -->
+      <section data-state="default" class="state-box active">
+        <h1>Library</h1>
+        <p class="muted" style="margin-top:6px;">Your roast profiles and logs, stored locally.</p>
+        <div style="margin-top:20px;display:flex;gap:8px;">
+          <span class="tag status-ok">All (5)</span><span class="tag">Profiles</span><span class="tag">Logs</span>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div class="row">
+            <div>
+              <h2 style="font-size:16px;margin:0;">Recent profiles</h2>
+              <p class="muted" style="margin-top:4px;">Open a profile to review or brew from it.</p>
+            </div>
+          </div>
+          <div class="list" style="margin-top:12px;">
+            <div class="item">
+              <div>
+                <span style="font-size:14px;font-weight:600;color:var(--fg);display:block;">Ethiopia Yirgacheffe · Light</span>
+                <span style="font-size:12px;color:var(--muted);">200 g · 11:12 · 2026-12-17</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+            <div class="item">
+              <div>
+                <span style="font-size:14px;font-weight:600;color:var(--fg);display:block;">Colombia Huila · Medium</span>
+                <span style="font-size:12px;color:var(--muted);">250 g · 13:40 · 2026-12-14</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+            <div class="item">
+              <div>
+                <span style="font-size:14px;font-weight:600;color:var(--fg);display:block;">Sumatra Mandheling · Dark</span>
+                <span style="font-size:12px;color:var(--muted);">200 g · 14:05 · 2026-12-10</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+            <div class="item">
+              <div>
+                <span style="font-size:14px;font-weight:600;color:var(--fg);display:block;">Kenya AA · Light</span>
+                <span style="font-size:12px;color:var(--muted);">180 g · 10:50 · 2026-12-08</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+            <div class="item">
+              <div>
+                <span style="font-size:14px;font-weight:600;color:var(--fg);display:block;">Costa Rica Tarrazu · Medium-light</span>
+                <span style="font-size:12px;color:var(--muted);">220 g · 12:00 · 2026-12-05</span>
+              </div>
+              <span class="arrow">→</span>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div class="row">
+            <div>
+              <h2 style="font-size:16px;margin:0;">Storage</h2>
+              <p class="muted" style="margin-top:4px;">Everything stays on your device.</p>
+            </div>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:space-between;gap:10px;">
+            <div class="target"><div><div class="v">5</div><div class="l">profiles</div></div></div>
+            <div class="target"><div><div class="v">12</div><div class="l">logs</div></div></div>
+            <div class="target"><div><div class="v">2.1 MB</div><div class="l">used</div></div></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:18px;">
+          <div class="row">
+            <div>
+              <h2 style="font-size:16px;margin:0;">Import / export</h2>
+              <p class="muted" style="margin-top:4px;">Move profiles between devices.</p>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <ul style="margin:0 0 0 18px;color:var(--label);font-size:14px;line-height:1.8;">
+              <li>Export a profile as .kpro to share it.</li>
+              <li>Import .klog or .alog logs from your roaster.</li>
+              <li>Back up the whole library as a ZIP.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:26px;">
+          <button class="btn btn-ghost">Import log…</button>
+          <button class="btn btn-accent">New profile</button>
+        </div>
+        <div class="footer" style="margin-top:30px;">
+          Kaffe is local-first. Nothing leaves your device.<br>
+          <a href="#">Privacy</a> · <a href="#">Terms</a>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+  function show(){
+    var h=location.hash.replace(/^#/,'').toLowerCase()||'default';
+    document.querySelectorAll('[data-state]').forEach(function(el){el.hidden=el.getAttribute('data-state')!==h;});
+  }
+  window.addEventListener('hashchange',show);show();
+})();
+</script>
+</body>
+</html>
