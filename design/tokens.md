@@ -1,5 +1,8 @@
 # Kaffe design tokens
 
+> **Note (v3):** this table lists the **dark** theme only. The mocks (`design/screens/v3/`) show the **light** theme.
+> `src/index.css` holds both and is the source of truth.
+
 Mirror of `src/index.css` (values taken from the live app). The house baseline starts from
 `docs/design/tokens.css`; with no approved brand yet, Kaffe's tokens equal the live app's
 `index.css`. When the brand card lands, only the accent color, the display face and the
