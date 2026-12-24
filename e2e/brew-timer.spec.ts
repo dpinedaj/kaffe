@@ -151,3 +151,71 @@ for (const [name, size] of [
     expect(closed.cancels).toBe(1);
   });
 }
+
+/** The clock time of the card to jump to; its "Jump here" moves the clock there. */
+async function jumpTo(page: Page, at: string) {
+  const card = dialog(page).locator("li").filter({ has: page.getByText(at, { exact: true }) });
+  const jump = card.getByRole("button", { name: en["timer.jump"] });
+  if (!(await jump.isVisible())) await card.locator("button").first().click();
+  await jump.click();
+}
+const drawdown = (page: Page) => dialog(page).getByTestId("drawdown-done").first();
+const tappedAt = (at: string) => en["timer.drawdownAt"].replace("{t}", at);
+/** Runs the clock until it reads `at`, then taps: the button must name the same second (or the next one). */
+async function tapAt(page: Page, at: number) {
+  await page.clock.runFor((at - (await seconds(page))) * 1000);
+  const shown = await seconds(page);
+  if (!(await drawdown(page).isVisible())) await button(page, en["timer.expandAll"]).click();
+  await drawdown(page).click();
+  const [m, s] = (/(\d+):(\d\d)/.exec((await drawdown(page).textContent()) ?? "") ?? []).slice(1).map(Number);
+  expect(Math.abs(m * 60 + s - shown)).toBeLessThanOrEqual(1);
+}
+
+test("Drawdown done follows the clock after Jump here, forwards, back and twice", async ({ page }) => {
+  await openTimer(page);
+  await button(page, en["timer.start"]).click();
+  await page.clock.runFor(47_000);
+  await jumpTo(page, "1:30");
+  await tapAt(page, 123); // 2:03
+
+  await jumpTo(page, "0:45"); // back: the tap at 2:03 is later than the clock, so it is dropped
+  await button(page, en["timer.expandAll"]).click();
+  await expect(drawdown(page)).toHaveCount(0);
+  await jumpTo(page, "1:30");
+  await page.clock.runFor(30_000);
+  await button(page, en["timer.expandAll"]).or(button(page, en["timer.collapseAll"])).waitFor();
+  if (!(await drawdown(page).isVisible())) await button(page, en["timer.expandAll"]).click();
+  await expect(drawdown(page)).toHaveText(en["timer.drawdownDone"]); // not the 2:03 from before the jump back
+  await tapAt(page, 130);
+});
+
+test("Drawdown done after a jump while paused, tapped paused and then running", async ({ page }) => {
+  await openTimer(page);
+  await button(page, en["timer.start"]).click();
+  await page.clock.runFor(20_000);
+  await button(page, en["timer.pause"]).click();
+  await page.clock.runFor(30_000);
+  await jumpTo(page, "1:30");
+  await page.clock.runFor(30_000);
+  await button(page, en["timer.resume"]).click();
+  await tapAt(page, 125);
+
+  await page.clock.runFor(5000);
+  await button(page, en["timer.pause"]).click();
+  const paused = (await clock(page).textContent())!;
+  await page.clock.runFor(30_000);
+  await drawdown(page).click(); // paused: the time on the clock, without the pause
+  await expect(drawdown(page)).toHaveText(tappedAt(paused));
+});
+
+test("after the end of the clock, Drawdown done keeps counting real time", async ({ page }) => {
+  await openTimer(page);
+  await button(page, en["timer.start"]).click();
+  await page.clock.runFor(10_000);
+  await jumpTo(page, "1:30");
+  await page.clock.fastForward("05:00");
+  await button(page, en["timer.expandAll"]).click();
+  await drawdown(page).click();
+  // 1:30 on the clock plus the 5 minutes that passed since.
+  await expect(drawdown(page)).toHaveText(tappedAt("6:30"));
+});
