@@ -79,6 +79,7 @@ export const BACKUP_EXCLUDED: string[] = [
   "kaffe.brew.peeked",
   "kaffe.brew.rate",
   "kaffe.theme", // per-device appearance (System / Light / Dark)
+  "kaffe.colours", // per-device appearance (colour style)
   "kaffe.luci.pos", // where Luci was carried on this screen size
   "kaffe.luci.e2e", // a test-only switch
 ];

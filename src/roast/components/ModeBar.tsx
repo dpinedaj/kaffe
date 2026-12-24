@@ -44,7 +44,7 @@ export function ModeBar({
             role="tab"
             aria-selected={route === id}
             onClick={() => onChange(id)}
-            className={`relative z-10 flex-1 font-semibold transition-colors duration-200 motion-reduce:transition-none ${banner ? "rounded-full px-4 py-2 text-[13px]" : "min-h-11 min-w-0 rounded-xl px-1 text-[13px] min-[360px]:text-[14px]"} ${route === id ? (banner ? "text-hero" : "text-on-hero") : banner ? "text-on-hero/80" : "text-muted"}`}
+            className={`relative z-10 flex-1 font-semibold transition-colors duration-200 motion-reduce:transition-none ${banner ? "rounded-full px-4 py-2 text-[13px]" : "min-h-11 min-w-0 rounded-xl px-1 text-[13px] min-[360px]:text-[14px]"} ${route === id ? (banner ? "text-hero" : "text-on-hero") : banner ? "text-on-hero/85" : "text-muted"}`}
           >
             {labels[id]}
             {id === "roast" && pill && (

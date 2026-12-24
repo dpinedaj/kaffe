@@ -34,7 +34,7 @@ export function RoastDateField({
   const step = "flex h-8 w-8 items-center justify-center text-[18px] leading-none text-accent-ink disabled:text-muted";
   const chipText = compact ? t("brew.roastedDay", { date: shown, n: days }) : shown;
   const chip = (
-      <label className={`relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] ${compact ? "min-w-0 font-medium text-accent-ink" : "text-fg"}`}>
+      <label className={`date-chip relative flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card2 px-2.5 text-[13px] ${compact ? "min-w-0 font-medium text-accent-ink" : "text-fg"}`}>
         <span className="shrink-0 text-accent-ink">
           <CalendarIcon />
         </span>
@@ -45,6 +45,10 @@ export function RoastDateField({
           min={roastDateFor(maxDays)}
           max={roastDateFor(0)}
           aria-label={t("brew.roastDate")}
+          // Remember a click or tap, so that focus gets no ring (index.css); the first key press brings it back.
+          onPointerDown={(e) => (e.currentTarget.dataset.pointer = "")}
+          onKeyDown={(e) => delete e.currentTarget.dataset.pointer}
+          onBlur={(e) => delete e.currentTarget.dataset.pointer}
           onClick={(e) => {
             try {
               e.currentTarget.showPicker?.();

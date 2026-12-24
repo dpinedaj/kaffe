@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COLOUR_STYLES } from "../../shared/lib/theme";
 import { chartTheme, fanTickLabel, paneLayout } from "./chartTheme";
 
 describe("paneLayout", () => {
@@ -14,11 +15,23 @@ describe("paneLayout", () => {
 
 describe("chartTheme", () => {
   it("uses the calm palette and a brighter high-contrast variant", () => {
-    expect(chartTheme(false, false).bean).toBe("#6fe0b8");
-    expect(chartTheme(false, true).bean).toBe("#137a58");
+    expect(chartTheme(false, false).bean).toBe("#ffe3bd");
+    expect(chartTheme(false, true).bean).toBe("#5e2a08");
     expect(chartTheme(false, true).ror).toBe("#e8893a");
     expect(chartTheme(true).beanW).toBeGreaterThan(chartTheme().beanW);
-    expect(chartTheme(true, true).surface).toBe("#ffffff");
+    expect(chartTheme(true, true).surface).toBe("#fff8ee");
+  });
+  it("has its own colours in every style, by day and night, with a high-contrast variant", () => {
+    expect(chartTheme(false, false, "cherry").bean).toBe("#ffd3de");
+    expect(chartTheme(false, true, "cherry").bean).toBe("#7d1034");
+    expect(chartTheme(false, false, "green").bean).toBe("#6fe0b8");
+    expect(chartTheme(false, true, "green").bean).toBe("#137a58");
+    for (const style of COLOUR_STYLES)
+      for (const light of [false, true]) {
+        const high = chartTheme(true, light, style);
+        expect(high.bean).not.toBe(chartTheme(false, light, style).bean);
+        expect(high.surface).toBe(chartTheme(false, light, style).surface);
+      }
   });
   it("formats fan ticks", () => {
     expect(fanTickLabel(14700)).toBe("14.7k");

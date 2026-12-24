@@ -28,8 +28,8 @@ export function OverlayPanes({ tracks, ghost }: { tracks: OverlayTrack[]; ghost?
     return () => ro.disconnect();
   }, []);
   const [cursor, setCursor] = useState<number | null>(null);
-  const { resolved: themeNow } = useTheme();
-  const th = chartTheme(isHighContrast(), themeNow === "light");
+  const { resolved: themeNow, style } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light", style);
   const { series, tMax } = overlaySeries(tracks);
   const PLOT_W = W - PAD.l - PAD.r;
   const [bean$, ror$, fan$] = paneLayout(PAD.t, H - PAD.t - PAD.b, GAP).map((p) => ({
