@@ -502,7 +502,93 @@ body::before {
 }
 /* The running timer's dock, and the header over the Live tab: solid, no blur. */
 .glass.glass-still,
-html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) :is(.glass, header.md\:glass) {
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .glass {
+  background-color: var(--lg-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
+ * The floating layer: menus, sheets, dialogs and the phone and tablet header. Unlayered plain classes, so they win over
+ * the panel's own bg-card / rounded / shadow utilities. Values: the colour set in use.
+ */
+/* Menus and popovers: one radius; small notes one step stronger on the clearer surface. */
+.popover {
+  --color-muted: var(--color-label);
+  --tw-ring-color: var(--lg-rim);
+  --tw-shadow: var(--lg-edge), var(--lg-drop);
+  border-radius: 16px;
+  background-color: var(--lg-menu);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-menu-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-menu-lift);
+}
+/* On a phone a menu covers the dark banner and its buttons: nearly solid, so nothing shows through in patches. */
+@media (max-width: 767px) {
+  .popover {
+    --lg-menu: var(--lg-menu-phone);
+  }
+}
+/* Sheets: glass at the header, solid enough where you read. The scrim button adds the style's own tint. */
+.sheet-glass {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  box-shadow: var(--lg-edge), 0 0 0 1px var(--lg-rim), var(--lg-drop);
+}
+.sheet-scrim {
+  background-image: linear-gradient(var(--scrim), var(--scrim));
+}
+/*
+ * Coach panel and the backup / install dialogs: the blur sits on a layer behind the content, because a filter on the
+ * panel itself would re-anchor the fixed popup inside the coach panel.
+ */
+.sheet-layer {
+  isolation: isolate;
+  background-color: transparent;
+  --tw-ring-color: var(--lg-rim);
+  --tw-shadow: var(--lg-edge), var(--lg-drop);
+}
+.sheet-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+}
+/*
+ * Phone and tablet header: glass on a layer behind it (a filter on the header would stop its menus blurring). The strip
+ * under the status bar stays opaque, for Safari 26.
+ */
+.head-glass {
+  border-color: var(--lg-rim);
+  box-shadow: var(--lg-edge), 0 12px 28px -18px rgb(0 0 0 / 0.5);
+}
+@media (min-width: 768px) {
+  .head-glass {
+    box-shadow: var(--lg-edge), 0 10px 28px -16px rgb(0 0 0 / 0.35);
+  }
+}
+.head-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(var(--color-ink) env(safe-area-inset-top), var(--head-bg) env(safe-area-inset-top));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+}
+/* Over the Live tab nothing blurs (parts move beside it). */
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .head-glass::before {
+  background-color: var(--lg-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .popover {
   background-color: var(--lg-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -555,10 +641,19 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
     --rail-glass: var(--color-rail);
   }
   .glass,
-  header.md\:glass {
-    background-color: var(--lg-solid);
+  .popover,
+  .sheet-glass,
+  .sheet-layer::before,
+  .head-glass::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .glass {
+    background-color: var(--lg-solid);
+  }
+  .head-glass::before {
+    background-color: var(--lg-solid);
+    background-image: none;
   }
 }
 @media (prefers-contrast: more) {

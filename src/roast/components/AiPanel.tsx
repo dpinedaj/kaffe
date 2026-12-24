@@ -90,7 +90,7 @@ export function AiPanel({
       <aside
         role="dialog"
         aria-label={t("coach.title")}
-        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-card p-4 shadow-2xl transition-transform ${
+        className={`sheet-glass absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-card p-4 transition-transform ${
           open ? "translate-x-0" : "translate-x-full"
         }`}
       >

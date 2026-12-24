@@ -136,7 +136,7 @@ export function BrewerCard({
         <div
           role="dialog"
           aria-label={t("brew.allBrewers")}
-          className="absolute top-full left-0 z-30 mt-2 w-[min(38rem,calc(100vw-8rem))] rounded-2xl bg-card2 p-4 shadow-2xl ring-1 ring-line"
+          className="popover absolute top-full left-0 z-30 mt-2 w-[min(38rem,calc(100vw-8rem))] rounded-2xl bg-card2 p-4 shadow-2xl ring-1 ring-line"
         >
           <p className="mb-2 text-[13px] font-semibold text-fg">{t("brew.allBrewers")}</p>
           <AllBrewersGrid

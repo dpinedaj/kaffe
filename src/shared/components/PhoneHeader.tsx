@@ -70,7 +70,7 @@ export function PhoneHeader({
     <header
       ref={headerRef}
       data-testid="phone-header"
-      className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:glass lg:hidden"
+      className="fixed inset-x-0 top-0 z-20 w-full head-glass border-b md:sticky lg:hidden"
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 min-[360px]:px-4">
         <Logo className="h-9 w-9 shrink-0 rounded-xl" />
@@ -93,7 +93,7 @@ export function PhoneHeader({
             {badge}
           </button>
           {open && (
-            <div role="menu" aria-label={t("nav.sectionMenu")} className="absolute top-full left-0 z-50 mt-1 w-48 rounded-2xl bg-card p-1.5 text-left shadow-2xl ring-1 ring-line">
+            <div role="menu" aria-label={t("nav.sectionMenu")} className="absolute top-full left-0 z-50 popover mt-1 w-48 rounded-2xl bg-card p-1.5 text-left shadow-2xl ring-1 ring-line">
               {items.map(([id, label, glyph]) => {
                 const on = current === id;
                 return (

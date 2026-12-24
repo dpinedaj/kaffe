@@ -90,8 +90,8 @@ export function AppMenu({
           role="menu"
           className={
             rail
-              ? "fixed bottom-5 left-[104px] z-50 max-h-[calc(100dvh-2.5rem)] w-80 overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line"
-              : "fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+              ? "popover fixed bottom-5 left-[104px] z-50 max-h-[calc(100dvh-2.5rem)] w-80 overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line"
+              : "popover fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
           }
         >
           {pwa.updateReady && (
