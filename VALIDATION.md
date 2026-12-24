@@ -72,3 +72,38 @@ None from this delivery. Two older faults, identical in `9cc3bbf`, so not blocki
 Fresh clone: 6aa5ecd PASS
 Tested: live
 Gate: GO
+
+## Design review: restyle and colour styles (t_34a53087, 2026-12-24)
+
+Tested: live (production build of `dev` at `9f2c843`, Chromium; computer, tablet and phone profiles). Not on Safari or a real phone.
+Reference: mocks v7 (`design/screens/v7/`); "before": the build of `4ec7092`.
+
+**Verdict: one DEVIATION, the rest MATCH.** The Roast date field has no visible keyboard focus ring.
+
+- **Against the mocks:** the same 276 pictures were taken from the built app. 273 are within 0.3 % of v7. Of the other three, one (Kaffe green backup sheet, phone, 0.33 %) looks the same, and two show the mock with a tablet Start bar that the built capture does not have (`brew--cherry-more`, `brew--grind`). That bar appears only once the main Start button has scrolled away, by code this delivery did not change. Checked live on a phone: it appears on scroll, in glass.
+- **Against "before":** element positions and texts compared on all 276 pages, with the logo and the "Colours" row left out: the only difference is the version number (1.5.0 → 1.5.1).
+
+| Screen | Sizes, styles | Result | What differs |
+|---|---|---|---|
+| Welcome | 3 devices; 3 styles, day and night | MATCH | |
+| Brew, app menu, section menu, sheets, dialogs | same (other states in Honey latte) | **DEVIATION** | Roast date chip: no focus ring (below) |
+| Brew timer, coach | 3 devices; Honey latte, day and night | MATCH | coach sheet corners 24 px on phone |
+| Science | 3 devices; 3 styles | MATCH | |
+| Roast Plan, Live, Review, Library | 3 devices; 3 styles | MATCH | scrolled Plan: no box behind the header or the Start dock |
+| Charts | 3 styles; also with more contrast | MATCH | readable in all six; the high-contrast colours are not in the mocks and look right |
+| Share page, installed icon, tab icon, share picture | fixed | MATCH | icon SVGs and `og.png` identical to `design/icons/` |
+
+| Check | Observed | Result |
+|---|---|---|
+| Contrast on the rendered pages (276) | lowest text 4.52:1 (cherry day, "Open ↗", Science, phone); lowest icon 3.12:1 (latte night, Review, phone). The word "Rest" under the "More below" fade is not counted, as in the mocks | PASS |
+| Focus rings | Tab through Brew and Roast, 3 styles, day and night: the style's ring on every field reached except one | **FAIL** (Roast date) |
+| Reduced transparency, more contrast | 3 devices, day and night; menu, sheets, timer, coach, Roast menu: menus and panels solid. Only the dimmed layer behind the backup dialog still blurs, as before the restyle | PASS |
+| Small gaps | 16 px menus (build journeys), 24 px coach sheet, hover shade, "Clear" contrast, cards on Welcome and Science, Start dock, sticky banner: closed. Value-field focus ring: closed except Roast date | **FAIL** (one) |
+
+**Defect.** Brew ▸ Coffee card ▸ "Roasted": Tab to the date chip and nothing shows that it has focus. The ring is drawn on the date input, which is fully transparent (`src/brew/components/RoastDateField.tsx`). The mocks' CSS has the same hole; `design/MOCKS.md` lists "Value fields in rows: ring inside the field" as a gap to close. Fix card filed.
+
+**Note, not part of this delivery:** at 1280×800 the same chip sits under the Coffee card's "More below" fade, so it cannot be seen even with a ring. The layout is the same as before the restyle.
+
+Build deviations listed by the Fullstack (chart tracks kept, high-contrast chart colours, sheet tint on the backdrop, popover material, plain banner colour on iOS): none hurts users. The iOS one was not seen (no iOS device).
+
+Pictures (not in git): `qa-artifacts/design-review/t_34a53087/` (`date.png` shows the focused chip with no ring).
