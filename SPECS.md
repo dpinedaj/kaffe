@@ -57,9 +57,9 @@ This is a snapshot of the codebase as found. No code was moved or rewritten. Cap
 - Test: `pass` — covered by `src/brew/lib/brew.test.ts`.
 
 **B3. Brew timer**
-- WHEN a brew starts THEN a full-screen clock shows step cards; done steps tick off, the current step follows the user, "Jump here" moves the clock; in the last 10 seconds before each step the next card turns red with 3-2-1 beeps; the screen stays awake.
-- Where enforced: `src/brew/lib/brewTimer.ts`, `src/brew/lib/timerCues.ts`.
-- Test: `pass` — `src/brew/lib/brewTimer.test.ts`, `src/brew/lib/timerCues.test.ts`.
+- WHEN a brew starts THEN a full-screen clock shows step cards; done steps tick off, the current step follows the user, "Jump here" moves the clock; in the last 10 seconds before each step the next card turns red with 3-2-1 beeps; the screen stays awake from opening the timer to closing it, and is let go after 10 minutes without a touch or key when the clock is stopped or the recipe is longer than 30 minutes (product choices).
+- Where enforced: `src/brew/lib/brewTimer.ts`, `src/brew/lib/timerCues.ts`, `src/shared/lib/wakeLock.ts`, `src/brew/hooks/useScreenAwake.ts`.
+- Test: `pass` — `src/brew/lib/brewTimer.test.ts`, `src/brew/lib/timerCues.test.ts`, `src/shared/lib/wakeLock.test.ts`, `e2e/brew-wake-lock.spec.ts`.
 
 **B4. Tasting guidance**
 - WHEN the user rates sour/balanced/bitter and weak/right/strong (Barista Hustle Coffee Compass) THEN Kaffe says what to change next for the next cup.

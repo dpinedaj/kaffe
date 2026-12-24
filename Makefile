@@ -25,8 +25,8 @@ install: node_modules ## Install dependencies (npm ci)
 
 setup: install ## Same as install (the factory's name for it)
 
-run: node_modules ## Start the app at http://localhost:5173 (PORT=… to change; Ctrl+C to stop)
-	npx vite --port $(PORT) --strictPort
+run: node_modules ## Start the app at http://127.0.0.1:5173/ (PORT=… to change; Ctrl+C to stop)
+	npx vite --host 127.0.0.1 --port $(PORT) --strictPort
 
 dev: node_modules ## Run the dev server in the foreground (Ctrl+C to stop). Includes the local AI coach if .env has a provider key (see docs/AI-COACH.md)
 	npx vite --port $(DEV_PORT) --strictPort
