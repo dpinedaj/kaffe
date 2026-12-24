@@ -76,9 +76,9 @@ export function InteractiveCurve({
   const [hover, setHover] = useState(false);
   const [hoverHandle, setHoverHandle] = useState<number | null>(null);
   const uid = useId().replace(/:/g, "");
-  const { resolved: themeNow } = useTheme();
+  const { resolved: themeNow, style } = useTheme();
   const high = isHighContrast();
-  const th = chartTheme(high, themeNow === "light");
+  const th = chartTheme(high, themeNow === "light", style);
   const [bean$, ror$, fan$] = paneLayout(PAD.t, H - PAD.t - PAD.b, PANE_GAP).map((p) => ({
     top: p.top + TITLE_BAND,
     height: Math.max(20, p.height - TITLE_BAND),

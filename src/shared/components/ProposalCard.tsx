@@ -28,7 +28,7 @@ export function ProposalCard({
 }) {
   const { t } = useI18n();
   return (
-    <div className="mt-2 rounded-xl bg-card p-3 ring-1 ring-line">
+    <div className="surface mt-2 rounded-xl bg-card p-3 ring-1 ring-line">
       <div className="flex items-start justify-between gap-2">
         <div className="text-[13px] font-semibold text-fg">{title}</div>
         {status && (

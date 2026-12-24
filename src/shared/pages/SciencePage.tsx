@@ -93,7 +93,7 @@ export function SciencePage({
 
       <div className="mt-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-5">
         <nav
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:sticky lg:top-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:bg-card lg:p-2 lg:ring-1 lg:ring-line"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:sticky lg:top-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl bg-(image:--obsidian-sheen) lg:surface lg:bg-card lg:p-2 lg:ring-1 lg:ring-line"
           aria-label={t("science.contents")}
         >
           <span className="hidden px-3 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted uppercase lg:block">{t("science.contents")}</span>
@@ -102,7 +102,7 @@ export function SciencePage({
               key={s.id}
               type="button"
               onClick={() => jump(`sci-${s.id}`)}
-              className="min-h-9 shrink-0 rounded-full bg-card px-3 py-1.5 text-[13px] whitespace-nowrap text-label ring-1 ring-line lg:rounded-xl lg:bg-transparent lg:text-left lg:whitespace-normal lg:ring-0 lg:hover:bg-card2"
+              className="surface min-h-9 shrink-0 rounded-full bg-card px-3 py-1.5 text-[13px] whitespace-nowrap text-label ring-1 ring-line lg:rounded-xl lg:bg-transparent lg:text-left lg:whitespace-normal lg:ring-0 lg:hover:bg-card2"
             >
               {s.title}
             </button>
@@ -114,7 +114,7 @@ export function SciencePage({
 
           <div className="mt-4 space-y-3">
             {tab.sections.map((s) => (
-              <section key={s.id} id={`sci-${s.id}`} className="scroll-mt-24 lg:scroll-mt-6 rounded-2xl bg-card p-4 ring-1 ring-line">
+              <section key={s.id} id={`sci-${s.id}`} className="scroll-mt-24 lg:scroll-mt-6 surface rounded-2xl bg-card p-4 ring-1 ring-line">
                 <h2 className="text-[17px] font-semibold text-fg">{s.title}</h2>
                 {s.body.map((p, i) => (
                   <p key={i} className="mt-2 text-[14px] leading-relaxed text-label">
@@ -182,7 +182,7 @@ export function SciencePage({
             href={FULL[topic]}
             target="_blank"
             rel="noreferrer"
-            className="mt-6 flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-[14px] font-medium text-fg ring-1 ring-line"
+            className="surface mt-6 flex items-center justify-between rounded-2xl bg-card px-4 py-3 text-[14px] font-medium text-fg ring-1 ring-line"
           >
             <span>
               {t("science.full")}

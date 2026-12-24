@@ -2985,7 +2985,7 @@ export default function BrewPage({
               aria-hidden={!gridOpen}
               inert={!gridOpen}
               style={gridMax ? { maxHeight: gridMax } : undefined}
-              className={`absolute inset-x-0 top-full z-[31] mt-1 overflow-y-auto overscroll-contain rounded-2xl bg-card2 p-3 shadow-2xl ring-1 ring-line transition-[opacity,transform] duration-[180ms] motion-reduce:transition-none ${
+              className={`popover absolute inset-x-0 top-full z-[31] mt-1 overflow-y-auto overscroll-contain rounded-2xl bg-card2 p-3 shadow-2xl ring-1 ring-line transition-[opacity,transform] duration-[180ms] motion-reduce:transition-none ${
                 gridOpen ? "translate-y-0 scale-100 opacity-100" : "pointer-events-none -translate-y-2 scale-[.98] opacity-0"
               }`}
             >

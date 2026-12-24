@@ -372,7 +372,7 @@ export function LuciPet({ screen, onAsk }: { screen: LuciScreen; onAsk: () => vo
         <div
           role="dialog"
           aria-label="Luci"
-          className={`pointer-events-auto absolute w-72 max-w-[calc(100vw-16px)] overflow-y-auto rounded-2xl bg-card p-3 text-[13px] text-fg shadow-[var(--float-shadow)] ring-1 ring-line ${
+          className={`popover pointer-events-auto absolute w-72 max-w-[calc(100vw-16px)] overflow-y-auto rounded-2xl bg-card p-3 text-[13px] text-fg shadow-[var(--float-shadow)] ring-1 ring-line ${
             aim.below ? "top-[calc(100%+8px)]" : "bottom-[calc(100%+8px)]"
           }`}
           style={{ left: aim.noteX, maxHeight: aim.maxH }}

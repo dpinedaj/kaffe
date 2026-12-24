@@ -76,7 +76,7 @@ export function InstallButton() {
         <span className="hidden sm:inline">{t("install.button")}</span>
       </button>
       {open && (
-        <div className="fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 rounded-2xl bg-card p-4 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
+        <div className="popover fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 rounded-2xl bg-card p-4 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
           <div className="flex items-start justify-between gap-3">
             <div className="text-[15px] font-semibold text-fg">{t("install.title")}</div>
             <button type="button" className="text-[13px] font-medium text-accent-ink" onClick={() => setOpen(false)}>

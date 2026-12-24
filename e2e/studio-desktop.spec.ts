@@ -43,8 +43,8 @@ for (const vp of [
       const svg = page.locator("svg[role=img]").first();
       const html = await svg.evaluate((n) => n.outerHTML.toLowerCase());
       for (const c of ["#ffd60a", "#ff453a", "#30d158"]) expect(html).not.toContain(c);
-      // The bean curve is the theme accent (light #137a58, dark #6fe0b8).
-      expect(html.includes("#137a58") || html.includes("#6fe0b8")).toBe(true);
+      // The bean curve is the theme accent (Honey latte: light #5e2a08, dark #ffe3bd).
+      expect(html.includes("#5e2a08") || html.includes("#ffe3bd")).toBe(true);
       const handles = page.getByTestId("curve-handle");
       await expect(handles).toHaveCount(0);
       await page.getByRole("button", { name: "Add point" }).click();

@@ -36,8 +36,8 @@ export function PreviewChart({
   endTime?: number;
 }) {
   const { t } = useI18n();
-  const { resolved: themeNow } = useTheme();
-  const th = chartTheme(isHighContrast(), themeNow === "light");
+  const { resolved: themeNow, style } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light", style);
   const rorMap = new Map(ror.map((p) => [Math.round(p.t), p.v]));
   const fanMap = new Map(fan.map((p) => [Math.round(p.t), p.v]));
   const data = roast.map((p) => ({
@@ -136,8 +136,8 @@ export function PreviewChart({
 export function OverlayChart({ tracks, right = "ror" }: { tracks: OverlayTrack[]; right?: OverlayRightAxis }) {
   const { t } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
-  const { resolved: themeNow } = useTheme();
-  const th = chartTheme(isHighContrast(), themeNow === "light");
+  const { resolved: themeNow, style } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light", style);
   const plotW = Math.max(160, useElementWidth(boxRef, 600) - 100);
   const step = 2;
   let maxT = 60;
