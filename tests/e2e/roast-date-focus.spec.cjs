@@ -95,3 +95,52 @@ test('a mouse click or tap leaves no ring on Roast date', async ({ page }) => {
   await expect(input).toBeFocused()
   expect(await ring(input)).toEqual(RING)
 })
+
+// The other date fields are not see-through: they keep their own ring and their label gets none (t_82596fcc).
+async function openRoast(page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('kaffe.mode', 'roast')
+    localStorage.setItem('kaffe.locale', 'en')
+    localStorage.setItem('kaffe.welcomed', '1')
+  })
+  await page.goto(`${base}/`)
+}
+const openLibrary = async (page) => {
+  await page.getByTestId('mode-bar').getByRole('tab', { name: 'Library' }).click()
+  return page.getByTestId(page.viewportSize().width >= 1024 ? 'library-layer' : 'library-sheet')
+}
+
+async function onlyOwnRing(page, input) {
+  const outlines = () => input.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el.parentElement).outlineStyle])
+  await input.click()
+  await expect(input).toBeFocused()
+  expect((await outlines())[1]).toBe('none')
+  // Keyboard: walk back out of the field (month, day and year are separate stops), then Tab in again.
+  const focused = () => input.evaluate((el) => el === document.activeElement)
+  for (let i = 0; i < 6 && (await focused()); i++) await page.keyboard.press('Shift+Tab')
+  expect(await focused()).toBe(false)
+  await page.keyboard.press('Tab')
+  await expect(input).toBeFocused()
+  expect(await outlines()).toEqual(['solid', 'none'])
+}
+
+test('Green lots "Purchased" shows only its own ring', async ({ page }) => {
+  await openRoast(page)
+  const panel = await openLibrary(page)
+  await panel.getByRole('tab', { name: 'Green lots' }).or(panel.getByRole('button', { name: 'Green lots' })).first().click()
+  await panel.getByRole('button', { name: 'Add lot' }).click()
+  await onlyOwnRing(page, panel.getByLabel('Purchased'))
+})
+
+test('Library "Roasted" shows only its own ring', async ({ page }) => {
+  await openRoast(page)
+  // Save the default plan as a roast, on a wide screen, then go back to the real size.
+  const size = page.viewportSize()
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.getByRole('button', { name: 'Save to library' }).first().click()
+  await page.setViewportSize(size)
+  await page.reload()
+  const panel = await openLibrary(page)
+  await panel.getByTestId('library-row').first().getByRole('button', { name: /^Details:/ }).click()
+  await onlyOwnRing(page, panel.getByTestId('library-detail').getByLabel('Roasted'))
+})
