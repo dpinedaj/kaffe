@@ -121,3 +121,16 @@ Tested: live (production build of `0879205`, Chromium). Only the date fields wer
 **Verdict now: the Roast date gap is closed; one new DEVIATION from the fix.** The new rule in `src/index.css` (`label:has(> input[type="date"]…)`) is meant for the see-through chip but matches every label that holds a date input. Computer, Honey latte by day measured; the rule is not tied to a style or size. Fix card filed.
 
 Pictures (not in git): `qa-artifacts/design-review/t_34a53087/recheck/` (`purchased-click.png`, `roasted-click.png`, `date-sheet.png`).
+
+### Second re-check after the fix (`5865599`)
+
+Tested: live (production build of `5865599`, Chromium; computer, tablet and phone widths). Only the date fields were re-checked, the one thing the fix changes. Not on Safari or a real phone.
+
+| Field | Observed | Result |
+|---|---|---|
+| Brew ▸ "Roasted" date chip | `roast-date-focus` journeys: 27 of 27 pass (Tab shows the ring in 3 styles, day and night; a click shows none) | MATCH |
+| Roast ▸ "Purchased" (Green lots) and a saved roast's "Roasted" | one ring, on the field itself, after a click and after Tab; none around caption and field (36 of 36: 3 sizes, 3 styles, day and night) | MATCH |
+
+**Final verdict: MATCH.** Both deviations above are closed and no difference that matters is left open. The notes on the 1280×800 "More below" fade and on the devices not tried still stand.
+
+Pictures (not in git): `qa-artifacts/design-review/t_34a53087/recheck3/` (`sheet.png`).
