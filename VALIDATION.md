@@ -223,3 +223,39 @@ Fresh clone: 7b30dd8 PASS
 Gate: GO
 
 `factory-gate` on 2026-12-24: **GO** (QC gate, 165 journeys passed and 0 failed, Makefile, compose, layout).
+
+## QC gate — 2026-12-24 (t_7294cd50)
+
+Delivery: **the restyle as release 1.6.0**, checked again because the release commit came after the last journey run. Build under test: `01ab2e8` on `dev`. Since the last GO (t_49e9c8c3, product code `b1d5541`) only the version number, `CHANGELOG.md` and this file changed. Both commits built and compared: 240 files each, identical except the version text and the offline cache name.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real phone.** Pictures (not in git): `qa-artifacts/qc/t_7294cd50/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| Same screens, layout, text and features | Compared the two builds file by file; brewed, planned, roasted live and reviewed by hand | Same code as the build where 108 screens showed 0 differences from before the restyle; that comparison was not run again | PASS |
+| Three styles, day and night; text readable; logo fits | Picked each style in the menu, 3 sizes × 6 combinations; looked at menu, Brew, sheet, timer, Plan, Live, Review | 18 of 18 runs correct, no errors; styles clearly different, text readable, logo coloured to match | PASS |
+| Reduced transparency and more contrast | Roast Plan scrolled on a phone, six combinations in each mode; looked at the reduced transparency pictures | Solid header, readable | PASS |
+| Style kept | Reload in all 18 runs; Coffee cherry reloaded offline | Kept each time | PASS |
+| Charts and timer clear and smooth | Live roast and brew timer, phone, processor slowed 4×, against the live version | Median frame 16.7 ms, 95 % within 16.8 ms, none over 34 ms, both versions | PASS |
+| Saved coffees, recipes and roasts still open | Saved them in 1.5.1 as on `origin/main`, then loaded 1.6.0 on the same address: recipe and roast on 3 sizes, coffee on computer and phone | Every stored entry checked is unchanged; the recipe opens and the roast is listed at all three sizes, the coffee is listed on computer and phone | PASS |
+| Update of a device that already has Kaffe | Same update with the offline copy active, 3 sizes; pressed "Update ready"; then went offline | Menu shows 1.5.1, then 1.6.0 after one reload; Honey latte; the update button goes away; 1.6.0 opens offline | PASS |
+| Changelog matches the product | Read the 1.6.0 entry against the app | Styles, default, setting and place are as described | PASS |
+| Fresh clone and Start button | `make setup`, `make test` in a new clone; `factory-start` | 105 files, 1052 tests pass; Start button PASS in 2.1 s | PASS |
+
+**Tried to break it:** 30 fast taps across the styles, a nonsense saved style, turning the phone with the menu open, offline, full storage. Same results as the last gate. One picture showed a trace of Plan behind Live on a computer; six timed repeats show the old cards gone within 0.15 s, so it was the screen change itself.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 5, holds up when misused 4.
+
+### Defects
+None that block the release. The smaller findings of t_49e9c8c3 are still there (tick stays on Honey latte when storage is full; "First crack" and "End" overlap on the phone's Live chart; "212…" and "20.…" cut in Review on a phone) and are already in its idea card.
+
+### QA evidence review
+- `factory-e2e`, all journeys, 3 sizes, against a served build of this commit: 165 passed, 0 failed, 3 skipped. The skipped share-page test needs a local build; run in the clone: 3 passed. No journey fakes a response.
+- The project's own browser suite: 314 passed, 0 failed.
+- Two of my own script runs (tablet, phone) stopped because they looked for the recipe list in the wrong place; a script made for those sizes passed on both.
+
+Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration is touched, so no second review.
+**Before publishing:** try it on a real iPhone (glass header, logo, banner), as the operator's approval of the mocks asks.
+
+Tested: live
+Fresh clone: 01ab2e8 PASS
+Gate: GO
