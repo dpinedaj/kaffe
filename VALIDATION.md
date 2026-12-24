@@ -178,5 +178,6 @@ Journeys: `tests/e2e/restyle-journeys.spec.cjs` (V numbers), run by `factory-e2e
 **Notes.**
 - Not part of this delivery: at 834 wide the "Why?" button on the roast result sheet is 35×20 px. The same finding appears on "before" (4 `ux-crawl` failures at that width, which the default widths 375 and 1440 do not run).
 - One `make e2e` run failed 12 tests because my own second run rebuilt `dist/` under it; the clean runs passed 314/314.
+- Last `factory-e2e` at `80af4fb` (`qa-artifacts/e2e-report.json`): 167 passed, 1 failed with `net::ERR_NETWORK_CHANGED` (the machine's network changed during the run). Its file (`brew-wake-lock`) re-run alone: 42 of 42 passed.
 
 Defect: fix card filed for V8a. Picture (not in git): `qa-artifacts/restyle/green-day-my-coffees-desktop.png`, `-phone.png`.
