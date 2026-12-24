@@ -1,106 +1,126 @@
 /*
- * Kaffe restyle: "green bean by day, dark roast by night". Colours, material, edges, shadow, blur, radius and focus
- * only. Nothing here sets a size, a space or a word. Linked after the app's own stylesheet.
- * Day: solid porcelain cards on a sage canvas. Night: obsidian. Both: liquid glass on the floating layer.
+ * Kaffe restyle, "Honey latte": caramel, honey and espresso. Colours, material, edges, shadow, blur, radius, focus and
+ * the logo's colours only. Nothing here sets a size, a space or a word. Linked after the app's own stylesheet.
+ * Day: tinted cream glass over a soft latte backdrop. Night: obsidian. Both: liquid glass on the floating layer.
  */
 
-/* ---------- Night tokens (the default) ---------- */
+/* ---------- Colours and material. Night is the default. ---------- */
 :root {
-  --color-ink: #060a08;
-  --color-card: #131b17;
-  --color-card2: #202b25;
-  --color-line: #2e3c35;
-  --color-fg: #eef5f0;
-  --color-muted: #9fb1a7;
-  --color-label: #bfcec5;
-  --color-accent-soft: #1b3d30;
-  --color-hero: #12392c;
-  --color-hero-muted: #b9d7ca;
-  --color-rail: #0e1612;
-  --color-rail-icon: #8aaf9f;
-
-  /* Obsidian: a faint mint sheen from above, a trace of leaf green deep inside, one lit top edge. */
-  --obsidian-sheen: linear-gradient(180deg, rgb(205 255 231 / 0.055), rgb(205 255 231 / 0) 46%),
-    radial-gradient(130% 90% at 50% 128%, rgb(70 201 149 / 0.085), rgb(70 201 149 / 0) 62%);
-  --obsidian-shadow: inset 0 1px 0 rgb(214 255 236 / 0.13), inset 0 0 0 1px rgb(214 255 236 / 0.05);
-
-  /* Liquid glass. --lg-bg: bars. --lg-menu: menus and popovers. --lg-sheet-*: header end and reading body. */
-  --lg-bg: rgb(22 32 27 / 0.74);
-  --lg-menu: rgb(27 38 32 / 0.9);
-  --lg-sheet-head: rgb(34 48 41 / 0.82);
-  --lg-sheet-body: rgb(19 27 23 / 0.97);
-  --lg-solid: #17211c;
-  --lg-rim: rgb(214 255 236 / 0.17);
-  --lg-edge: inset 0 1px 0 rgb(226 255 242 / 0.26), inset 0 -1px 0 rgb(226 255 242 / 0.06);
-  --lg-drop: 0 18px 44px rgb(0 0 0 / 0.55);
-  --lg-blur: 28px;
-
-  --glass-bg: var(--lg-bg);
-  --glass-shadow: var(--lg-edge), 0 -1px 0 var(--lg-rim), var(--lg-drop);
+  --color-ink: #080402; --color-card: #24160d; --color-card2: #3b2618; --color-line: #533823;
+  --color-fg: #fff3e4; --color-muted: #d3b79b; --color-label: #e8d2ba;
+  --color-accent: #f0ae55; --color-on-accent: #2a1400; --color-accent-ink: #ffc16e; --color-accent-soft: #4a2c12;
+  --color-hero: #4a2410; --color-hero-muted: #f1d3b4;
+  --color-warm: #ff9a52; --color-on-warm: #2b1000; --color-red: #ff6a61;
+  --color-rail: #1c1009; --color-rail-icon: #d9b291; --focus: #ffc16e;
+  --scene:
+    radial-gradient(46rem 34rem at 88% 4%, rgb(232 124 26 / 0.55), transparent 66%),
+    radial-gradient(44rem 34rem at 4% 96%, rgb(176 74 22 / 0.55), transparent 66%),
+    radial-gradient(36rem 30rem at 46% 62%, rgb(150 44 30 / 0.34), transparent 68%),
+    radial-gradient(34rem 24rem at 20% 0%, rgb(214 150 50 / 0.3), transparent 68%);
+  --panel: rgb(48 29 17 / 0.76); --panel-solid: rgb(36 22 13 / 0.92);
+  --panel-sheen: linear-gradient(180deg, rgb(255 205 140 / 0.13), rgb(255 205 140 / 0) 45%);
+  --panel-shadow: inset 0 1.5px 0 rgb(255 214 160 / 0.55), inset 0 0 0 1px rgb(255 200 140 / 0.14), 0 18px 34px -16px rgb(0 0 0 / 0.9);
+  --hero-sheen: linear-gradient(150deg, rgb(255 170 80 / 0.34), rgb(255 170 80 / 0) 60%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 220 170 / 0.6), inset 0 0 0 1px rgb(255 200 140 / 0.18), 0 20px 40px -18px rgb(232 124 26 / 0.55);
+  --rail-glass: rgb(40 23 12 / 0.7);
+  --rail-sheen: linear-gradient(180deg, rgb(255 205 140 / 0.14), rgb(255 205 140 / 0.02) 45%, rgb(232 124 26 / 0.14));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 214 160 / 0.55), inset 0 0 0 1px rgb(255 200 140 / 0.16);
+  --lg-bg: rgb(62 38 22 / 0.5); --lg-menu: rgb(52 32 18 / 0.66); --lg-sheet-head: rgb(96 58 30 / 0.46); --lg-sheet-body: rgb(34 21 12 / 0.95);
+  --lg-solid: #2c1b10; --lg-rim: rgb(255 214 160 / 0.3); --lg-edge: inset 0 1.5px 0 rgb(255 228 190 / 0.6), inset 0 0 0 1px rgb(255 214 160 / 0.18);
+  --lg-drop: 0 20px 44px rgb(0 0 0 / 0.6); --lg-blur: 22px; --scrim: rgb(8 4 2 / 0.3); --lg-lift: saturate(150%);
+  --glass-bg: var(--lg-bg); --glass-shadow: var(--lg-edge), var(--lg-drop);
   --float-shadow: 0 0 0 1px var(--lg-rim), 0 12px 30px rgb(0 0 0 / 0.55);
-  --hero-sheen: linear-gradient(158deg, rgb(150 255 208 / 0.11), rgb(150 255 208 / 0) 52%);
-  --hero-shadow: inset 0 1px 0 rgb(214 255 236 / 0.2), inset 0 0 0 1px rgb(214 255 236 / 0.07);
-  --rail-sheen: linear-gradient(180deg, rgb(214 255 236 / 0.07), rgb(214 255 236 / 0.015) 40%, rgb(70 201 149 / 0.06));
-  --rail-shadow: inset 0 1px 0 rgb(226 255 242 / 0.2), inset 0 0 0 1px rgb(214 255 236 / 0.09);
-  --focus: #8aeac7;
+  --obsidian-sheen: var(--panel-sheen); --obsidian-shadow: var(--panel-shadow);
 }
-
-/* ---------- Day tokens ---------- */
 :root[data-theme="light"] {
-  --color-ink: #e4ebe1;
-  --color-card: #fdfefb;
-  --color-card2: #edf3e9;
-  --color-line: #d4dfd0;
-  --color-fg: #14241c;
-  --color-muted: #506157;
-  --color-label: #394a40;
-  --color-accent: #45cc98;
-  --color-accent-ink: #0f6c4b;
-  --color-red: #b32d23;
-  --color-accent-soft: #d8f1e2;
-  --color-hero: #11392c;
-  --color-hero-muted: #b9d7ca;
-  --color-rail: #11392c;
-  --color-rail-icon: #a5cdbd;
-
-  /* Solid: porcelain, a white lit edge, a green-grey hairline and a soft shadow with the canvas's hue. */
-  --obsidian-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 40%);
-  --obsidian-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(34 74 52 / 0.075), 0 2px 3px rgb(34 74 52 / 0.06),
-    0 14px 30px -10px rgb(34 74 52 / 0.2);
-
-  --lg-bg: rgb(253 255 250 / 0.72);
-  --lg-menu: rgb(253 255 251 / 0.86);
-  --lg-sheet-head: rgb(246 251 243 / 0.84);
-  --lg-sheet-body: rgb(253 254 251 / 0.985);
-  --lg-solid: #fdfefb;
-  --lg-rim: rgb(34 74 52 / 0.16);
-  --lg-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(255 255 255 / 0.55);
-  --lg-drop: 0 18px 44px rgb(20 52 36 / 0.22);
-
-  /* Set again here: the app's own day values are more specific than the block above. */
-  --glass-bg: var(--lg-bg);
-  --glass-shadow: var(--lg-edge), 0 -1px 0 var(--lg-rim), var(--lg-drop);
-
-  --float-shadow: 0 0 0 1px var(--lg-rim), 0 12px 30px rgb(20 52 36 / 0.28);
-  --hero-shadow: inset 0 1px 0 rgb(214 255 236 / 0.24), 0 16px 32px -14px rgb(17 57 44 / 0.55);
-  --rail-shadow: inset 0 1px 0 rgb(226 255 242 / 0.26), inset 0 0 0 1px rgb(214 255 236 / 0.1),
-    0 16px 34px -14px rgb(17 57 44 / 0.5);
-  --focus: #0f6c4b;
+  --color-ink: #ebdfce; --color-card: #fff8ee; --color-card2: rgb(255 238 214 / 0.8); --color-line: rgb(122 72 30 / 0.2);
+  --color-fg: #29180c; --color-muted: #4b3321; --color-label: #442d1b;
+  --color-accent: #e89a3c; --color-on-accent: #2a1400; --color-accent-ink: #6c3204; --color-accent-soft: #fbdcae;
+  --color-hero: #4a2613; --color-hero-muted: #fbe6d2; --color-orange: #8f4700; --color-red: #9a231a;
+  --color-warm: #ff9a52; --color-on-warm: #2b1000;
+  --color-rail: #3a1f10; --color-rail-icon: #e6c3a2; --focus: #7a3a05;
+  --scene:
+    radial-gradient(46rem 36rem at 92% 6%, rgb(188 132 86 / 0.55), transparent 68%),
+    radial-gradient(44rem 36rem at 2% 92%, rgb(146 108 84 / 0.5), transparent 68%),
+    radial-gradient(36rem 30rem at 48% 58%, rgb(224 188 132 / 0.6), transparent 70%),
+    radial-gradient(36rem 28rem at 12% 8%, rgb(202 152 128 / 0.42), transparent 70%),
+    radial-gradient(32rem 26rem at 82% 100%, rgb(164 114 90 / 0.38), transparent 70%);
+  --panel: rgb(255 248 236 / 0.6); --panel-solid: rgb(255 249 240 / 0.88);
+  --panel-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  --panel-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 16px 32px -14px rgb(110 58 16 / 0.45);
+  --hero-sheen: linear-gradient(150deg, rgb(206 140 80 / 0.34), rgb(206 140 80 / 0) 62%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 224 185 / 0.45), 0 18px 34px -14px rgb(74 38 19 / 0.65);
+  --rail-glass: rgb(48 24 10 / 0.9);
+  --rail-sheen: linear-gradient(180deg, rgb(255 220 180 / 0.18), rgb(255 220 180 / 0.02) 45%, rgb(200 144 92 / 0.2));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 228 190 / 0.5), 0 16px 34px -14px rgb(74 38 19 / 0.6);
+  --lg-bg: rgb(253 245 234 / 0.56); --lg-menu: rgb(255 249 241 / 0.8); --lg-sheet-head: rgb(255 248 238 / 0.8); --lg-sheet-body: rgb(255 249 240 / 0.95);
+  --lg-solid: #fff8ee; --lg-rim: rgb(122 66 22 / 0.24); --lg-edge: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  --lg-drop: 0 20px 44px rgb(84 52 28 / 0.3); --scrim: rgb(52 34 20 / 0.28);
+  /* Lifts the dark banner behind menus and sheet headers to a warm tint, so they stay clean. */
+  --lg-lift: saturate(125%) brightness(1.9);
+  --glass-bg: var(--lg-bg); --glass-shadow: var(--lg-edge), var(--lg-drop);
+  --float-shadow: 0 0 0 1px var(--lg-rim), 0 12px 30px rgb(84 52 28 / 0.28);
+  --obsidian-sheen: var(--panel-sheen); --obsidian-shadow: var(--panel-shadow);
 }
 
-/* ---------- Backdrop: one still scene, leaf green and a trace of crema ---------- */
-body::before {
-  background:
-    radial-gradient(60rem 36rem at 105% -8%, rgb(247 163 92 / 0.09), transparent 62%),
-    radial-gradient(54rem 42rem at -12% 108%, rgb(69 204 152 / 0.1), transparent 60%),
-    radial-gradient(46rem 30rem at 18% -10%, rgb(69 204 152 / 0.055), transparent 60%);
+/* ---------- Backdrop: one still scene ---------- */
+/* The app's frame painted over the backdrop, so it never showed. */
+#root > div.bg-ink { background-color: transparent; }
+body::before,
+:root[data-theme="light"] body::before { display: block; background: var(--scene); }
+
+/* ---------- Cards: tinted glass by day, obsidian by night. No blur: the scene behind is already soft. ---------- */
+.obsidian {
+  background-color: var(--panel);
+  background-image: var(--wash, none), var(--panel-sheen);
+  box-shadow: var(--panel-shadow);
 }
-:root[data-theme="light"] body::before {
-  display: block;
-  background:
-    radial-gradient(60rem 36rem at 105% -8%, rgb(247 163 92 / 0.12), transparent 62%),
-    radial-gradient(54rem 42rem at -12% 108%, rgb(69 204 152 / 0.14), transparent 60%),
-    radial-gradient(46rem 30rem at 18% -10%, rgb(255 255 255 / 0.55), transparent 62%);
+/* A tile with its own ring (the coffee still to describe) keeps it. */
+.obsidian[class*="ring-"] { box-shadow: var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--panel-shadow); }
+/* Long text (the steps): a more solid panel. */
+.obsidian.p-5, .obsidian.divide-y { background-color: var(--panel-solid); }
+/* "More below": the text fades out by itself. A painted fade would show as a box on a see-through card. */
+.obsidian .from-card { background-image: none; }
+.obsidian div:has(> .from-card) > div:first-child {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 14px));
+  mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 14px));
+}
+.bg-hero { background-color: var(--color-hero); background-image: var(--hero-sheen); box-shadow: var(--hero-shadow); }
+.bg-rail { background-color: var(--rail-glass); background-image: var(--rail-sheen); box-shadow: var(--rail-shadow); }
+
+/* The sponsor heart keeps its pink, deeper where the bar behind it is light. */
+:root[data-theme="light"] header[data-testid="phone-header"] a.obsidian[href*="ko-fi"] span { color: #b0156a; }
+
+/* ---------- Liquid glass ---------- */
+.glass {
+  background-color: var(--lg-bg);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  box-shadow: var(--lg-edge), var(--lg-drop);
+  border-color: var(--lg-rim);
+}
+/*
+ * Phone and tablet header: glass on a layer behind it (a filter on the header would stop its menus blurring). The strip
+ * under the status bar stays opaque, for Safari 26 (commit d3eeaba).
+ */
+header[data-testid="phone-header"],
+header[data-testid="phone-header"].md\:glass {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--lg-rim);
+  box-shadow: var(--lg-edge), 0 12px 28px -18px rgb(0 0 0 / 0.5);
+}
+header[data-testid="phone-header"]::before,
+header[data-testid="phone-header"].md\:glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: transparent;
+  background-image: linear-gradient(var(--color-ink) env(safe-area-inset-top), var(--lg-bg) env(safe-area-inset-top));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%);
 }
 
 /* ---------- Content surfaces ---------- */
@@ -111,7 +131,7 @@ body::before {
   --tw-shadow: var(--obsidian-shadow);
 }
 .bg-hero {
-  background-image: var(--hero-sheen, linear-gradient(158deg, rgb(150 255 208 / 0.13), rgb(150 255 208 / 0) 52%));
+  background-image: var(--hero-sheen, linear-gradient(158deg, rgb(255 190 120 / 0.13), rgb(255 190 120 / 0) 52%));
   box-shadow: var(--hero-shadow);
 }
 /* The desktop rail: glass rim and sheen. No blur: nothing passes under it, and a blur here would move its menu. */
@@ -230,7 +250,7 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
   outline-offset: -2px;
 }
 :is(.bg-hero, .bg-rail) :focus-visible {
-  outline-color: #8aeac7;
+  outline-color: #ffc16e;
 }
 
 /* ---------- Hover (press stays the app's own) ---------- */
@@ -246,6 +266,61 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
     filter: brightness(0.975);
   }
 }
+
+/* Menus */
+[role="menu"].bg-card,
+.bg-card.shadow-2xl:not([data-kb-fit]),
+.bg-card2.shadow-2xl {
+  background-color: var(--lg-menu);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+}
+/* Clearer menus need their small notes one step stronger. */
+[role="menu"].bg-card, .bg-card.shadow-2xl:not([data-kb-fit]), .bg-card2.shadow-2xl { --color-muted: var(--color-label); }
+/* Sheets: glass at the header, solid enough where you read. */
+[data-kb-lift] > [role="dialog"][data-kb-fit],
+aside[role="dialog"].bg-card {
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+}
+[role="dialog"] > [data-kb-fit].bg-card:not([role="dialog"])::before,
+[role="dialog"].fixed > .bg-card.shadow-2xl::before {
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+}
+aside[role="dialog"].bg-card { --lg-lift: saturate(150%); }
+/* The page behind a sheet stays visible through its header. */
+[data-kb-lift].fixed, [role="dialog"].fixed:has(> .bg-card) { background-color: var(--scrim); }
+
+@media (max-width: 767px) {
+  :root, :root[data-theme="light"] { --lg-blur: 14px; }
+}
+
+
+/* ---------- Logo inside the app: same bean, same size, the theme's colours. The installed icon is separate. ---------- */
+img[src*="icons/icon.svg"] { content: url("./icons/logo-night.svg"); }
+:root[data-theme="light"] img[src*="icons/icon.svg"] { content: url("./icons/logo-day.svg"); }
+
+/* The rail is dark in both themes: its sponsor heart a lighter pink. */
+.bg-rail a[href*="ko-fi"]:not([role="menu"] *) span { color: #ff84ca; }
+
+/* ---------- Charts: colours the app sets in code (chartTheme.ts), shown here as the build will set them ---------- */
+:root { --bean: #ffe3bd; --hair: #533823; --mark: #8a6a52; --zone: 240 174 85; }
+:root[data-theme="light"] { --bean: #5e2a08; --hair: #e4d3bf; --mark: #a48a72; --zone: 138 74 24; }
+svg [stroke="#6fe0b8"], svg [stroke="#137a58"] { stroke: var(--bean); }
+svg [fill="#6fe0b8"], svg [fill="#137a58"] { fill: var(--bean); }
+svg stop[stop-color="#6fe0b8"], svg stop[stop-color="#137a58"] { stop-color: var(--bean); }
+svg [stroke="#24302c"], svg [stroke="#dbe5e0"] { stroke: var(--hair); }
+svg [stroke="#5d7068"], svg [stroke="#8a9a94"] { stroke: var(--mark); }
+svg [fill="#b4c2bd"], svg [fill="#3f4f49"] { fill: var(--color-label); }
+svg [fill="#93a49e"], svg [fill="#566761"] { fill: var(--color-muted); }
+svg [fill="#111816"], svg [fill="#ffffff"][stroke="#24302c"], svg [fill="#ffffff"][stroke="#dbe5e0"] { fill: var(--color-card); }
+svg [stroke="#111816"] { stroke: var(--color-card); }
+svg [fill="rgba(111,224,184,0.1)"], svg [fill="rgba(19,122,88,0.1)"] { fill: rgb(var(--zone) / 0.14); }
+svg [stroke="rgba(111,224,184,0.3)"], svg [stroke="rgba(19,122,88,0.3)"] { stroke: rgb(var(--zone) / 0.35); }
+svg [stroke="rgba(111,224,184,0.4)"], svg [stroke="rgba(19,122,88,0.4)"] { stroke: rgb(var(--zone) / 0.5); }
 
 /* ---------- Solid ways out ---------- */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -284,8 +359,22 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
     --lg-rim: rgb(255 255 255 / 0.55);
   }
   :root[data-theme="light"] {
-    --obsidian-shadow: inset 0 0 0 1px rgb(20 36 28 / 0.55);
+    --obsidian-shadow: inset 0 0 0 1px rgb(44 26 14 / 0.55);
     --hero-shadow: 0 0 0 0 transparent;
-    --lg-rim: rgb(20 36 28 / 0.6);
+    --lg-rim: rgb(44 26 14 / 0.6);
   }
+}
+
+/* The same ways out for the tinted panels and the header */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root, html:root[data-theme="light"] {
+    --lg-bg: var(--lg-solid); --lg-menu: var(--lg-solid); --lg-sheet-head: var(--lg-solid); --lg-sheet-body: var(--lg-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:root, html:root[data-theme="light"] {
+    --lg-bg: var(--lg-solid); --lg-menu: var(--lg-solid); --lg-sheet-head: var(--lg-solid); --lg-sheet-body: var(--lg-solid);
+    --panel: var(--color-card); --panel-solid: var(--color-card); --rail-glass: var(--color-rail);
+  }
+  .glass, header[data-testid="phone-header"]::before { background-color: var(--lg-solid) !important; background-image: none !important; }
 }
