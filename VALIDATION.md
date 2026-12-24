@@ -51,7 +51,7 @@ Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chro
 | Lock held from opening the timer to closing it | Opened, started, paused, resumed, jumped, tapped Drawdown done, let the clock end, on all three sizes. Also one whole 2:30 V60 in real seconds, untouched, on each | 0 locks before opening, 1 in Prep, running, paused, drawdown and after the end. Real brew: 150 s, 141 checks, never below 1. The old build holds 0 in Prep, paused and at the end | PASS |
 | Comes back after leaving and returning mid-brew | Brought another tab to the front for 4 s, running and then paused (computer; Chrome really hid the page). QA's journey repeats it on all three sizes with a simulated hidden page | Chrome dropped the lock (0 held); 1 held again on return, both times; the clock kept counting | PASS |
 | Let go on close, and after 10 untouched minutes on a stopped clock or a cold brew | Close, Escape, Rate, Measure; waited in Prep, paused, and in a running 16 h cold brew (test clock moved forward), all three sizes | 0 held after every way out. Held at 9:55, 0 at 10:01 in all three cases; Start, a key or a touch takes it again | PASS |
-| Looks and reads the same; cues, sound, Pause, Jump here, Finish work | Same steps on the old and new builds, 8 moments × 3 sizes, text and pixels compared | Text identical in the 7 timer moments compared. Pixels identical in 14 of 24 shots; the rest differ by 6 to 818 pixels, in places that move (progress bar, red pulse, technique drawing). Red countdown at 0:35, three beeps and a step chime; muted: 0 sounds; Pause freezes the clock; Jump here lands on 1:30; Rate and Measure close the timer | PASS |
+| Looks and reads the same; cues, sound, Pause, Jump here, Finish work | Same steps on the old and new builds, 8 moments × 3 sizes, text and pixels compared | Text identical in the 7 timer moments compared. Pixels identical in 15 of 24 shots; the rest differ by 6 to 818 pixels, in places that move (progress bar, red pulse, technique drawing). Red countdown at 0:35, three beeps and a step chime; muted: 0 sounds; Pause freezes the clock; Jump here lands on 1:30; Rate and Measure close the timer | PASS |
 | No wake lock support | Removed the feature from the browser, ran a brew to the end, all three sizes | Clock, Pause, Jump here and Rate work; no message, no console error or warning | PASS |
 | Fresh clone and Start button | `git clone`, `make setup`, `make test`; `make e2e` in the clone; `factory-start` | 1028 tests passed; 285 browser tests passed; Start button PASS (2.1 s) | PASS |
 
@@ -66,6 +66,8 @@ None from this delivery. Two older faults, identical in `9cc3bbf`, so not blocki
 
 ### QA evidence review
 `factory-e2e` rerun: 42 passed. The journeys use the real app and real locks, with no mocked API, and check the lock itself. No QA defect. Open waivers for `kaffe`: none.
+
+`factory-gate` on `c466d56`: GO (QC gate, 42 journeys, Makefile, compose and layout all pass).
 
 Fresh clone: 6aa5ecd PASS
 Tested: live
