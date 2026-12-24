@@ -56,3 +56,58 @@ QC found two pre-existing faults, both going to the CEO in one `[idea]` card in 
 Decision: delivery **GREEN**. No harness card: no card of this delivery blocked, crashed or needed a fix card from validation.
 
 Next for the operator: the phone check on their own device, then merge the PR (setting Pages source to "GitHub Actions" first). If the screen turns off on the phone, the conditional notice idea above becomes the natural next slice.
+
+# Retro — restyle, three colour styles, new logo and icon (Kaffe 1.6.0)
+
+Delivery: Kaffe looks new and works the same. Honey latte is the default; Coffee cherry and Kaffe green are in the app menu under "Colours", each by day and by night. The logo follows the style; the installed icon is a fixed cream bean on mocha.
+
+**Result: GREEN. The restyle is live** at https://dpinedaj.github.io/kaffe/ (1.6.0, pull request #79, `e2226cf` on `main`), because the operator chose "Publish now". `dev` was not pushed.
+
+Cards: design t_8680fffa → builds t_5165d4e0, t_0f2ea70c → design review t_34a53087 (fixes t_44caf583, t_82596fcc) and QA t_6ffbaca2 (fix t_b91ac202) → QC gate t_49e9c8c3 → release t_fd5eab16 (second QC gate t_7294cd50).
+
+## Why GREEN
+
+- `factory-gate`: GO, run again for this retro. QC gave GO twice; no waivers.
+- Run again for this retro: 1052 unit tests pass, typecheck passes, the live address answers, working tree clean, no generated files in git.
+- From QC, not run again here: 165 factory journeys and 314 project browser tests pass on `01ab2e8`; only `VALIDATION.md` changed after it. 108 screens showed no change in words or layout.
+
+**Not proven:** Safari, a real iPhone or Android phone, and how an installed copy behaves on a real phone. QC did test the 1.5.1 → 1.6.0 update in Chromium.
+
+## The operator's decisions
+
+- Mocks v4: changes requested. The layout was right, but the new style could not be seen. Asked for two colour directions on one screen first.
+- Mocks v5: picked "Honey latte". v6: added the other two styles and the "Colours" setting. v7: approved, with app icon 3.
+- Release: "Publish now".
+
+## What worked
+
+- Two directions on one screen (v5) got a clear choice in one round.
+- Both builds took 71 minutes together, because the approved mocks came with real tokens.
+- Comparing old and new builds element by element proved "same layout" with numbers.
+- The release branch kept the new design pictures (264 MB for v7 alone) out of the public repo.
+
+## What failed or was slow
+
+- **Design took over 13 of the 20 hours**, including waits for review and a usage limit. v4 restyled every screen before anyone had agreed on the look, and was sent back. One run also hit the 120-minute limit and another ran out of turns.
+- **Three small fix cards.** The Roast date field had no focus ring; its fix was too broad and gave two other date fields a second ring; the Close link was too faint in Kaffe green by day.
+- **QA's first run stopped at 120 minutes**, and the shared `node_modules` was emptied during testing. The likely cause, not confirmed, is a temporary copy that linked to it.
+- **A second QC gate was needed** only because the version and changelog were committed after the last browser run.
+
+## Lessons
+
+1. A restyle shows two directions on one screen first. The other screens wait for the operator's pick.
+2. Commit the version and changelog before the final browser run and QC gate.
+3. A temporary copy of a project gets its own `node_modules`, never a link to the real one.
+4. A shared style rule is checked on every element it matches, in every colour style, before the build card closes.
+
+## Open points
+
+- The operator's phone check: glass top bar, logo, banner, and the screen staying on during a brew (still open from 1.5.1).
+- Factory documents and design pictures (about 145 MB in `design/`) have been public on `main` since #77 and #78. Removing them needs the operator's decision. Until then, never merge `dev` into `main`; release from a branch.
+- The operator's side asked to keep AI co-author lines out of the public repo. The 1.6.0 commit has one, as #77 and #78 already did.
+
+## Next
+
+- The project goal, a better roast model and roast page, is **not met** by this delivery. The next step is the existing card t_883b961c, starting from the new tokens in `src/index.css`. Its scope needs correcting first; the evidence is in a comment on that card. No duplicate filed.
+- QC's small findings are in t_ffdb5f4b, also waiting for the operator.
+- One team-tuning card is filed, because cards in this delivery blocked, timed out and needed fixes.
