@@ -1,0 +1,191 @@
+[
+  {
+    "screen": "welcome",
+    "state": "default",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--default--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "welcome",
+    "state": "style",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--style--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "default",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--default--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "timer",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--timer--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-plan",
+    "state": "default",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-plan--default--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "empty",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--empty--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "loaded",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--loaded--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-library",
+    "state": "default",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-library--default--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "science",
+    "state": "default",
+    "device": "desktop",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/science--default--desktop.png",
+    "ok": true
+  },
+  {
+    "screen": "welcome",
+    "state": "default",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--default--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "welcome",
+    "state": "style",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--style--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "default",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--default--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "timer",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--timer--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-plan",
+    "state": "default",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-plan--default--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "empty",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--empty--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "loaded",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--loaded--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-library",
+    "state": "default",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-library--default--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "science",
+    "state": "default",
+    "device": "tablet",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/science--default--tablet.png",
+    "ok": true
+  },
+  {
+    "screen": "welcome",
+    "state": "default",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--default--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "welcome",
+    "state": "style",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/welcome--style--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "default",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--default--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "brew",
+    "state": "timer",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/brew--timer--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-plan",
+    "state": "default",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-plan--default--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "empty",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--empty--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-review",
+    "state": "loaded",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-review--loaded--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "roast-library",
+    "state": "default",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/roast-library--default--phone.png",
+    "ok": true
+  },
+  {
+    "screen": "science",
+    "state": "default",
+    "device": "phone",
+    "file": "/home/daniel/dev/kaffe/design/screens/v1/science--default--phone.png",
+    "ok": true
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "layout": "ADR.md §Repo layout",
+  "root": [
+    ".claude/",
+    ".cursor/",
+    ".github/",
+    ".gitignore",
+    ".env.example",
+    "ADR.md",
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.local.md",
+    "CLAUDE.md",
+    "CONTRIBUTING.md",
+    "DISCOVERY.md",
+    "BRAND.md",
+    "BUSINESS.md",
+    "DESIGN.md",
+    "VALIDATION.md",
+    "RETRO.md",
+    "Dockerfile",
+    "LICENSE",
+    "Makefile",
+    "OPERATIONS.md",
+    "README.md",
+    "SPECS.md",
+    "THIRD_PARTY_NOTICES.md",
+    "docker-compose.yml",
+    "index.html",
+    "package-lock.json",
+    "package.json",
+    "playwright.config.ts",
+    "structure.json",
+    "tsconfig.json",
+    "tsconfig.app.json",
+    "tsconfig.node.json",
+    "vite.config.ts",
+    "community/",
+    "design/",
+    "docs/",
+    "e2e/",
+    "tests/",
+    "qa-artifacts/",
+    "local/",
+    "public/",
+    "scripts/",
+    "services/",
+    "src/",
+    "vite/",
+    ".tools/",
+    "scratch/"
+  ],
+  "features": {
+    "src/": ["brew", "roast", "shared", "i18n", "science"],
+    "src/brew/": ["components", "hooks", "lib", "pages"],
+    "src/roast/": ["components", "hooks", "lib", "modes", "roasters"],
+    "src/shared/": ["components", "hooks", "lib", "pages"],
+    "docs/": ["research"],
+    "community/": ["grinders", "kaffelogic-nano7", "recipes"],
+    "services/": ["kaffe-mcp", "roaster-sync"],
+    "public/": ["examples", "icons"],
+    "local/": ["audio", "backups", "kaffelogic", "roast-profiles", "roast-profiles-archive", "sync"]
+  },
+  "forbidden": [
+    "server/",
+    "db/",
+    "migrations/",
+    "api/",
+    "routes/",
+    "repositories/"
+  ],
+  "code": [
+    "src/",
+    "scripts/",
+    "services/",
+    "vite/",
+    "e2e/"
+  ],
+  "only_in": [
+    {
+      "pattern": "CREATE TABLE",
+      "files": [],
+      "why": "No database; local-first IndexedDB only. No tables, no migrations."
+    },
+    {
+      "pattern": "from ['\\\"]node:sqlite",
+      "files": [],
+      "why": "No database; no server-side code at all."
+    },
+    {
+      "pattern": "VITE_",
+      "files": ["src/**"],
+      "why": "No VITE_ prefixed env vars; secrets are server-side only (none exist)."
+    },
+    {
+      "pattern": "sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,}",
+      "files": [],
+      "why": "No secrets may be committed. `make check` verifies none leak into `dist/`."
+    }
+  ],
+  "imports": [
+    {
+      "in": "src/brew/",
+      "pattern": "from ['\\\"]\\.\\./roast/",
+      "why": "brew code never imports roast code (enforced by src/boundary.test.ts)"
+    },
+    {
+      "in": "src/shared/",
+      "pattern": "from ['\\\"]\\.(brew|roast)/",
+      "why": "shared code imports neither brew nor roast (enforced by src/boundary.test.ts)"
+    }
+  ]
+}
