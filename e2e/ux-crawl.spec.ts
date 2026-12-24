@@ -13,21 +13,31 @@ type Dict = Record<string, string>;
 type Theme = "light" | "dark";
 type Locale = "en" | "es";
 type Ctx = { page: Page; d: Dict; phone: boolean };
-type Screen = { name: string; mode: "brew" | "roast"; phoneOnly?: boolean; open: (c: Ctx) => Promise<void> };
+type Screen = { name: string; mode: "brew" | "roast"; phoneOnly?: boolean; auditOnly?: boolean; open: (c: Ctx) => Promise<void> };
 
 const DICTS: Record<Locale, Dict> = { en: en as Dict, es: es as Dict };
-const WIDTHS = [375, 1440];
+// The restyle's other looks: KAFFE_COLOURS=latte|cherry|green picks the style, KAFFE_MEDIA="prefers-contrast:more" (or
+// reduced transparency) sets that preference, KAFFE_WIDTHS="834" changes the sizes. Unset: the default run.
+const COLOURS = process.env.KAFFE_COLOURS;
+const MEDIA = process.env.KAFFE_MEDIA;
+const WIDTHS = process.env.KAFFE_WIDTHS?.split(",").map(Number) ?? [375, 1440];
 
 async function seed(page: Page, mode: "brew" | "roast", theme: Theme, locale: Locale) {
   await page.emulateMedia({ colorScheme: theme });
+  if (MEDIA) {
+    const [name, value] = MEDIA.split(":");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: theme }, { name, value }] });
+  }
   await page.addInitScript(
-    ([m, th, l]) => {
+    ([m, th, l, c]) => {
+      if (c) localStorage.setItem("kaffe.colours", c);
       localStorage.setItem("kaffe.mode", m);
       localStorage.setItem("kaffe.locale", l);
       localStorage.setItem("kaffe.theme", th);
       localStorage.setItem("kaffe.welcomed", "1");
     },
-    [mode, theme, locale] as const,
+    [mode, theme, locale, COLOURS ?? ""] as const,
   );
 }
 
@@ -73,7 +83,28 @@ const SCREENS: Screen[] = [
     },
   },
   { name: "coach", mode: "brew", open: openCoach },
-  { name: "more", mode: "brew", phoneOnly: true, open: async ({ page, d }) => clickVisible(page, btn(page, d["menu.label"])) },
+  { name: "more", mode: "brew", open: async ({ page, d }) => clickVisible(page, btn(page, d["menu.label"])) },
+  ...(["brew.kitchenSetup", "backup.title"] as const).map(
+    (key): Screen => ({
+      name: key.replace(".", "-"),
+      mode: "brew",
+      auditOnly: true, // added for the colour styles; "Save to a folder…" opens a system picker a click test cannot see
+      open: async ({ page, d }) => {
+        await clickVisible(page, btn(page, d["menu.label"]));
+        await page.getByRole("menuitem", { name: new RegExp(`^${d[key]}`) }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+      },
+    }),
+  ),
+  {
+    name: "welcome",
+    mode: "brew",
+    auditOnly: true, // the language already in use is a button that rightly does nothing
+    open: async ({ page, d }) => {
+      await clickVisible(page, btn(page, d["menu.label"]));
+      await page.getByRole("menuitem", { name: new RegExp(`^${d["menu.welcome"]}`) }).click();
+    },
+  },
   {
     name: "science",
     mode: "brew",
@@ -415,7 +446,7 @@ for (const width of WIDTHS)
   test.describe(`dead buttons ${width}`, () => {
     test.use({ viewport: { width, height: width < 1024 ? 812 : 900 } });
     for (const s of SCREENS) {
-      if (s.phoneOnly && width >= 1024) continue;
+      if (s.auditOnly || (s.phoneOnly && width >= 1024)) continue;
       test(s.name, async ({ page }) => {
         test.setTimeout(600_000);
         page.on("dialog", (d) => void d.dismiss());

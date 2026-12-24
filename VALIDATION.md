@@ -134,3 +134,49 @@ Tested: live (production build of `5865599`, Chromium; computer, tablet and phon
 **Final verdict: MATCH.** Both deviations above are closed and no difference that matters is left open. The notes on the 1280×800 "More below" fade and on the devices not tried still stand.
 
 Pictures (not in git): `qa-artifacts/design-review/t_34a53087/recheck3/` (`sheet.png`).
+
+## QA: restyle and colour styles (t_6ffbaca2; builds t_5165d4e0, t_0f2ea70c; fixes t_44caf583, t_82596fcc)
+
+Tested: live (production builds in Chromium; computer, tablet and phone profiles; no faked responses). Not on Safari or a real phone.
+"Before" = `4f54458`, the last commit before the restyle. Commit under test: `80af4fb` unless a row says otherwise.
+
+**Result: one FAIL (contrast in Kaffe green by day). Every other row passes.**
+
+Journeys: `tests/e2e/restyle-journeys.spec.cjs` (V numbers), run by `factory-e2e /home/daniel/dev/kaffe`. Contrast, sideways scroll and tap targets: `e2e/ux-crawl.spec.ts`, now with `KAFFE_COLOURS`, `KAFFE_MEDIA` and `KAFFE_WIDTHS`.
+
+| # | Criterion | Test / command | Observed | Result |
+|---|---|---|---|---|
+| V1 | `make check` and `make e2e` pass | both commands | check: 105 files, 1052 tests, build and key check OK; e2e: 314 passed | PASS |
+| V2 | Brew: welcome screen to a running timer | V2 | timer counts after Start, 3 devices | PASS |
+| V3 | Plan a roast, change the curve, save it | V3 | dragged curve saved, differs from the original, kept after reload, listed in Library | PASS |
+| V4 | Example files open in Review | V4 | both profiles listed; the example log redraws the chart | PASS |
+| V5 | Day and night kept after a reload | V5 | Dark on a light system and Light on a dark system both kept | PASS |
+| V6 | Each menu and sheet opens and closes | V6 brew, V6 roast | app and section menus, dialogs, coach, every card or tile sheet, library | PASS |
+| V7 | Nothing changed against "before" | `tests/e2e/before-after.cjs` (at `9f2c843`; later commits only limit the date-field ring) | 108 screens, 33,041 elements (tag, words, label, box within 1 px): 0 differences. "Colours" row and logo drawing left out, as approved | PASS |
+| V8a | Text contrast, all six style and day/night combinations | `KAFFE_COLOURS=latte\|cherry\|green KAFFE_WIDTHS=375,834,1440 npx playwright test e2e/ux-crawl.spec.ts` | latte and cherry, day and night, and green by night: no contrast finding. **Green by day: "Close"/"Cerrar" in My coffees 4.23:1 (1440), 4.44:1 (375, 834); minimum 4.5** | **FAIL** |
+| V8b | No sideways scroll | same runs | no `overflow` finding in any combination | PASS |
+| V9 | Visible keyboard focus, six combinations | V9 (7 tests), `roast-date-focus.spec.cjs`, `floating-layer.spec.cjs` | every Tab stop looks different focused and not focused, including Roast date; 27/27 date-field tests | PASS |
+| V10 | Readable with reduced transparency and more contrast | V10; `KAFFE_MEDIA=… KAFFE_COLOURS=…` ux-crawl | header, menu and sheet: no blur, solid background, six combinations; no contrast finding | PASS |
+| V11 | Smoothness on a phone profile (CPU 4× slower) | `tests/e2e/smoothness.cjs`, 7 runs, before and after in turns (at `9f2c843`) | table below: no clear slowdown | PASS |
+| V12 | Each style with Light, Dark and System, kept | V12 | 12 combinations of style, theme and system setting kept after reload | PASS |
+| V13 | No flash of another style on load | V13 ×6 | first frame to app: only the chosen page colour and browser bar colour | PASS |
+| V14 | An open chart changes with the style and day/night | V14 | six different paintings of the open Review chart | PASS |
+| V15 | "Colours" by keyboard and screen reader, English and Spanish | V15 en, es | named group, pressed state, Tab/Space/Enter, directly under Theme, names fit, targets ≥ 44 px (accessibility tree only, no real screen reader) | PASS |
+| V16 | Saved coffees, no saved style: Honey latte, data kept | V16 | style `latte`; every stored key unchanged; the coffee is listed | PASS |
+| V17 | Logo follows style; installed, tab and share icons stay one | V17 | logo recolours at the same size; icon and share links identical; manifest icons load | PASS |
+
+**Smoothness** (frame time in ms, median / 95th percentile, share of frames over 34 ms; light and dark):
+
+| Action | Before | After |
+|---|---|---|
+| Sheet opening | 16.7 / 16.8, 1.8–2.6 % | 16.7 / 16.8, 2.2–2.5 % |
+| Scroll, Brew | 16.7 / 16.7–16.8, 0.0 % | 16.7 / 16.7–16.8, 0.0 % |
+| Scroll, How Kaffe works | 16.7 / 16.7–16.8, 0.0 % | 16.7 / 16.7–16.8, 0.0 % |
+
+**The tests can fail.** On the "before" build 8 colour-style journeys fail; with menus and timer broken on purpose V2–V6 fail; with the ring, solid fallbacks and boot colour broken V9, V10 and V13 fail; 40 ms of added work per frame shows as 50 ms frames in V11.
+
+**Notes.**
+- Not part of this delivery: at 834 wide the "Why?" button on the roast result sheet is 35×20 px. The same finding appears on "before" (4 `ux-crawl` failures at that width, which the default widths 375 and 1440 do not run).
+- One `make e2e` run failed 12 tests because my own second run rebuilt `dist/` under it; the clean runs passed 314/314.
+
+Defect: fix card filed for V8a. Picture (not in git): `qa-artifacts/restyle/green-day-my-coffees-desktop.png`, `-phone.png`.
