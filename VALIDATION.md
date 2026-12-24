@@ -138,22 +138,22 @@ Pictures (not in git): `qa-artifacts/design-review/t_34a53087/recheck3/` (`sheet
 ## QA: restyle and colour styles (t_6ffbaca2; builds t_5165d4e0, t_0f2ea70c; fixes t_44caf583, t_82596fcc)
 
 Tested: live (production builds in Chromium; computer, tablet and phone profiles; no faked responses). Not on Safari or a real phone.
-"Before" = `4f54458`, the last commit before the restyle. Commit under test: `80af4fb` unless a row says otherwise.
+"Before" = `4f54458`, the last commit before the restyle. Commit under test: `b1d5541` for V1, V8–V10 and V12–V17 and the journeys V2–V6; V7 and V11 as their rows say.
 
-**Result: one FAIL (contrast in Kaffe green by day). Every other row passes.**
+**Result: every row passes.** The first round (at `80af4fb`) failed V8a: "Close" in My coffees, Kaffe green by day, 4.23–4.44:1. Fixed in `b1d5541` (t_b91ac202) and re-run.
 
 Journeys: `tests/e2e/restyle-journeys.spec.cjs` (V numbers), run by `factory-e2e /home/daniel/dev/kaffe`. Contrast, sideways scroll and tap targets: `e2e/ux-crawl.spec.ts`, now with `KAFFE_COLOURS`, `KAFFE_MEDIA` and `KAFFE_WIDTHS`.
 
 | # | Criterion | Test / command | Observed | Result |
 |---|---|---|---|---|
-| V1 | `make check` and `make e2e` pass | both commands | check: 105 files, 1052 tests, build and key check OK; e2e: 314 passed | PASS |
+| V1 | `make check` and `make e2e` pass | both commands | check: 105 files, 1052 tests, build and key check OK; e2e (`--workers=6`): 314 passed | PASS |
 | V2 | Brew: welcome screen to a running timer | V2 | timer counts after Start, 3 devices | PASS |
 | V3 | Plan a roast, change the curve, save it | V3 | dragged curve saved, differs from the original, kept after reload, listed in Library | PASS |
 | V4 | Example files open in Review | V4 | both profiles listed; the example log redraws the chart | PASS |
 | V5 | Day and night kept after a reload | V5 | Dark on a light system and Light on a dark system both kept | PASS |
 | V6 | Each menu and sheet opens and closes | V6 brew, V6 roast | app and section menus, dialogs, coach, every card or tile sheet, library | PASS |
-| V7 | Nothing changed against "before" | `tests/e2e/before-after.cjs` (at `9f2c843`; later commits only limit the date-field ring) | 108 screens, 33,041 elements (tag, words, label, box within 1 px): 0 differences. "Colours" row and logo drawing left out, as approved | PASS |
-| V8a | Text contrast, all six style and day/night combinations | `KAFFE_COLOURS=latte\|cherry\|green KAFFE_WIDTHS=375,834,1440 npx playwright test e2e/ux-crawl.spec.ts` | latte and cherry, day and night, and green by night: no contrast finding. **Green by day: "Close"/"Cerrar" in My coffees 4.23:1 (1440), 4.44:1 (375, 834); minimum 4.5** | **FAIL** |
+| V7 | Nothing changed against "before" | `tests/e2e/before-after.cjs` (at `9f2c843`; later commits only limit the date-field ring and make one green-day sheet header more opaque) | 108 screens, 33,041 elements (tag, words, label, box within 1 px): 0 differences. "Colours" row and logo drawing left out, as approved | PASS |
+| V8a | Text contrast, all six style and day/night combinations | `KAFFE_COLOURS=latte\|cherry\|green KAFFE_WIDTHS=375,834,1440 npx playwright test e2e/ux-crawl.spec.ts` | no contrast finding in any of the six. Green re-run at `b1d5541`, 3 widths: 241 passed, 5 failed, none for contrast (see Notes). Latte and cherry are from `80af4fb`; the fix changes a green-day value only | PASS |
 | V8b | No sideways scroll | same runs | no `overflow` finding in any combination | PASS |
 | V9 | Visible keyboard focus, six combinations | V9 (7 tests), `roast-date-focus.spec.cjs`, `floating-layer.spec.cjs` | every Tab stop looks different focused and not focused, including Roast date; 27/27 date-field tests | PASS |
 | V10 | Readable with reduced transparency and more contrast | V10; `KAFFE_MEDIA=… KAFFE_COLOURS=…` ux-crawl | header, menu and sheet: no blur, solid background, six combinations; no contrast finding | PASS |
@@ -173,11 +173,10 @@ Journeys: `tests/e2e/restyle-journeys.spec.cjs` (V numbers), run by `factory-e2e
 | Scroll, Brew | 16.7 / 16.7–16.8, 0.0 % | 16.7 / 16.7–16.8, 0.0 % |
 | Scroll, How Kaffe works | 16.7 / 16.7–16.8, 0.0 % | 16.7 / 16.7–16.8, 0.0 % |
 
-**The tests can fail.** On the "before" build 8 colour-style journeys fail; with menus and timer broken on purpose V2–V6 fail; with the ring, solid fallbacks and boot colour broken V9, V10 and V13 fail; 40 ms of added work per frame shows as 50 ms frames in V11.
+**The tests can fail.** On the "before" build 8 colour-style journeys fail; with menus and timer broken on purpose V2–V6 fail; with the ring, solid fallbacks and boot colour broken V9, V10 and V13 fail; 40 ms of added work per frame shows as 50 ms frames in V11; V8a was red at `80af4fb` and is green with the fix.
 
 **Notes.**
-- Not part of this delivery: at 834 wide the "Why?" button on the roast result sheet is 35×20 px. The same finding appears on "before" (4 `ux-crawl` failures at that width, which the default widths 375 and 1440 do not run).
-- One `make e2e` run failed 12 tests because my own second run rebuilt `dist/` under it; the clean runs passed 314/314.
-- Last `factory-e2e` at `80af4fb` (`qa-artifacts/e2e-report.json`): 167 passed, 1 failed with `net::ERR_NETWORK_CHANGED` (the machine's network changed during the run). Its file (`brew-wake-lock`) re-run alone: 42 of 42 passed.
-
-Defect: fix card filed for V8a. Picture (not in git): `qa-artifacts/restyle/green-day-my-coffees-desktop.png`, `-phone.png`.
+- Not part of this delivery (the 5 failures left in the green run, all at 834 wide, which the default widths 375 and 1440 do not run): the "Why?" / "¿Por qué?" button on the roast result sheet is 20 px tall (4 tests; also on "before"). In "More", the selected "EN" button is reported as doing nothing (1 test; 3 of 3 re-runs): it has no `aria-pressed`, so the check cannot skip it and a screen reader is not told which language is selected. `LocaleContext.tsx` is unchanged since "before".
+- With reduced transparency and with more contrast, Kaffe green at `b1d5541`: 164 of 164 passed each.
+- `factory-e2e` at `b1d5541` (`qa-artifacts/e2e-report.json`): 168 passed.
+- In the first round one `make e2e` run failed 12 tests because a second run of mine rebuilt `dist/` under it; the clean runs passed.
