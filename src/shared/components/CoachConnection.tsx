@@ -175,7 +175,7 @@ export function ConnectionChip({
         {conn.transport ? conn.activeLabel.split(" · ").pop() || t("coach.connection") : t("coach.noAi")} ▾
       </button>
       {open && (
-        <div data-kb-fit className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[70dvh] space-y-2 overflow-y-auto rounded-xl bg-card p-3 text-[12px] shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80">
+        <div data-kb-fit className="popover fixed inset-x-3 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 max-h-[70dvh] space-y-2 overflow-y-auto rounded-2xl bg-card p-3 text-[12px] shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-1 sm:w-80">
           {conn.activeLabel && <p className="font-semibold text-fg">{conn.activeLabel}</p>}
           <p className="text-muted">{mode === "server" ? t("coach.blurb") : byok ? t("coach.blurbByok") : t("coach.noKey")}</p>
           {dev && mode === "byok" && !serverReady && serverStatus?.reason && <p className="text-muted">{serverStatus.reason}</p>}
@@ -348,7 +348,7 @@ export function NoAiCard({
     conn.setEditing(true);
   };
   return (
-    <div className="mt-3 space-y-2 rounded-2xl bg-card p-3 text-[12px] ring-1 ring-line">
+    <div className="surface mt-3 space-y-2 rounded-2xl bg-card p-3 text-[12px] ring-1 ring-line">
       <p className="text-[13px] font-semibold text-fg">{t("coach.setup.title")}</p>
       <button type="button" className="block w-full rounded-xl bg-accent px-3 py-2.5 text-left font-semibold text-on-accent" onClick={() => startKey("gemini")}>
         {t("coach.free.cta")}

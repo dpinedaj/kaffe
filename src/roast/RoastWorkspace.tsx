@@ -225,7 +225,7 @@ export default function RoastWorkspace({
       bannerBody
     ) : (
       // Review: the left panel scrolls the page, so the banner stays stuck on top.
-      <div className="sticky top-0 z-30 -mt-5 -mb-4 bg-ink pt-5 pb-4">{bannerBody}</div>
+      <div className="scene-fill sticky top-0 z-30 -mt-5 -mb-4 pt-5 pb-4">{bannerBody}</div>
     );
     return (
       <div
@@ -277,7 +277,7 @@ function LibraryLayer({
 }) {
   const { t } = useI18n();
   const header = (
-    <div className="sticky top-0 z-10 flex items-center justify-between bg-ink px-3 pt-1 pb-2">
+    <div className="scene-fill sticky top-0 z-10 flex items-center justify-between px-3 pt-1 pb-2">
       <h2 className="text-[17px] font-semibold">{title}</h2>
       <button type="button" aria-label={t("common.close")} onClick={onClose} className="flex h-11 w-11 items-center justify-center rounded-full text-[20px] text-muted">
         ✕

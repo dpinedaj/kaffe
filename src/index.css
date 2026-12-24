@@ -2,61 +2,427 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --color-ink: #060a09;
-  --color-card: #111816;
-  --color-card2: #19221f;
-  --color-line: #24302c;
-  --color-fg: #ecf3ef;
-  --color-muted: #93a49e;
-  --color-label: #b4c2bd;
-  --color-accent: #6fe0b8;
-  --color-on-accent: #062a20;
-  --color-accent-ink: #6fe0b8;
-  --color-accent-soft: #173a2f;
-  --color-hero: #103a30;
+  /* Colours: Honey latte by night (the default). The other sets are below. */
+  --color-ink: #080402;
+  --color-card: #24160d;
+  --color-card2: #3b2618;
+  --color-line: #533823;
+  --color-fg: #fff3e4;
+  --color-muted: #d3b79b;
+  --color-label: #e8d2ba;
+  --color-accent: #f0ae55;
+  --color-on-accent: #2a1400;
+  --color-accent-ink: #ffc16e;
+  --color-accent-soft: #4a2c12;
+  --color-hero: #4a2410;
+  --color-hero-muted: #f1d3b4;
+  --color-warm: #ff9a52;
+  --color-on-warm: #2b1000;
+  --color-red: #ff6a61;
+  --color-rail: #1c1009;
+  --color-rail-icon: #d9b291;
   --color-on-hero: #ffffff;
-  --color-hero-muted: #b5d3c8;
-  --color-warm: #f7a35c;
-  --color-on-warm: #2b1400;
-  --color-rail: #0c1311;
-  --color-rail-icon: #7fa597;
+  --color-orange: #ff9f0a;
   --color-blue: #0a84ff;
   --color-green: #30d158;
-  --color-orange: #ff9f0a;
-  --color-red: #ff453a;
   --color-purple: #bf5af2;
   --color-teal: #40c8e0;
   --color-pink: #ff6482;
 }
 
-/* Light theme: same tokens, light values (data-theme is set by src/shared/lib/theme.ts and the inline script in index.html). */
+/*
+ * Colour styles: one named token set per style and theme, chosen by `data-style` and `data-theme` on <html>
+ * (src/shared/lib/theme.ts and the inline script in index.html). Another style needs two new sets with the same names.
+ * Values: design/tokens.md. No `data-style` means Honey latte.
+ */
+/* Shared by every style: by day the category colours are deeper. */
 :root[data-theme="light"] {
-  --color-ink: #e6eee9;
-  --color-card: #ffffff;
-  --color-card2: #eff5f2;
-  --color-line: #dbe5e0;
-  --color-fg: #10221d;
-  --color-label: #3f4f49;
-  --color-muted: #566761;
-  --color-accent: #3fcf9c;
-  --color-on-accent: #062a20;
-  --color-accent-ink: #137a58;
-  --color-accent-soft: #dcf5ea;
-  --color-hero: #0f3b31;
-  --color-on-hero: #ffffff;
-  --color-hero-muted: #b5d3c8;
-  --color-warm: #f7a35c;
-  --color-on-warm: #2b1400;
-  --color-rail: #0f3b31;
-  --color-rail-icon: #9cc7b8;
   --color-green: #197a42;
-  --color-orange: #a35200;
-  --color-red: #c9372c;
   --color-purple: #8e44c4;
   --color-teal: #0e7c8f;
   --color-pink: #c2185b;
   --color-blue: #1767c9;
 }
+/* Honey latte, night (the default) */
+:root {
+  --focus: #ffc16e;
+  --scene: radial-gradient(46rem 34rem at 88% 4%, rgb(232 124 26 / 0.55), transparent 66%), radial-gradient(44rem 34rem at 4% 96%, rgb(176 74 22 / 0.55), transparent 66%), radial-gradient(36rem 30rem at 46% 62%, rgb(150 44 30 / 0.34), transparent 68%), radial-gradient(34rem 24rem at 20% 0%, rgb(214 150 50 / 0.3), transparent 68%);
+  --panel: rgb(48 29 17 / 0.76);
+  --panel-solid: rgb(36 22 13 / 0.92);
+  --panel-sheen: linear-gradient(180deg, rgb(255 205 140 / 0.13), rgb(255 205 140 / 0) 45%);
+  --panel-shadow: inset 0 1.5px 0 rgb(255 214 160 / 0.55), inset 0 0 0 1px rgb(255 200 140 / 0.14), 0 18px 34px -16px rgb(0 0 0 / 0.9);
+  --hero-sheen: linear-gradient(150deg, rgb(255 170 80 / 0.34), rgb(255 170 80 / 0) 60%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 220 170 / 0.6), inset 0 0 0 1px rgb(255 200 140 / 0.18), 0 20px 40px -18px rgb(232 124 26 / 0.55);
+  --rail-glass: rgb(40 23 12 / 0.7);
+  --rail-sheen: linear-gradient(180deg, rgb(255 205 140 / 0.14), rgb(255 205 140 / 0.02) 45%, rgb(232 124 26 / 0.14));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 214 160 / 0.55), inset 0 0 0 1px rgb(255 200 140 / 0.16);
+  --lg-bg: rgb(62 38 22 / 0.5);
+  --lg-menu: rgb(52 32 18 / 0.9);
+  --lg-sheet-head: rgb(96 58 30 / 0.46);
+  --lg-sheet-body: rgb(34 21 12 / 0.95);
+  --lg-solid: #2c1b10;
+  --lg-rim: rgb(255 214 160 / 0.3);
+  --lg-edge: inset 0 1.5px 0 rgb(255 228 190 / 0.6), inset 0 0 0 1px rgb(255 214 160 / 0.18);
+  --lg-drop: 0 20px 44px rgb(0 0 0 / 0.6);
+  --lg-blur: 22px;
+  --scrim: rgb(8 4 2 / 0.3);
+  --lg-lift: saturate(150%);
+  --heart: #ea4aaa;
+  --heart-rail: #ff84ca;
+  --focus-dark: #ffc16e;
+  --lg-blur-phone: 14px;
+  --head-bg: var(--lg-bg);
+  --lg-menu-lift: saturate(110%);
+  --lg-menu-phone: rgb(52 32 18 / 0.97);
+  --bean: #ffe3bd;
+  --hair: #533823;
+  --mark: #8a6a52;
+  --chart-label: #e8d2ba;
+  --chart-muted: #d3b79b;
+  --chart-surface: #24160d;
+  --band-fill: rgb(240 174 85 / 0.14);
+  --band-line: rgb(240 174 85 / 0.35);
+  --band-edge: rgb(240 174 85 / 0.5);
+  --logo-tile: #f1d9bb;
+  --logo-bean: #2a170b;
+}
+/* Honey latte, day */
+:root[data-theme="light"] {
+  --color-ink: #ebdfce;
+  --color-card: #fff8ee;
+  --color-card2: rgb(255 238 214 / 0.8);
+  --color-line: rgb(122 72 30 / 0.2);
+  --color-fg: #29180c;
+  --color-muted: #4b3321;
+  --color-label: #442d1b;
+  --color-accent: #e89a3c;
+  --color-on-accent: #2a1400;
+  --color-accent-ink: #6c3204;
+  --color-accent-soft: #fbdcae;
+  --color-hero: #4a2613;
+  --color-hero-muted: #fbe6d2;
+  --color-warm: #ff9a52;
+  --color-on-warm: #2b1000;
+  --color-red: #9a231a;
+  --color-rail: #3a1f10;
+  --color-rail-icon: #e6c3a2;
+  --focus: #7a3a05;
+  --scene: radial-gradient(46rem 36rem at 92% 6%, rgb(188 132 86 / 0.55), transparent 68%), radial-gradient(44rem 36rem at 2% 92%, rgb(146 108 84 / 0.5), transparent 68%), radial-gradient(36rem 30rem at 48% 58%, rgb(224 188 132 / 0.6), transparent 70%), radial-gradient(36rem 28rem at 12% 8%, rgb(202 152 128 / 0.42), transparent 70%), radial-gradient(32rem 26rem at 82% 100%, rgb(164 114 90 / 0.38), transparent 70%);
+  --panel: rgb(255 248 236 / 0.6);
+  --panel-solid: rgb(255 249 240 / 0.88);
+  --panel-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  --panel-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 16px 32px -14px rgb(110 58 16 / 0.45);
+  --hero-sheen: linear-gradient(150deg, rgb(206 140 80 / 0.34), rgb(206 140 80 / 0) 62%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 224 185 / 0.45), 0 18px 34px -14px rgb(74 38 19 / 0.65);
+  --rail-glass: rgb(48 24 10 / 0.9);
+  --rail-sheen: linear-gradient(180deg, rgb(255 220 180 / 0.18), rgb(255 220 180 / 0.02) 45%, rgb(200 144 92 / 0.2));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 228 190 / 0.5), 0 16px 34px -14px rgb(74 38 19 / 0.6);
+  --lg-bg: rgb(253 245 234 / 0.56);
+  --lg-menu: rgb(255 249 241 / 0.94);
+  --lg-sheet-head: rgb(255 248 238 / 0.8);
+  --lg-sheet-body: rgb(255 249 240 / 0.95);
+  --lg-solid: #fff8ee;
+  --lg-rim: rgb(122 66 22 / 0.24);
+  --lg-edge: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  --lg-drop: 0 20px 44px rgb(84 52 28 / 0.3);
+  --lg-blur: 22px;
+  --scrim: rgb(52 34 20 / 0.28);
+  --lg-lift: saturate(125%) brightness(1.9);
+  --color-on-hero: #ffffff;
+  --color-orange: #8f4700;
+  --heart: #b0156a;
+  --heart-rail: #ff84ca;
+  --focus-dark: #ffc16e;
+  --lg-blur-phone: 14px;
+  --head-bg: var(--lg-bg);
+  --lg-menu-lift: saturate(100%);
+  --lg-menu-phone: rgb(255 249 241 / 0.98);
+  --bean: #5e2a08;
+  --hair: #e4d3bf;
+  --mark: #a48a72;
+  --chart-label: #442d1b;
+  --chart-muted: #4b3321;
+  --chart-surface: #fff8ee;
+  --band-fill: rgb(138 74 24 / 0.14);
+  --band-line: rgb(138 74 24 / 0.35);
+  --band-edge: rgb(138 74 24 / 0.5);
+  --logo-tile: #dc9c58;
+  --logo-bean: #321a0b;
+}
+/* Coffee cherry, night */
+:root[data-style="cherry"] {
+  --color-ink: #060207;
+  --color-card: #1e0e18;
+  --color-card2: #361a2b;
+  --color-line: #512a42;
+  --color-fg: #fdeef4;
+  --color-muted: #d2adc0;
+  --color-label: #e8ccda;
+  --color-accent: #ff7d9c;
+  --color-on-accent: #35000f;
+  --color-accent-ink: #ff9fb6;
+  --color-accent-soft: #4c1730;
+  --color-hero: #500f2c;
+  --color-hero-muted: #f4cbda;
+  --color-warm: #ffb27d;
+  --color-on-warm: #33120a;
+  --color-red: #ff6a61;
+  --color-rail: #170912;
+  --color-rail-icon: #d7a6bd;
+  --focus: #ff9fb6;
+  --scene: radial-gradient(46rem 34rem at 88% 4%, rgb(206 24 88 / 0.55), transparent 66%), radial-gradient(44rem 34rem at 4% 96%, rgb(108 40 170 / 0.55), transparent 66%), radial-gradient(36rem 30rem at 46% 62%, rgb(150 20 90 / 0.36), transparent 68%), radial-gradient(34rem 24rem at 20% 0%, rgb(86 34 130 / 0.4), transparent 68%);
+  --panel: rgb(44 19 34 / 0.76);
+  --panel-solid: rgb(31 13 24 / 0.92);
+  --panel-sheen: linear-gradient(180deg, rgb(255 170 205 / 0.13), rgb(255 170 205 / 0) 45%);
+  --panel-shadow: inset 0 1.5px 0 rgb(255 188 215 / 0.55), inset 0 0 0 1px rgb(255 170 205 / 0.14), 0 18px 34px -16px rgb(0 0 0 / 0.9);
+  --hero-sheen: linear-gradient(150deg, rgb(255 70 130 / 0.34), rgb(255 70 130 / 0) 60%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 196 220 / 0.6), inset 0 0 0 1px rgb(255 170 205 / 0.18), 0 20px 40px -18px rgb(206 24 88 / 0.6);
+  --rail-glass: rgb(36 13 28 / 0.7);
+  --rail-sheen: linear-gradient(180deg, rgb(255 170 205 / 0.14), rgb(255 170 205 / 0.02) 45%, rgb(150 50 190 / 0.16));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 188 215 / 0.55), inset 0 0 0 1px rgb(255 170 205 / 0.16);
+  --lg-bg: rgb(62 24 48 / 0.5);
+  --lg-menu: rgb(50 20 38 / 0.9);
+  --lg-sheet-head: rgb(98 34 74 / 0.46);
+  --lg-sheet-body: rgb(30 13 23 / 0.95);
+  --lg-solid: #27111e;
+  --lg-rim: rgb(255 188 215 / 0.3);
+  --lg-edge: inset 0 1.5px 0 rgb(255 210 230 / 0.6), inset 0 0 0 1px rgb(255 188 215 / 0.18);
+  --lg-drop: 0 20px 44px rgb(0 0 0 / 0.6);
+  --lg-blur: 22px;
+  --scrim: rgb(6 2 7 / 0.3);
+  --lg-lift: saturate(150%);
+  --color-on-hero: #ffffff;
+  --color-orange: #ff9f0a;
+  --heart: #ea4aaa;
+  --heart-rail: #ff84ca;
+  --focus-dark: #ff9fb6;
+  --lg-blur-phone: 14px;
+  --head-bg: var(--lg-bg);
+  --lg-menu-lift: saturate(110%);
+  --lg-menu-phone: rgb(50 20 38 / 0.97);
+  --bean: #ffd3de;
+  --hair: #512a42;
+  --mark: #8d5b75;
+  --chart-label: #e8ccda;
+  --chart-muted: #d2adc0;
+  --chart-surface: #1e0e18;
+  --band-fill: rgb(255 125 156 / 0.14);
+  --band-line: rgb(255 125 156 / 0.35);
+  --band-edge: rgb(255 125 156 / 0.5);
+  --logo-tile: #f7d3dd;
+  --logo-bean: #3a0a1c;
+}
+/* Coffee cherry, day */
+:root[data-style="cherry"][data-theme="light"] {
+  --color-ink: #ecd3da;
+  --color-card: #fff6f8;
+  --color-card2: rgb(255 231 237 / 0.8);
+  --color-line: rgb(128 32 70 / 0.19);
+  --color-fg: #270f18;
+  --color-muted: #4a2a36;
+  --color-label: #452532;
+  --color-accent: #a81f4b;
+  --color-on-accent: #ffffff;
+  --color-accent-ink: #8c1238;
+  --color-accent-soft: #fbd3de;
+  --color-hero: #561029;
+  --color-hero-muted: #f9dbe4;
+  --color-warm: #ffb27d;
+  --color-on-warm: #33120a;
+  --color-red: #9a231a;
+  --color-rail: #431022;
+  --color-rail-icon: #efbfce;
+  --focus: #8c1238;
+  --scene: radial-gradient(46rem 36rem at 92% 6%, rgb(186 98 122 / 0.5), transparent 68%), radial-gradient(44rem 36rem at 2% 92%, rgb(132 100 150 / 0.46), transparent 68%), radial-gradient(36rem 30rem at 48% 58%, rgb(222 156 152 / 0.52), transparent 70%), radial-gradient(36rem 28rem at 12% 8%, rgb(164 128 168 / 0.4), transparent 70%), radial-gradient(32rem 26rem at 82% 100%, rgb(146 92 106 / 0.36), transparent 70%);
+  --panel: rgb(255 244 246 / 0.6);
+  --panel-solid: rgb(255 247 248 / 0.88);
+  --panel-sheen: linear-gradient(165deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%);
+  --panel-shadow: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 16px 32px -14px rgb(110 16 52 / 0.42);
+  --hero-sheen: linear-gradient(150deg, rgb(210 40 100 / 0.42), rgb(210 40 100 / 0) 62%);
+  --hero-shadow: inset 0 1.5px 0 rgb(255 200 220 / 0.45), 0 18px 34px -14px rgb(86 16 41 / 0.65);
+  --rail-glass: rgb(56 8 28 / 0.9);
+  --rail-sheen: linear-gradient(180deg, rgb(255 200 220 / 0.18), rgb(255 200 220 / 0.02) 45%, rgb(196 30 84 / 0.22));
+  --rail-shadow: inset 0 1.5px 0 rgb(255 205 222 / 0.5), 0 16px 34px -14px rgb(86 16 41 / 0.6);
+  --lg-bg: rgb(255 238 242 / 0.56);
+  --lg-menu: rgb(255 243 246 / 0.94);
+  --lg-sheet-head: rgb(255 240 244 / 0.8);
+  --lg-sheet-body: rgb(255 247 248 / 0.95);
+  --lg-solid: #fff6f8;
+  --lg-rim: rgb(128 30 66 / 0.24);
+  --lg-edge: inset 0 1.5px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / 0.6);
+  --lg-drop: 0 20px 44px rgb(96 12 46 / 0.34);
+  --lg-blur: 22px;
+  --scrim: rgb(54 8 28 / 0.3);
+  --lg-lift: saturate(125%) brightness(1.9);
+  --color-on-hero: #ffffff;
+  --color-orange: #8a4200;
+  --heart: #b0156a;
+  --heart-rail: #ff84ca;
+  --focus-dark: #ff9fb6;
+  --lg-blur-phone: 14px;
+  --head-bg: var(--lg-bg);
+  --lg-menu-lift: saturate(100%);
+  --lg-menu-phone: rgb(255 243 246 / 0.98);
+  --bean: #7d1034;
+  --hair: #ecd0d8;
+  --mark: #a98290;
+  --chart-label: #452532;
+  --chart-muted: #4a2a36;
+  --chart-surface: #fff6f8;
+  --band-fill: rgb(168 31 75 / 0.14);
+  --band-line: rgb(168 31 75 / 0.35);
+  --band-edge: rgb(168 31 75 / 0.5);
+  --logo-tile: #e06a84;
+  --logo-bean: #35000f;
+}
+/* Kaffe green, night */
+:root[data-style="green"] {
+  --color-ink: #060a08;
+  --color-card: #131b17;
+  --color-card2: #202b25;
+  --color-line: #2e3c35;
+  --color-fg: #eef5f0;
+  --color-muted: #9fb1a7;
+  --color-label: #bfcec5;
+  --color-accent: #6fe0b8;
+  --color-on-accent: #062a20;
+  --color-accent-ink: #6fe0b8;
+  --color-accent-soft: #1b3d30;
+  --color-hero: #12392c;
+  --color-hero-muted: #b9d7ca;
+  --color-warm: #f7a35c;
+  --color-on-warm: #2b1400;
+  --color-red: #ff453a;
+  --color-rail: #0e1612;
+  --color-rail-icon: #8aaf9f;
+  --focus: #8aeac7;
+  --scene: radial-gradient(60rem 36rem at 105% -8%, rgb(247 163 92 / 0.09), transparent 62%), radial-gradient(54rem 42rem at -12% 108%, rgb(69 204 152 / 0.1), transparent 60%), radial-gradient(46rem 30rem at 18% -10%, rgb(69 204 152 / 0.055), transparent 60%);
+  --panel: #131b17;
+  --panel-solid: #131b17;
+  --panel-sheen: linear-gradient(180deg, rgb(205 255 231 / 0.055), rgb(205 255 231 / 0) 46%), radial-gradient(130% 90% at 50% 128%, rgb(70 201 149 / 0.085), rgb(70 201 149 / 0) 62%);
+  --panel-shadow: inset 0 1px 0 rgb(214 255 236 / 0.13), inset 0 0 0 1px rgb(214 255 236 / 0.05);
+  --hero-sheen: linear-gradient(158deg, rgb(150 255 208 / 0.11), rgb(150 255 208 / 0) 52%);
+  --hero-shadow: inset 0 1px 0 rgb(214 255 236 / 0.2), inset 0 0 0 1px rgb(214 255 236 / 0.07);
+  --rail-glass: #0e1612;
+  --rail-sheen: linear-gradient(180deg, rgb(214 255 236 / 0.07), rgb(214 255 236 / 0.015) 40%, rgb(70 201 149 / 0.06));
+  --rail-shadow: inset 0 1px 0 rgb(226 255 242 / 0.2), inset 0 0 0 1px rgb(214 255 236 / 0.09);
+  --lg-bg: rgb(22 32 27 / 0.74);
+  --lg-menu: rgb(27 38 32 / 0.95);
+  --lg-sheet-head: rgb(34 48 41 / 0.82);
+  --lg-sheet-body: rgb(19 27 23 / 0.97);
+  --lg-solid: #17211c;
+  --lg-rim: rgb(214 255 236 / 0.17);
+  --lg-edge: inset 0 1px 0 rgb(226 255 242 / 0.26), inset 0 -1px 0 rgb(226 255 242 / 0.06);
+  --lg-drop: 0 18px 44px rgb(0 0 0 / 0.55);
+  --lg-blur: 28px;
+  --scrim: rgb(0 0 0 / 0.6);
+  --lg-lift: saturate(180%);
+  --color-on-hero: #ffffff;
+  --color-orange: #ff9f0a;
+  --heart: #ea4aaa;
+  --heart-rail: #ea4aaa;
+  --focus-dark: #8aeac7;
+  --lg-blur-phone: 16px;
+  --head-bg: var(--color-ink);
+  --lg-menu-lift: saturate(180%);
+  --lg-menu-phone: rgb(27 38 32 / 0.97);
+  --bean: #6fe0b8;
+  --hair: #24302c;
+  --mark: #5d7068;
+  --chart-label: #b4c2bd;
+  --chart-muted: #93a49e;
+  --chart-surface: #111816;
+  --band-fill: rgb(111 224 184 / 0.1);
+  --band-line: rgb(111 224 184 / 0.3);
+  --band-edge: rgb(111 224 184 / 0.4);
+  --logo-tile: #6fe0b8;
+  --logo-bean: #0f3b31;
+}
+/* Kaffe green, day */
+:root[data-style="green"][data-theme="light"] {
+  --color-ink: #e4ebe1;
+  --color-card: #fdfefb;
+  --color-card2: #edf3e9;
+  --color-line: #d4dfd0;
+  --color-fg: #14241c;
+  --color-muted: #506157;
+  --color-label: #394a40;
+  --color-accent: #45cc98;
+  --color-on-accent: #062a20;
+  --color-accent-ink: #0f6c4b;
+  --color-accent-soft: #d8f1e2;
+  --color-hero: #11392c;
+  --color-hero-muted: #b9d7ca;
+  --color-warm: #f7a35c;
+  --color-on-warm: #2b1400;
+  --color-red: #b32d23;
+  --color-rail: #11392c;
+  --color-rail-icon: #a5cdbd;
+  --focus: #0f6c4b;
+  --scene: radial-gradient(60rem 36rem at 105% -8%, rgb(247 163 92 / 0.12), transparent 62%), radial-gradient(54rem 42rem at -12% 108%, rgb(69 204 152 / 0.14), transparent 60%), radial-gradient(46rem 30rem at 18% -10%, rgb(255 255 255 / 0.55), transparent 62%);
+  --panel: #fdfefb;
+  --panel-solid: #fdfefb;
+  --panel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 40%);
+  --panel-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(34 74 52 / 0.075), 0 2px 3px rgb(34 74 52 / 0.06), 0 14px 30px -10px rgb(34 74 52 / 0.2);
+  --hero-sheen: linear-gradient(158deg, rgb(150 255 208 / 0.11), rgb(150 255 208 / 0) 52%);
+  --hero-shadow: inset 0 1px 0 rgb(214 255 236 / 0.24), 0 16px 32px -14px rgb(17 57 44 / 0.55);
+  --rail-glass: #11392c;
+  --rail-sheen: linear-gradient(180deg, rgb(214 255 236 / 0.07), rgb(214 255 236 / 0.015) 40%, rgb(70 201 149 / 0.06));
+  --rail-shadow: inset 0 1px 0 rgb(226 255 242 / 0.26), inset 0 0 0 1px rgb(214 255 236 / 0.1), 0 16px 34px -14px rgb(17 57 44 / 0.5);
+  --lg-bg: rgb(253 255 250 / 0.72);
+  --lg-menu: rgb(253 255 251 / 0.95);
+  --lg-sheet-head: rgb(246 251 243 / 0.92);
+  --lg-sheet-body: rgb(253 254 251 / 0.985);
+  --lg-solid: #fdfefb;
+  --lg-rim: rgb(34 74 52 / 0.16);
+  --lg-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(255 255 255 / 0.55);
+  --lg-drop: 0 18px 44px rgb(20 52 36 / 0.22);
+  --lg-blur: 28px;
+  --scrim: rgb(0 0 0 / 0.6);
+  --lg-lift: saturate(180%);
+  --color-on-hero: #ffffff;
+  --color-orange: #a35200;
+  --heart: #ea4aaa;
+  --heart-rail: #ea4aaa;
+  --focus-dark: #8aeac7;
+  --lg-blur-phone: 16px;
+  --head-bg: var(--color-ink);
+  --lg-menu-lift: saturate(180%);
+  --lg-menu-phone: rgb(253 255 251 / 0.98);
+  --bean: #137a58;
+  --hair: #dbe5e0;
+  --mark: #8a9a94;
+  --chart-label: #3f4f49;
+  --chart-muted: #566761;
+  --chart-surface: #ffffff;
+  --band-fill: rgb(19 122 88 / 0.1);
+  --band-line: rgb(19 122 88 / 0.3);
+  --band-edge: rgb(19 122 88 / 0.4);
+  --logo-tile: #3fcf9c;
+  --logo-bean: #062a20;
+}
+
+/* Names the utilities below read, filled from the set in use. */
+:root {
+  --glass-bg: var(--lg-bg);
+  --glass-shadow: var(--lg-edge), var(--lg-drop);
+  --float-shadow: 0 0 0 1px var(--lg-rim), 0 12px 30px rgb(0 0 0 / 0.4);
+  --obsidian-sheen: var(--panel-sheen);
+  --obsidian-shadow: var(--panel-shadow);
+}
+@media (max-width: 767px) {
+  :root:root:root {
+    --lg-blur: var(--lg-blur-phone);
+  }
+}
+
+/* The samples of the "Colours" setting: each style's page, banner and accent, for the theme in use. */
+[data-colour="latte"] { --a: #24160d; --b: #4a2410; --c: #f0ae55; }
+[data-colour="cherry"] { --a: #1e0e18; --b: #500f2c; --c: #ff7d9c; }
+[data-colour="green"] { --a: #131b17; --b: #12392c; --c: #6fe0b8; }
+:root[data-theme="light"] [data-colour="latte"] { --a: #ebdfce; --b: #4a2613; --c: #e89a3c; }
+:root[data-theme="light"] [data-colour="cherry"] { --a: #ecd3da; --b: #561029; --c: #a81f4b; }
+:root[data-theme="light"] [data-colour="green"] { --a: #e4ebe1; --b: #11392c; --c: #45cc98; }
 
 html {
   accent-color: var(--color-accent);
@@ -78,11 +444,13 @@ body {
 }
 
 /*
- * Obsidian glass. Volcanic glass: near-black, a faint top sheen and a hairline edge, a little colour deep inside.
- * - `obsidian`: content surfaces (cards, accordion sections). No blur: on a black page a blur has nothing to show and
- *   costs frames on phones. `--wash` adds a category tone (Phase `tone`).
- * - `glass`: floating chrome over scrolling content (bottom bars, the wide-screen header, sheets). Real backdrop blur.
- * Reduced transparency, high contrast and browsers without backdrop-filter get solid surfaces.
+ * Materials. Every value comes from the colour set in use.
+ * - `obsidian`: content surfaces (cards, accordion sections): tinted glass by day, obsidian by night. No blur: the backdrop
+ *   behind is already soft. `--wash` adds a category tone (Phase `tone`). A ring utility on the same element stays.
+ * - `bg-hero`, `bg-rail`: the dark banner and the wide-screen rail, with their sheen and lit edge.
+ * - `glass`: floating chrome over scrolling content (bottom bars, the wide-screen header). Real backdrop blur.
+ *   `glass-still` makes one solid and unblurred where something moves beside it.
+ * Reduced transparency, more contrast and browsers without backdrop-filter get solid surfaces (end of this section).
  */
 body::before {
   content: "";
@@ -90,46 +458,146 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(60rem 36rem at 105% -8%, rgb(255 159 10 / 0.07), transparent 62%),
-    radial-gradient(52rem 40rem at -12% 108%, rgb(63 207 156 / 0.06), transparent 60%);
-}
-:root[data-theme="light"] body::before {
-  display: none;
-}
-
-/* Surface values live in theme variables so responsive variants (md:glass, lg:obsidian) follow the theme too. */
-:root {
-  --obsidian-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 55%);
-  --obsidian-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), inset 0 0 0 1px rgb(255 255 255 / 0.035);
-  --glass-bg: rgb(20 20 22 / 0.82);
-  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
-  --float-shadow: 0 0 0 1px var(--color-line), 0 12px 30px rgb(0 0 0 / 0.5);
-}
-/* Light: cards are solid white with a soft shadow, no sheen. */
-:root[data-theme="light"] {
-  --obsidian-sheen: linear-gradient(transparent, transparent);
-  --obsidian-shadow: 0 1px 2px rgb(16 34 29 / 0.05), 0 10px 28px rgb(16 34 29 / 0.07);
-  --glass-bg: rgb(255 255 255 / 0.82);
-  --glass-shadow: 0 1px 0 rgb(16 34 29 / 0.06);
-  --float-shadow: 0 12px 30px rgb(16 34 29 / 0.25);
+  background: var(--scene);
 }
 /* On the dark hero banners, secondary text and icons (text-muted, the (i) button) use the hero's muted tint. */
 .bg-hero {
   --color-muted: var(--color-hero-muted);
+  background-color: var(--color-hero);
+  background-image: var(--hero-sheen);
+  box-shadow: var(--hero-shadow);
+}
+.bg-rail {
+  background-color: var(--rail-glass);
+  background-image: var(--rail-sheen);
+  box-shadow: var(--rail-shadow);
 }
 
 @utility obsidian {
-  background-color: var(--color-card);
+  background-color: var(--panel);
   background-image: var(--wash, none), var(--obsidian-sheen);
-  box-shadow: var(--obsidian-shadow);
+  --tw-shadow: var(--obsidian-shadow);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+/* Long text (padded cards, divided lists such as the steps): a more solid panel. */
+.obsidian.p-5,
+.obsidian.divide-y {
+  background-color: var(--panel-solid);
+}
+/* "More below": the text fades out by itself. A painted fade would show as a box on a see-through card. */
+@utility fade-below {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 14px));
+  mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 14px));
+}
+
+/* Cards drawn with bg-card and a hairline (welcome, science, contents, coach): the same material as the others. */
+@utility surface {
+  background-image: var(--obsidian-sheen);
+  --tw-shadow: var(--obsidian-shadow);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
 @utility glass {
   background-color: var(--glass-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(180%);
   box-shadow: var(--glass-shadow);
+}
+.glass {
+  border-color: var(--lg-rim);
+}
+/* The running timer's dock, and the header over the Live tab: solid, no blur. */
+.glass.glass-still {
+  box-shadow: var(--lg-edge);
+}
+.glass.glass-still,
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .glass {
+  background-color: var(--lg-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/*
+ * The floating layer: menus, sheets, dialogs and the phone and tablet header. Unlayered plain classes, so they win over
+ * the panel's own bg-card / rounded / shadow utilities. Values: the colour set in use.
+ */
+/* Menus and popovers: one radius; small notes one step stronger on the clearer surface. */
+.popover {
+  --color-muted: var(--color-label);
+  --tw-ring-color: var(--lg-rim);
+  --tw-shadow: var(--lg-edge), var(--lg-drop);
+  border-radius: 16px;
+  background-color: var(--lg-menu);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-menu-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-menu-lift);
+}
+/* On a phone a menu covers the dark banner and its buttons: nearly solid, so nothing shows through in patches. */
+@media (max-width: 767px) {
+  .popover {
+    --lg-menu: var(--lg-menu-phone);
+  }
+}
+/* Sheets: glass at the header, solid enough where you read. The scrim button adds the style's own tint. */
+.sheet-glass {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  box-shadow: var(--lg-edge), 0 0 0 1px var(--lg-rim), var(--lg-drop);
+}
+.sheet-scrim {
+  background-image: linear-gradient(var(--scrim), var(--scrim));
+}
+/*
+ * Coach panel and the backup / install dialogs: the blur sits on a layer behind the content, because a filter on the
+ * panel itself would re-anchor the fixed popup inside the coach panel.
+ */
+.sheet-layer {
+  isolation: isolate;
+  background-color: transparent;
+  --tw-ring-color: var(--lg-rim);
+  --tw-shadow: var(--lg-edge), var(--lg-drop);
+}
+.sheet-layer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background-image: linear-gradient(180deg, var(--lg-sheet-head) 56px, var(--lg-sheet-body) 100px);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+  backdrop-filter: blur(var(--lg-blur)) var(--lg-lift);
+}
+/*
+ * Phone and tablet header: glass on a layer behind it (a filter on the header would stop its menus blurring). The strip
+ * under the status bar stays opaque, for Safari 26.
+ */
+.head-glass {
+  border-color: var(--lg-rim);
+  box-shadow: var(--lg-edge), 0 12px 28px -18px rgb(0 0 0 / 0.5);
+}
+.head-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(var(--color-ink) env(safe-area-inset-top), var(--head-bg) env(safe-area-inset-top));
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+  backdrop-filter: blur(var(--lg-blur)) saturate(190%);
+}
+/* Over the Live tab nothing blurs (parts move beside it). */
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .head-glass::before {
+  background-color: var(--lg-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .popover {
+  background-color: var(--lg-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* The wash marks its own surface only: cards nested in a toned section stay neutral. */
@@ -155,37 +623,108 @@ body::before {
   --wash: linear-gradient(to left, rgb(var(--tone-rgb) / 0.15) 0%, rgb(var(--tone-rgb) / 0.05) 45%, transparent 78%);
 }
 
+/* Solid ways out. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root {
-    --glass-bg: rgb(17 24 22 / 0.97);
-  }
-  :root[data-theme="light"] {
-    --glass-bg: rgb(255 255 255 / 0.97);
+  :root:root:root {
+    --lg-bg: var(--lg-solid);
+    --lg-menu: var(--lg-solid);
+    --lg-menu-phone: var(--lg-solid);
+    --lg-sheet-head: var(--lg-solid);
+    --lg-sheet-body: var(--lg-solid);
+    --head-bg: var(--lg-solid);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background-color: var(--color-card);
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root:root {
+    --lg-bg: var(--lg-solid);
+    --lg-menu: var(--lg-solid);
+    --lg-menu-phone: var(--lg-solid);
+    --lg-sheet-head: var(--lg-solid);
+    --lg-sheet-body: var(--lg-solid);
+    --head-bg: var(--lg-solid);
+    --panel: var(--color-card);
+    --panel-solid: var(--color-card);
+    --rail-glass: var(--color-rail);
+  }
+  .glass,
+  .popover,
+  .sheet-glass,
+  .sheet-layer::before,
+  .head-glass::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .glass {
+    background-color: var(--lg-solid);
+  }
+  .head-glass::before {
+    background-color: var(--lg-solid);
+    background-image: none;
   }
 }
 @media (prefers-contrast: more) {
-  .glass {
-    background-color: var(--color-ink);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+  :root:root:root {
+    --obsidian-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    --hero-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+    --lg-rim: rgb(255 255 255 / 0.55);
   }
-  .obsidian {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
-  }
-  :root[data-theme="light"] .obsidian {
-    box-shadow: inset 0 0 0 1px rgb(16 34 29 / 0.45);
+  :root:root:root[data-theme="light"] {
+    --obsidian-shadow: inset 0 0 0 1px rgb(30 20 16 / 0.55);
+    --hero-shadow: 0 0 0 0 transparent;
+    --lg-rim: rgb(30 20 16 / 0.6);
   }
 }
 
 * {
   box-sizing: border-box;
+}
+
+/*
+ * One keyboard focus ring per style, also on the fields that had none. Unlayered so it wins over outline-none.
+ * Value rows clip what sticks out of them (truncate), so there the ring is drawn just inside the field.
+ */
+:where(button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.truncate :is(input, select, button):focus-visible {
+  outline-offset: -2px;
+}
+/*
+ * The date chip's input is see-through, so its label wears the ring. :focus-within, because the calendar button inside
+ * the input is a Tab stop where the input matches neither :focus nor :focus-visible; data-pointer (RoastDateField) keeps clicks ring-free.
+ */
+.date-chip:has(> input[type="date"]:not([data-pointer]):focus-within) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+:is(.bg-hero, .bg-rail) :focus-visible {
+  outline-color: var(--focus-dark);
+}
+
+/* Pointer over cards and filled buttons: a small shade change (press stays the app's own). */
+@media (hover: hover) {
+  button:is(.obsidian, .bg-card, .bg-card2, .bg-warm, .bg-accent):not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+  :root[data-theme="light"] button:is(.obsidian, .bg-card, .bg-card2):not(:disabled):hover {
+    filter: brightness(0.975);
+  }
+}
+
+/*
+ * A sticky strip that hides what scrolls under it paints the same still backdrop as the page, so no box shows.
+ * iOS ignores background-attachment: fixed (the scene would be drawn at the strip's own size): plain page colour there.
+ */
+.scene-fill {
+  background-color: var(--color-ink);
+  background-image: var(--scene);
+  background-attachment: fixed;
+}
+@supports (-webkit-touch-callout: none) {
+  .scene-fill {
+    background-image: none;
+  }
 }
 
 /* Sliders: a 24px-tall hit area at least (WCAG 2.5.8). */
@@ -475,6 +1014,10 @@ input[type="range"]:focus-visible {
 
 /* Timer high-contrast mode: prefers-contrast: more by default, or the manual toggle (data-contrast on the timer root). */
 [data-contrast="high"] {
+  /* Cards turn solid and flat, in the high-contrast card colour. */
+  --panel: var(--color-card);
+  --panel-solid: var(--color-card);
+  --obsidian-sheen: linear-gradient(transparent, transparent);
   --color-card: #050807;
   --color-card2: #2a3531;
   --color-line: #ffffff;

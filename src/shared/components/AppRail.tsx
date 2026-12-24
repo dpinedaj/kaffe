@@ -7,6 +7,7 @@ import type { AppMode } from "../lib/appMode";
 import { KOFI_URL } from "../lib/sponsor";
 import { useTheme } from "../hooks/useTheme";
 import { AppMenu } from "./AppMenu";
+import { Logo } from "./Logo";
 import { BeanGlyph, CupGlyph } from "./Welcome";
 
 const BTN = "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl";
@@ -64,10 +65,10 @@ export function AppRail({
     <header
       data-testid="app-rail"
       // sticky makes the rail a stacking context: without a z-index the page cards paint over its open menu
-      className="sticky top-5 z-30 hidden h-[calc(100dvh-2.5rem)] w-[76px] shrink-0 self-start rounded-[28px] bg-rail py-[18px] shadow-[0_0_0_1px_rgb(255_255_255/0.06)] lg:block"
+      className="sticky top-5 z-30 hidden h-[calc(100dvh-2.5rem)] w-[76px] shrink-0 self-start rounded-[28px] bg-rail py-[18px] lg:block"
     >
       <nav aria-label="Kaffe" className="flex h-full flex-col items-center gap-1.5">
-        <img src="./icons/icon.svg?v=2" alt="" className="mb-3.5 h-11 w-11 shrink-0 rounded-2xl" />
+        <Logo className="mb-3.5 h-11 w-11 shrink-0 rounded-2xl" />
         <div role="tablist" aria-label={t("mode.label")} className="flex flex-col items-center gap-1.5">
           {modes.map(([id, label, glyph]) => (
             <button
@@ -118,7 +119,7 @@ export function AppRail({
           title={t("sponsor.aria")}
           className={`${BTN} ${IDLE} text-[18px]`}
         >
-          <span className="text-[#ea4aaa]" aria-hidden="true">♥</span>
+          <span className="text-[var(--heart-rail)]" aria-hidden="true">♥</span>
         </a>
         <button
           type="button"
