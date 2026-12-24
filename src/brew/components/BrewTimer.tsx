@@ -6,6 +6,7 @@ import { buildTimeline, formatTimer, stepIndexAt, stepPhase } from "../lib/brewT
 import { TechniqueMotion } from "./TechniqueMotion";
 import { GlossText } from "./GlossText";
 import { firstMentions } from "../lib/glossary";
+import { useScreenAwake } from "../hooks/useScreenAwake";
 import { PourScale, PrepWeigh, ScaleButton, ScaleTareStrip, WaitScale } from "./ScalePanels";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { loadScaleAutoStart } from "../lib/scale/prefs";
@@ -88,8 +89,6 @@ function chime(ctx: AudioContext | null, times = 1, freq = 880) {
   }
 }
 
-type WakeLock = { release: () => Promise<void> };
-
 export function BrewTimer({
   method,
   title,
@@ -165,7 +164,6 @@ export function BrewTimer({
   const audio = useRef<AudioContext | null>(null);
   const lastIdx = useRef(-1);
   const lastPhase = useRef<string>("");
-  const wake = useRef<WakeLock | null>(null);
   const cards = useRef<Record<string, HTMLLIElement | null>>({});
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   /** Recipe notes: shown before brewing, tucked away once you start or scroll the steps. */
@@ -173,6 +171,7 @@ export function BrewTimer({
   /** Once the user taps the notes toggle, stop hiding them on scroll / start. */
   const aboutPinned = useRef(false);
   const done = elapsed >= timeline.totalS && timeline.totalS > 0;
+  useScreenAwake(running, timeline.totalS);
 
   useEffect(() => {
     if (!running) return;
@@ -234,17 +233,6 @@ export function BrewTimer({
   }, [done, running, sound, timeline.totalS]);
 
   useEffect(() => {
-    const nav = navigator as Navigator & { wakeLock?: { request: (k: "screen") => Promise<WakeLock> } };
-    if (running && nav.wakeLock) {
-      nav.wakeLock.request("screen").then((lock) => (wake.current = lock)).catch(() => {});
-    }
-    if (!running && wake.current) {
-      void wake.current.release().catch(() => {});
-      wake.current = null;
-    }
-  }, [running]);
-
-  useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
@@ -258,7 +246,6 @@ export function BrewTimer({
       window.removeEventListener("touchend", primeSpeech, true);
       window.removeEventListener("click", primeSpeech, true);
       window.removeEventListener("keydown", primeSpeech, true);
-      void wake.current?.release().catch(() => {});
       void audio.current?.close().catch(() => {});
       cancelSpeech();
     };
