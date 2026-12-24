@@ -3,6 +3,38 @@
 Values come from `design/restyle.css` (proposed, waiting for review); "before" is `src/index.css` today.
 Type, spacing, sizes and card radii do not change (restyle only).
 
+## v5 directions (proposed, one will be picked)
+| token | A night | A day | B night | B day |
+|---|---|---|---|---|
+| `--color-ink` | `#080402` | `#efd9b8` | `#060207` | `#ecd3da` |
+| `--color-card` (solid) | `#24160d` | `#fff8ee` | `#1e0e18` | `#fff6f8` |
+| `--color-fg` | `#fff3e4` | `#29180c` | `#fdeef4` | `#270f18` |
+| `--color-muted` | `#d3b79b` | `#553b26` | `#d2adc0` | `#573441` |
+| `--color-accent` | `#f0ae55` | `#e89a3c` | `#ff7d9c` | `#a81f4b` |
+| `--color-on-accent` | `#2a1400` | `#2a1400` | `#35000f` | `#ffffff` |
+| `--color-accent-ink` | `#ffc16e` | `#7a3a05` | `#ff9fb6` | `#8c1238` |
+| `--color-hero` | `#4a2410` | `#4a2613` | `#500f2c` | `#561029` |
+| `--color-rail` | `#1c1009` | `#3a1f10` | `#170912` | `#431022` |
+| `--color-warm` | `#ff9a52` | `#ff9a52` | `#ffb27d` | `#ffb27d` |
+
+The full set (scene, glass, edges, shadows) is in `direction-a.css` and `direction-b.css`.
+
+| pair on the solid card (computed) | A night | A day | B night | B day |
+|---|---|---|---|---|
+| `fg` on `card` | 16.05 | 16.19 | 16.54 | 16.95 |
+| `muted` on `card` | 9.21 | 9.76 | 9.26 | 10.03 |
+| `accent-ink` on `card` | 10.96 | 8.18 | 9.62 | 8.76 |
+| `on-accent` on `accent` | 9.09 | 7.61 | 7.48 | 7.09 |
+| `hero-muted` on `hero` | 9.49 | 11.00 | 9.96 | 10.84 |
+| `on-warm` on `warm` | 8.49 | 8.49 | 9.67 | 9.67 |
+
+| measured on the rendered Brew pages, worst spot | A night | A day | B night | B day |
+|---|---|---|---|---|
+| text (needs 4.5:1) | 4.59 | 5.21 | 5.41 | 5.48 |
+| large text and icons (needs 3:1) | 4.06 | 3.30 | 4.57 | 3.81 |
+
+The sections below are v4.
+
 ## Colour
 | token | night before | night after | day before | day after |
 |---|---|---|---|---|

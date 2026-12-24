@@ -1,4 +1,41 @@
-# Kaffe mocks (v4): the same app in new materials
+# Kaffe mocks (v5): two colour directions on Brew, pick one
+
+**Answers** the changes requested on v4: the new style must show at first glance; tinted glass day cards over a visible
+backdrop; an obvious obsidian night; glass that shows the blurred page; coffee tones with green only as a small accent;
+two directions on Brew (day and night, computer and phone) before the other screens.
+
+**Look at** (`design/pairs/`, each shows A, B and v4):
+- `directions-day-computer.jpg`, `directions-day-phone.jpg`
+- `directions-night-computer.jpg`, `directions-night-phone.jpg`
+- Glass over content (scrolled, menu, sheet): `glass-{day,night}-{computer,phone}.jpg`
+
+Clickable: `design/prototype/brew-a.html` and `brew-b.html`. States: `#scrolled`, `#more`, `#sheet`, `#dark`,
+`#dark-scrolled`, `#dark-more`, `#dark-sheet`. All single pictures, with tablet: `design/screens/v5/`.
+
+| | A, "Honey latte" (recommended) | B, "Coffee cherry" |
+|---|---|---|
+| Idea | caramel, honey, espresso | the ripe coffee fruit: cherry red and plum over cacao |
+| Day | tinted cream glass over caramel and amber light | tinted blush glass over cherry and plum light |
+| Night | near-black brown, amber light, gold top edges | near-black plum, cherry light, pink top edges |
+
+**Recommendation: A.** It reads as coffee at once, which is what you asked for. B is bolder and very different, but it
+reads closer to berry or wine than to coffee.
+
+- Layout, words, numbers and icons are unchanged: 48 Brew pictures, **0 elements moved** against the unchanged build.
+- Green stays only on the logo. The Luci pet and the sponsor pink keep their colours.
+- Long text (the steps) sits on a more solid panel. Charts get the same on the other screens, after your pick.
+- Lowest contrast: A text 5.21:1 by day, 4.59:1 by night; B 5.48:1 and 5.41:1. Icons at least 3.3:1.
+- **Only Brew has the new directions.** The other pages still show v4, so a link from A or B to Roast looks green.
+  They are redrawn in the direction you pick.
+- Tested in Chromium only, not Safari or a real phone.
+
+**Proposal to confirm: the phone header.** v4 left it opaque. In v5 it is glass, with the strip under the status bar kept
+opaque, which is meant to keep the Safari 26 top-edge blur (commit d3eeaba) solved. That needs a real iPhone to prove.
+
+---
+
+# Previous round (v4): kept for the record
+
 
 **What to look at:** `design/pairs/` has before and after side by side, computer, tablet and phone:
 `day-*.jpg` and `night-*.jpg`. Clickable: `design/prototype/welcome.html` (in the menu, "Dark" turns the night on).
