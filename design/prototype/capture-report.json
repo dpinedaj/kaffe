@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "scratch/t_8680fffa/restyled",
- "iteration": "v6",
+ "iteration": "v7",
  "max_diff": 0.01,
  "not_followed": {
   "Theme": [
@@ -70,15 +70,15 @@
    "brew",
    "roast-plan"
   ],
-  "ES": [
-   "brew",
-   "roast-plan"
-  ],
   "System": [
    "brew",
    "roast-plan"
   ],
   "Light": [
+   "brew",
+   "roast-plan"
+  ],
+  "Honey latte": [
    "brew",
    "roast-plan"
   ],
@@ -125,12 +125,72 @@
   "Import": [
    "brew"
   ],
+  "ES": [
+   "brew",
+   "roast-plan"
+  ],
   "Dark": [
    "brew",
    "roast-plan"
   ],
   "Kitchen setupAltitude, water, grinder an": [
    "brew"
+  ],
+  "Tostar": [
+   "brew"
+  ],
+  "Pregúntale a Luci": [
+   "brew"
+  ],
+  "Cómo funciona Kaffe": [
+   "brew"
+  ],
+  "Tema": [
+   "brew"
+  ],
+  "Idioma: EN": [
+   "brew"
+  ],
+  "Menú": [
+   "brew"
+  ],
+  "Cómo funciona KaffeLa ciencia y las fuen": [
+   "brew"
+  ],
+  "Sistema": [
+   "brew"
+  ],
+  "Claro": [
+   "brew"
+  ],
+  "Oscuro": [
+   "brew"
+  ],
+  "Latte con miel": [
+   "brew"
+  ],
+  "Modo aprendizaje": [
+   "brew"
+  ],
+  "Configurar la cocinaAltitud, agua, molin": [
+   "brew"
+  ],
+  "Ver pantalla de bienvenida→": [
+   "brew"
+  ],
+  "Respaldo y restauraciónGuarda todo lo de": [
+   "brew"
+  ],
+  "Estándar V60": [
+   "brew"
+  ],
+  "Coffee cherry": [
+   "brew",
+   "roast-plan"
+  ],
+  "Kaffe green": [
+   "brew",
+   "roast-plan"
   ],
   "Roast": [
    "science"
@@ -187,7 +247,7 @@
    "roast-plan"
   ]
  },
- "worst": 0.0048,
+ "worst": 0.0037,
  "problems": [],
  "shots": [
   {
@@ -204,7 +264,7 @@
   },
   {
    "shot": "brew--brewer--desktop",
-   "diff": 0.002
+   "diff": 0.0019
   },
   {
    "shot": "brew--brewer--phone",
@@ -215,8 +275,80 @@
    "diff": 0.0008
   },
   {
+   "shot": "brew--cherry--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "brew--cherry--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--cherry--tablet",
+   "diff": 0.0011
+  },
+  {
+   "shot": "brew--cherry-dark--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "brew--cherry-dark--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--cherry-dark--tablet",
+   "diff": 0.0011
+  },
+  {
+   "shot": "brew--cherry-dark-more--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "brew--cherry-dark-more--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--cherry-dark-more--tablet",
+   "diff": 0.0011
+  },
+  {
+   "shot": "brew--cherry-dark-sheet--desktop",
+   "diff": 0.0025
+  },
+  {
+   "shot": "brew--cherry-dark-sheet--phone",
+   "diff": 0.0031
+  },
+  {
+   "shot": "brew--cherry-dark-sheet--tablet",
+   "diff": 0.0015
+  },
+  {
+   "shot": "brew--cherry-more--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "brew--cherry-more--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--cherry-more--tablet",
+   "diff": 0.0011
+  },
+  {
+   "shot": "brew--cherry-sheet--desktop",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--cherry-sheet--phone",
+   "diff": 0.0029
+  },
+  {
+   "shot": "brew--cherry-sheet--tablet",
+   "diff": 0.0013
+  },
+  {
    "shot": "brew--coach--desktop",
-   "diff": 0.0048
+   "diff": 0.0014
   },
   {
    "shot": "brew--coach--phone",
@@ -284,7 +416,7 @@
   },
   {
    "shot": "brew--dark-menu--tablet",
-   "diff": 0.0011
+   "diff": 0.0018
   },
   {
    "shot": "brew--dark-more--desktop",
@@ -296,7 +428,7 @@
   },
   {
    "shot": "brew--dark-more--tablet",
-   "diff": 0.0011
+   "diff": 0.0025
   },
   {
    "shot": "brew--dark-sheet--desktop",
@@ -344,11 +476,83 @@
   },
   {
    "shot": "brew--everyday--tablet",
-   "diff": 0.0012
+   "diff": 0.0016
+  },
+  {
+   "shot": "brew--green--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "brew--green--phone",
+   "diff": 0.0018
+  },
+  {
+   "shot": "brew--green--tablet",
+   "diff": 0.0022
+  },
+  {
+   "shot": "brew--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-sheet--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-sheet--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-dark-sheet--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-more--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "brew--green-more--phone",
+   "diff": 0.0018
+  },
+  {
+   "shot": "brew--green-more--tablet",
+   "diff": 0.0008
+  },
+  {
+   "shot": "brew--green-sheet--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-sheet--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--green-sheet--tablet",
+   "diff": 0
   },
   {
    "shot": "brew--grind--desktop",
-   "diff": 0.0019
+   "diff": 0.0021
   },
   {
    "shot": "brew--grind--phone",
@@ -384,7 +588,7 @@
   },
   {
    "shot": "brew--menu--desktop",
-   "diff": 0.0019
+   "diff": 0.0021
   },
   {
    "shot": "brew--menu--phone",
@@ -404,6 +608,18 @@
   },
   {
    "shot": "brew--more--tablet",
+   "diff": 0.0025
+  },
+  {
+   "shot": "brew--more-es--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "brew--more-es--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--more-es--tablet",
    "diff": 0.0011
   },
   {
@@ -416,7 +632,7 @@
   },
   {
    "shot": "brew--recipes--tablet",
-   "diff": 0.0011
+   "diff": 0.0025
   },
   {
    "shot": "brew--timer--desktop",
@@ -443,12 +659,36 @@
    "diff": 0.0008
   },
   {
+   "shot": "roast-library--cherry--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-library--cherry--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--cherry--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--cherry-dark--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-library--cherry-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--cherry-dark--tablet",
+   "diff": 0
+  },
+  {
    "shot": "roast-library--dark--desktop",
    "diff": 0.0019
   },
   {
    "shot": "roast-library--dark--phone",
-   "diff": 0
+   "diff": 0.0001
   },
   {
    "shot": "roast-library--dark--tablet",
@@ -479,6 +719,54 @@
    "diff": 0.0006
   },
   {
+   "shot": "roast-library--green--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "roast-library--green--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--green--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--green-dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--cherry--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-live--cherry--phone",
+   "diff": 0.0027
+  },
+  {
+   "shot": "roast-live--cherry--tablet",
+   "diff": 0.0012
+  },
+  {
+   "shot": "roast-live--cherry-dark--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-live--cherry-dark--phone",
+   "diff": 0.0027
+  },
+  {
+   "shot": "roast-live--cherry-dark--tablet",
+   "diff": 0.0012
+  },
+  {
    "shot": "roast-live--dark--desktop",
    "diff": 0.0019
   },
@@ -501,6 +789,78 @@
   {
    "shot": "roast-live--default--tablet",
    "diff": 0.0012
+  },
+  {
+   "shot": "roast-live--green--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "roast-live--green--phone",
+   "diff": 0.0021
+  },
+  {
+   "shot": "roast-live--green--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "roast-live--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--green-dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--cherry--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-plan--cherry--phone",
+   "diff": 0.002
+  },
+  {
+   "shot": "roast-plan--cherry--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "roast-plan--cherry-dark--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-plan--cherry-dark--phone",
+   "diff": 0.002
+  },
+  {
+   "shot": "roast-plan--cherry-dark--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "roast-plan--cherry-dark-more--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-plan--cherry-dark-more--phone",
+   "diff": 0.002
+  },
+  {
+   "shot": "roast-plan--cherry-dark-more--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "roast-plan--cherry-more--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-plan--cherry-more--phone",
+   "diff": 0.002
+  },
+  {
+   "shot": "roast-plan--cherry-more--tablet",
+   "diff": 0.0009
   },
   {
    "shot": "roast-plan--coach--desktop",
@@ -552,7 +912,7 @@
   },
   {
    "shot": "roast-plan--dark-menu--desktop",
-   "diff": 0.0019
+   "diff": 0.0021
   },
   {
    "shot": "roast-plan--dark-menu--phone",
@@ -596,6 +956,54 @@
   },
   {
    "shot": "roast-plan--flavor--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "roast-plan--green--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "roast-plan--green--phone",
+   "diff": 0.0015
+  },
+  {
+   "shot": "roast-plan--green--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "roast-plan--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-dark-more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-dark-more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-dark-more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--green-more--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "roast-plan--green-more--phone",
+   "diff": 0.0015
+  },
+  {
+   "shot": "roast-plan--green-more--tablet",
    "diff": 0.0007
   },
   {
@@ -671,6 +1079,30 @@
    "diff": 0.0007
   },
   {
+   "shot": "roast-review--cherry--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-review--cherry--phone",
+   "diff": 0.0031
+  },
+  {
+   "shot": "roast-review--cherry--tablet",
+   "diff": 0.0012
+  },
+  {
+   "shot": "roast-review--cherry-dark--desktop",
+   "diff": 0.0019
+  },
+  {
+   "shot": "roast-review--cherry-dark--phone",
+   "diff": 0.0031
+  },
+  {
+   "shot": "roast-review--cherry-dark--tablet",
+   "diff": 0.0012
+  },
+  {
    "shot": "roast-review--dark--desktop",
    "diff": 0.0019
   },
@@ -707,6 +1139,30 @@
    "diff": 0.0012
   },
   {
+   "shot": "roast-review--green--desktop",
+   "diff": 0.0014
+  },
+  {
+   "shot": "roast-review--green--phone",
+   "diff": 0.0024
+  },
+  {
+   "shot": "roast-review--green--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "roast-review--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--green-dark--tablet",
+   "diff": 0
+  },
+  {
    "shot": "roast-review--loaded--desktop",
    "diff": 0.0007
   },
@@ -717,6 +1173,30 @@
   {
    "shot": "roast-review--loaded--tablet",
    "diff": 0.0022
+  },
+  {
+   "shot": "science--cherry--desktop",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--cherry--phone",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--cherry--tablet",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--cherry-dark--desktop",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--cherry-dark--phone",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--cherry-dark--tablet",
+   "diff": 0.0002
   },
   {
    "shot": "science--dark--desktop",
@@ -743,6 +1223,54 @@
    "diff": 0.0002
   },
   {
+   "shot": "science--green--desktop",
+   "diff": 0.0001
+  },
+  {
+   "shot": "science--green--phone",
+   "diff": 0.0002
+  },
+  {
+   "shot": "science--green--tablet",
+   "diff": 0.0001
+  },
+  {
+   "shot": "science--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "science--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "science--green-dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--cherry--desktop",
+   "diff": 0.001
+  },
+  {
+   "shot": "welcome--cherry--phone",
+   "diff": 0.0026
+  },
+  {
+   "shot": "welcome--cherry--tablet",
+   "diff": 0.001
+  },
+  {
+   "shot": "welcome--cherry-dark--desktop",
+   "diff": 0.001
+  },
+  {
+   "shot": "welcome--cherry-dark--phone",
+   "diff": 0.0026
+  },
+  {
+   "shot": "welcome--cherry-dark--tablet",
+   "diff": 0.001
+  },
+  {
    "shot": "welcome--dark--desktop",
    "diff": 0.001
   },
@@ -765,6 +1293,30 @@
   {
    "shot": "welcome--default--tablet",
    "diff": 0.0009
+  },
+  {
+   "shot": "welcome--green--desktop",
+   "diff": 0.0008
+  },
+  {
+   "shot": "welcome--green--phone",
+   "diff": 0.002
+  },
+  {
+   "shot": "welcome--green--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "welcome--green-dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--green-dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--green-dark--tablet",
+   "diff": 0
   },
   {
    "shot": "welcome--roaster--desktop",
@@ -804,12 +1356,12 @@
   }
  ],
  "files": {
-  "welcome.html": "19171d5632912d5bf36353b3cde615002771520ddd05fdda851b2cce81ff6e65",
-  "brew.html": "b414f141f39ec1bb45536dfff5b98a9dd838fe4351d4c0828790a869cff379e8",
-  "science.html": "4d4ecb2e3f99df70c8aba4e98241e98d70ce6fd3f40c2b37bc163a6ec215710e",
-  "roast-plan.html": "e767cfbebba135e68f2dcf6a9eec63ac2395e1720a7b64bdd7a0739b2a100089",
-  "roast-live.html": "811756de3c47df56d45ad68887b80fdb61812ccfea84b9ccfc07beb8e9757981",
-  "roast-review.html": "b16f9fcbb4a8a02a00123a2df0adaf401bde11f092aae9e55909acac07892911",
-  "roast-library.html": "5823d1e0bc21e1abb57306b2c278b4a7bf09c51b7c4e76ebfa6d2d975d05e22e"
+  "welcome.html": "938c3f04c925e943e0e10f1404b1e8c60cc54b5bea6c733973d4e16b16e2ff03",
+  "brew.html": "ce0b97add4f80865daff9d903cfb6c12921b1800b739cb5d4ca43c6530f812c3",
+  "science.html": "9b0ad8f045872c195537bd47cf683bb04dcb158fc407c911260d7b9d80856656",
+  "roast-plan.html": "44b7840640cf0dbf167647421cbc9e8ed3a93a89955698f787be530ab3bd19d8",
+  "roast-live.html": "10df6b807f206060e3c003f5575dd76794b513d5308299ed8c18397fc996b4e4",
+  "roast-review.html": "889841298fc4e61dbb204d234f974b913f2fdf856016e394e3fb4e2eeb9396f1",
+  "roast-library.html": "48aacebe264f338630b3ff54282ea4b38066d601396c93f4254e03fe21784747"
  }
 }
