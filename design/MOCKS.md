@@ -1,44 +1,93 @@
-# Kaffe mocks (v3): a clickable copy of the app as it is today
+# Kaffe mocks (v4): the same app in new materials
 
-`design/prototype/` is a **capture of the real app**, not a drawing. `factory-capture` opened the production build
-(`dist/`), saved every page as it stood (light theme, English, no saved data), linked the pages and compared each one
-with the app: **105 pages (desktop, tablet, phone), all match; the worst differs by 0.46% of its pixels**
-(`design/prototype/capture-report.json`). No app code changed. Start at `design/prototype/welcome.html`.
-Screenshots of the app are in `design/screens/v3/`; the recipe for the capture is `design/capture.json`.
+**What to look at:** `design/pairs/` has before and after side by side, computer, tablet and phone:
+`day-*.jpg` and `night-*.jpg`. Clickable: `design/prototype/welcome.html` (in the menu, "Dark" turns the night on).
+All single pictures: `design/screens/v4/`.
 
-## Feedback answered
-"v2 is a redesign and I never asked for one." **That was right, and this file was wrong to say v2 was not a redesign:**
-v2 was drawn by hand with another theme, another layout and invented content. All hand-drawn pages, `app-shell.html`
-included, are removed. `design/screens/v1/` and `v2/` stay as history; neither is the build reference.
+The pages are **captures of the real app** with `design/restyle.css` added to a copy of the build. No app code changed.
+`factory-capture` (plan: `design/capture-restyle.json`): 153 pages, all match the restyled app (worst 0.34 % of pixels).
+Against the unchanged build, element by element: **nothing moved, added, removed or reworded** (153 of 153).
 
-## Screens and states
-| Page | What it is | States |
-|------|------------|--------|
-| `welcome` | First run | default, style (brew), roaster, roaster-style (roast) |
-| `brew` | Brewing | default, menu (section switch), more (app menu), backup, kitchen-setup, everyday, brewer, coffee, cup, kitchen, grind, timer-setup, recipes, timer, coach |
-| `science` | How Kaffe works | default (brewing topic) |
-| `roast-plan` | Plan a roast | default, menu, more, coach, coffee, target, flavor, zones, log, result |
-| `roast-live` | Live roast, no roaster connected | default |
-| `roast-review` | Review | default (empty), loaded (the app's example profiles and log) |
-| `roast-library` | Saved roasts | default (empty), filled (one profile saved) |
+## Material
+- **Day:** solid porcelain cards on a sage canvas. Not tinted glass: the screens are dense and have charts.
+- **Night:** your obsidian, with clearer steps between page, card and raised card, one lit top edge, a trace of green.
+- **Bars, menus, sheets:** liquid glass. Sheets are almost opaque where you read. No blur on the running timer or Live.
+- **Colours:** green coffee by day, dark roast by night; same mint and orange. Reasons in `design/DESIGN.md`.
 
-Where a device has no such panel, its state is simply the page as the app shows it: on desktop, `menu`, `cup`,
-`kitchen`, `grind`, `timer-setup` and `target` are inline on the page; on tablet, `recipes` has no separate list.
+## Pairs
+| Screen | Day | Night |
+|---|---|---|
+| Welcome | `day-welcome` | `night-welcome` |
+| Brew | `day-brew` | `night-brew` |
+| Open menu / app menu | `day-brew-menu`, `day-brew-more` | `night-brew-menu`, `night-brew-more` |
+| Sheet | `day-brew-backup` | `night-brew-backup` |
+| Running timer view | `day-brew-timer` | `night-brew-timer` |
+| Coach | `day-brew-coach` | `night-brew-coach` |
+| Science | `day-science` | `night-science` |
+| Plan, Live, Review (loaded), Library | `day-roast-*` | `night-roast-*` |
+| Keyboard focus | `focus` | `focus` |
 
-## What is left out, and why
-Clicking these shows "Not in this prototype" (or does nothing for sliders and typing):
-- **Dark theme and Spanish** (Theme, Language, EN/ES, System/Light/Dark): each would double the capture.
-- **Choosing another recipe, brewer or value**, Learning mode and the switches: a capture holds fixed pages, it runs no app logic.
-- **New recipe, Import, Duplicate, Share, My coffees, Water recipe, Green lots, Info (i) popovers, Download .kpro,
-  Brew this roast**: secondary panels and file actions, not captured. Say which you want and they can be added.
-- **Science contents links** and the roast topic of Science.
-- **Live roast with a roaster, a connected scale, the after-brew sheet**: need hardware or a finished timed brew.
-- **Luci and the app menu on Live, Review, Library and Science**: captured on Brew and Plan only.
-- **Coach replies**: the coach panel is captured as it opens; nothing is sent to a model.
-- **Closing the coach**: use the browser's Back button.
-- **External links** (support, sponsor).
+"Before" by day is the approved v3. "Before" by night is **today's unchanged build**, captured for this card (v3 had
+no night). Differences that are not the restyle: the weekday in the header, "1.5.0" against "1.5.1" in the app menu
+(day only), the header position in some full-page phone pictures, and a focus ring on the Review tab that the capture's
+key press leaves behind.
 
-## Things that differ from using the live app
-- The "close Science" button always returns to Brew, also when you came from Roast.
-- In the desktop, tablet and phone screenshots of an open panel, the top bar can appear mid-page: that is how a
-  full-page screenshot draws a fixed bar over a scrolled page, not an app layout.
+## Screens and states (all carried forward from v3; night states are new)
+| Page | What it is | Day states | Night states |
+|---|---|---|---|
+| `welcome` | First run | default, style, roaster, roaster-style | dark |
+| `brew` | Brewing | default, menu, more, backup, kitchen-setup, everyday, brewer, coffee, cup, kitchen, grind, timer-setup, recipes, timer, coach | dark, dark-menu, dark-more, dark-sheet, dark-timer, dark-coach |
+| `science` | How Kaffe works | default | dark |
+| `roast-plan` | Plan a roast | default, menu, more, coach, coffee, target, flavor, zones, log, result | dark, dark-menu, dark-more, dark-coach |
+| `roast-live` | Live, no roaster | default | dark |
+| `roast-review` | Review | default, loaded | dark, dark-loaded |
+| `roast-library` | Saved roasts | default, filled | dark |
+
+## Small gaps fixed
+| Where | Before | After |
+|---|---|---|
+| "Clear" button, loaded Review, day | red text 4.37:1 | darker red `#b32d23`, passes |
+| Value fields in rows (dose, altitude…) | no visible focus ring | ring inside the field |
+| Keyboard focus elsewhere | the browser's default ring | one ring in Kaffe's green |
+| Coach sheet, phone | 16 px corners, other sheets 24 px | 24 px |
+| Menus and popovers | radius not shared | 16 px |
+| Cards on Welcome and Science | flat hairline, unlike other cards | same material as the rest |
+| Pointer over card and filled buttons | no shared hover | small shade change |
+| Day canvas | glow switched off | the same still scene as night, lighter |
+
+## Proposals not made
+- **Glass on the phone header:** left opaque. Safari 26 blurs the top edge itself (commit d3eeaba) and glass brings it back.
+- **Chart series colours** (`overlay.ts`): they carry meaning; kept.
+- **Sponsor pinks and the Luci pet colours:** other brands and the mascot; kept.
+
+## Colours set in code (CSS cannot change them; the build must)
+| File | New value |
+|---|---|
+| `src/shared/lib/theme.ts` `THEME_COLOR` | light `#e4ebe1`, dark `#060a08` |
+| `index.html` meta `theme-color` and inline script | dark `#060a08`, light `#e4ebe1` |
+| `public/manifest.webmanifest` | `background_color`, `theme_color`: `#060a08` |
+| `src/roast/lib/chartTheme.ts` dark | surface `#131b17`, grid `#2e3c35`, label `#bfcec5`, muted `#9fb1a7`, event `#5f746a`, band `rgba(238,245,240,0.05)` |
+| `chartTheme.ts` light | surface `#fdfefb`, grid `#d4dfd0`, label `#394a40`, muted `#506157`, bean `#0f6c4b`, event `#8b9a8c`, band `rgba(20,36,28,0.05)`, zones `rgba(15,108,75,…)` at the same alphas |
+| `chartTheme.ts` high contrast | light label `#14241c`; others unchanged |
+| `src/roast/lib/overlay.ts` `PALETTE` | unchanged |
+| `src/brew/lib/recipePages.ts` (share pages and pictures) | `#060a09` to `#060a08`, `#111816` to `#131b17`, `#ecf3ef` to `#eef5f0`, `#93a49e` to `#9fb1a7` |
+| `src/shared/components/AppRail.tsx` | `rgb(255 255 255 / 0.06)` to `rgb(214 255 236 / 0.07)` |
+| `public/icons/icon.svg`, `maskable.svg` (then the PNG icons) | `#0f3b31` to `#11392c`; mint unchanged |
+| `PhoneHeader.tsx`, `AppRail.tsx`, `Welcome.tsx` sponsor pinks; `PlanMode.tsx` warm shadow; `luciRig.ts` | unchanged |
+
+The pictures therefore still show today's chart grid and label colours.
+
+## Left out of the prototype
+Clicking these shows "Not in this prototype" or does nothing:
+- **Theme and language shortcuts in the rail, Spanish, System/Light:** night is reached through "Dark" in the menu.
+- **Ask Luci and the app menu** from some pages: captured on Brew and Plan only.
+- **Choosing a recipe or value, New recipe, Import, Learning mode, switches:** a capture runs no app logic.
+- **Science contents links and the Roast topic**, sponsor and source links.
+- **Library from some night states, backup from Plan:** reach them from the day pages or from Brew.
+- **Live with a roaster, a scale, the after-brew sheet:** need hardware or a finished brew.
+
+## Checks
+- Solid surfaces confirmed for reduced transparency and more contrast. The no-`backdrop-filter` fallback is written but
+  not tested (every test browser supports it).
+- Tested in Chromium only; **not on Safari or a real phone**.
+- `factory-tells`: Inter, sparkle icons, pulsing dot. All are in today's app; a restyle may not change them.
