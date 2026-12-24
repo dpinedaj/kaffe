@@ -82,6 +82,7 @@ export function LocaleSwitch() {
         <button
           key={item.id}
           type="button"
+          aria-pressed={locale === item.id}
           className={`min-h-8 min-w-8 rounded-md px-2 text-[12px] font-semibold ${
             locale === item.id ? "bg-card2 text-fg" : "text-muted"
           }`}

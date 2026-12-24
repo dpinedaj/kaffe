@@ -48,7 +48,7 @@ Generated from `design/restyle.css` (one token set per style and theme). Type, s
 | `--lg-bg` | `rgb(62 38 22 / 0.5)` | `rgb(253 245 234 / 0.56)` | `rgb(62 24 48 / 0.5)` | `rgb(255 238 242 / 0.56)` | `rgb(22 32 27 / 0.74)` | `rgb(253 255 250 / 0.72)` |
 | `--lg-menu` | `rgb(52 32 18 / 0.9)` | `rgb(255 249 241 / 0.94)` | `rgb(50 20 38 / 0.9)` | `rgb(255 243 246 / 0.94)` | `rgb(27 38 32 / 0.95)` | `rgb(253 255 251 / 0.95)` |
 | `--lg-menu-phone` | `rgb(52 32 18 / 0.97)` | `rgb(255 249 241 / 0.98)` | `rgb(50 20 38 / 0.97)` | `rgb(255 243 246 / 0.98)` | `rgb(27 38 32 / 0.97)` | `rgb(253 255 251 / 0.98)` |
-| `--lg-sheet-head` | `rgb(96 58 30 / 0.46)` | `rgb(255 248 238 / 0.8)` | `rgb(98 34 74 / 0.46)` | `rgb(255 240 244 / 0.8)` | `rgb(34 48 41 / 0.82)` | `rgb(246 251 243 / 0.84)` |
+| `--lg-sheet-head` | `rgb(96 58 30 / 0.46)` | `rgb(255 248 238 / 0.8)` | `rgb(98 34 74 / 0.46)` | `rgb(255 240 244 / 0.8)` | `rgb(34 48 41 / 0.82)` | `rgb(246 251 243 / 0.92)` |
 | `--lg-sheet-body` | `rgb(34 21 12 / 0.95)` | `rgb(255 249 240 / 0.95)` | `rgb(30 13 23 / 0.95)` | `rgb(255 247 248 / 0.95)` | `rgb(19 27 23 / 0.97)` | `rgb(253 254 251 / 0.985)` |
 | `--lg-lift` | `saturate(150%)` | `saturate(125%) brightness(1.9)` | `saturate(150%)` | `saturate(125%) brightness(1.9)` | `saturate(180%)` | `saturate(180%)` |
 | `--lg-menu-lift` | `saturate(110%)` | `saturate(100%)` | `saturate(110%)` | `saturate(100%)` | `saturate(180%)` | `saturate(180%)` |
