@@ -28,8 +28,8 @@ export function MiniCurve({
 }) {
   const boxRef = useRef<HTMLButtonElement>(null);
   const W = Math.round(Math.max(200, useElementWidth(boxRef, 360)));
-  const { resolved: themeNow } = useTheme();
-  const th = chartTheme(isHighContrast(), themeNow === "light");
+  const { resolved: themeNow, style } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light", style);
   const [top, setTop] = useState(56);
 
   useEffect(() => {

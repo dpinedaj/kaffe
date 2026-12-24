@@ -1,6 +1,9 @@
+import { DEFAULT_STYLE, isColourStyle, type ColourStyle } from "../../shared/lib/theme";
+
 /**
- * Light and dark palettes shared by the roast charts (card surface #ffffff / #111816). Bean is the accent ink,
- * RoR is orange and fan purple; the panes separate the series.
+ * Chart palettes per colour style, by night and by day, each with a high-contrast variant. Values: design/tokens.md
+ * (the same names as --bean, --hair, --chart-* and --band-* in index.css). RoR is orange and fan purple in every style;
+ * the panes separate the series.
  */
 export interface ChartTheme {
   bean: string;
@@ -23,83 +26,77 @@ export interface ChartTheme {
   surface: string;
 }
 
-const DARK: ChartTheme = {
-  bean: "#6fe0b8",
-  ror: "#e8893a",
-  fan: "#7c6bd6",
-  beanW: 2.5,
-  rorW: 1.75,
-  fanW: 1.5,
-  event: "#5d7068",
-  label: "#b4c2bd",
-  muted: "#93a49e",
-  grid: "#24302c",
-  band: "rgba(236,243,239,0.05)",
-  zoneFill: "rgba(111,224,184,0.1)",
-  zoneHatch: "rgba(111,224,184,0.3)",
-  zoneEdge: "rgba(111,224,184,0.4)",
-  surface: "#111816",
+/** The colours a style sets; the rest (line widths, RoR, fan, the neutral band) is shared. */
+type Colours = Pick<ChartTheme, "bean" | "event" | "label" | "muted" | "grid" | "zoneFill" | "zoneHatch" | "zoneEdge" | "surface">;
+
+const zone = (rgb: string, fill: number, hatch: number, edge: number) => ({
+  zoneFill: `rgba(${rgb},${fill})`,
+  zoneHatch: `rgba(${rgb},${hatch})`,
+  zoneEdge: `rgba(${rgb},${edge})`,
+});
+
+const DARK_BASE = { ror: "#e8893a", fan: "#7c6bd6", beanW: 2.5, rorW: 1.75, fanW: 1.5, band: "rgba(236,243,239,0.05)" };
+const LIGHT_BASE = { ...DARK_BASE, band: "rgba(16,34,29,0.05)" };
+/** Brighter, thicker lines for the high-contrast mode (data-contrast / prefers-contrast: more). */
+const WIDE = { beanW: 3.25, rorW: 2.5, fanW: 2.25 };
+const HIGH_DARK_BASE = { ...WIDE, ror: "#ffa24d", fan: "#a597ff", band: "rgba(236,243,239,0.1)" };
+const HIGH_LIGHT_BASE = { ...WIDE, ror: "#b45d00", fan: "#5b49b8", band: "rgba(16,34,29,0.1)" };
+
+interface StyleColours {
+  dark: Colours;
+  light: Colours;
+  highDark: Omit<Colours, "surface">;
+  highLight: Omit<Colours, "surface">;
+}
+
+const STYLES: Record<ColourStyle, StyleColours> = {
+  latte: {
+    dark: { bean: "#ffe3bd", event: "#8a6a52", label: "#e8d2ba", muted: "#d3b79b", grid: "#533823", ...zone("240,174,85", 0.14, 0.35, 0.5), surface: "#24160d" },
+    light: { bean: "#5e2a08", event: "#a48a72", label: "#442d1b", muted: "#4b3321", grid: "#e4d3bf", ...zone("138,74,24", 0.14, 0.35, 0.5), surface: "#fff8ee" },
+    highDark: { bean: "#fff1da", event: "#e8d2ba", label: "#ffffff", muted: "#f7e9d8", grid: "#80603f", ...zone("255,199,120", 0.2, 0.55, 0.75) },
+    highLight: { bean: "#3d1a03", event: "#442d1b", label: "#1f1006", muted: "#2f1d10", grid: "#b89c7e", ...zone("100,48,8", 0.2, 0.55, 0.75) },
+  },
+  cherry: {
+    dark: { bean: "#ffd3de", event: "#8d5b75", label: "#e8ccda", muted: "#d2adc0", grid: "#512a42", ...zone("255,125,156", 0.14, 0.35, 0.5), surface: "#1e0e18" },
+    light: { bean: "#7d1034", event: "#a98290", label: "#452532", muted: "#4a2a36", grid: "#ecd0d8", ...zone("168,31,75", 0.14, 0.35, 0.5), surface: "#fff6f8" },
+    highDark: { bean: "#ffe9ef", event: "#e8ccda", label: "#ffffff", muted: "#f7e3eb", grid: "#804b69", ...zone("255,159,182", 0.2, 0.55, 0.75) },
+    highLight: { bean: "#560720", event: "#452532", label: "#1f0a12", muted: "#341b26", grid: "#c095a3", ...zone("130,16,54", 0.2, 0.55, 0.75) },
+  },
+  green: {
+    dark: { bean: "#6fe0b8", event: "#5d7068", label: "#b4c2bd", muted: "#93a49e", grid: "#24302c", ...zone("111,224,184", 0.1, 0.3, 0.4), surface: "#111816" },
+    light: { bean: "#137a58", event: "#8a9a94", label: "#3f4f49", muted: "#566761", grid: "#dbe5e0", ...zone("19,122,88", 0.1, 0.3, 0.4), surface: "#ffffff" },
+    highDark: { bean: "#8ff0cc", event: "#b4c2bd", label: "#ffffff", muted: "#e0ebe6", grid: "#3d4f49", ...zone("143,240,204", 0.18, 0.5, 0.7) },
+    highLight: { bean: "#0b5a40", event: "#3f4f49", label: "#10221d", muted: "#26352f", grid: "#9fb3aa", ...zone("11,90,64", 0.18, 0.5, 0.7) },
+  },
 };
 
-const LIGHT: ChartTheme = {
-  ...DARK,
-  bean: "#137a58",
-  event: "#8a9a94",
-  label: "#3f4f49",
-  muted: "#566761",
-  grid: "#dbe5e0",
-  band: "rgba(16,34,29,0.05)",
-  zoneFill: "rgba(19,122,88,0.1)",
-  zoneHatch: "rgba(19,122,88,0.3)",
-  zoneEdge: "rgba(19,122,88,0.4)",
-  surface: "#ffffff",
-};
-
-/** Brighter, thicker variants for the high-contrast mode (data-contrast / prefers-contrast: more). */
-const HIGH_DARK: ChartTheme = {
-  ...DARK,
-  bean: "#8ff0cc",
-  ror: "#ffa24d",
-  fan: "#a597ff",
-  beanW: 3.25,
-  rorW: 2.5,
-  fanW: 2.25,
-  event: "#b4c2bd",
-  label: "#ffffff",
-  muted: "#e0ebe6",
-  grid: "#3d4f49",
-  band: "rgba(236,243,239,0.1)",
-  zoneFill: "rgba(143,240,204,0.18)",
-  zoneHatch: "rgba(143,240,204,0.5)",
-  zoneEdge: "rgba(143,240,204,0.7)",
-};
-
-const HIGH_LIGHT: ChartTheme = {
-  ...LIGHT,
-  bean: "#0b5a40",
-  ror: "#b45d00",
-  fan: "#5b49b8",
-  beanW: 3.25,
-  rorW: 2.5,
-  fanW: 2.25,
-  event: "#3f4f49",
-  label: "#10221d",
-  muted: "#26352f",
-  grid: "#9fb3aa",
-  band: "rgba(16,34,29,0.1)",
-  zoneFill: "rgba(11,90,64,0.18)",
-  zoneHatch: "rgba(11,90,64,0.5)",
-  zoneEdge: "rgba(11,90,64,0.7)",
-};
+const PALETTES = Object.fromEntries(
+  Object.entries(STYLES).map(([style, c]) => [
+    style,
+    {
+      dark: { ...DARK_BASE, ...c.dark },
+      light: { ...LIGHT_BASE, ...c.light },
+      highDark: { ...DARK_BASE, ...c.dark, ...HIGH_DARK_BASE, ...c.highDark },
+      highLight: { ...LIGHT_BASE, ...c.light, ...HIGH_LIGHT_BASE, ...c.highLight },
+    },
+  ]),
+) as Record<ColourStyle, Record<keyof StyleColours, ChartTheme>>;
 
 /** True when the page is in the light theme (`data-theme="light"` on the root). */
 export function isLightTheme(): boolean {
   return typeof document !== "undefined" && document.documentElement.dataset.theme === "light";
 }
 
-/** Palette for the resolved theme; charts call `useTheme()` so they re-render when it changes. */
-export function chartTheme(high = false, light = isLightTheme()): ChartTheme {
-  return high ? (light ? HIGH_LIGHT : HIGH_DARK) : light ? LIGHT : DARK;
+/** The colour style in use (`data-style` on the root). */
+export function currentStyle(): ColourStyle {
+  const v = typeof document !== "undefined" ? document.documentElement.dataset.style : undefined;
+  return isColourStyle(v) ? v : DEFAULT_STYLE;
+}
+
+/** Palette for the resolved theme and colour style; charts call `useTheme()` so they re-render when either changes. */
+export function chartTheme(high = false, light = isLightTheme(), style = currentStyle()): ChartTheme {
+  const p = PALETTES[style];
+  return high ? (light ? p.highLight : p.highDark) : light ? p.light : p.dark;
 }
 
 /** True when a high-contrast root (data-contrast="high") is on the page or the OS asks for more contrast. */

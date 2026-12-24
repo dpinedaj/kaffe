@@ -62,8 +62,8 @@ export function LiveChart({
     return () => ro.disconnect();
   }, []);
   const [cursor, setCursor] = useState<number | null>(null);
-  const { resolved: themeNow } = useTheme();
-  const th = chartTheme(isHighContrast(), themeNow === "light");
+  const { resolved: themeNow, style } = useTheme();
+  const th = chartTheme(isHighContrast(), themeNow === "light", style);
   const hasCurve = curve.length > 1;
   const lastMic = micHist.length ? micHist[micHist.length - 1].t : 0;
   const tMax = liveAxisMax(plan, curve, Math.max(nowS ?? 0, lastMic) || null);
