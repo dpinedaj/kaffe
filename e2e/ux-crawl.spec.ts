@@ -113,12 +113,76 @@ async function openScreen(page: Page, s: Screen, theme: Theme, locale: Locale) {
   await page.waitForTimeout(400);
 }
 
-type Finding = { kind: string; detail: string };
+type Gradient = { id: number; need: number; fg: number[]; opacity: number };
+type Finding = { kind: string; detail: string; gradient?: Gradient };
 
-/** All checks that read the page as it stands. */
+/**
+ * The lowest contrast of a marked element against the pixels really painted behind its text: hide the text, take its
+ * line box, and blend the text colour over every pixel. Used where a gradient makes the computed backdrops a guess.
+ */
+async function paintedContrast(page: Page, g: Gradient): Promise<number> {
+  const el = page.locator(`[data-ux-contrast="${g.id}"]`);
+  await el.scrollIntoViewIfNeeded();
+  const clip = await el.evaluate((e: HTMLElement) => {
+    e.style.transition = "none";
+    e.style.color = "transparent";
+    const range = document.createRange();
+    range.selectNodeContents(Array.from(e.childNodes).find((n) => n.nodeType === 3 && n.textContent!.trim())!);
+    const { x, y, width, height } = range.getClientRects()[0];
+    return { x, y, width, height };
+  });
+  const png = (await page.screenshot({ clip, animations: "disabled" })).toString("base64");
+  await el.evaluate((e: HTMLElement) => {
+    e.style.color = "";
+    e.style.transition = "";
+  });
+  return page.evaluate(
+    async ({ png, fg, opacity }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+      const cv = document.createElement("canvas");
+      cv.width = img.width;
+      cv.height = img.height;
+      const cx = cv.getContext("2d")!;
+      cx.drawImage(img, 0, 0);
+      const px = cx.getImageData(0, 0, cv.width, cv.height).data;
+      const lum = (c: number[]) => {
+        const [r, g, b] = c.map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const a = fg[3] * opacity;
+      let min = 21;
+      for (let i = 0; i < px.length; i += 4) {
+        const bg = [px[i], px[i + 1], px[i + 2]];
+        const [hi, lo] = [lum(bg.map((v, k) => fg[k] * a + v * (1 - a))), lum(bg)].sort((p, q) => q - p);
+        min = Math.min(min, (hi + 0.05) / (lo + 0.05));
+      }
+      return min;
+    },
+    { png, fg: g.fg, opacity: g.opacity },
+  );
+}
+
+/** All checks on the page as it stands. A contrast failure over a gradient is confirmed on the painted pixels. */
 async function audit(page: Page): Promise<Finding[]> {
+  const found = await readPage(page);
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const out: Finding[] = [];
+  for (const { gradient, ...f } of found) {
+    if (!gradient) out.push(f);
+    else {
+      const painted = await paintedContrast(page, gradient);
+      if (painted + 0.005 < gradient.need) out.push({ ...f, detail: `${f.detail} (painted ${painted.toFixed(2)})` });
+    }
+  }
+  await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+  return out;
+}
+
+async function readPage(page: Page): Promise<Finding[]> {
   return page.evaluate(() => {
-    const out: { kind: string; detail: string }[] = [];
+    const out: Finding[] = [];
     const vw = document.documentElement.clientWidth;
 
     // Horizontal overflow of the page itself.
@@ -253,7 +317,13 @@ async function audit(page: Page): Promise<Finding[]> {
         const key = `${t}|${r.toFixed(2)}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        out.push({ kind: "contrast", detail: `${r.toFixed(2)} < ${need} "${t}" <${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ").slice(0, 4).join(".")}>` });
+        // A gradient's stops are only possible backdrops: mark the element so the pixels behind it can be measured.
+        let gradient: Finding["gradient"];
+        if (!svg && bgs.length > 1) {
+          el.setAttribute("data-ux-contrast", String(out.length));
+          gradient = { id: out.length, need, fg: rgba(st.color), opacity: op };
+        }
+        out.push({ kind: "contrast", gradient, detail: `${r.toFixed(2)} < ${need} "${t}" <${el.tagName.toLowerCase()}.${String(el.getAttribute("class") ?? "").split(" ").slice(0, 4).join(".")}>` });
       }
     }
     pe.remove();
