@@ -83,7 +83,7 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ink px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div className="flex min-h-dvh flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <img src="./icons/icon.svg?v=2" alt="" className="h-8 w-8 rounded-xl" />

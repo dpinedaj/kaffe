@@ -622,7 +622,7 @@ export function BrewTimer({
         </ol>
       </div>
 
-      <div className="glass border-t border-line px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+      <div className="glass glass-still border-t border-line px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)]">
         <div className="mx-auto w-full max-w-md">
           <ScaleTareStrip />
           <div

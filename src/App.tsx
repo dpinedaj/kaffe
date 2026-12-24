@@ -265,7 +265,7 @@ export default function App() {
       onSnapshot={setLiveSnapshot}
       onContinueInCoach={askCoach}
     >
-    <div className="flex min-h-dvh flex-col bg-ink lg:flex-row lg:gap-5 lg:p-5">
+    <div className="flex min-h-dvh flex-col lg:flex-row lg:gap-5 lg:p-5">
       <AppRail
         mode={mode}
         onMode={(m) => go(m)}
