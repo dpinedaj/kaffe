@@ -40,3 +40,33 @@ Roast's Abort button was not tried.
 
 **Note for whoever edits `e2e/brewNav.ts`:** on desktop, `pickBrewer` cannot pick a brewer without a chip (e.g. Cold brew): its
 `button[aria-haspopup="dialog"]` selector matches both the info button and "All 16". A test-helper fault; a user can pick it.
+
+## QC gate — 2026-12-24 (t_8d19e046)
+
+Delivery: **screen stays on during a brew** (build t_cf458cd3, QA t_469e4503). Build under test: `6aa5ecd` on `dev`, compared with `9cc3bbf` (before the change).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_8d19e046/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| Lock held from opening the timer to closing it | Opened, started, paused, resumed, jumped, tapped Drawdown done, let the clock end, on all three sizes. Also one whole 2:30 V60 in real seconds, untouched, on each | 0 locks before opening, 1 in Prep, running, paused, drawdown and after the end. Real brew: 150 s, 141 checks, never below 1. The old build holds 0 in Prep, paused and at the end | PASS |
+| Comes back after leaving and returning mid-brew | Brought another tab to the front for 4 s, running and then paused (computer; Chrome really hid the page). QA's journey repeats it on all three sizes with a simulated hidden page | Chrome dropped the lock (0 held); 1 held again on return, both times; the clock kept counting | PASS |
+| Let go on close, and after 10 untouched minutes on a stopped clock or a cold brew | Close, Escape, Rate, Measure; waited in Prep, paused, and in a running 16 h cold brew (test clock moved forward), all three sizes | 0 held after every way out. Held at 9:55, 0 at 10:01 in all three cases; Start, a key or a touch takes it again | PASS |
+| Looks and reads the same; cues, sound, Pause, Jump here, Finish work | Same steps on the old and new builds, 8 moments × 3 sizes, text and pixels compared | Text identical in the 7 timer moments compared. Pixels identical in 14 of 24 shots; the rest differ by 6 to 818 pixels, in places that move (progress bar, red pulse, technique drawing). Red countdown at 0:35, three beeps and a step chime; muted: 0 sounds; Pause freezes the clock; Jump here lands on 1:30; Rate and Measure close the timer | PASS |
+| No wake lock support | Removed the feature from the browser, ran a brew to the end, all three sizes | Clock, Pause, Jump here and Rate work; no message, no console error or warning | PASS |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `make e2e` in the clone; `factory-start` | 1028 tests passed; 285 browser tests passed; Start button PASS (2.1 s) | PASS |
+
+**No real phone was available here.** That a real iPhone or Android screen stays lit is not proven; the operator tries it on their phone in the release card.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 5, holds up when misused 3 (the two older faults below).
+
+### Defects
+None from this delivery. Two older faults, identical in `9cc3bbf`, so not blocking; both go to the CEO in one `[idea]` card:
+- **Rotating a tablet mid-brew resets the clock to 0:00.** Start at 834×1194, wait 6 s, rotate to 1194×834: the clock reads 0:00 and stopped, and the brew is lost. It happens when the width crosses 1024 px; a 412×915 phone keeps its clock. Evidence: `shots/rotate-old.png`, `shots/rotate-new.png`.
+- **"Drawdown done" shows the wrong time after Jump here.** Tapped with the clock at 2:03, it says 1:20. `jumpTo` in `BrewTimer.tsx` does not move `startPerf`.
+
+### QA evidence review
+`factory-e2e` rerun: 42 passed. The journeys use the real app and real locks, with no mocked API, and check the lock itself. No QA defect. Open waivers for `kaffe`: none.
+
+Fresh clone: 6aa5ecd PASS
+Tested: live
+Gate: GO
