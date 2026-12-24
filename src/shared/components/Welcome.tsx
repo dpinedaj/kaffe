@@ -47,7 +47,7 @@ function Choice({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full items-start gap-4 rounded-3xl bg-card p-5 text-left ring-1 ring-line transition hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent"
+      className="group flex w-full items-start gap-4 surface rounded-3xl bg-card p-5 text-left ring-1 ring-line transition hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent"
     >
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent-ink">
         <Glyph>{icon}</Glyph>
@@ -136,7 +136,7 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
                   key={id}
                   type="button"
                   onClick={() => chooseStyle(id)}
-                  className="block w-full rounded-3xl bg-card p-5 text-left ring-1 ring-line transition hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent"
+                  className="block w-full surface rounded-3xl bg-card p-5 text-left ring-1 ring-line transition hover:ring-accent focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   <span className="block text-[18px] font-semibold text-fg">{t(title)}</span>
                   <span className="mt-1 block text-[14px] leading-relaxed text-label">{t(body)}</span>
@@ -159,7 +159,7 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
                   role="radio"
                   aria-checked={roaster === r.id}
                   onClick={() => setRoaster(r.id)}
-                  className={`flex w-full items-center gap-4 rounded-3xl bg-card p-5 text-left ring-1 ${
+                  className={`surface flex w-full items-center gap-4 rounded-3xl bg-card p-5 text-left ring-1 ${
                     roaster === r.id ? "ring-2 ring-accent" : "ring-line"
                   }`}
                 >

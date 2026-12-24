@@ -491,6 +491,14 @@ body::before {
   mask-image: linear-gradient(#000 calc(100% - 54px), transparent calc(100% - 14px));
 }
 
+/* Cards drawn with bg-card and a hairline (welcome, science, contents, coach): the same material as the others. */
+@utility surface {
+  background-image: var(--obsidian-sheen);
+  --tw-shadow: var(--obsidian-shadow);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
 @utility glass {
   background-color: var(--glass-bg);
   -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(180%);
@@ -671,6 +679,46 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
 
 * {
   box-sizing: border-box;
+}
+
+/*
+ * One keyboard focus ring per style, also on the fields that had none. Unlayered so it wins over outline-none.
+ * Value rows clip what sticks out of them (truncate), so there the ring is drawn just inside the field.
+ */
+:where(button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.truncate :is(input, select, button):focus-visible {
+  outline-offset: -2px;
+}
+:is(.bg-hero, .bg-rail) :focus-visible {
+  outline-color: var(--focus-dark);
+}
+
+/* Pointer over cards and filled buttons: a small shade change (press stays the app's own). */
+@media (hover: hover) {
+  button:is(.obsidian, .bg-card, .bg-card2, .bg-warm, .bg-accent):not(:disabled):hover {
+    filter: brightness(1.06);
+  }
+  :root[data-theme="light"] button:is(.obsidian, .bg-card, .bg-card2):not(:disabled):hover {
+    filter: brightness(0.975);
+  }
+}
+
+/*
+ * A sticky strip that hides what scrolls under it paints the same still backdrop as the page, so no box shows.
+ * iOS ignores background-attachment: fixed (the scene would be drawn at the strip's own size): plain page colour there.
+ */
+.scene-fill {
+  background-color: var(--color-ink);
+  background-image: var(--scene);
+  background-attachment: fixed;
+}
+@supports (-webkit-touch-callout: none) {
+  .scene-fill {
+    background-image: none;
+  }
 }
 
 /* Sliders: a 24px-tall hit area at least (WCAG 2.5.8). */

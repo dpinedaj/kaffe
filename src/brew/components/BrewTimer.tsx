@@ -861,7 +861,7 @@ function StepCard({
   const tone = warn
     ? "bg-card ring-2 ring-red"
     : state === "now"
-      ? "bg-card ring-1 ring-accent"
+      ? "surface bg-card ring-1 ring-accent"
       : state === "done"
         ? "bg-card/50"
         : "bg-card/80";

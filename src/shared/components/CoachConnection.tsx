@@ -348,7 +348,7 @@ export function NoAiCard({
     conn.setEditing(true);
   };
   return (
-    <div className="mt-3 space-y-2 rounded-2xl bg-card p-3 text-[12px] ring-1 ring-line">
+    <div className="surface mt-3 space-y-2 rounded-2xl bg-card p-3 text-[12px] ring-1 ring-line">
       <p className="text-[13px] font-semibold text-fg">{t("coach.setup.title")}</p>
       <button type="button" className="block w-full rounded-xl bg-accent px-3 py-2.5 text-left font-semibold text-on-accent" onClick={() => startKey("gemini")}>
         {t("coach.free.cta")}
