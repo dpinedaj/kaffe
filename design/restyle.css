@@ -28,7 +28,7 @@
   --lg-bg: rgb(22 32 27 / 0.74);
   --lg-menu: rgb(27 38 32 / 0.9);
   --lg-sheet-head: rgb(34 48 41 / 0.82);
-  --lg-sheet-body: rgb(19 27 23 / 0.93);
+  --lg-sheet-body: rgb(19 27 23 / 0.97);
   --lg-solid: #17211c;
   --lg-rim: rgb(214 255 236 / 0.17);
   --lg-edge: inset 0 1px 0 rgb(226 255 242 / 0.26), inset 0 -1px 0 rgb(226 255 242 / 0.06);
@@ -71,7 +71,7 @@
   --lg-bg: rgb(253 255 250 / 0.72);
   --lg-menu: rgb(253 255 251 / 0.86);
   --lg-sheet-head: rgb(246 251 243 / 0.84);
-  --lg-sheet-body: rgb(253 254 251 / 0.95);
+  --lg-sheet-body: rgb(253 254 251 / 0.985);
   --lg-solid: #fdfefb;
   --lg-rim: rgb(34 74 52 / 0.16);
   --lg-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(255 255 255 / 0.55);
@@ -220,6 +220,10 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
 :where(button, a[href], input, select, textarea, summary, [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+/* Value rows clip what sticks out of them (truncate): there the ring is drawn just inside the field. */
+.truncate :is(input, select, button):focus-visible {
+  outline-offset: -2px;
 }
 :is(.bg-hero, .bg-rail) :focus-visible {
   outline-color: #8aeac7;
