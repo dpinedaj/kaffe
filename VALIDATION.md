@@ -180,3 +180,46 @@ Journeys: `tests/e2e/restyle-journeys.spec.cjs` (V numbers), run by `factory-e2e
 - With reduced transparency and with more contrast, Kaffe green at `b1d5541`: 164 of 164 passed each.
 - `factory-e2e` at `b1d5541` (`qa-artifacts/e2e-report.json`): 168 passed.
 - In the first round one `make e2e` run failed 12 tests because a second run of mine rebuilt `dist/` under it; the clean runs passed.
+
+## QC gate — 2026-12-24 (t_49e9c8c3)
+
+Delivery: **restyle, three colour styles, logo and icon** (builds t_5165d4e0, t_0f2ea70c; fixes t_44caf583, t_82596fcc, t_b91ac202). Build under test: `7b30dd8` on `dev` (product code `b1d5541`), compared with `4f54458`, the last commit before the restyle.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real phone.** Pictures (not in git): `qa-artifacts/qc/t_49e9c8c3/` (`S-*.png` put the six combinations side by side).
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| Same screens, layout, text and features | Ran the old and new builds side by side: 18 screens × 3 sizes × day and night. Also brewed, planned, roasted live and reviewed by hand | 108 screens, 33,041 elements, 0 differences in words, labels or boxes (within 1 px). The "Colours" row and the logo drawing are left out, as approved | PASS |
+| Night obsidian, day in the approved material, glass on bars, menus, sheets | Looked at Brew, menu, sheet, timer, Plan, Live and Review in all six combinations, three sizes | Night: near-black page with lit card edges. Day: each style's own material. Header and Start bar show blurred content behind them; the phone menu is clean over the dark banner | PASS |
+| Text readable everywhere | Looked at all of the above; contrast crawl of every screen and sheet in the three styles; Roast Plan scrolled with reduced transparency and with more contrast, six combinations each | No contrast finding in latte, cherry or green, day or night. In both special modes the header turns solid and lines get darker | PASS |
+| Charts and brew timer clear and smooth | Live roast with the clock running and a running brew timer, phone, processor slowed 4×, old and new; sheet opening and scrolling, 3 runs each | Median frame 16.7 ms, 95 % within 16.8 ms, old and new. No frame over 34 ms in the new build. Curves, labels and clock read well in all six | PASS |
+| Coffees, recipes and roasts saved before still open | Saved a recipe and a roast in the old build, then loaded the new build on the same address (3 sizes); a coffee too on computer and phone. QA's V16 covers the coffee on tablet, inside the new build | Every stored entry checked is unchanged; the recipe and roast open and the coffee is listed; style is Honey latte | PASS |
+| Every small gap on the approved list closed | Measured old against new: value field ring none → 2 px; coach sheet corners 16 → 24 px; Start button now reacts to the pointer; menu corners 16 px. Looked at the Start dock, banner, cards and "Clear" | All closed. Roast date ring: 27 of 27 journeys | PASS |
+| Styles clearly different at first glance | Picked each in the menu, day and night, three sizes | Caramel, cherry red and green; no two can be confused | PASS |
+| Choice kept after closing the app | Picked Coffee cherry, closed the browser, opened it again; also reload and offline reload | Coffee cherry each time | PASS |
+| Logo fits each style | Looked at the header and side rail in all six | Same bean and size, coloured by style and by day or night | PASS |
+| Installed icon on light and dark home screens | Drew the shipped icons at 60 px, rounded and round, and at tab size, on light and dark | Cream bean on mocha holds its shape on both; app icon and share picture are the approved files | PASS |
+| Fresh clone and Start button | `make setup`, `make test` in a new clone; `factory-start` | 105 files, 1052 tests pass; Start button PASS in 2.2 s | PASS |
+
+**Tried to break it:** 30 fast taps across the styles (one stays chosen, no error); a nonsense saved style (falls back to Honey latte); turning the phone with the menu open (fits, scrolls, no sideways scroll); offline; full storage (see below).
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 5, holds up when misused 4.
+
+### Defects
+None that block the release. Smaller findings, filed as one idea card:
+- New: when the browser refuses to save (storage full or blocked), the picked style shows but the tick stays on Honey latte.
+- Already there before the restyle: on a phone, "First crack" and "End" overlap on the Live chart; on a phone, Review cuts "Drop" and "DTR" to "212…" and "20.…"; "Why?" on the roast result is 20 px tall at tablet width; the language buttons do not tell a screen reader which one is chosen.
+- `design/tokens.md` still says 0.84 for the green day sheet header; the app uses 0.92.
+
+### QA evidence review
+- `factory-e2e`, all journeys, 3 sizes, against a served build of this commit: 165 passed, 3 skipped. The skipped share-page test needs a local build; run in the clone: 3 passed. No journey fakes a response.
+- The project's own browser suite: 314 passed. Contrast crawl: Coffee cherry 164 passed; Kaffe green 163 passed, 1 failed ("dead buttons 1440 › roast-live", the Live tab was not found while three suites ran at once). Alone it passed 3 of 3, and it is not a contrast check.
+- The journeys check what the user gets (saved curve, kept style, focus seen in pictures), and QA showed that they fail on the old build.
+
+Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration is touched, so no second review.
+**Before publishing:** try it on a real iPhone (glass header, logo, banner), as the operator's approval of the mocks asks.
+
+Tested: live
+Fresh clone: 7b30dd8 PASS
+Gate: GO
+
+`factory-gate` on 2026-12-24: **GO** (QC gate, 165 journeys passed and 0 failed, Makefile, compose, layout).
