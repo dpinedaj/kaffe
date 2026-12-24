@@ -107,3 +107,17 @@ Reference: mocks v7 (`design/screens/v7/`); "before": the build of `4ec7092`.
 Build deviations listed by the Fullstack (chart tracks kept, high-contrast chart colours, sheet tint on the backdrop, popover material, plain banner colour on iOS): none hurts users. The iOS one was not seen (no iOS device).
 
 Pictures (not in git): `qa-artifacts/design-review/t_34a53087/` (`date.png` shows the focused chip with no ring).
+
+### Re-check after the fix (`0879205`)
+
+Tested: live (production build of `0879205`, Chromium). Only the date fields were re-checked, the one thing the fix changes. Not on Safari or a real phone.
+
+| Field | Observed | Result |
+|---|---|---|
+| Brew ▸ "Roasted" date chip | Tab: the style's 2px ring inside the chip, 3 styles, day and night, computer, tablet and phone (18 of 18). Mouse click (computer and phone widths): no visible ring | MATCH |
+| Roast ▸ Library ▸ Green lots ▸ Add lot ▸ "Purchased" | A click draws a second 2px ring around the caption and the field, on top of the field's own ring | **DEVIATION** |
+| Roast ▸ Library ▸ a roast ▸ "Roasted" | The same second ring, around the word and the field | **DEVIATION** |
+
+**Verdict now: the Roast date gap is closed; one new DEVIATION from the fix.** The new rule in `src/index.css` (`label:has(> input[type="date"]…)`) is meant for the see-through chip but matches every label that holds a date input. Computer, Honey latte by day measured; the rule is not tied to a style or size. Fix card filed.
+
+Pictures (not in git): `qa-artifacts/design-review/t_34a53087/recheck/` (`purchased-click.png`, `roasted-click.png`, `date-sheet.png`).
