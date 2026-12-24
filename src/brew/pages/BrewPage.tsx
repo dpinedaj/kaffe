@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AllBrewersGrid, BrewerCard } from "../components/BrewerStrip";
 import { CupDots, DialInDetail, useNextShort } from "../components/DialInJournal";
 import { scaleConnected, useScale } from "../hooks/useScale";
@@ -2334,8 +2334,10 @@ export default function BrewPage({
     </>
   );
 
+  // Both layouts put this among the children of their root div. The key keeps it mounted when the width crosses `lg`,
+  // so a brew in progress (and the Rate sheet) survives turning a tablet.
   const overlays = (
-    <>
+    <Fragment key="overlays">
       <input
         ref={recipeFileRef}
         type="file"
@@ -2536,7 +2538,7 @@ export default function BrewPage({
           onDelete={mineItems.some((r) => r.id === sheet.id) ? deleteMine : undefined}
         />
       )}
-    </>
+    </Fragment>
   );
   const recipeNav = (
     <>
