@@ -62,6 +62,10 @@ kaffe/
 ├── ADR.md                                             (this file; owner: architect)
 ├── OPERATIONS.md                                      (owner: architect)
 ├── SPECS.md                                           (owner: architect)
+├── BRAND.md, BUSINESS.md, DESIGN.md, DISCOVERY.md,    stage files, written by their stage
+│   RETRO.md, VALIDATION.md
+├── design/                                            mocks, tokens, prototypes (owner: ui-ux)
+├── tests/                                             factory-run journeys (owner: qa)
 ├── src/                                               (owner: fullstack)
 │   ├── App.tsx                                        app shell + mode switch
 │   ├── CoachRoot.tsx                                  dev AI coach overlay root
@@ -95,6 +99,6 @@ kaffe/
 - `src/` split by feature (`brew/`, `roast/`, `shared/`), not by layer.
 - Browser code never imports server code — there is no server. `src/boundary.test.ts` enforces brew↛roast and shared↛{brew,roast}.
 - Tests mirror the code: `src/**/*.test.ts` for unit, `e2e/` for browser journeys.
-- Generated output ignored: `dist/`, `node_modules/`, `.tools/`, `coverage/`, `local/`, `playwright-report/`, `test-results/`, `.env` via `.gitignore`.
+- Generated output ignored: `dist/`, `node_modules/`, `.tools/`, `coverage/`, `local/`, `playwright-report/`, `test-results/`, `qa-artifacts/`, `scratch/`, `.env` via `.gitignore`.
 - One way to run: `make setup` / `make run` / `make test` / `make help`.
 - `local/` holds operator's roast data and backups; it is gitignored and never committed.

@@ -12,6 +12,8 @@ tsconfig.tsbuildinfo
 local
 playwright-report
 test-results
+qa-artifacts/
+scratch/
 
 CLAUDE.local.md
 .claude/settings.local.json
