@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Logo } from "./Logo";
 import { Short } from "./Short";
 import { LocaleSwitch, useI18n } from "../../i18n/LocaleContext";
 import type { AppMode } from "../lib/appMode";
@@ -86,7 +87,7 @@ export function Welcome({ onDone }: { onDone: (mode: AppMode, roaster?: RoasterI
     <div className="flex min-h-dvh flex-col px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <img src="./icons/icon.svg?v=2" alt="" className="h-8 w-8 rounded-xl" />
+          <Logo className="h-8 w-8 rounded-xl" />
           <span className="text-[17px] font-semibold">Kaffe</span>
         </div>
         <LocaleSwitch />

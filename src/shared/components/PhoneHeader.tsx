@@ -4,6 +4,7 @@ import type { AppMode } from "../lib/appMode";
 import type { RoasterId } from "../lib/roasters";
 import { KOFI_URL } from "../lib/sponsor";
 import { AppMenu } from "./AppMenu";
+import { Logo } from "./Logo";
 import { BeanGlyph, CupGlyph } from "./Welcome";
 
 const BTN = "obsidian flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] text-fg";
@@ -72,7 +73,7 @@ export function PhoneHeader({
       className="fixed inset-x-0 top-0 z-20 w-full border-b border-line bg-ink md:sticky md:glass lg:hidden"
     >
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 min-[360px]:px-4">
-        <img src="./icons/icon.svg?v=2" alt="" className="h-9 w-9 shrink-0 rounded-xl" />
+        <Logo className="h-9 w-9 shrink-0 rounded-xl" />
         <div ref={box} className="relative min-w-0 flex-1">
           <button
             type="button"
@@ -127,7 +128,7 @@ export function PhoneHeader({
           title={t("sponsor.aria")}
           className={`${BTN} text-[18px]`}
         >
-          <span className="text-[#ea4aaa]" aria-hidden="true">♥</span>
+          <span className="text-[var(--heart)]" aria-hidden="true">♥</span>
         </a>
         <button
           type="button"
