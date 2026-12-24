@@ -9,8 +9,10 @@ PREVIEW_PID  := $(RUN_DIR)/preview.pid
 PREVIEW_LOG  := $(RUN_DIR)/preview.log
 DEV_PORT     := 5173
 PREVIEW_PORT := 4173
+# Port the app listens on (make run)
+PORT ?= 5173
 
-.PHONY: help install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch sync-status sync-watch mcp typecheck build check e2e clean
+.PHONY: help setup run install dev up down stop restart status logs preview preview-up preview-down test test-watch coverage roast-watch sync-status sync-watch mcp typecheck build check e2e clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -20,6 +22,11 @@ node_modules: package-lock.json
 	@touch node_modules
 
 install: node_modules ## Install dependencies (npm ci)
+
+setup: install ## Same as install (the factory's name for it)
+
+run: node_modules ## Start the app at http://127.0.0.1:5173/ (PORT=… to change; Ctrl+C to stop)
+	npx vite --host 127.0.0.1 --port $(PORT) --strictPort
 
 dev: node_modules ## Run the dev server in the foreground (Ctrl+C to stop). Includes the local AI coach if .env has a provider key (see docs/AI-COACH.md)
 	npx vite --port $(DEV_PORT) --strictPort

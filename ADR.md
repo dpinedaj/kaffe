@@ -1,0 +1,104 @@
+# Kaffe Architecture Decision Record
+
+## Status
+Accepted — documents the layout and decisions as found in the repo. No moves, no rewrites.
+
+## Context
+Kaffe is a static, local-first client-side PWA for coffee brewing guidance and roast profile design. It runs entirely in the browser; there is no backend, no database, no server-side code, and no production hosting beyond GitHub Pages. Data stays on the user's device (IndexedDB, localStorage, file exports). The app is deployed free on GitHub Pages via `.github/workflows/pages.yml` (`npm ci && npm test && npm run build`).
+
+## Decisions
+
+### D1: Static client-side app, no backend
+**Decision:** Kaffe has no server, no database, no API. It is a single-page React app built with Vite 7, Tailwind 4, deployed as static files on GitHub Pages. It works offline as a PWA.
+
+**Alternatives considered:**
+- Add a backend (Node/Postgres): rejected — would break the "nothing leaves your device" promise and add cost/complexity for a single-user tool.
+- Electron / Tauri desktop app: rejected — web PWA reaches phones and desktops without installation friction.
+
+**Consequences:** No server code, no migrations, no database module, no secrets at build time. The only env var is optional OpenAI/Anthropic/Gemini key for the dev-only AI overlay coach (never bundled into the published app).
+
+### D2: Code split by feature, not by layer
+**Decision:** `src/` is split into `brew/`, `roast/`, `shared/` — each owning its components, hooks, lib, and pages. `src/i18n/` and `src/science/` are cross-cutting app-shell modules. `src/App.tsx`, `src/main.tsx`, `src/CoachRoot.tsx`, `src/index.css` are the app shell.
+
+**Enforcement:** `src/boundary.test.ts` asserts brew never imports roast, and shared imports neither. App shell and i18n/science may import anything.
+
+**Consequences:** A later split into two builds is a mechanical move. No `components/` + `hooks/` + `lib/` + `pages/` layer folders at the top of `src/`.
+
+### D3: One app entry point
+**Decision:** `src/main.tsx` is the only app entry point. `index.html` loads `/src/main.tsx`.
+
+**Alternatives considered:** Multiple entry points for brew vs roast — rejected; the mode switch is a UI concern inside one app.
+
+### D4: Tests colocated with features
+**Decision:** Unit tests live next to the code they test (`src/**/*.test.ts`, run by Vitest in node environment). Browser E2E journeys live in `e2e/` (Playwright). `vite.config.ts` includes `services/**/*.test.ts` too.
+
+### D5: Local-first data, no accounts
+**Decision:** All user data (recipes, coffees, journal, roast library, green lots, cupping notes, backups, chats) lives in IndexedDB via `src/shared/lib/storage.ts` and `src/shared/lib/idb.ts`. Backups are one-file JSON export/import. No sign-in, no sync, no cloud account.
+
+## Repo layout
+
+```
+kaffe/
+├── .claude/              agents/, skills/, settings.json          (owner: architect / ui-ux)
+├── .cursor/              rules/                                   (owner: ui-ux)
+├── .github/              workflows/pages.yml                      (owner: architect)
+├── .gitignore
+├── .env.example                                       (owner: architect)
+├── AGENTS.md                                          (owner: architect)
+├── CHANGELOG.md                                       (owner: architect / PO)
+├── CONTRIBUTING.md                                    (owner: PO)
+├── Dockerfile                                         (owner: architect)
+├── LICENSE
+├── Makefile                                           (owner: architect)
+├── README.md                                          (owner: PO)
+├── THIRD_PARTY_NOTICES.md                             (owner: architect)
+├── docker-compose.yml                                 (owner: architect)
+├── index.html                                         (owner: architect)
+├── package.json / package-lock.json                   (owner: architect)
+├── playwright.config.ts                               (owner: qa)
+├── structure.json                                     (owner: architect)
+├── tsconfig.json / tsconfig.app.json / tsconfig.test.json (owner: architect)
+├── vite.config.ts                                     (owner: architect)
+├── ADR.md                                             (this file; owner: architect)
+├── OPERATIONS.md                                      (owner: architect)
+├── SPECS.md                                           (owner: architect)
+├── BRAND.md, BUSINESS.md, DESIGN.md, DISCOVERY.md,    stage files, written by their stage
+│   RETRO.md, VALIDATION.md
+├── design/                                            mocks, tokens, prototypes (owner: ui-ux)
+├── tests/                                             factory-run journeys (owner: qa)
+├── src/                                               (owner: fullstack)
+│   ├── App.tsx                                        app shell + mode switch
+│   ├── CoachRoot.tsx                                  dev AI coach overlay root
+│   ├── agentFiles.test.ts                             agent instruction mirror test
+│   ├── boundary.test.ts                               import boundary test
+│   ├── coachSkills.test.ts                            coach skill tests
+│   ├── community.test.ts                              community pack tests
+│   ├── index.css
+│   ├── main.tsx                                       only app entry point
+│   ├── vite-env.d.ts
+│   ├── brew/                                          feature: brewing (fullstack)
+│   │   ├── components/, hooks/, lib/, pages/
+│   ├── i18n/                                          en + es locales (fullstack / PO)
+│   ├── roast/                                         feature: roasting (fullstack)
+│   │   ├── components/, hooks/, lib/, modes/, roasters/
+│   ├── science/                                       science page content (fullstack / PO)
+│   └── shared/                                        shared code, imports neither brew nor roast (fullstack)
+│       ├── components/, hooks/, lib/, pages/
+├── e2e/                                               Playwright browser journeys (owner: qa)
+├── docs/                                              product docs (owner: PO)
+├── services/                                          kaffe-mcp, roaster-sync (owner: data-eng)
+├── scripts/                                           watch-studio.mjs (owner: data-eng)
+├── community/                                         grinders, recipes, kaffelogic-nano7 (owner: PO)
+├── vite/                                              Vite plugins (owner: architect)
+├── public/                                            static assets (owner: architect)
+└── local/                                             roast data, backups, sync (gitignored; owner: operator)
+```
+
+**Rules:**
+- Nothing loose at the root except the stage files, Makefile, package/lock files, config files, `.gitignore`, `.env.example`, `structure.json`.
+- `src/` split by feature (`brew/`, `roast/`, `shared/`), not by layer.
+- Browser code never imports server code — there is no server. `src/boundary.test.ts` enforces brew↛roast and shared↛{brew,roast}.
+- Tests mirror the code: `src/**/*.test.ts` for unit, `e2e/` for browser journeys.
+- Generated output ignored: `dist/`, `node_modules/`, `.tools/`, `coverage/`, `local/`, `playwright-report/`, `test-results/`, `qa-artifacts/`, `scratch/`, `.env` via `.gitignore`.
+- One way to run: `make setup` / `make run` / `make test` / `make help`.
+- `local/` holds operator's roast data and backups; it is gitignored and never committed.

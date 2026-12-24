@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 — 2026-12-24
+
+### Fixes
+- **The screen stays on while the brew timer is open**, from the moment you open it (before Start, and while paused) until you close it, and again when you come back from another app. With the clock stopped, or on recipes over 30 minutes, it is let go after 10 minutes without a touch.
+
 ## 1.5.0 — 2026-12-17
 
 Meet **Luci**, Kaffe's husky assistant: Luci floats in the corner, opens the AI coach and cheers when a brew or a first crack lands. Cards read cleanly at every window size, and buttons finally get the type they were designed with.

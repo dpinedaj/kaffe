@@ -1,0 +1,815 @@
+{
+ "ok": true,
+ "app": "scratch/t_8680fffa/restyled",
+ "iteration": "v4",
+ "max_diff": 0.01,
+ "not_followed": {
+  "Theme": [
+   "brew",
+   "science",
+   "roast-plan",
+   "roast-live",
+   "roast-review",
+   "roast-library"
+  ],
+  "Language: ES": [
+   "brew",
+   "science",
+   "roast-plan",
+   "roast-live",
+   "roast-review",
+   "roast-library"
+  ],
+  "Standard V60": [
+   "brew"
+  ],
+  "Hoffmann Ultimate": [
+   "brew"
+  ],
+  "4:6 · acidity": [
+   "brew"
+  ],
+  "4:6 · sweetness": [
+   "brew"
+  ],
+  "Split-temp finish": [
+   "brew"
+  ],
+  "One-pour center": [
+   "brew"
+  ],
+  "Rao spin": [
+   "brew"
+  ],
+  "Five pours, cooler after bloom": [
+   "brew"
+  ],
+  "Better 1-cup": [
+   "brew"
+  ],
+  "Japanese iced": [
+   "brew"
+  ],
+  "Ask Luci": [
+   "brew",
+   "science",
+   "roast-plan",
+   "roast-live",
+   "roast-review",
+   "roast-library"
+  ],
+  "Menu": [
+   "brew",
+   "science",
+   "roast-plan",
+   "roast-live",
+   "roast-review",
+   "roast-library"
+  ],
+  "EN": [
+   "brew",
+   "roast-plan"
+  ],
+  "ES": [
+   "brew",
+   "roast-plan"
+  ],
+  "System": [
+   "brew",
+   "roast-plan"
+  ],
+  "Light": [
+   "brew",
+   "roast-plan"
+  ],
+  "Learning mode": [
+   "brew",
+   "roast-plan"
+  ],
+  "★ Double bloom + one pour2:30 · Clear": [
+   "brew"
+  ],
+  "Standard V602:45 · Easy": [
+   "brew"
+  ],
+  "Hoffmann Ultimate2:45 · Balanced": [
+   "brew"
+  ],
+  "4:6 · acidity3:30 · Bright": [
+   "brew"
+  ],
+  "4:6 · sweetness3:30 · Honey": [
+   "brew"
+  ],
+  "Split-temp finish1:45 · Floral": [
+   "brew"
+  ],
+  "One-pour center2:00 · Clear": [
+   "brew"
+  ],
+  "Rao spin4:15 · Even": [
+   "brew"
+  ],
+  "Five pours, cooler after bloom2:40 · Cla": [
+   "brew"
+  ],
+  "Better 1-cup3:00 · Even": [
+   "brew"
+  ],
+  "Japanese iced2:45 · Bright": [
+   "brew"
+  ],
+  "+ New Recipe": [
+   "brew"
+  ],
+  "Import": [
+   "brew"
+  ],
+  "Dark": [
+   "brew",
+   "roast-plan"
+  ],
+  "Kitchen setupAltitude, water, grinder an": [
+   "brew"
+  ],
+  "Roast": [
+   "science"
+  ],
+  "Strength, extraction and temperature": [
+   "science"
+  ],
+  "Your kitchen altitude": [
+   "science"
+  ],
+  "Championship recipes": [
+   "science"
+  ],
+  "Community and café recipes": [
+   "science"
+  ],
+  "Everyday vs tuned": [
+   "science"
+  ],
+  "Grind words and grinder clicks": [
+   "science"
+  ],
+  "Pour windows, wait phases and pour speed": [
+   "science"
+  ],
+  "Scale: weighed dose, retargeting and the": [
+   "science"
+  ],
+  "Brewer size: concentrate and top up": [
+   "science"
+  ],
+  "Rest, ready-to-drink and degassing": [
+   "science"
+  ],
+  "After brew: reading your cup": [
+   "science"
+  ],
+  "Taste: sour or bitter, weak or strong": [
+   "science"
+  ],
+  "Brewing water you can make": [
+   "science"
+  ],
+  "What the bag changes": [
+   "science"
+  ],
+  "Library": [
+   "roast-plan",
+   "roast-live",
+   "roast-review",
+   "roast-library"
+  ],
+  "Back up or restoreSave everything on thi": [
+   "roast-plan"
+  ]
+ },
+ "worst": 0.0034,
+ "problems": [],
+ "shots": [
+  {
+   "shot": "brew--backup--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--brewer--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--brewer--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--brewer--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coach--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coach--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coach--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coffee--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coffee--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--coffee--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--cup--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--cup--phone",
+   "diff": 0.0021
+  },
+  {
+   "shot": "brew--cup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-coach--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-coach--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-coach--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-menu--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-menu--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-menu--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-sheet--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-sheet--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-sheet--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-timer--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-timer--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-timer--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--default--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--everyday--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--everyday--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--everyday--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen--desktop",
+   "diff": 0.0002
+  },
+  {
+   "shot": "brew--kitchen--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-setup--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-setup--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-setup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--menu--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--menu--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--menu--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--more--desktop",
+   "diff": 0.0001
+  },
+  {
+   "shot": "brew--more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--recipes--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--recipes--phone",
+   "diff": 0.0023
+  },
+  {
+   "shot": "brew--recipes--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--timer--desktop",
+   "diff": 0.0004
+  },
+  {
+   "shot": "brew--timer--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--timer--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--timer-setup--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--timer-setup--phone",
+   "diff": 0.0021
+  },
+  {
+   "shot": "brew--timer-setup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--filled--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-library--filled--phone",
+   "diff": 0.0034
+  },
+  {
+   "shot": "roast-library--filled--tablet",
+   "diff": 0.0006
+  },
+  {
+   "shot": "roast-live--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-live--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coach--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coach--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coach--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coffee--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coffee--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--coffee--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-coach--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-coach--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-coach--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-menu--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-menu--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-menu--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--dark-more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--flavor--desktop",
+   "diff": 0.0005
+  },
+  {
+   "shot": "roast-plan--flavor--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--flavor--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--log--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--log--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--log--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--menu--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--menu--phone",
+   "diff": 0.0001
+  },
+  {
+   "shot": "roast-plan--menu--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--more--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--result--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--result--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--result--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--target--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--target--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--target--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--zones--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--zones--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-plan--zones--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--dark-loaded--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--dark-loaded--phone",
+   "diff": 0.0013
+  },
+  {
+   "shot": "roast-review--dark-loaded--tablet",
+   "diff": 0.001
+  },
+  {
+   "shot": "roast-review--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--loaded--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "roast-review--loaded--phone",
+   "diff": 0.0013
+  },
+  {
+   "shot": "roast-review--loaded--tablet",
+   "diff": 0.001
+  },
+  {
+   "shot": "science--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "science--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "science--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "science--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "science--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "science--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster-style--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster-style--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--roaster-style--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--style--desktop",
+   "diff": 0.0029
+  },
+  {
+   "shot": "welcome--style--phone",
+   "diff": 0
+  },
+  {
+   "shot": "welcome--style--tablet",
+   "diff": 0
+  }
+ ],
+ "files": {
+  "welcome.html": "7034d7791c8e781af0168a2ff6b7502970d8affa3df14c31bb1d484035217408",
+  "brew.html": "996bbaf13fa46c4763357bea572101566c56678eabd37a3fcfdfcedf53981f35",
+  "science.html": "7f319fe3fd65674b082c506f227c071162602e58668976ef3df258d249f14ee8",
+  "roast-plan.html": "b38b93a1bf1cfdb1bc458940426d714b2c69a958c86521f06c0ca1405e42062b",
+  "roast-live.html": "f61b7994174a06a5cb86124a8702bfe1cf94c1473ef0f64c54a704aa91e36a2a",
+  "roast-review.html": "f0fa01dfc83d7e9a2b682f87635b3fd0d3bf68a3f1f23242fdd3245324575ae1",
+  "roast-library.html": "d91038cf5a3f88a9cc339d89cd7912fcada12c064b77937890a340e9bb4a0fe3"
+ }
+}
