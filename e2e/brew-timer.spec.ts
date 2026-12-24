@@ -85,3 +85,69 @@ test("turning the tablet keeps the end card, the drawdown tap, the options and t
   }
 });
 
+/** Stand-ins that record what the timer plays and whether it closed its audio or cut off speech. */
+async function listen(page: Page) {
+  await page.addInitScript(() => {
+    const log = { beeps: [] as number[], closed: 0, said: [] as string[], cancels: 0 };
+    (window as unknown as { __sound: typeof log }).__sound = log;
+    const node = { connect: () => node, gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} } };
+    class Ctx {
+      state = "running";
+      currentTime = 0;
+      destination = {};
+      resume = async () => {};
+      close = async () => {
+        this.state = "closed";
+        log.closed++;
+      };
+      createGain = () => node;
+      createOscillator = () => {
+        const frequency = { value: 0 };
+        return { frequency, connect: () => node, start: () => void (this.state !== "closed" && log.beeps.push(frequency.value)), stop() {} };
+      };
+    }
+    Object.defineProperty(window, "AudioContext", { configurable: true, value: Ctx });
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        speak: (u: { text: string }) => void (u.text.trim() && log.said.push(u.text)),
+        cancel: () => void log.cancels++,
+        getVoices: () => [],
+        addEventListener() {},
+        removeEventListener() {},
+      },
+    });
+    localStorage.setItem("kaffe.timer.voice", "on");
+  });
+}
+const sound = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __sound: { beeps: number[]; closed: number; said: string[]; cancels: number } }).__sound);
+
+for (const [name, size] of [
+  ["a turn", LANDSCAPE],
+  ["a narrower window in the same layout", { width: 700, height: 1194 }],
+] as const) {
+  test(`beeps, chime and voice still play after ${name}; closing stops them`, async ({ page }) => {
+    await listen(page);
+    await openTimer(page);
+    await button(page, en["timer.start"]).click();
+    await page.clock.runFor(6000);
+    await page.setViewportSize(size);
+    await page.setViewportSize(PORTRAIT);
+    await button(page, en["timer.pause"]).click();
+    await button(page, en["timer.resume"]).click();
+    const before = await sound(page);
+    await page.clock.runFor(40_000); // past the second step at 0:45
+    const after = await sound(page);
+    expect(after.beeps.slice(before.beeps.length)).toEqual([660, 660, 660, 880]);
+    expect(after.said.length).toBeGreaterThan(before.said.length);
+    expect(after.closed).toBe(0);
+    expect(after.cancels).toBe(0);
+
+    await button(page, en["common.close"]).click();
+    await expect(page.getByRole("timer")).toHaveCount(0);
+    const closed = await sound(page);
+    expect(closed.closed).toBe(1);
+    expect(closed.cancels).toBe(1);
+  });
+}

@@ -246,10 +246,18 @@ export function BrewTimer({
       window.removeEventListener("touchend", primeSpeech, true);
       window.removeEventListener("click", primeSpeech, true);
       window.removeEventListener("keydown", primeSpeech, true);
-      void audio.current?.close().catch(() => {});
-      cancelSpeech();
     };
   }, [onClose]);
+
+  // Only when the timer really closes: `onClose` is new on every render of the page, and a closed AudioContext stays silent.
+  useEffect(
+    () => () => {
+      void audio.current?.close().catch(() => {});
+      audio.current = null;
+      cancelSpeech();
+    },
+    [],
+  );
 
   function start() {
     primeSpeech();
