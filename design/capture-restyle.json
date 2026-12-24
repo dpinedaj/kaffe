@@ -1,0 +1,1396 @@
+{
+ "serve": "scratch/t_8680fffa/restyled",
+ "storage": {
+  "kaffe.locale": "en",
+  "kaffe.luci.e2e": "1"
+ },
+ "screens": [
+  {
+   "name": "welcome",
+   "path": "/",
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "style",
+     "steps": [
+      {
+       "click": "button:has-text('I brew coffee')"
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "roaster",
+     "steps": [
+      {
+       "click": "button:has-text('I roast too')"
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "roaster-style",
+     "steps": [
+      {
+       "click": "button:has-text('Start roasting')"
+      },
+      {
+       "wait": 400
+      }
+     ],
+     "from": "welcome#roaster"
+    },
+    {
+     "name": "dark",
+     "from": "brew#dark-more",
+     "steps": [
+      {
+       "click": "[role=menuitem]:has-text('Show welcome screen')"
+      },
+      {
+       "wait": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "brew",
+   "from": "welcome#style",
+   "steps": [
+    {
+     "click": "button:has-text('Dial in every cup')"
+    },
+    {
+     "wait": 900
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "menu",
+     "steps": [
+      {
+       "click": "button[aria-label='Switch section']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "more",
+     "steps": [
+      {
+       "click": "button[aria-label='Menu']"
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "backup",
+     "steps": [
+      {
+       "click": "[role=menuitem]:has-text('Back up or restore')"
+      },
+      {
+       "wait": 600
+      }
+     ],
+     "from": "brew#more"
+    },
+    {
+     "name": "kitchen-setup",
+     "steps": [
+      {
+       "click": "[role=menuitem]:has-text('Kitchen setup')"
+      },
+      {
+       "wait": 900
+      }
+     ],
+     "from": "brew#more"
+    },
+    {
+     "name": "everyday",
+     "steps": [
+      {
+       "click": "[role=radio]:has-text('Everyday')"
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "brewer",
+     "steps": [
+      {
+       "click": "[data-testid=brewer-card] button[aria-haspopup=dialog]",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "[data-testid=tile-brewer]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "coffee",
+     "steps": [
+      {
+       "click": "button:has-text('All details')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "[data-testid=tile-coffee]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "cup",
+     "steps": [
+      {
+       "click": "[data-testid=tile-cup]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 900
+      }
+     ]
+    },
+    {
+     "name": "kitchen",
+     "steps": [
+      {
+       "click": "[data-testid=tile-kitchen]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 900
+      }
+     ]
+    },
+    {
+     "name": "grind",
+     "steps": [
+      {
+       "click": "[data-testid=tile-grind]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 900
+      }
+     ]
+    },
+    {
+     "name": "timer-setup",
+     "steps": [
+      {
+       "click": "[data-testid=tile-timer]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 900
+      }
+     ]
+    },
+    {
+     "name": "recipes",
+     "steps": [
+      {
+       "click": "button:has-text('11 recipes')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "button[aria-label='See all recipes']",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "timer",
+     "steps": [
+      {
+       "click": "[data-testid=brew-hero-start]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('Start')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 700
+      }
+     ]
+    },
+    {
+     "name": "coach",
+     "steps": [
+      {
+       "click": "button[aria-label='Ask Luci'], button:has-text('Ask Luci')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "button[aria-label^='Luci, your assistant']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "[role=dialog] button:has-text('Ask Luci')",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "name": "dark",
+     "from": "brew#more",
+     "steps": [
+      {
+       "click": "button:text-is('Dark')"
+      },
+      {
+       "wait": 300
+      },
+      {
+       "press": "Escape"
+      },
+      {
+       "wait": 500
+      }
+     ]
+    },
+    {
+     "name": "dark-menu",
+     "from": "brew#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Switch section']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "dark-more",
+     "from": "brew#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Menu']"
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "dark-timer",
+     "from": "brew#dark",
+     "steps": [
+      {
+       "click": "[data-testid=brew-hero-start]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('Start')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 700
+      }
+     ]
+    },
+    {
+     "name": "dark-coach",
+     "from": "brew#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Ask Luci'], button:has-text('Ask Luci')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "button[aria-label^='Luci, your assistant']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "[role=dialog] button:has-text('Ask Luci')",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "name": "dark-sheet",
+     "from": "brew#dark-more",
+     "steps": [
+      {
+       "click": "[role=menuitem]:has-text('Back up or restore')"
+      },
+      {
+       "wait": 600
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "science",
+   "from": "brew#default",
+   "steps": [
+    {
+     "click": "button[aria-label='How Kaffe works']"
+    },
+    {
+     "wait": 900
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "dark",
+     "from": "brew#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='How Kaffe works']"
+      },
+      {
+       "wait": 900
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roast-plan",
+   "from": "welcome#roaster-style",
+   "steps": [
+    {
+     "click": "button:has-text('Dial in every cup')"
+    },
+    {
+     "wait": 1500
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "menu",
+     "steps": [
+      {
+       "click": "button[aria-label='Switch section']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "more",
+     "steps": [
+      {
+       "click": "button[aria-label='Menu']"
+      },
+      {
+       "wait": 500
+      }
+     ]
+    },
+    {
+     "name": "coach",
+     "steps": [
+      {
+       "click": "button[aria-label='Ask Luci'], button:has-text('Ask Luci')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "button[aria-label^='Luci, your assistant']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "[role=dialog] button:has-text('Ask Luci')",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    },
+    {
+     "name": "coffee",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-coffee]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "main button:has-text('All details')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "target",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-target]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "flavor",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-flavor]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('Weights and strategy')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "zones",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-zones]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('Edit zones')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "log",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-log]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('All roasts')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "result",
+     "steps": [
+      {
+       "press": "PageDown",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowUp",
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "wait": 900,
+       "on": [
+        "phone"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "press": "ArrowDown",
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "wait": 700,
+       "on": [
+        "tablet"
+       ]
+      },
+      {
+       "click": "[data-testid=roast-tile-result]",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "button:has-text('Full result')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "wait": 600
+      }
+     ]
+    },
+    {
+     "name": "dark",
+     "from": "roast-plan#more",
+     "steps": [
+      {
+       "click": "button:text-is('Dark')"
+      },
+      {
+       "wait": 300
+      },
+      {
+       "press": "Escape"
+      },
+      {
+       "wait": 500
+      }
+     ]
+    },
+    {
+     "name": "dark-menu",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Switch section']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 400
+      }
+     ]
+    },
+    {
+     "name": "dark-more",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Menu']"
+      },
+      {
+       "wait": 500
+      }
+     ]
+    },
+    {
+     "name": "dark-coach",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "button[aria-label='Ask Luci'], button:has-text('Ask Luci')",
+       "on": [
+        "desktop"
+       ]
+      },
+      {
+       "click": "button[aria-label^='Luci, your assistant']",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "click": "[role=dialog] button:has-text('Ask Luci')",
+       "on": [
+        "phone",
+        "tablet"
+       ]
+      },
+      {
+       "wait": 1500
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roast-live",
+   "from": "roast-plan",
+   "steps": [
+    {
+     "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "dark",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
+      },
+      {
+       "wait": 700
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roast-review",
+   "from": "roast-plan",
+   "steps": [
+    {
+     "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "loaded",
+     "steps": [
+      {
+       "click": "button:has-text('Example profiles')"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "click": "button:has-text('Example log')"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Plan')"
+      },
+      {
+       "wait": 700
+      },
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
+      },
+      {
+       "wait": 1200
+      },
+      {
+       "press": "Home"
+      },
+      {
+       "wait": 1200
+      }
+     ]
+    },
+    {
+     "name": "dark",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
+      },
+      {
+       "wait": 700
+      }
+     ]
+    },
+    {
+     "name": "dark-loaded",
+     "from": "roast-review#dark",
+     "steps": [
+      {
+       "click": "button:has-text('Example profiles')"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "click": "button:has-text('Example log')"
+      },
+      {
+       "wait": 900
+      },
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Plan')"
+      },
+      {
+       "wait": 700
+      },
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
+      },
+      {
+       "wait": 1200
+      },
+      {
+       "press": "Home"
+      },
+      {
+       "wait": 1200
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roast-library",
+   "from": "roast-plan",
+   "steps": [
+    {
+     "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
+    },
+    {
+     "wait": 700
+    }
+   ],
+   "states": [
+    {
+     "name": "default"
+    },
+    {
+     "name": "filled",
+     "steps": [
+      {
+       "click": "button:has-text('Save to library')"
+      },
+      {
+       "wait": 1500
+      },
+      {
+       "press": "Home"
+      },
+      {
+       "wait": 1500
+      }
+     ],
+     "from": "roast-plan#default"
+    },
+    {
+     "name": "dark",
+     "from": "roast-plan#dark",
+     "steps": [
+      {
+       "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
+      },
+      {
+       "wait": 700
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "go": [
+  {
+   "click": "html[data-theme=light] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-theme=light] button[aria-label='How Kaffe works'][aria-current='page']",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=dark] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-theme=dark] button[aria-label='How Kaffe works'][aria-current='page']",
+   "to": "brew#dark"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog][aria-label^='V60 '] button[aria-label='Close']",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=dark] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
+   "to": "brew#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=library-layer] button[aria-label='Close'], html[data-theme=light] [data-testid=library-sheet] button[aria-label='Close']",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=light] button:has-text('Quick & easy')",
+   "to": "brew#everyday"
+  },
+  {
+   "click": "html[data-theme=light] header [role=tab][aria-label='Brew'], html[data-theme=light] header [role=tab]:has-text('Brew'), html[data-theme=light] [role=menuitemradio]:has-text('Brew')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=dark] header [role=tab][aria-label='Brew'], html[data-theme=dark] header [role=tab]:has-text('Brew'), html[data-theme=dark] [role=menuitemradio]:has-text('Brew')",
+   "to": "brew#dark"
+  },
+  {
+   "click": "html[data-theme=light] header [role=tab][aria-label='Roast'], html[data-theme=light] header [role=tab]:has-text('Roast'), html[data-theme=light] [role=menuitemradio]:has-text('Roast')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=dark] header [role=tab][aria-label='Roast'], html[data-theme=dark] header [role=tab]:has-text('Roast'), html[data-theme=dark] [role=menuitemradio]:has-text('Roast')",
+   "to": "roast-plan#dark"
+  },
+  {
+   "click": "html[data-theme=light] button[aria-label='How Kaffe works']",
+   "to": "science"
+  },
+  {
+   "click": "html[data-theme=dark] button[aria-label='How Kaffe works']",
+   "to": "science#dark"
+  },
+  {
+   "click": "html[data-theme=light] [role=menuitem]:has-text('Show welcome screen')",
+   "to": "welcome"
+  },
+  {
+   "click": "html[data-theme=dark] [role=menuitem]:has-text('Show welcome screen')",
+   "to": "welcome#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
+   "to": "roast-plan#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Live')",
+   "to": "roast-live"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Live')",
+   "to": "roast-live#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Review')",
+   "to": "roast-review"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Review')",
+   "to": "roast-review#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Library')",
+   "to": "roast-library"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Library')",
+   "to": "roast-library#dark"
+  },
+  {
+   "click": "html[data-theme=light] button:has-text('\u2190 Back')",
+   "to": "welcome"
+  },
+  {
+   "click": "html[data-theme=light] [role=menuitem]:has-text('How Kaffe works')",
+   "to": "science"
+  },
+  {
+   "click": "html[data-theme=dark] [role=menuitem]:has-text('How Kaffe works')",
+   "to": "science#dark"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Brewer')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Coffee')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Cup')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Kitchen setup')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Grind')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Timer')) button:has-text('Done')",
+   "to": "brew"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Green coffee')) button:has-text('Done')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Roast target')) button:has-text('Done')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Flavor')) button:has-text('Done')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Boost zones')) button:has-text('Done')",
+   "to": "roast-plan"
+  }
+ ]
+}
