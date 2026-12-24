@@ -509,6 +509,9 @@ body::before {
   border-color: var(--lg-rim);
 }
 /* The running timer's dock, and the header over the Live tab: solid, no blur. */
+.glass.glass-still {
+  box-shadow: var(--lg-edge);
+}
 .glass.glass-still,
 html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="true"]) .glass {
   background-color: var(--lg-solid);
@@ -574,11 +577,6 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
 .head-glass {
   border-color: var(--lg-rim);
   box-shadow: var(--lg-edge), 0 12px 28px -18px rgb(0 0 0 / 0.5);
-}
-@media (min-width: 768px) {
-  .head-glass {
-    box-shadow: var(--lg-edge), 0 10px 28px -16px rgb(0 0 0 / 0.35);
-  }
 }
 .head-glass::before {
   content: "";

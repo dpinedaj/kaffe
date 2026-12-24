@@ -93,7 +93,7 @@ export function SciencePage({
 
       <div className="mt-4 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-5">
         <nav
-          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:sticky lg:top-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl lg:surface lg:bg-card lg:p-2 lg:ring-1 lg:ring-line"
+          className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:sticky lg:top-5 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-2xl bg-(image:--obsidian-sheen) lg:surface lg:bg-card lg:p-2 lg:ring-1 lg:ring-line"
           aria-label={t("science.contents")}
         >
           <span className="hidden px-3 pt-1 pb-0.5 text-[11px] font-semibold tracking-wide text-muted uppercase lg:block">{t("science.contents")}</span>
