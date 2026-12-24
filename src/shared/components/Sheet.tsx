@@ -203,7 +203,7 @@ export function Sheet({
           tabIndex={-1}
           aria-label={t("common.close")}
           onClick={close}
-          className={`absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${scrimClassName} ${
+          className={`sheet-scrim absolute inset-0 transition-opacity duration-300 motion-reduce:transition-none ${scrimClassName} ${
             visible ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -219,7 +219,7 @@ export function Sheet({
           onPointerMove={onPointerMove}
           onPointerUp={(e) => endDrag(e, false)}
           onPointerCancel={(e) => endDrag(e, true)}
-          className={`relative z-10 flex w-full flex-col overscroll-contain rounded-t-3xl outline-none transition-[translate,scale,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none sm:rounded-3xl ${padBottom} ${className} ${state}`}
+          className={`sheet-glass relative z-10 flex w-full flex-col overscroll-contain rounded-t-3xl outline-none transition-[translate,scale,opacity] duration-300 ease-[cubic-bezier(.32,.72,0,1)] motion-reduce:transition-none sm:rounded-3xl ${padBottom} ${className} ${state}`}
         >
           <div data-sheet-drag aria-hidden="true" className="flex shrink-0 justify-center pt-2 pb-1 sm:hidden">
             <span className="h-1 w-9 rounded-full bg-line" />

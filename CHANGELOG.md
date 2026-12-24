@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.6.0 — 2026-12-24
+
+A new look in coffee tones, with three colour styles to choose from. The screens, layout and texts stay as they were.
+
+### Look
+- **Honey latte**, the new default for everyone: tinted glass cards by day, deeper obsidian by night, and menus and bars that show what is behind them
+- **Coffee cherry**, a second style
+- **Kaffe green**, the previous look, if you liked it as it was
+- Each style has a day and a night version
+
+### Settings
+- **Colours**, a new setting in the ⋯ menu under Theme. System / Light / Dark works as before with every style. Your choice applies at once and stays after a reload. It is a setting of this device, so Back up or restore does not carry it
+
+### Logo and icon
+- **Logo in the app:** the same bean, coloured to match the style and day or night
+- **New installed icon, browser tab and share picture**, the same for every style. A phone that already has Kaffe installed may keep the old icon until you remove the app and add it again. Use **Back up or restore** first: removing the app can delete its saved data
+
 ## 1.5.1 — 2026-12-24
 
 ### Fixes

@@ -61,7 +61,7 @@ export function Info({
         <div
           role="dialog"
           aria-labelledby={titleId}
-          className={`absolute top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl bg-card2 p-3 text-left shadow-2xl ring-1 ring-line ${
+          className={`popover absolute top-full z-30 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl bg-card2 p-3 text-left shadow-2xl ring-1 ring-line ${
             align === "end" ? "right-0" : "left-0"
           }`}
         >

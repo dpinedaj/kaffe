@@ -622,7 +622,7 @@ export function BrewTimer({
         </ol>
       </div>
 
-      <div className="glass border-t border-line px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)]">
+      <div className="glass glass-still border-t border-line px-4 pt-0 pb-[calc(env(safe-area-inset-bottom)+10px)]">
         <div className="mx-auto w-full max-w-md">
           <ScaleTareStrip />
           <div
@@ -861,7 +861,7 @@ function StepCard({
   const tone = warn
     ? "bg-card ring-2 ring-red"
     : state === "now"
-      ? "bg-card ring-1 ring-accent"
+      ? "surface bg-card ring-1 ring-accent"
       : state === "done"
         ? "bg-card/50"
         : "bg-card/80";

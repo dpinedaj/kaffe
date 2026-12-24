@@ -69,12 +69,12 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
       aria-modal="true"
       aria-label={t("install.title")}
       data-kb-lift
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 px-6 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-(--scrim) px-6 backdrop-blur-sm"
       onClick={onClose}
     >
-      <div className="w-full max-w-sm rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet-layer relative w-full max-w-sm rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3">
-          <img src="./icons/icon-192.png?v=2" alt="" className="h-12 w-12 rounded-2xl" />
+          <img src="./icons/icon-192.png?v=3" alt="" className="h-12 w-12 rounded-2xl" />
           <div className="min-w-0">
             <div className="text-[17px] font-semibold text-fg">{t("install.guide.title")}</div>
             <div className="text-[13px] text-muted">{t("install.guide.subtitle")}</div>

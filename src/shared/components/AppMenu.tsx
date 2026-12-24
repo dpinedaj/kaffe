@@ -10,6 +10,7 @@ import { InstallGuide, isIosGuide } from "./InstallGuide";
 import { RoasterSelect } from "./RoasterSelect";
 import { Segmented, Toggle } from "./ui";
 import { useTheme } from "../hooks/useTheme";
+import { COLOUR_STYLES } from "../lib/theme";
 import { useLearningMode } from "../hooks/useLearningMode";
 import { useLuciHidden } from "../hooks/useLuciHidden";
 import { KOFI_URL, REPO_URL, SPONSOR_URL } from "../lib/sponsor";
@@ -38,7 +39,7 @@ export function AppMenu({
   const [backup, setBackup] = useState(false);
   const [learning, setLearning] = useLearningMode();
   const [luciHidden, setLuciHidden] = useLuciHidden();
-  const { pref: themePref, setPref: setThemePref } = useTheme();
+  const { pref: themePref, setPref: setThemePref, style, setStyle } = useTheme();
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => subscribePwa(setPwa), []);
@@ -89,8 +90,8 @@ export function AppMenu({
           role="menu"
           className={
             rail
-              ? "fixed bottom-5 left-[104px] z-50 max-h-[calc(100dvh-2.5rem)] w-80 overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line"
-              : "fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
+              ? "popover fixed bottom-5 left-[104px] z-50 max-h-[calc(100dvh-2.5rem)] w-80 overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line"
+              : "popover fixed inset-x-4 top-[calc(env(safe-area-inset-top)+64px)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] overflow-y-auto rounded-2xl bg-card p-2 text-left shadow-2xl ring-1 ring-line sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80"
           }
         >
           {pwa.updateReady && (
@@ -169,6 +170,29 @@ export function AppMenu({
                 ["dark", t("theme.dark")],
               ]}
             />
+          </div>
+          <div className="rounded-xl px-3 py-2.5">
+            <span id="colours-label" className="block text-[14px] text-fg">{t("colours.label")}</span>
+            <div role="group" aria-labelledby="colours-label" className="mt-2 grid grid-cols-3 gap-2">
+              {COLOUR_STYLES.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-colour={id}
+                  aria-pressed={style === id}
+                  onClick={() => setStyle(id)}
+                  className="relative flex min-h-[72px] flex-col items-center gap-1.5 rounded-xl bg-card2 px-1 py-2 text-center text-[11.5px] leading-[14px] font-medium text-fg ring-1 ring-line ring-inset aria-pressed:font-bold aria-pressed:ring-2 aria-pressed:ring-fg"
+                >
+                  {/* Sample: the style's page, banner and accent (index.css). */}
+                  <span aria-hidden="true" className="block h-[22px] w-12 rounded-full bg-[linear-gradient(90deg,var(--a)_0_34%,var(--b)_34%_67%,var(--c)_67%)] shadow-[0_0_0_1px_var(--color-line)]" />
+                  <span>{t(`colours.${id}`)}</span>
+                  {/* Chosen is not told by colour alone: a heavier frame, bold name and a tick. */}
+                  {style === id && (
+                    <span aria-hidden="true" className="absolute -top-1.5 -right-1 h-[18px] w-[18px] rounded-full bg-fg text-[12px] leading-[18px] font-bold text-card">✓</span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
             <span className="min-w-0">

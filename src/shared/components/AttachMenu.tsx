@@ -82,7 +82,7 @@ export function AttachMenu({ items, onAttach }: { items: AttachItem[]; onAttach:
         }}
       />
       {open && (
-        <div className="absolute bottom-full left-0 z-10 mb-1 w-64 max-w-[calc(100vw-2rem)] space-y-1 rounded-xl bg-card p-2 text-[13px] shadow-2xl ring-1 ring-line">
+        <div className="popover absolute bottom-full left-0 z-10 mb-1 w-64 max-w-[calc(100vw-2rem)] space-y-1 rounded-2xl bg-card p-2 text-[13px] shadow-2xl ring-1 ring-line">
           {items.map((it) => (
             <div key={it.key}>
               <button

@@ -211,7 +211,7 @@ function RunControls({ part = "all" }: { part?: "all" | "primary" | "rest" }) {
   );
   if (part === "primary") return main;
   return (
-    <div className={part === "rest" ? "space-y-2" : "space-y-2 max-lg:sticky max-lg:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] max-lg:z-[15] max-lg:bg-ink/95 max-lg:py-2 max-lg:pr-[4.5rem]"}>
+    <div className={part === "rest" ? "space-y-2" : "space-y-2 max-lg:sticky max-lg:bottom-[calc(0.25rem+env(safe-area-inset-bottom))] max-lg:z-[15] max-lg:rounded-[14px] max-lg:bg-(--lg-solid) max-lg:py-2 max-lg:shadow-[0_0_0_6px_var(--lg-solid),0_0_0_7px_var(--lg-rim),0_14px_30px_4px_rgb(0_0_0/0.25)] max-lg:pr-[4.5rem]"}>
       {part === "all" && main}
       {charged && k.ccS == null && stage === "charged" && (
         <Button type="button" variant="secondary" onClick={s.markCc} className="w-full">

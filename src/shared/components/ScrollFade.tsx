@@ -33,13 +33,13 @@ export function ScrollFade({ inner, className = "", children }: { inner: boolean
   if (!inner) return <div className={className}>{children}</div>;
   return (
     <div className="relative min-h-0 flex-1">
-      <div ref={box} className={`h-full overflow-y-auto overscroll-auto ${className}`}>
+      <div ref={box} className={`h-full overflow-y-auto overscroll-auto ${more ? "fade-below" : ""} ${className}`}>
         {children}
       </div>
       {more && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-card from-35% to-transparent pb-1 text-[11px] font-semibold text-muted"
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center pb-1 text-[11px] font-semibold text-muted"
         >
           {t("brew.moreBelow")} ↓
         </div>
