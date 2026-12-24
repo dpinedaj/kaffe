@@ -690,6 +690,14 @@ html:has([data-testid="mode-bar"] [role="tab"]:nth-of-type(2)[aria-selected="tru
 .truncate :is(input, select, button):focus-visible {
   outline-offset: -2px;
 }
+/*
+ * The date chip's input is see-through, so its label wears the ring. :focus-within, because the calendar button inside
+ * the input is a Tab stop where the input matches neither :focus nor :focus-visible; data-pointer (RoastDateField) keeps clicks ring-free.
+ */
+label:has(> input[type="date"]:not([data-pointer]):focus-within) {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
 :is(.bg-hero, .bg-rail) :focus-visible {
   outline-color: var(--focus-dark);
 }
