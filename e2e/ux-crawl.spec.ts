@@ -42,12 +42,27 @@ async function seed(page: Page, mode: "brew" | "roast", theme: Theme, locale: Lo
 }
 
 /** The first visible element of a locator (phone and desktop keep both layouts in the DOM). */
-async function clickVisible(page: Page, sel: ReturnType<Page["getByRole"]>) {
+async function clickVisible(page: Page, sel: any) {
   const n = await sel.count();
   for (let i = 0; i < n; i++) {
     const el = sel.nth(i);
     if (await el.isVisible()) {
+      const outerBefore = await el.evaluate((node) => node.outerHTML).catch(() => "");
       await el.click();
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await page.waitForTimeout(250);
+
+      // If the clicked target is still visible and unchanged after the click
+      // (lazy chunk dropped the click without navigating/away), retry once.
+      const stillVisible = await el.isVisible().catch(() => false);
+      if (stillVisible) {
+        const outerAfter = await el.evaluate((node) => node.outerHTML).catch(() => "");
+        if (outerBefore === outerAfter) {
+          await el.click();
+          await page.waitForLoadState("networkidle").catch(() => {});
+          await page.waitForTimeout(250);
+        }
+      }
       return;
     }
   }
