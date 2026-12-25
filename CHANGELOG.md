@@ -9,7 +9,7 @@
 - **Colours:** the tick follows the style you pick, also when the browser cannot save it
 - **"Why?"** is easier to tap
 - **Screen readers** now say which language is chosen
-- **First-crack prediction stays as-is.** A study of 18 logged roasts across 4 lots found taste goals don't move the predicted crack temperature (held-out error 2.08 °C without the taste term vs 3.31 °C today — totals across the study roasts), so today's estimate stands; see docs/ROAST-MODEL.md §3.
+- **First crack and taste goals, explained.** Kaffe's estimate still moves with the taste goal (for example, about 2 °C lower with Floral on a washed Light plan). In 18 logged roasts from 4 lots the measured crack did not follow it (held-out error would be 2.08 °C without the taste term vs 3.31 °C with it — totals across the study roasts), but the evidence is too weak to change the estimate yet; see docs/ROAST-MODEL.md §3.
 
 ## 1.6.0 — 2026-12-24
 
