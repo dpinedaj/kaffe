@@ -161,6 +161,7 @@ export default function RoastWorkspace({
       lead={lg ? undefined : modeBar}
       stageRef={stageRef}
       tiles={slots.tiles}
+      whole={slots.wholeTiles}
       strip={slots.strip}
       note={slots.note}
       footer={lg && !desk ? <div className="h-9 shrink-0">{slots.footer}</div> : undefined}

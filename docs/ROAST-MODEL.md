@@ -87,6 +87,7 @@ $$
 - Variety and flavor `fcTemp` adj stack on top.
 - Capped **4 °C below drop** when Kaffe *guesses* crack, so an estimated light roast still has a development band.
 - **Measured `expect_fc` is lot knowledge**, not a colour stop. Roast style still sets `recommended_level` on the Nordic **205–218 °C** table (light L1.6 ≈ 209 °C). If this lot pops at 207 °C, Light still drops ~209 °C — a short °C band, not a darker roast. Measured crack is only pulled down if it would sit **at or after** drop (the curve cannot pin crack past the colour stop).
+- **The estimate moves with the taste goal** (Kaffe heuristic), through the flavor `fcTemp` adj: on a washed Colombian Light plan, for example, Floral alone puts crack about 2 °C lower than no goal. A study of 18 logged roasts across 4 lots found that the *measured* crack did not follow it: within a lot, crack temperature did not follow the taste term (slope −0.21 ± 0.76 °C; about +1 °C per unit would be expected). Removing the term would lower held-out error from 3.31 °C to 2.08 °C on those roasts, but the gain is weak (−0.4 to +1.7 °C bootstrap; one lot holds 13 of 18 roasts) and disappears if the press comes about 10 s after real onset. The evidence is too weak to change the estimate yet: density, process, variety and flavor adj set crack temperature, and taste goals also shape Maillard and development (§4). Numbers are totals across the study roasts — not a per-roast table.
 
 Manual **Expected first crack** overrides $T_{\mathrm{FC}}$ for timing and `expect_fc` in the `.kpro`.
 
