@@ -124,3 +124,48 @@ Open waivers for `kaffe`: none.
 Fresh clone: 461737e PASS
 Tested: live
 Gate: NO-GO
+
+## QC gate — 2026-12-25 (t_b6eadcef)
+
+Delivery: **keep every finished roast in the Library** (builds t_e79dc476 and t_6b4aec01, QA t_b4a3aba6).
+Build under test: HEAD `1027818` plus the uncommitted `src/` changes in the project folder, because the feature is in no commit.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_b6eadcef/`.
+Roasts lasted about 4 seconds. The result was the same at the three sizes unless a row says otherwise.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| 1 | The finished roast is in the Library, with marks matching the finished screen | Plan, Roast this now, Start, Charge, colour change, first crack, Done, Library | Shown at once with date and time. First crack 0:02, colour change 0:01, end 0:04 and DTR 40.6% match. But nothing was saved: 0 entries in storage | FAIL |
+| 2 | Survives a reload | Reloaded after 1 | Library empty: "No saved profiles yet" | FAIL |
+| 3 | The entry shows the planned curve, and has rename and notes | Renamed it, wrote a note, opened another entry's plan | Curve kept, rename and note saved. The bean is wrong: a Kenya natural plan is stored as Colombia Antioquia washed | FAIL |
+| 4 | A saved plan keeps one entry, from Plan and from Library | Saved a plan, roasted it from Plan, then from Library | From Library: added to the same entry. From Plan: a second entry on tablet and phone. The computer run gave one entry, which happens only when both curves are generated in the same second | FAIL |
+| 5 | Two roasts of one unsaved plan are one entry | Roasted the same plan twice | 2 entries with 1 roast each | FAIL |
+| 6 | A no-profile roast has date and marks, and no invented curve | Roasted with no plan; then picked "No profile" after a plan | No plan: date and marks, but a row with no name. After a plan: filed under that plan's name and curve | FAIL |
+| 7 | No first crack leaves first crack and DTR empty | Start, Charge, colour change, no first crack | The roast cannot be finished: the only choices are "Mark first crack" and "Stop listening", which stores nothing | FAIL |
+| 8 | Log import adds the file name and first crack to the same roast | Imported `example-align-a.klog` on the finished screen | Same roast, now with the file name and first crack 240 s, and saved. The Library does not show either | PASS |
+| 9 | Backup holds the roasts and restore brings them back | Downloaded a backup after a roast, restored it in an empty browser | The file has no roast; Library empty after the restore | FAIL |
+| 10 | New text in English and Spanish | Same roast in Spanish | Labels are translated. The name "Roast" / "Tueste" never appears: the row is blank in both languages | FAIL |
+| – | "Stop listening" stores nothing | Started and stopped | 0 entries | PASS |
+
+Experience (1–5): works as promised 1, clear to use 2 (the roast appears, then vanishes), looks finished 3 (unnamed rows), holds up when misused 1.
+
+### Defects
+- **D1 [critical] A finished roast is lost.** After Done it is only on the screen. A reload loses it, a backup misses it, and "Save to library" afterwards drops it with no reload. Cause: `onStoreRoast` in `App.tsx` calls `setLibrary` and never saves. Renaming the entry or importing a log happens to save it.
+- **D2 [major] One plan becomes several entries.** `storeRoastRecord` compares the whole profile text, and its `profile_modified` line holds the second the curve was generated. It is the only line that differs.
+- **D3 [major] The entry forgets the bean.** `storeRoastRecord` always writes the default bean settings.
+- **D4 [major] "No profile" takes the last plan's curve** (`phone-noprofile-after-plan.png`), and a roast with no plan has no name (`desktop-noprofile-library.png`).
+- **D5 [major] A roast without first crack cannot be finished.** Done appears only after first crack is marked.
+- **D6 [major] The feature is in no commit**, so a clone or a release would not contain it.
+
+### QA evidence review
+- `tests/e2e/roast-records.spec.cjs` cannot run: `factory-e2e` gives 3 failed, 27 did not run. It builds from the wrong folder, `openApp` uses a `page` it never receives, and it looks for things the app does not have (`window.__KAFFE_LIBRARY`, `roast-fc`, `library-entry`).
+- The QA handoff says this file has a QA section for the delivery. It has none.
+- The build handoff names tests for `storeRoastRecord`. None exist in `src/`.
+- Other journeys on this build: 37 of 37 roast tests in `e2e/` pass. In `tests/e2e/`, 195 pass and 12 fail; the 12 are the "Why?" defect of gate t_1c165c62, which t_5fbed4a4 is fixing. The other files show no regression.
+
+Open waivers for `kaffe`: none.
+
+Fresh clone: 1027818 PASS (1059 tests; without the feature, see D6)
+Start button: PASS (2.2 s)
+Figures: none - every number above was read from the running app
+Tested: live at 1280, 834 and 412 px wide
+Gate: NO-GO
