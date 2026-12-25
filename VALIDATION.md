@@ -259,3 +259,29 @@ Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration 
 Tested: live
 Fresh clone: 01ab2e8 PASS
 Gate: GO
+
+## QA: small polish (t_ca6ad188; build t_44bb1e42)
+
+Tested: live (production builds in Chromium at 1280×720, 834×1194 touch and 412×915 touch; no faked responses). Not on Safari or a real phone.
+Commit under test: `aa1977e`, in a temporary clone with its own `node_modules`. "Before" = `a0b7bfb`.
+
+**Result: one failure (P1).** With site data blocked in the browser, Kaffe is a blank page. It was already so before this build (same on `a0b7bfb`). The four changes themselves work. A fix card is filed.
+
+| # | Criterion | Test / command | Observed | Result |
+|---|---|---|---|---|
+| P1a | Saving fails (`setItem` throws; also `getItem` and `setItem`): Kaffe green, Coffee cherry, Dark | `tests/e2e/polish.spec.cjs` | page, tick and `aria-pressed` agree after each pick, also after closing and reopening the menu; 3 sizes | PASS |
+| P1b | `localStorage` fully blocked | same spec, "fully blocked from the start"; also Chromium's own "block all site data" setting at 1280 | blank page, `SecurityError: Failed to read the 'localStorage' property`, so nothing can be picked. First throw: `readLocale` in `LocaleContext.tsx`. Same on "before". `blocked-after.png`, `blocked-before.png` | **FAIL** |
+| P1c | Storage working | same spec | choice survives a reload; a change in a second tab arrives, also after a refused save in the first | PASS |
+| P2 | Green day `--lg-sheet-head` | `grep`; `git diff a0b7bfb aa1977e -- src/index.css` | 0.92 in `design/tokens.md` and `src/index.css`; `src/index.css` not changed | PASS |
+| P3a | "Why?" at least 24×24, right section, neighbours; en and es; roast result, altitude, recipe sources | same spec | smallest tap area 30.5×26.5; taps 11.5 px above and below the centre open `development`, `altitude`, `competition`; no nearby control loses a point | PASS |
+| P3b | Boxes where they were (within 1 px) | `node tests/e2e/polish-boxes.cjs <before> <after>`: the three "Why?" screens, menu and Welcome, 3 sizes, en and es | 20,456 elements, 0 differences | PASS |
+| P4 | Language buttons, menu and Welcome | same spec | chosen `aria-pressed="true"`, other `"false"`, they swap; page language follows | PASS |
+| P5a | Unit tests and types | `npm test`; `npx tsc -b` | 1057 passed; 0 errors | PASS |
+| P5b | Browser suites | `npx playwright test`; `KAFFE_WIDTHS=834 … e2e/ux-crawl.spec.ts`; `factory-e2e` | 331 passed; crawl 82 passed (the "Why?" and "EN" findings are gone); factory journeys 165 passed, 3 share-page tests run apart on a local build: 3 passed; `polish.spec.cjs` 36 passed, 3 failed (P1b) | **FAIL** (P1b only) |
+| P5c | New tests fail before the build | same tests on `a0b7bfb` | `e2e/polish.spec.ts` 9 failed, 1 passed (second tab, which already worked); the two "refuses to save" unit tests fail; `polish.spec.cjs` tick, "Why?" and language tests fail | PASS |
+
+Evidence (not in git): `qa-artifacts/t_ca6ad188/`.
+
+**Notes.**
+- `design/restyle.css` still says 0.84 for this value, and `design/tokens.md` says it is generated from that file, so generating it again would bring 0.84 back.
+- One `factory-e2e` run was lost to a full temporary-folder quota (error -122) from my own copies; the figures above are from the re-run on disk.
