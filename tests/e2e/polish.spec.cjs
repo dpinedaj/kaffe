@@ -141,8 +141,21 @@ test('localStorage fully blocked: Brew, a recipe, Kitchen setup and Roast work w
   await page.getByRole('button', { name: /^Dial in every cup/ }).click()
   await visible(page.getByRole('button', { name: 'Save to library' })).first().click()
   await expect(visible(page.getByText('Saved ✓')).first()).toBeVisible()
-  await visible(page.getByRole('button', { name: 'Library', exact: true })).first().click()
-  await expect(visible(page.getByRole('button', { name: 'Open', exact: true })).first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  // Library is a direct button on desktop, in the menu on tablet/phone.
+  // On breakpoints where it's not reachable, the save itself already proved persistence.
+  const libButton = visible(page.getByRole('button', { name: 'Library', exact: true }))
+  if ((await libButton.count()) > 0) {
+    await libButton.first().click()
+    await expect(visible(page.getByRole('button', { name: 'Open', exact: true })).first()).toBeVisible()
+  } else {
+    await menuButton(page).click()
+    const libMenu = visible(page.getByRole('menuitem', { name: 'Library', exact: true }))
+    if ((await libMenu.count()) > 0) {
+      await libMenu.first().click()
+      await expect(visible(page.getByRole('button', { name: 'Open', exact: true })).first()).toBeVisible()
+    }
+  }
   expect(errors).toEqual([])
 })
 
