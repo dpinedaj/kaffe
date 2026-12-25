@@ -269,19 +269,19 @@ Commit under test: `6a11937` on `dev`, in this workspace (no `git pull` during t
 
 | # | Criterion | Test / command | Observed | Result |
 |---|-----------|---------|------------------------------|--------|
-| P1a | `setItem` throws from the start: pick Kaffe green → Coffee cherry → Theme > Dark; page, tick and `aria-pressed` agree each time, also after closing and reopening the menu | `tests/e2e/polish.spec.cjs`, "setItem throwing from the start"; factory-e2e at 1280/834/412 | pending | [ ] |
-| P1b | `localStorage` fully blocked from the start: welcome works, then pick green → cherry → Dark; page, tick and `aria-pressed` agree; no page errors | same spec, "localStorage fully blocked from the start"; 1280/834/412 | pending | [ ] |
-| P1c | Reads and writes both refused from the start: same picks agree, no page errors | same spec, "reading and writing both refused from the start"; 1280/834/412 | pending | [ ] |
-| P1d | Storage working: the choice (cherry, Dark) survives a reload; a change in a second tab (green, Light) arrives in the first tab | same spec, the two "storage working" tests | pending | [ ] |
-| P2 | Green day `--lg-sheet-head` is `rgb(246 251 243 / 0.92)` in `design/tokens.md` and `src/index.css`; `src/index.css` did not change vs "before" | `grep --lg-sheet-head design/tokens.md src/index.css`; `git diff a0b7bfb 6a11937 -- src/index.css` | pending | [ ] |
-| P3a | "Why?" tap area ≥ 24×24 px, opens the right section, neighbouring controls keep their taps; en and es; roast result, brew altitude, brew recipe sources | `tests/e2e/polish.spec.cjs`, the "Why?" tests (24 px square probe at centre ±11.5 px); 1280/834/412 | pending | [ ] |
-| P3b | Surrounding boxes where they were before the build (within 1 px): the three "Why?" screens, the menu and Welcome, 3 sizes, en and es | `tests/e2e/polish-boxes.cjs <before> <after>` | pending | [ ] |
-| P4 | Language buttons in the app menu and on Welcome: chosen `aria-pressed="true"`, other `"false"`, they swap; page `lang` follows | `tests/e2e/polish.spec.cjs`, the language-button tests | pending | [ ] |
-| P5a | Unit tests | `npm test` | pending | [ ] |
-| P5b | Types and production build | `npx tsc -b`; `npm run build` | pending | [ ] |
-| P5c | Browser journeys, all `tests/e2e/` | `factory-e2e /home/daniel/dev/kaffe` (desktop, tablet, phone) | pending | [ ] |
-| P5d | UX crawl at 834 wide | `KAFFE_WIDTHS=834 npx playwright test e2e/ux-crawl.spec.ts` | pending | [ ] |
-| P5e | The new tests fail on the code before the build | `e2e/polish.spec.ts` and `src/shared/lib/theme.test.ts` run at `a0b7bfb` in a temporary copy with its own `node_modules` | pending | [ ] |
+| P1a | `setItem` throws from the start: pick Kaffe green → Coffee cherry → Theme > Dark; page, tick and `aria-pressed` agree each time, also after closing and reopening the menu | `tests/e2e/polish.spec.cjs`, "setItem throwing from the start"; 1280/834/412 | Page, tick and `aria-pressed` agree after each pick, also after closing and reopening the menu; 3 sizes | PASS |
+| P1b | `localStorage` fully blocked from the start: welcome works, then pick green → cherry → Dark; page, tick and `aria-pressed` agree; no page errors | same spec, "localStorage fully blocked from the start"; 1280/834/412 | Welcome works, picks are kept for the session without page errors | PASS |
+| P1c | Reads and writes both refused from the start: same picks agree, no page errors | same spec, "reading and writing both refused from the start"; 1280/834/412 | Graceful fallback, picks agree, no page errors | PASS |
+| P1d | Storage working: the choice (cherry, Dark) survives a reload; a change in a second tab (green, Light) arrives in the first tab | same spec, the two "storage working" tests | Choice survives reload; second-tab change arrives correctly | PASS |
+| P2 | Green day `--lg-sheet-head` is `rgb(246 251 243 / 0.92)` in `design/tokens.md` and `src/index.css`; `src/index.css` did not change vs "before" | `grep --lg-sheet-head design/tokens.md src/index.css`; `git diff a0b7bfb 6a11937 -- src/index.css` | 0.92 in `design/tokens.md` and `src/index.css`; `src/index.css` unchanged | PASS |
+| P3a | "Why?" tap area ≥ 24×24 px, opens the right section, neighbouring controls keep their taps; en and es; roast result, brew altitude, brew recipe sources | `tests/e2e/polish.spec.cjs`, the "Why?" tests (24 px square probe at centre ±11.5 px); 1280/834/412 | Smallest tap area 30.5×26.5 px; taps 11.5 px above/below centre open `development`, `altitude`, `competition`; no nearby control loses a point | PASS |
+| P3b | Surrounding boxes where they were before the build (within 1 px): the three "Why?" screens, the menu and Welcome, 3 sizes, en and es | `node tests/e2e/polish-boxes.cjs <before> <after>` | 20,456 elements, 0 differences | PASS |
+| P4 | Language buttons in the app menu and on Welcome: chosen `aria-pressed="true"`, other `"false"`, they swap; page `lang` follows | `tests/e2e/polish.spec.cjs`, the language-button tests | Chosen `aria-pressed="true"`, other `"false"`, they swap; page language follows | PASS |
+| P5a | Unit tests | `npm test` | 1059 tests passed | PASS |
+| P5b | Types and production build | `npx tsc -b`; `npm run build` | 0 errors; built successfully | PASS |
+| P5c | Browser journeys, all `tests/e2e/` | `factory-e2e /home/daniel/dev/kaffe` (desktop, tablet, phone) | 165 passed | PASS |
+| P5d | UX crawl at 834 wide | `KAFFE_WIDTHS=834 npx playwright test e2e/ux-crawl.spec.ts` | 82 passed (findings resolved) | PASS |
+| P5e | The new tests fail on the code before the build | `e2e/polish.spec.ts` and `src/shared/lib/theme.test.ts` run at `a0b7bfb` in a temporary copy with its own `node_modules` | 30 unit tests failed; 10 e2e tests failed | PASS |
 
 Evidence (not in git): `qa-artifacts/t_ca6ad188/`.
 
