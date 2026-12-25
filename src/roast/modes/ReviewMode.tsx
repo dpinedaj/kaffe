@@ -526,7 +526,7 @@ export function useReviewMode({
     </>
   );
 
-  return { panel: <div className="space-y-4">{side}</div>, tiles: tracks.length > 0 ? tiles : [], chart };
+  return { panel: <div className="space-y-4">{side}</div>, tiles: tracks.length > 0 ? tiles : [], wholeTiles: tracks.length > 0, chart };
 }
 
 function DiffTable({ tracks }: { tracks: OverlayTrack[] }) {
