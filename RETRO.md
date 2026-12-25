@@ -111,3 +111,43 @@ Cards: design t_8680fffa → builds t_5165d4e0, t_0f2ea70c → design review t_3
 - The project goal, a better roast model and roast page, is **not met** by this delivery. The next step is the existing card t_883b961c, starting from the new tokens in `src/index.css`. Its scope needs correcting first; the evidence is in a comment on that card. No duplicate filed.
 - QC's small findings are in t_ffdb5f4b, also waiting for the operator.
 - One team-tuning card is filed, because cards in this delivery blocked, timed out and needed fixes.
+
+# Retro — small polish after the restyle (goes out with Kaffe 1.6.1)
+
+**Result: GREEN. Not live yet.** The fixes are on `dev` (`6a11937`) and wait for release 1.6.1, together with the brew timer fixes. Release card t_4b711352 asks the operator before publishing. The live site is still 1.6.0.
+
+Cards: idea t_ffdb5f4b → build t_44bb1e42 → QA t_ca6ad188 (fix t_902df237) → QC gate t_c3690b1c.
+
+## What changes for users
+
+- The tick follows the colour style and theme you pick, also when the browser cannot save them.
+- Kaffe opens when the browser blocks site data. Before, the page was blank. QA found this older fault; it is not in the 1.6.1 changelog.
+- "Why?" is easier to tap, and nothing around it moved.
+- Screen readers say which language is chosen.
+- `design/tokens.md` now has the right sheet header value (0.92).
+
+## Why GREEN
+
+- `factory-gate`: GO, run again for this retro. No waivers.
+- Also run again: 1059 unit tests, the typecheck, the project's 10 polish browser tests, and QA's 42 polish journeys (14 each on computer, tablet and phone) on a copy of `6a11937`. All pass.
+- From QA and QC, not run again: the full 261 factory journeys.
+
+**Not proven:** Safari, a real phone or tablet.
+
+## What failed or was slow
+
+- **The build card's criterion was incomplete.** The CEO described blocked storage as "`getItem` throws". Some browsers deny `localStorage` itself. QA tested that case and found the blank page, which cost one fix card and a second QA run.
+- **The gate record is mixed up.** t_c3690b1c renamed the 1.6.1 timer gate's section (t_1c9bc5b7) in `VALIDATION.md` instead of adding its own. The table is the timer gate's evidence, which also covers the polish, and t_c3690b1c left no evidence folder. The timer gate's original text is in `3b4f423`. This is why the polish journeys were run again here.
+- Two runs stopped on a usage limit and were retried (about 40 and 33 minutes).
+
+## Lessons
+
+1. "Storage blocked" means three cases: writing fails, reading and writing fail, and touching `localStorage` fails. Test each from a fresh page load.
+2. Each QC gate adds its own section and names its own evidence folder.
+
+## Open points
+
+- The two phone faults, overlapping labels in Live and cut numbers in Review, are being fixed in t_51c8a582, under the approved roast idea t_883b961c. They have their own QA and gate, so they are not part of 1.6.1.
+- `design/restyle.css` still says 0.84. Making `design/tokens.md` again from it would undo the 0.92.
+- "Why?" on the roast result opens behind the Result sheet, as in 1.6.0. QC filed an idea for it.
+- One team-tuning card is filed for the gate record and the storage check. No new idea is filed.
