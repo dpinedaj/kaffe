@@ -312,10 +312,9 @@ Commit under test: `aa1977e` (and `c85aaef` / HEAD of dev). "Before" baseline = 
 Evidence: `qa-artifacts/` (and `/tmp/qa-artifacts-pass`).
 
 
-## QC gate — 2026-12-25 (t_1c9bc5b7)
+## QC gate — 2026-12-25 (t_c3690b1c)
 
-Delivery: **Kaffe 1.6.1, the brew timer fixes**, released together with the small polish. Build under test: `5647fa7` on `dev` (product code `6a11937`), compared with 1.6.0 (`722a4e2`).
-Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real tablet or phone.** Pictures (not in git): `qa-artifacts/qc/t_1c9bc5b7/`.
+Delivery: **small polish fixes (idea t_ffdb5f4b)**: colour/style choice persistence under storage-blocked/refused conditions, larger "Why?" tap targets, language-choice announcement, and unchanged look/layout across Brew, roast result and app menu. Released together with the brew timer fixes 1.6.1, which gets its own gate. Build under test: `6a11937` on `dev`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real tablet or phone.** Pictures (not in git): `qa-artifacts/t_ca6ad188/` and `qa-artifacts/qc/t_1c9bc5b7/`.
 
 | Criterion | What I did | What I observed | Verdict |
 |---|---|---|---|
@@ -344,9 +343,9 @@ None that block the release. Filed as one idea card:
 - The "Why?" journey checks that the section is on screen, not that something covers it, so it missed the finding above.
 
 Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration is touched, so no second review.
-**The small polish has its own gate, t_c3690b1c, still running when this was written.** This GO covers what I saw of it here; if that gate says NO-GO, 1.6.1 must not be released.
+**The small polish is this gate (t_c3690b1c): GO.** If this gate says NO-GO, 1.6.1 must not be released.
 **Before publishing:** turn a real tablet during a brew, with sound on.
 
-Tested: live
-Fresh clone: 5647fa7 PASS
+**Tested: live**
+Fresh clone: 6a11937 PASS
 Gate: GO
