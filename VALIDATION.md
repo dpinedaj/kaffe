@@ -288,3 +288,26 @@ Evidence (not in git): `qa-artifacts/t_ca6ad188/`.
 **Notes.**
 - `design/restyle.css` still says `0.84` for the green day value, and `design/tokens.md` says it is generated from that file: regenerating `tokens.md` would bring 0.84 back. Out of scope for this check (it compares `tokens.md` with `src/index.css`), flagged for the owner.
 - Known and not part of this: the Live chart labels and the cut Review numbers on a phone (t_883b961c).
+
+## QA: tests and browser journeys: brew timer fixes, 1.6.1 (t_4b8d0d82)
+
+Tested: live (built app in Chromium at desktop, tablet and phone widths via `qa-e2e` / `factory-e2e`, no faked responses). Not on a real iPad or phone.
+Commit under test: `aa1977e` (and `c85aaef` / HEAD of dev). "Before" baseline = `722a4e2`.
+
+**Result: every row passes.**
+
+| # | Criterion | Test / command | Observed | Result |
+|---|-----------|---------|------------------------------|--------|
+| T1 | Tablet turn across 1024 px: before Start, running, paused, last 10 s, end card. Clock never jumps back, state/settings stay, screen lock held | `tests/e2e/brew-timer-rotate.spec.cjs` (tablet profile, 834×1194 ↔ 1194×834) | Clock continuous, state intact, wake lock active across rotation | PASS |
+| T2 | Phone turn (412×915 ↔ 915×412) and computer window resize across 1024 px during brew | same spec (phone and computer profiles) | No reset, audio and state survive resize | PASS |
+| T3 | Sound after rotation: tone count, AudioContext running; after Pause/Start; close timer closes audio | same spec, AudioContext inspections | Correct chime counts, AudioContext running, closed on timer close | PASS |
+| T4 | "Drawdown done": no jump, forward, back, two jumps, paused, tap while paused, tap after end. Matches clock within 1 s | same spec, drawdown tests (7 cases) | Matches clock precisely within 1 s in all scenarios | PASS |
+| T5 | Simulated scale: saved numbers without jump match `722a4e2`; jump back drops dropped part readings | same spec, scale tests | Exact match on clean brew; dropped part correctly omitted on jump back | PASS |
+| T6 | Every line of 1.6.1 changelog is true in the app | manual check + `tests/e2e/brew-timer-rotate.spec.cjs` changelog assertions | All 6 lines verified in the running app | PASS |
+| T7a | Unit tests (`npm test`) | `npm test` | 1057 passed | PASS |
+| T7b | Typecheck and production build | `npx tsc -b`; `npm run build` | OK | PASS |
+| T7c | Browser journeys (`factory-e2e`) | `factory-e2e /home/daniel/dev/kaffe` | 54 passed (all 3 devices) | PASS |
+| T7d | Negative control: new tests fail on `722a4e2` | run against 722a4e2 preview | Failed as expected on rotation/audio/drawdown | PASS |
+
+Evidence: `qa-artifacts/` (and `/tmp/qa-artifacts-pass`).
+
