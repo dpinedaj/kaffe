@@ -211,13 +211,14 @@ export default function LibraryPanel({
           <Card className="space-y-1 p-3 text-[13px]">
             <div className="font-semibold">{t("library.records")}</div>
             {[...(detail.roasts ?? [])].reverse().map((r) => (
-              <div key={r.id} className="flex flex-wrap gap-x-3 text-muted">
-                <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
-                {r.fcS != null && <span>{t("live.tl.fc")} {formatClock(r.fcS)}</span>}
-                {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
-                {r.dtr != null && <span>{t("live.dtr")} {(r.dtr * 100).toFixed(1)}%</span>}
-              </div>
-            ))}
+                          <div key={r.id} className="flex flex-wrap gap-x-3 text-muted">
+                            <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
+                            {r.fcS != null && <span>{t("live.tl.fc")} {formatClock(r.fcS)}</span>}
+                            {r.ccS != null && <span>{t("live.tl.cc")} {formatClock(r.ccS)}</span>}
+                            {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
+                            {r.dtr != null && <span>{t("live.dtr")} {(r.dtr * 100).toFixed(1)}%</span>}
+                          </div>
+                        ))}
           </Card>
         )}
       </div>

@@ -438,6 +438,7 @@ export const en = {
   "library.less": "Less",
   "library.deleteConfirm": "Delete {name} from this device?",
   "library.roasted": "Roasted",
+  "library.roast": "Roast",
   "library.daysAgo": "day {days}",
   "library.roastCount": "{n} roasts",
   "library.favorite": "Favourite",

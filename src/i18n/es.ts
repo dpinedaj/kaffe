@@ -440,6 +440,7 @@ export const es: Record<MessageKey, string> = {
   "library.less": "Menos",
   "library.deleteConfirm": "¿Borrar {name} de este dispositivo?",
   "library.roasted": "Tostado",
+  "library.roast": "Tueste",
   "library.daysAgo": "día {days}",
   "library.roastCount": "{n} tuestes",
   "library.favorite": "Favorito",
