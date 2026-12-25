@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.1 — 2026-12-24
+
+### Fixes
+- **Turning a tablet no longer loses your brew.** The timer goes on where it was, running or paused, and so does the Rate or Measure sheet
+- **The beeps and voice cues keep playing** through a whole brew. They could fall silent after the screen changed, for example on turning the tablet
+- **"Drawdown done" shows the time on the clock** after you use **Jump here**, and while paused
+- **Colours:** the tick follows the style you pick, also when the browser cannot save it
+- **"Why?"** is easier to tap
+- **Screen readers** now say which language is chosen
+
 ## 1.6.0 — 2026-12-24
 
 A new look in coffee tones, with three colour styles to choose from. The screens, layout and texts stay as they were.

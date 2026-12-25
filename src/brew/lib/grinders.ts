@@ -412,7 +412,6 @@ export function grindNoteWithSetting(grindNote: string, setting: GrindSetting | 
 }
 
 export function loadKitchenGrinder(): string | undefined {
-  if (typeof localStorage === "undefined") return undefined;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return undefined;
@@ -423,7 +422,6 @@ export function loadKitchenGrinder(): string | undefined {
 }
 
 export function saveKitchenGrinder(id: string | undefined): void {
-  if (typeof localStorage === "undefined") return;
   try {
     if (!id) localStorage.removeItem(KEY);
     else localStorage.setItem(KEY, id);
@@ -435,7 +433,6 @@ export function saveKitchenGrinder(id: string | undefined): void {
 const OFFSET_KEY = "kaffe.grinderOffset.v1";
 
 function loadOffsets(): Record<string, number> {
-  if (typeof localStorage === "undefined") return {};
   try {
     const raw = localStorage.getItem(OFFSET_KEY);
     const o = raw ? JSON.parse(raw) : {};
@@ -452,7 +449,7 @@ export function loadGrinderOffset(id: string | undefined): number {
 }
 
 export function saveGrinderOffset(id: string | undefined, steps: number): void {
-  if (!id || typeof localStorage === "undefined") return;
+  if (!id) return;
   try {
     const all = loadOffsets();
     if (steps) all[id] = steps;

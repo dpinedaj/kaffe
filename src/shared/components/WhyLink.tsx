@@ -5,7 +5,12 @@ import { openScience, type ScienceTarget } from "../lib/science";
 export function WhyLink({ target, className = "" }: { target: ScienceTarget; className?: string }) {
   const { t } = useI18n();
   return (
-    <button type="button" onClick={() => openScience(target)} className={`font-medium text-accent-ink ${className}`}>
+    // The ::before widens the tap area to at least 24px without changing layout.
+    <button
+      type="button"
+      onClick={() => openScience(target)}
+      className={`relative font-medium text-accent-ink before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] ${className}`}
+    >
       {t("science.why")}
     </button>
   );
