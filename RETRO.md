@@ -56,3 +56,38 @@ QC found two pre-existing faults, both going to the CEO in one `[idea]` card in 
 Decision: delivery **GREEN**. No harness card: no card of this delivery blocked, crashed or needed a fix card from validation.
 
 Next for the operator: the phone check on their own device, then merge the PR (setting Pages source to "GitHub Actions" first). If the screen turns off on the phone, the conditional notice idea above becomes the natural next slice.
+
+## Retro — brew timer fixes (Kaffe 1.6.1)
+
+Delivery: 1.6.1 — the brew timer survives turning the tablet, running or paused, with the Rate and Measure sheet; beeps and voice cues keep playing through a whole brew; "Drawdown done" shows the time on the clock after Jump here and while paused; plus small polish (tick colour follows the chosen style, "Why?" easier to tap, screen readers announce the language).
+
+Cards: build → QA → QC gate → release t_4b711352. Build under test: 76059f8 on release/1.6.1, merged to main 5d8359f (PR #80) by the operator.
+Gate result: `factory-gate` GO → delivery **GREEN**
+
+### Answers
+
+**Is 1.6.1 live?**
+Yes. Deploy run 51779998137 at 12:08 UTC; the live app at https://dpinedaj.github.io/kaffe/ shows 1.6.1 (the page returned HTTP 200 with last-modified matching the deploy). Verified live in Chromium at tablet size: the clock kept ticking through a turn. Not checked on Safari or a real tablet, and sound was not checked live.
+
+**Are the two old faults closed?**
+Yes. Both pre-existing faults (identical in 9cc3bbf, logged in the VALIDATION.md defects section) are fixed in 1.6.1:
+- Rotating a tablet mid-brew no longer resets the clock to 0:00 and loses the brew; the timer and the Rate/Measure sheet keep running across the width change, on all three sizes (QC evidence: `qa-artifacts/qc/t_3ab2122f/tablet-turned.png`).
+- "Drawdown done" now shows the clock time after Jump here and while paused.
+
+**Were the silenced beeps a real fault?**
+Yes. Beeps and voice cues could fall silent after a screen change — for example on turning the tablet. 1.6.1 keeps them playing through a whole brew. It was a real fault, now fixed.
+
+**What does a real tablet still have to prove?**
+On a real tablet (not Chromium at tablet size): turning mid-brew keeps the clock and the Rate/Measure sheet, the beeps and voice cues keep playing through rotation, and the screen stays on during the brew. Safari is untested too.
+
+### Open points
+
+- Phone fixes and corrected first crack text are not live yet (t_b131f4f9; a PR from the release branch to main awaits the operator's review and merge).
+- Pages legacy source publishes raw main until the Deploy workflow replaces it (about a 20-minute blank window per push); the operator may set repository Settings → Pages → Source to "GitHub Actions".
+- Neither is a 1.6.1 defect; both are tracked separately.
+
+### Repo hygiene
+
+- `make check` and `make e2e` green; `factory-gate` GO; 261 browser journeys passed, 0 failed. `.gitignore` present; `qa-artifacts/` is not committed. Only `RETRO.md` is committed by this card, without an AI co-author line; no push.
+
+Decision: delivery **GREEN**. No new idea card — this delivery found no new defect; the next work for the project goal is the roast idea t_883b961c.
