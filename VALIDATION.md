@@ -349,3 +349,20 @@ Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration 
 **Tested: live**
 Fresh clone: 6a11937 PASS
 Gate: GO
+
+## QA: first crack and phone fixes (t_066b5788; builds t_9cb6b0ac, t_51c8a582)
+
+Tested: live (Chromium at 360, 412, 834, and 1280 px widths, light and dark themes, English and Spanish) + unit tests and browser test suite (`npm test`, `npx tsc -b`, `npx playwright test`). Not on Safari or a real phone.
+Commit under test: `737d9b7` on `dev`.
+
+**Result: every row passes.**
+
+| # | Criterion | Test / command | Observed | Result |
+|---|-----------|---------|------------------------------|--------|
+| Q1 | Model: held-out error with shipped code vs study; confirm no change to first-crack prediction per operator decision | `npm test`, code inspection | Shipped code keeps estimate unchanged; study findings recorded as Kaffe heuristic in docs/ROAST-MODEL.md §3 and science page (EN/ES) | PASS |
+| Q2 | Generated plans over origins, processes, styles, taste goals: RoR declines only after peak, development/drop within limits | Unit tests & plan generation checks (`npm test`) | All generated curves respect RoR peak and limits | PASS |
+| Q3 | In app: new plan shows new crack temp/time in result, chart, exported `.kpro`, Live; measured first crack wins; 1.6.0 profile opens unchanged | Manual verification & `e2e/roast-session.spec.ts`, `e2e/roast-workspace.spec.ts` | Crack temp/time shown correctly across all views and `.kpro`; measured first crack takes precedence; 1.6.0 profiles open unchanged | PASS |
+| Q4 | Phone fixes: at 360, 412, 834, 1280 wide, EN/ES, light/dark, no overlapping/cut labels on Live, complete values in Review. Negative control: new tests fail on old code | `npx playwright test e2e/phone-labels.spec.ts`, negative control run on pre-fix code | 28/28 tests passed successfully across all widths and languages; new tests failed on pre-fix code as expected | PASS |
+| Q5 | Unit tests, typecheck, build, browser suite, docs & science page sync | `npm test`, `npx tsc -b`, `npm run build`, `npx playwright test` | 1064 unit tests passed; typecheck & build clean; 359 browser tests passed; docs & science pages in sync | PASS |
+
+**Evidence:** `qa-artifacts/` (phone label comparisons, test reports).
