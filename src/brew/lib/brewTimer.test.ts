@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BREW_METHODS } from "./brewCatalogue";
 import { recommendBrew } from "./brewRecommend";
-import { buildTimeline, formatTimer, stepIndexAt, stepPhase, stepSeconds } from "./brewTimer";
+import { buildTimeline, formatTimer, rewind, stepIndexAt, stepPhase, stepSeconds, tapSeconds } from "./brewTimer";
 import { tasteTips } from "./taste";
 
 describe("brew timer", () => {
@@ -63,5 +63,19 @@ describe("taste compass", () => {
     expect(stepPhase({ at: "1:00", title: "Mine", detail: "" }, 120, 70)).toMatchObject({ phase: "other", remainingS: 50 });
     // A pour without a window (an old saved recipe) stays a plain card.
     expect(stepPhase({ at: "0:00", title: "Pour", detail: "", kind: "pour", toG: 100 }, 60, 10).phase).toBe("other");
+  });
+});
+
+describe("drawdown time", () => {
+  it("is the time since 0:00 while the clock runs or has ended, and the clock's own time while paused", () => {
+    expect(tapSeconds(223_040, 100_000, null)).toBe(123);
+    expect(tapSeconds(500_000, 100_000, 90)).toBe(90);
+  });
+
+  it("drops the readings and the tap later than the time jumped back to", () => {
+    const trace = [{ tS: 10, g: 40 }, { tS: 45, g: 50 }, { tS: 80, g: 150 }];
+    expect(rewind(trace, 70, 45)).toEqual({ trace: trace.slice(0, 2), tapS: null });
+    expect(rewind(trace, 30, 45).tapS).toBe(30);
+    expect(rewind([], null, 45)).toEqual({ trace: [], tapS: null });
   });
 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import { BREW_METHODS, INSTANT_KINDS, stepMotion, type BrewMethod, type BrewStep } from "../lib/brewCatalogue";
-import { buildTimeline, formatTimer, stepIndexAt, stepPhase } from "../lib/brewTimer";
+import { buildTimeline, formatTimer, rewind, stepIndexAt, stepPhase, tapSeconds } from "../lib/brewTimer";
 import { TechniqueMotion } from "./TechniqueMotion";
 import { GlossText } from "./GlossText";
 import { firstMentions } from "../lib/glossary";
@@ -246,10 +246,18 @@ export function BrewTimer({
       window.removeEventListener("touchend", primeSpeech, true);
       window.removeEventListener("click", primeSpeech, true);
       window.removeEventListener("keydown", primeSpeech, true);
-      void audio.current?.close().catch(() => {});
-      cancelSpeech();
     };
   }, [onClose]);
+
+  // Only when the timer really closes: `onClose` is new on every render of the page, and a closed AudioContext stays silent.
+  useEffect(
+    () => () => {
+      void audio.current?.close().catch(() => {});
+      audio.current = null;
+      cancelSpeech();
+    },
+    [],
+  );
 
   function start() {
     primeSpeech();
@@ -303,7 +311,7 @@ export function BrewTimer({
 
   function markDrawdown() {
     if (startPerf.current == null) return;
-    setDrawTap(Math.round(((performance.now() - startPerf.current) / 1000) * 10) / 10);
+    setDrawTap(tapSeconds(performance.now(), startPerf.current, running || done ? null : banked.current));
   }
 
   function pause() {
@@ -367,8 +375,16 @@ export function BrewTimer({
   }
 
   function jumpTo(seconds: number) {
+    if (seconds < elapsed) {
+      const kept = rewind(trace.current, drawTap, seconds);
+      trace.current = kept.trace;
+      setDrawTap(kept.tapS);
+    }
+    const now = performance.now();
     banked.current = seconds;
-    startedAt.current = running ? performance.now() : null;
+    startedAt.current = running ? now : null;
+    // The tap and the scale readings count from here too.
+    if (startPerf.current != null) startPerf.current = now - seconds * 1000;
     lastIdx.current = stepIndexAt(timeline, seconds);
     lastPhase.current = "";
     setToggled({});

@@ -20,21 +20,41 @@ export function isThemePref(v: unknown): v is ThemePref {
   return v === "system" || v === "light" || v === "dark";
 }
 
-export function loadThemePref(): ThemePref {
+/** Choices the browser refused to save (storage full or blocked): they stand for this session. */
+const unsaved = new Map<string, string>();
+
+function readChoice(key: string): string | null {
+  const kept = unsaved.get(key);
+  if (kept !== undefined) return kept;
   try {
-    const v = localStorage.getItem(THEME_KEY);
-    return isThemePref(v) ? v : "system";
+    return localStorage.getItem(key);
   } catch {
-    return "system";
+    return null;
   }
 }
 
-export function saveThemePref(pref: ThemePref): void {
+function writeChoice(key: string, value: string): void {
   try {
-    localStorage.setItem(THEME_KEY, pref);
+    localStorage.setItem(key, value);
+    unsaved.delete(key);
   } catch {
-    /* storage unavailable: the choice lasts for this session only */
+    unsaved.set(key, value);
   }
+}
+
+/** Another tab saved `key` (null: it cleared everything), so its value wins over one kept here. */
+export function dropUnsaved(key: string | null): void {
+  if (key === null) unsaved.clear();
+  else unsaved.delete(key);
+}
+
+export function loadThemePref(): ThemePref {
+  const v = readChoice(THEME_KEY);
+  return isThemePref(v) ? v : "system";
+}
+
+export function saveThemePref(pref: ThemePref): void {
+  writeChoice(THEME_KEY, pref);
   if (typeof window !== "undefined") window.dispatchEvent(new Event(THEME_EVENT));
 }
 
@@ -43,20 +63,12 @@ export function isColourStyle(v: unknown): v is ColourStyle {
 }
 
 export function loadColourStyle(): ColourStyle {
-  try {
-    const v = localStorage.getItem(STYLE_KEY);
-    return isColourStyle(v) ? v : DEFAULT_STYLE;
-  } catch {
-    return DEFAULT_STYLE;
-  }
+  const v = readChoice(STYLE_KEY);
+  return isColourStyle(v) ? v : DEFAULT_STYLE;
 }
 
 export function saveColourStyle(style: ColourStyle): void {
-  try {
-    localStorage.setItem(STYLE_KEY, style);
-  } catch {
-    /* storage unavailable: the choice lasts for this session only */
-  }
+  writeChoice(STYLE_KEY, style);
   if (typeof window === "undefined") return;
   // Set before anyone re-renders, so code that reads colours from the page while rendering sees the new set.
   document.documentElement.dataset.style = style;

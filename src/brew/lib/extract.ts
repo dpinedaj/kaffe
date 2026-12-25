@@ -484,7 +484,6 @@ function tipsFor(
 }
 
 export function loadExtractHistory(): ExtractHistoryItem[] {
-  if (typeof localStorage === "undefined") return [];
   try {
     const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as ExtractHistoryItem[];
     return Array.isArray(raw) ? raw.filter((x) => x && Number.isFinite(x.tds) && Number.isFinite(x.ey)) : [];

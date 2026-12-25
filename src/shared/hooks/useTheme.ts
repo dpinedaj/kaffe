@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   THEME_EVENT,
   applyTheme,
+  dropUnsaved,
   loadColourStyle,
   loadThemePref,
   resolveTheme,
@@ -36,13 +37,17 @@ export function useTheme(): {
       setPrefState(loadThemePref());
       setStyleState(loadColourStyle());
     };
+    const onStorage = (e: StorageEvent) => {
+      dropUnsaved(e.key);
+      onPref();
+    };
     mq?.addEventListener("change", onMq);
     window.addEventListener(THEME_EVENT, onPref);
-    window.addEventListener("storage", onPref);
+    window.addEventListener("storage", onStorage);
     return () => {
       mq?.removeEventListener("change", onMq);
       window.removeEventListener(THEME_EVENT, onPref);
-      window.removeEventListener("storage", onPref);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 

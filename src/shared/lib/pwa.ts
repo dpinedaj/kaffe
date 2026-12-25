@@ -137,9 +137,10 @@ export function initPwa(): void {
   });
   void checkInstalled();
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
+  window.addEventListener("load", async () => {
+    // With site data blocked, reading navigator.serviceWorker throws.
+    await Promise.resolve()
+      .then(() => navigator.serviceWorker.register("./sw.js"))
       .then((reg) => {
         const track = (sw: ServiceWorker | null) => {
           if (!sw) return;
