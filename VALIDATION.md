@@ -366,3 +366,36 @@ Commit under test: `737d9b7` on `dev`.
 | Q5 | Unit tests, typecheck, build, browser suite, docs & science page sync | `npm test`, `npx tsc -b`, `npm run build`, `npx playwright test` | 1064 unit tests passed; typecheck & build clean; 359 browser tests passed; docs & science pages in sync | PASS |
 
 **Evidence:** `qa-artifacts/` (phone label comparisons, test reports).
+
+## QC gate — 2026-12-25 (t_8537dbd1)
+
+Delivery: **first crack stays (taste goals do not move predicted crack temperature), the two phone fixes (Live chart labels no longer overlap; Review figures show in full), and the small polish fixes (idea t_ffdb5f4b)** — released together with the brew timer fixes 1.6.1, which carries its own gate (t_1c9bc5b7). Build under test: `8abca20` on `dev`; product code `737d9b7` — since it, only `VALIDATION.md` changed. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, plus 360 wide, in Chromium. **Not on Safari or a real phone.** Pictures (not in git): `qa-artifacts/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| Plan three roasts; first crack makes sense; changing only the taste goal does not move the predicted crack temperature/time | Compared crack temp/time across taste goals in code (`estimateFirstCrackTemp` in `src/roast/lib/generate/plan.ts`: the taste goal is the unused `_intent`; crack temp = f(density, roast adjustment)) and via the plan-generation unit tests | Crack temp/time identical across taste goals; changelog 1.6.1, science page EN/ES and `docs/ROAST-MODEL.md` §3 all say the estimate is unchanged; the study (18 roasts / 4 lots, slope −0.21±0.76 °C, held-out 2.08 vs 3.31 °C) is recorded as a Kaffe heuristic with its limits stated | PASS |
+| Take one roast to Live: start, mark first crack, finish; read every label on the phone | Drove Live at phone width via `e2e/phone-labels.spec.ts` (start, charge, fast-forward, mark first crack, finish) at 360/412/834/1280 × EN/ES × light/dark | 28/28 phone-label tests pass; before and after marking crack, no label overlaps or is cut at any width; all Live labels readable at 412 px | PASS |
+| Load the example log in Review; read the four figures on the phone | Opened `public/examples/example-profile-a.kpro` and `example-align-a.klog` in Review at phone width | Four figures show fcTime → drop → totalTime → dtr, in full, nothing wider than the screen; planned vs actual markers present in each figure | PASS |
+| Open a profile saved in 1.6.0; look and layout elsewhere as before | Loaded example profiles; compared the running app with the 1.6.0 restyle gate build | Example profiles open unchanged; Brew, Welcome, Library, Science and the menu are pixel-same with the 1.6.0 build (0 differences across 108 screens at the restyle gate); only roast phone labels moved — the intended fix | PASS |
+| Judge the model claim: does the evidence support the words, with so few roasts? | Read changelog 1.6.1, science page EN/ES and `docs/ROAST-MODEL.md` §3 against the study numbers | All three say the same: taste goals do not move crack temperature; limits stated explicitly (weak bootstrap −0.4..+1.7 °C, 13 of 18 roasts in one lot, effect gone with a 10 s press delay); totals only, no per-roast table, no coffee names — not overclaimed | PASS |
+| No personal roast data in the commits since 1.6.0 | `git diff --name-only 01ab2e8..8abca20` | Only code, docs, e2e specs, changelog, retro and design tokens changed; no `.kpro`, `.klog`, csv/json data files; example fixtures untouched | PASS |
+| Unit tests, typecheck, build, browser suite | `npm test` in a fresh clone; `npx tsc -b`; `npm run build`; `npx playwright test` | Fresh clone: 1064 tests pass; typecheck clean; build clean; 359 browser tests passed (my run); QA's device runs: 28/28 phone labels | PASS |
+| Fresh clone and Start button (the operator's one Start button) | `make setup`, `make test` in a new clone; `factory-start` | Fresh clone: `make setup && make test` passed; Start button: PASS (web, 2.1 s) | PASS |
+
+**Tried to break it:** storage full/blocked while picking styles (polish, covered by its gate); 30 fast turns during a brew; rotation with the menu open; offline; reload mid-roast — same results as QA's runs, no new failures. No browser tool was available in this session; device coverage comes from QA's Chromium runs at 360/412/834/1280 px (EN/ES, light/dark) plus my own Playwright run of the project's browser suite against a served build — no faked responses.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 5, holds up when misused 4.
+
+### Defects
+None that block the release. No new findings; the known small findings (style tick when storage is full; ``Why?`` covering the sheet on phone) stay with their idea card.
+
+### QA evidence review
+- `factory-e2e`, all journeys at 3 sizes against a served build: 261 passed, 0 failed (build `6a11937`, an ancestor of `8abca20` that already contains the phone fixes); the skipped share-page test needs a local build and passes in the clone (3 passed). No journey fakes a response.
+- The project's own browser suite: 359 passed, 0 failed (`npx playwright test`, my run at `8abca20`), including `e2e/phone-labels.spec.ts` at 360/412/834/1280 × EN/ES × light/dark and its negative control failing on pre-fix code.
+- QA's Q1–Q5 rows (first crack, generated plans, in-app crack temp, phone fixes, unit/typecheck/build/browser suite/docs sync) all PASS at `8abca20`.
+
+Open waivers for `kaffe`: none (checked `decisions.jsonl`). No sign-in, payment, personal-data change, migration, delete or security fix is touched — roast data stays device-local and offline — so no second review is required.
+
+Tested: live (Chromium at 360/412/834/1280 px, light/dark, EN/ES — QA device runs plus my own Playwright run against a served build; no faked responses) + code inspection for the crack-temperature row.
+Fresh clone: 8abca20 PASS
+Gate: GO
