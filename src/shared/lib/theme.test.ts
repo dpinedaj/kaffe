@@ -5,11 +5,14 @@ import {
   THEME_COLOR,
   THEME_EVENT,
   applyTheme,
+  dropUnsaved,
   isColourStyle,
   isThemePref,
   loadColourStyle,
+  loadThemePref,
   resolveTheme,
   saveColourStyle,
+  saveThemePref,
   type ColourStyle,
   type ThemePref,
 } from "./theme";
@@ -40,7 +43,10 @@ function firstPaint(): void {
   new Function(script)();
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  dropUnsaved(null);
+});
 
 describe("theme", () => {
   it("resolves system by the OS preference", () => {
@@ -109,5 +115,39 @@ describe("colour style", () => {
     }
     const manifest = JSON.parse(read("public/manifest.webmanifest"));
     expect([manifest.theme_color, manifest.background_color]).toEqual([THEME_COLOR.latte.dark, THEME_COLOR.latte.dark]);
+  });
+});
+
+describe("a browser that refuses to save", () => {
+  const refuse = (): never => {
+    throw new Error("QuotaExceededError");
+  };
+
+  it.each([
+    ["saving fails", (k: string) => (k === "kaffe.colours" ? "cherry" : "light")],
+    ["storage is blocked", refuse],
+  ])("%s: both choices are kept for the session", (_, getItem) => {
+    fakePage({}, true);
+    vi.stubGlobal("localStorage", { getItem, setItem: refuse });
+    saveColourStyle("green");
+    saveThemePref("dark");
+    expect(loadColourStyle()).toBe("green");
+    expect(loadThemePref()).toBe("dark");
+  });
+
+  it("a later save that works, or one from another tab, wins over the kept value", () => {
+    const page = fakePage({}, true);
+    const working = localStorage;
+    vi.stubGlobal("localStorage", { getItem: working.getItem, setItem: refuse });
+    saveColourStyle("green");
+    saveThemePref("dark");
+    vi.stubGlobal("localStorage", working);
+    saveColourStyle("cherry");
+    expect(loadColourStyle()).toBe("cherry");
+    page.data.set("kaffe.colours", "latte");
+    expect(loadColourStyle()).toBe("latte");
+    page.data.set("kaffe.theme", "light");
+    dropUnsaved("kaffe.theme"); // what useTheme does on the storage event
+    expect(loadThemePref()).toBe("light");
   });
 });

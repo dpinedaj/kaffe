@@ -96,7 +96,11 @@ export function roastDateFor(days: number, now = new Date()): string {
 
 const KEY = "kaffe.library.v1";
 
+/** Site data blocked: the library is kept here for this visit. A full disk still throws, so no save looks done. */
+let session: SavedProfile[] | null = null;
+
 export function loadLibrary(): SavedProfile[] {
+  if (session) return [...session];
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
@@ -110,7 +114,13 @@ export function loadLibrary(): SavedProfile[] {
 }
 
 export function saveLibrary(items: SavedProfile[]): void {
-  localStorage.setItem(KEY, JSON.stringify(items));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(items));
+    session = null;
+  } catch (e) {
+    if ((e as Error)?.name !== "SecurityError") throw e;
+    session = [...items];
+  }
 }
 
 export function upsertProfile(item: SavedProfile): SavedProfile[] {

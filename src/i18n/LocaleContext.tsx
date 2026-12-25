@@ -5,7 +5,6 @@ import type { MessageKey } from "./en";
 const KEY = "kaffe.locale";
 
 function readLocale(): Locale {
-  if (typeof localStorage === "undefined") return "en";
   try {
     const raw = localStorage.getItem(KEY);
     return raw === "es" || raw === "en" ? raw : "en";
@@ -82,6 +81,7 @@ export function LocaleSwitch() {
         <button
           key={item.id}
           type="button"
+          aria-pressed={locale === item.id}
           className={`min-h-8 min-w-8 rounded-md px-2 text-[12px] font-semibold ${
             locale === item.id ? "bg-card2 text-fg" : "text-muted"
           }`}

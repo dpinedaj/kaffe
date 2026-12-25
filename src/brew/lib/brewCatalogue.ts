@@ -340,7 +340,6 @@ export function bagBrewFields(bag: BrewBag): {
 
 export function loadBrewBag(): BrewBag {
   const fallback = defaultBrewBag();
-  if (typeof localStorage === "undefined") return fallback;
   try {
     const raw = localStorage.getItem(BAG_KEY);
     if (!raw) return fallback;
@@ -383,7 +382,6 @@ export function loadBrewBag(): BrewBag {
 }
 
 export function saveBrewBag(bag: BrewBag): void {
-  if (typeof localStorage === "undefined") return;
   try {
     localStorage.setItem(BAG_KEY, JSON.stringify(bag));
   } catch {
@@ -490,7 +488,6 @@ export function snapshotFromKpro(profile: KproProfile): BrewRoastSnapshot {
 }
 
 export function loadKitchenAltitudeM(): number | undefined {
-  if (typeof localStorage === "undefined") return undefined;
   try {
     const raw = localStorage.getItem(KITCHEN_KEY);
     if (raw == null || raw === "") return undefined;
@@ -502,7 +499,6 @@ export function loadKitchenAltitudeM(): number | undefined {
 }
 
 export function saveKitchenAltitudeM(metres: number | undefined): void {
-  if (typeof localStorage === "undefined") return;
   try {
     if (metres == null || !Number.isFinite(metres)) localStorage.removeItem(KITCHEN_KEY);
     else localStorage.setItem(KITCHEN_KEY, String(clampAltitude(metres)));
