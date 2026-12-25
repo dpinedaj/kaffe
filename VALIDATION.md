@@ -311,3 +311,42 @@ Commit under test: `aa1977e` (and `c85aaef` / HEAD of dev). "Before" baseline = 
 
 Evidence: `qa-artifacts/` (and `/tmp/qa-artifacts-pass`).
 
+
+## QC gate — 2026-12-25 (t_1c9bc5b7)
+
+Delivery: **Kaffe 1.6.1, the brew timer fixes**, released together with the small polish. Build under test: `5647fa7` on `dev` (product code `6a11937`), compared with 1.6.0 (`722a4e2`).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real tablet or phone.** Pictures (not in git): `qa-artifacts/qc/t_1c9bc5b7/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| Finding 1: turning a tablet keeps the brew | Real seconds, turned at 0:06, then three more turns | 0:06, 0:08, 0:09, 0:10, always running. 1.6.0, same steps: 0:00 and stopped | PASS |
+| Finding 2: "Drawdown done" shows the clock's time | Jump here from 0:47 to 1:30, tapped at 2:03, three sizes | "Drawdown done at 2:03" on all three. 1.6.0 on the tablet: 1:20 | PASS |
+| One whole V60 in real seconds on the tablet, 14 turns, sound on, simulated scale, then rated | Recorded the clock, the steps, every tone and the sound the page put out; same brew without turns on 1.6.1 and 1.6.0 | 0:00 to 2:30, no second skipped, within 0.05 s of real time; steps change at 0:45, 1:30, 2:30; three beeps and a chime at each change and the end chime, none missed or doubled, same as without turns. 1.6.0 went silent after the first beep, even without a turn | PASS |
+| Time in the brew log | Rated that brew; then one with turns, a jump and a tap at 2:03, read in My coffees | First: 146 s for a tap at 2:26. Second: "2:03 (recipe 2:30) · drawdown 0:00"; 1.6.0 logs 2:30 for the same steps | PASS |
+| Pause, Jump here, Reset, Again, Close, Escape; same look | 14 moments on both versions with the clock held still, three sizes, text and pixels compared | Same clock, same text, at most 9 pixels apart in all 42 pairs | PASS |
+| An installed 1.6.0 updates and keeps its data | Saved a coffee, a rated cup and a roast in 1.6.0 (tablet), put 1.6.1 on the same address, pressed "Update ready", went offline | Offered, applied, no stored entry changed; the coffee and the roast are listed offline | PASS |
+| Polish: chosen style, theme and language | 9 style and theme picks × 3 sizes, with saving working, storage full and storage blocked; EN and ES on Welcome and in the menu | 81 of 81 picks: page and tick agree; the language buttons say which is chosen; no errors; no blank page | PASS |
+| Polish: "Why?" easier to tap | Pressed 3 px above the word, on Brew and the roast result, three sizes | Every press counts. On the roast result the page opens behind the sheet, as in 1.6.0 (below) | PASS |
+| Fresh clone and Start button | `make setup`, `make test` in a new clone; `factory-start` | 106 files, 1059 tests pass; Start button PASS in 2.2 s | PASS |
+
+**Tried to break it:** 30 fast turns while running (5 s on the clock, 5.2 s real); turning with the Rate sheet half filled in (the choice stays); 8 fast taps on Pause and Resume; tapping drawdown again, and while paused; jumping back; closing, then turning (stays closed, reopens at 0:00); Spanish, Kaffe green, night, turned in the last 10 seconds. All correct, no errors.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 5, **holds up when misused 4 (it was 3)**. Not 5 because a reload still loses a running brew, which this delivery left out of scope.
+
+### Defects
+None that block the release. Filed as one idea card:
+- Already in 1.6.0, all three sizes: "Why?" on the roast result opens How Kaffe works behind the Result sheet. Nothing seems to happen until you press Done. Picture: `why-covered-phone.png`.
+- Tests only: see the crawl and "Why?" notes below.
+
+### QA evidence review
+- `factory-e2e`, all journeys, 3 sizes, against a served build of this commit: 261 passed, 0 failed, 3 skipped. The skipped share-page test needs a local build; run in the clone: 3 passed. The timer journeys use the real app and check the clock, the tones and the saved numbers.
+- The project's own browser suite (`CI=1 npm run e2e`): 328 passed, 1 flaky, **2 failed**, all in `e2e/ux-crawl.spec.ts`: "roast-plan-zonesTab" (375, es), "dead buttons 1440 › roast-plan-result"; flaky "roast-live" (1440). All three failed again in a second run on their own. Cause: the crawl looks for a control once, without waiting for the Roast page to load. Right after loading, two of these controls were missing in 9 of 10 tries on 1.6.1 and 7 of 10 on 1.6.0, and appeared every time when waited for. A test fault, not a product fault, but it can stop the release card's `CI=1 npm run e2e`.
+- The "Why?" journey checks that the section is on screen, not that something covers it, so it missed the finding above.
+
+Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration is touched, so no second review.
+**The small polish has its own gate, t_c3690b1c, still running when this was written.** This GO covers what I saw of it here; if that gate says NO-GO, 1.6.1 must not be released.
+**Before publishing:** turn a real tablet during a brew, with sound on.
+
+Tested: live
+Fresh clone: 5647fa7 PASS
+Gate: GO
