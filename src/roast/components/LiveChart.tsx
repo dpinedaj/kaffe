@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { useElementWidth } from "../hooks/useElementWidth";
 import { clockTick, timeTickAnchor, timeTicks } from "../lib/chart";
+import { placeLabels } from "../lib/chartLabels";
 import { chartTheme, isHighContrast, niceScale, paneLayout } from "../lib/chartTheme";
 import { useTheme } from "../../shared/hooks/useTheme";
 import { formatClock, sampleAtTime } from "../lib/curve";
@@ -11,8 +12,19 @@ import type { Point } from "../../shared/lib/kpro";
 
 const TITLE_BAND = 18;
 const GAP = 8;
+/** A second row of planned labels, when one is not enough. */
+const ROW_H = 13;
 const PAD = { l: 48, r: 16, t: 10, b: 28 };
 type Pane = { top: number; height: number };
+
+let ruler: CanvasRenderingContext2D | null | undefined;
+/** Width of an 11 px chart label in the chart's own font. */
+function textWidth(text: string, weight: number, family: string): number {
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return text.length * 6.5;
+  ruler.font = `${weight} 11px ${family}`;
+  return ruler.measureText(text).width;
+}
 
 /** Seconds of the planned axis: the end of the plan, the curve, or the clock, whichever is last (never under a minute). */
 export function liveAxisMax(plan: RoastPlan | null, curve: Point[], nowS: number | null): number {
@@ -68,22 +80,7 @@ export function LiveChart({
   const lastMic = micHist.length ? micHist[micHist.length - 1].t : 0;
   const tMax = liveAxisMax(plan, curve, Math.max(nowS ?? 0, lastMic) || null);
   const PLOT_W = W - PAD.l - PAD.r;
-  const [bean$, mic$] = paneLayout(PAD.t, H - PAD.t - PAD.b, GAP, [0.78, 0.22]).map((p) => ({
-    top: p.top + TITLE_BAND,
-    height: Math.max(20, p.height - TITLE_BAND),
-  })) as [Pane, Pane];
-  const vs = curve.map((p) => p.v);
-  const bS = niceScale(vs.length ? Math.min(...vs) : 40, vs.length ? Math.max(...vs) : 220, 5);
-  const micMax = Math.max(0.02, ...micHist.map((s) => s.v));
   const x = (s: number) => PAD.l + (Math.min(s, tMax) / tMax) * PLOT_W;
-  const yB = (v: number) => bean$.top + (1 - (v - bS.min) / (bS.max - bS.min)) * bean$.height;
-  const yM = (v: number) => mic$.top + (1 - Math.min(1, v / micMax)) * mic$.height;
-  const path = (pts: readonly { t: number; v: number }[], f: (v: number) => number) =>
-    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${f(p.v).toFixed(1)}`).join(" ");
-  const ticks = timeTicks(tMax, PLOT_W);
-  const bottom = mic$.top + mic$.height;
-  const nowX = nowS != null ? x(nowS) : null;
-
   const planned: [string, number | null][] = [
     [t("live.tl.cc"), plan?.yellowS ?? null],
     [t("live.tl.fc"), plan?.fcS ?? null],
@@ -92,6 +89,40 @@ export function LiveChart({
   const marked: [string, number][] = [];
   if (ccS != null) marked.push([t("live.tl.cc"), ccS]);
   if (fcS != null) marked.push([t("live.tl.fc"), fcS]);
+
+  // Labels of lines that are close together step aside (or down) so that none covers another.
+  const family = boxRef.current ? getComputedStyle(boxRef.current).fontFamily : "sans-serif";
+  const events = planned.flatMap(([label, s]) => (s == null ? [] : [{ label, x: x(s), width: textWidth(label, 400, family) }]));
+  const eventAt = placeLabels(events, {
+    min: 2,
+    max: W - 2,
+    rows: 2,
+    sides: ["center", "left", "right"],
+    taken: hasCurve ? [[PAD.l + 6, PAD.l + 6 + textWidth(t("curve.paneBean"), 600, family)]] : [],
+  });
+  const marks = marked.map(([label, s]) => {
+    const text = `${label} ${formatClock(s)}`;
+    return { label, text, x: x(s), width: textWidth(text, 600, family) };
+  });
+  const markAt = placeLabels(marks, { min: PAD.l + 2, max: W - 2, rows: 3, sides: ["right", "left"] });
+
+  const extraRow = eventAt.some((p) => p.row > 0) ? ROW_H : 0;
+  const [bean$, mic$] = paneLayout(PAD.t, H - PAD.t - PAD.b, GAP, [0.78, 0.22]).map((p) => ({
+    top: p.top + TITLE_BAND,
+    height: Math.max(20, p.height - TITLE_BAND),
+  })) as [Pane, Pane];
+  bean$.top += extraRow;
+  bean$.height -= extraRow;
+  const vs = curve.map((p) => p.v);
+  const bS = niceScale(vs.length ? Math.min(...vs) : 40, vs.length ? Math.max(...vs) : 220, 5);
+  const micMax = Math.max(0.02, ...micHist.map((s) => s.v));
+  const yB = (v: number) => bean$.top + (1 - (v - bS.min) / (bS.max - bS.min)) * bean$.height;
+  const yM = (v: number) => mic$.top + (1 - Math.min(1, v / micMax)) * mic$.height;
+  const path = (pts: readonly { t: number; v: number }[], f: (v: number) => number) =>
+    pts.map((p, i) => `${i === 0 ? "M" : "L"} ${x(p.t).toFixed(1)} ${f(p.v).toFixed(1)}`).join(" ");
+  const ticks = timeTicks(tMax, PLOT_W);
+  const bottom = mic$.top + mic$.height;
+  const nowX = nowS != null ? x(nowS) : null;
 
   return (
     <div ref={boxRef} className="relative min-h-0 w-full flex-1" data-testid="live-chart">
@@ -154,22 +185,20 @@ export function LiveChart({
         </text>
 
         {/* Planned events: dashed neutral hairlines across both panes, labelled in the title band. */}
-        {planned.map(([label, s]) =>
-          s == null ? null : (
-            <g key={`p-${label}`} pointerEvents="none" data-event="planned">
-              <line x1={x(s)} x2={x(s)} y1={bean$.top} y2={bottom} stroke={th.event} strokeWidth="1" strokeDasharray="4 4" />
-              <text x={x(s)} y={bean$.top - 6} textAnchor="middle" fill={th.muted} fontSize="11">
-                {label}
-              </text>
-            </g>
-          ),
-        )}
+        {events.map((e, i) => (
+          <g key={`p-${e.label}`} pointerEvents="none" data-event="planned">
+            <line x1={e.x} x2={e.x} y1={bean$.top} y2={bottom} stroke={th.event} strokeWidth="1" strokeDasharray="4 4" />
+            <text x={eventAt[i].left} y={bean$.top - 6 - eventAt[i].row * ROW_H} fill={th.muted} fontSize="11">
+              {e.label}
+            </text>
+          </g>
+        ))}
         {/* Your marks: solid, with the time you pressed. */}
-        {marked.map(([label, s]) => (
-          <g key={`m-${label}`} pointerEvents="none" data-event="marked">
-            <line x1={x(s)} x2={x(s)} y1={bean$.top} y2={bottom} stroke={th.label} strokeWidth="1.5" />
-            <text x={x(s) + 4} y={bean$.top + 12} fill={th.label} fontSize="11" fontWeight="600">
-              {label} {formatClock(s)}
+        {marks.map((m, i) => (
+          <g key={`m-${m.label}`} pointerEvents="none" data-event="marked">
+            <line x1={m.x} x2={m.x} y1={bean$.top} y2={bottom} stroke={th.label} strokeWidth="1.5" />
+            <text x={markAt[i].left} y={bean$.top + 12 + markAt[i].row * 14} fill={th.label} fontSize="11" fontWeight="600">
+              {m.text}
             </text>
           </g>
         ))}
