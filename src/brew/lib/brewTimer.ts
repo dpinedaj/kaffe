@@ -1,4 +1,5 @@
 import { INSTANT_KINDS, type BrewStep } from "./brewCatalogue";
+import type { TraceSample } from "./scale/drawdown";
 
 export interface TimedStep {
   s: number;
@@ -91,4 +92,17 @@ export function stepPhase(step: BrewStep, nextStartS: number, elapsedS: number):
     return { phase: "wait", remainingS: untilNext, expectedG: toG, pourEndS: endS };
   }
   return { phase: "other", remainingS: untilNext };
+}
+
+/**
+ * Brew-clock seconds of a "Drawdown done" tap. `zeroMs` is when the clock read 0:00. A paused clock stands at
+ * `pausedAtS`; pass null while it runs, and after its end, where real time goes on counting.
+ */
+export function tapSeconds(nowMs: number, zeroMs: number, pausedAtS: number | null): number {
+  return Math.round((pausedAtS ?? (nowMs - zeroMs) / 1000) * 10) / 10;
+}
+
+/** What is left of the scale readings and the drawdown tap after the clock is moved back to `toS`. */
+export function rewind(trace: TraceSample[], tapS: number | null, toS: number): { trace: TraceSample[]; tapS: number | null } {
+  return { trace: trace.filter((r) => r.tS <= toS), tapS: tapS != null && tapS > toS ? null : tapS };
 }

@@ -43,7 +43,11 @@ export function effectiveModel(cfg: ByokConfig): string {
   return cfg.model || AI_PROVIDERS[cfg.provider].defaultModel;
 }
 
+/** Site data blocked: the key is kept here for this visit only. */
+let session: ByokConfig | null = null;
+
 export function loadByok(): ByokConfig | null {
+  if (session) return session;
   try {
     return parseByok(localStorage.getItem(BYOK_STORAGE_KEY));
   } catch {
@@ -52,10 +56,17 @@ export function loadByok(): ByokConfig | null {
 }
 
 export function saveByok(cfg: ByokConfig): void {
-  localStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(cfg));
+  try {
+    localStorage.setItem(BYOK_STORAGE_KEY, JSON.stringify(cfg));
+    session = null;
+  } catch (e) {
+    if ((e as Error)?.name !== "SecurityError") throw e;
+    session = parseByok(JSON.stringify(cfg));
+  }
 }
 
 export function forgetByok(): void {
+  session = null;
   try {
     localStorage.removeItem(BYOK_STORAGE_KEY);
   } catch {

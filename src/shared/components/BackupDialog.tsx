@@ -54,10 +54,15 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   }
 
   async function saveDownload() {
-    const { name, text } = await fresh();
-    download(name, text);
-    setError(null);
-    setMessage(t("backup.saved", { name }));
+    try {
+      const { name, text } = await fresh();
+      download(name, text);
+      setError(null);
+      setMessage(t("backup.saved", { name }));
+    } catch {
+      setMessage(null);
+      setError(t("backup.saveFailed"));
+    }
   }
 
   async function saveFolder() {
