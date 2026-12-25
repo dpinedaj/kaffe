@@ -46,6 +46,15 @@ describe("Maillard slope cap", () => {
   });
 });
 
+describe("first-crack estimate and taste goals", () => {
+  // The science page, docs/ROAST-MODEL.md §3 and the changelog say this: change them together.
+  it("moves about 2 °C lower for Floral than with no goal", () => {
+    const none = generateProfile({ ...defaultIntent(), flavors: [] });
+    const floral = generateProfile({ ...defaultIntent(), flavors: [{ id: "floral", weight: 1 }] });
+    expect(floral.autoFirstCrackTemp - none.autoFirstCrackTemp).toBeCloseTo(-2, 0);
+  });
+});
+
 describe("profile description", () => {
   const g = generateProfile(defaultIntent());
 

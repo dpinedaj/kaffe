@@ -9,6 +9,7 @@
 - **Colours:** the tick follows the style you pick, also when the browser cannot save it
 - **"Why?"** is easier to tap
 - **Screen readers** now say which language is chosen
+- **First crack and taste goals, explained.** Kaffe's estimate still moves with the taste goal (for example, about 2 °C lower with Floral on a washed Light plan). In 18 logged roasts from 4 lots the measured crack did not follow it (held-out error would be 2.08 °C without the taste term vs 3.31 °C with it — totals across the study roasts), but the evidence is too weak to change the estimate yet; see docs/ROAST-MODEL.md §3.
 
 ## 1.6.0 — 2026-12-24
 
