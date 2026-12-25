@@ -5,7 +5,6 @@ import type { MessageKey } from "./en";
 const KEY = "kaffe.locale";
 
 function readLocale(): Locale {
-  if (typeof localStorage === "undefined") return "en";
   try {
     const raw = localStorage.getItem(KEY);
     return raw === "es" || raw === "en" ? raw : "en";

@@ -189,7 +189,6 @@ export function viewUserRecipe(
 }
 
 export function loadMine(): UserBrewRecipe[] {
-  if (typeof localStorage === "undefined") return [];
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return [];
@@ -202,7 +201,6 @@ export function loadMine(): UserBrewRecipe[] {
 }
 
 export function saveMine(items: UserBrewRecipe[]): void {
-  if (typeof localStorage === "undefined") return;
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
   } catch {

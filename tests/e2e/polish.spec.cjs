@@ -113,6 +113,39 @@ test('localStorage fully blocked from the start: welcome, then page, tick and ar
   expect(errors).toEqual([])
 })
 
+test('localStorage fully blocked: Brew, a recipe, Kitchen setup and Roast work with no page errors', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('blocked', 'SecurityError') } })
+  })
+  await page.goto(`${base}/`)
+  await page.getByRole('button', { name: /^I brew coffee/ }).click()
+  await page.getByRole('button', { name: /^Dial in every cup/ }).click()
+
+  // A recipe, through to its step timer.
+  await visible(page.getByRole('button', { name: /^Start brewing|^Brew this|^Start$/ })).first().click()
+  await expect(visible(page.getByRole('button', { name: /Start|Pause|Stop/ })).first()).toBeVisible()
+  await page.goto(`${base}/`)
+  await page.getByRole('button', { name: /^I brew coffee/ }).click()
+  await page.getByRole('button', { name: /^Dial in every cup/ }).click()
+
+  await menuButton(page).click()
+  await page.getByRole('menuitem', { name: /^Kitchen setup/ }).click()
+  await expect(page.getByRole('dialog', { name: 'Kitchen setup' })).toBeVisible()
+
+  // Roast: a saved profile is kept for this visit.
+  await page.goto(`${base}/`)
+  await page.getByRole('button', { name: /^I roast too/ }).click()
+  await page.getByRole('button', { name: /^Start roasting/ }).click()
+  await page.getByRole('button', { name: /^Dial in every cup/ }).click()
+  await visible(page.getByRole('button', { name: 'Save to library' })).first().click()
+  await expect(visible(page.getByText('Saved ✓')).first()).toBeVisible()
+  await visible(page.getByRole('button', { name: 'Library', exact: true })).first().click()
+  await expect(visible(page.getByRole('button', { name: 'Open', exact: true })).first()).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('reading and writing both refused from the start: welcome, then page, tick and aria-pressed agree', async ({ page }) => {
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
