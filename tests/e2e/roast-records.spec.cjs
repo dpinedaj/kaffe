@@ -268,6 +268,7 @@ test('AC4: "Save to library" after roasting an unsaved plan keeps one entry, and
   await goTo(page, EN.plan)
   await button(page, EN.save).first().click()
   await openLibrary(page)
+  await expect(rows(page).first()).toBeVisible() // or the picture is taken before the list draws
   await shot(page, info, 'ac4-save-after-roast')
   expect((await stored(page)).map((i) => i.roasts?.length ?? 0), 'roasts per entry after Save').toEqual([1])
   await goTo(page, EN.plan)
