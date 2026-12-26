@@ -40,8 +40,8 @@ const MIC_TEXT: Record<MicState, MessageKey> = {
 function StripTile({ value, label, className = "" }: { value: string; label: string; className?: string }) {
   return (
     <div className={`flex min-w-0 flex-1 flex-col justify-center rounded-2xl bg-card px-3 ${className}`}>
-      <div className="truncate text-[24px] leading-none font-semibold text-fg tabular-nums">{value}</div>
-      <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
+      <div className="text-[24px] leading-none font-semibold text-fg tabular-nums">{value}</div>
+      <div className="mt-1 text-[11px] leading-tight text-muted">{label}</div>
     </div>
   );
 }
@@ -78,11 +78,11 @@ function RoastStrip() {
   const v = useStripValues();
   return (
     <div className="flex h-full gap-2" data-testid="roast-strip">
-      <div className="flex min-w-0 flex-[2] items-center gap-3 rounded-2xl bg-card px-4" data-testid="roast-clock">
+      <div className="flex min-w-0 flex-[2] flex-col items-start justify-center gap-1 rounded-2xl bg-card px-4" data-testid="roast-clock">
         <span className="text-[48px] leading-none font-bold tabular-nums md:text-[64px]" aria-live="off">
           {v.clock}
         </span>
-        <span className="min-w-0 truncate text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
+        <span className="text-[12px] leading-tight font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
       </div>
       {v.showFc && <StripTile value={v.fc.value} label={v.fc.label} />}
       {v.showDtr && <StripTile value={v.dtr.value} label={v.dtr.label} className="max-md:hidden" />}
@@ -95,9 +95,9 @@ function RoastStrip() {
 function ClockCard() {
   const v = useStripValues();
   const stat = (value: string, label: string) => (
-    <div className="min-w-0 rounded-xl bg-card2 px-3 py-2">
-      <div className="truncate text-[18px] leading-none font-semibold text-fg tabular-nums">{value}</div>
-      <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
+    <div className="flex items-baseline justify-between gap-2 rounded-xl bg-card2 px-3 py-2">
+      <span className="min-w-0 text-[11px] leading-tight text-muted">{label}</span>
+      <span className="shrink-0 text-[18px] leading-none font-semibold text-fg tabular-nums">{value}</span>
     </div>
   );
   return (
@@ -106,9 +106,9 @@ function ClockCard() {
         <div className="text-[clamp(44px,5vw,72px)] leading-none font-bold tracking-tight tabular-nums" aria-live="off">
           {v.clock}
         </div>
-        <div className="mt-1 truncate text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</div>
+        <div className="mt-1 text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</div>
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 flex flex-col gap-2">
         {v.showFc && stat(v.fc.value, v.fc.label)}
         {v.showDtr && stat(v.dtr.value, v.dtr.label)}
         {v.hasPlan && stat(v.end.value, v.end.label)}
@@ -171,8 +171,10 @@ function MiniClock({ stageRef, active }: { stageRef: RefObject<HTMLElement | nul
         visible ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-1 opacity-0"
       }`}
     >
-      <span className="text-[36px] leading-none font-bold tabular-nums text-fg">{v.clock}</span>
-      <span className="min-w-0 flex-1 truncate text-[12px] font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[36px] leading-none font-bold tabular-nums text-fg">{v.clock}</span>
+        <span className="text-[12px] leading-tight font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
+      </span>
       {v.showFc && (
         <span className="shrink-0 text-right text-[12px] text-muted">
           <span className="block text-[18px] leading-tight font-semibold text-fg tabular-nums">{v.fc.value}</span>

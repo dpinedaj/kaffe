@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.6.2 — 2026-12-26
+
+### Roast
+- **Live clock figures and phase name read in full.** During a live roast, every clock figure and the phase name shows in full on every screen size, in English and Spanish — they no longer get cut off at the edges of narrow cards or small screens.
+- **No swirl card on blooms that say not to swirl.** Hedrick b1 and b2, and the Winton bloom, now pour with a center pour motion instead of the swirl card.
+
+### Fixes
+- The desk clock card now shows each figure and its label on its own row instead of three truncated columns.
+- The roast strip and the pinned clock show the phase name in full under the clock on phone and tablet.
+- Two-digit clock times such as 12:34 read in full.
+
 ## 1.6.1 — 2026-12-24
 
 ### Fixes

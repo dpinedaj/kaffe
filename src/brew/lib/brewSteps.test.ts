@@ -177,6 +177,20 @@ describe("built-in recipe steps", () => {
     expect(stepSeconds("5 h")).toBe(18000);
   });
 
+  it("never swirls a step whose English text says not to swirl", () => {
+    // The Hedrick blooms say "Do not swirl", the Winton bloom "No stir, no swirl".
+    const notToSwirl = /(do not|don't|no) swirl/i;
+    let found = 0;
+    for (const { id, steps } of recipes.filter((r) => r.id.includes("/en/"))) {
+      const method = id.split("/")[0] as BrewMethod;
+      for (const step of steps.filter((s) => notToSwirl.test(s.detail))) {
+        found++;
+        expect(stepMotion(step, method), `${id} · ${step.at} ${step.title}`).not.toBe("swirl");
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+
   it("put clocks on the lever espresso phases and give Stanica a flip and Kyoto a valve step", () => {
     const find = (method: Parameters<typeof recommendBrew>[0]["method"], technique: string) =>
       recommendBrew({ method, roastStyle: "light", drinkPlan: "rest", daysSinceRoast: 20, technique, locale: "en" }).steps;

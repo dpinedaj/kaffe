@@ -311,8 +311,8 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const b2 = ctx.gassy ? 90 : 60;
     return [
       prep(ctx, "step.v60.hedrick.prep"),
-      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.hedrick.b1.title"), detail: tx(ctx, "step.v60.hedrick.b1.detail", { first, temp, wait: b1 }) }, 0, first),
-      bloomStep({ at: clock(b1), title: tx(ctx, "step.v60.hedrick.b2.title"), detail: tx(ctx, "step.v60.hedrick.b2.detail", { second }) }, first, second),
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.hedrick.b1.title"), detail: tx(ctx, "step.v60.hedrick.b1.detail", { first, temp, wait: b1 }) }, 0, first, { motion: "center" }),
+      bloomStep({ at: clock(b1), title: tx(ctx, "step.v60.hedrick.b2.title"), detail: tx(ctx, "step.v60.hedrick.b2.detail", { second }) }, first, second, { motion: "center" }),
       pourStep({ at: clock(b2), title: tx(ctx, "step.v60.hedrick.pour.title"), detail: tx(ctx, "step.v60.hedrick.pour.detail", { w, t }) }, second, w, { motion: "center" }),
     ];
   }
@@ -321,7 +321,7 @@ function v60Steps(ctx: BrewStepCtx, bloom: number, pour60: number, temp: string,
     const cool = ctx.finishC ?? 88;
     return [
       prep(ctx, "step.v60.winton.prep", { cool }),
-      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.winton.bloom.title"), detail: tx(ctx, "step.v60.winton.bloom.detail", { pour, temp }) }, 0, pour),
+      bloomStep({ at: "0:00", title: tx(ctx, "step.v60.winton.bloom.title"), detail: tx(ctx, "step.v60.winton.bloom.detail", { pour, temp }) }, 0, pour, { motion: "center" }),
       ...pourSeries(
         [30, 60, 90, 120],
         evenTargets(pour, w, 4),
