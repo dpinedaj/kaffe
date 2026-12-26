@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **"Why?" opens where you can see it.** On the Result sheet after a roast, it now closes the sheet and shows the science page, which was hidden behind the sheet
+
+### Tests
+- The browser checks wait for the Roast page to finish loading before they tap it (no change in the app)
+
 ## 1.6.1 — 2026-12-24
 
 ### Fixes
