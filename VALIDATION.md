@@ -295,3 +295,21 @@ Fresh clone: 6db2074 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_b6eadcef, stopped before testing)
+
+Delivery: **keep every finished roast in the Library**. Build: `8403636`.
+
+This is not a test round: no criterion was tried again, so the 10 criteria have no QC verdict on this build. QA reports all 10 as passing (section t_5e19f18b); that is not checked here.
+
+| Check | What I did | What I observed | Verdict |
+|---|---|---|---|
+| The build contains what is already live | `git fetch origin`, `git merge-base --is-ancestor 3683dc7 main` | Exit 1: `main` lacks pull request #81, Kaffe 1.6.1 | FAIL |
+
+### Defect
+- **D7 [major] Releasing this build would undo Kaffe 1.6.1**: the readable phone and chart labels, the Review figures and the first crack explanation. A trial merge of `origin/main` has no conflicts. Fix: card `fix-merge-161` of this gate, for fullstack.
+
+The full gate runs on the merged commit: every criterion by hand at 1280, 834 and 412 px, a fresh clone, `factory-e2e`, `factory-start` and `factory-gate`.
+
+Tested: not run (git check only)
+Gate: NO-GO
