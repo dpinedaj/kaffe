@@ -13,6 +13,8 @@ const FOCUSABLE =
 const stack: symbol[] = [];
 let lockCount = 0;
 let lockedStyle: { overflow: string; paddingRight: string } | null = null;
+/** Close callbacks of all currently mounted sheets. closeAllSheets() runs them all. */
+const sheetCloseFns: (() => void)[] = [];
 
 function lockScroll() {
   if (lockCount++ > 0) return;
@@ -27,6 +29,17 @@ function unlockScroll() {
   document.body.style.overflow = lockedStyle.overflow;
   document.body.style.paddingRight = lockedStyle.paddingRight;
   lockedStyle = null;
+}
+
+/** Close all currently open sheets (e.g. when opening science or navigating). */
+export async function closeAllSheets(): Promise<void> {
+  const fns = [...sheetCloseFns];
+  sheetCloseFns.length = 0;
+  for (const fn of fns) fn();
+  // Allow exit animations to start.
+  if (!prefersReducedMotion() && fns.length > 0) {
+    await new Promise((r) => setTimeout(r, EXIT_MS));
+  }
 }
 
 const SheetCloseContext = createContext<(() => void) | null>(null);
@@ -74,6 +87,7 @@ export function Sheet({
   const panel = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const onCloseRef = useRef(onClose);
+  const sheetMe = useRef<symbol | null>(null);
   onCloseRef.current = onClose;
 
   // Mount / unmount around the enter and exit animations.
@@ -107,6 +121,7 @@ export function Sheet({
     if (closing.current) return;
     closing.current = true;
     setVisible(false);
+    // The mounted effect's cleanup removes this sheet from stack/sheetCloseFns when it unmounts.
     if (prefersReducedMotion()) onCloseRef.current();
     else closeTimer.current = window.setTimeout(() => onCloseRef.current(), EXIT_MS);
   }, []);
@@ -115,7 +130,9 @@ export function Sheet({
   useEffect(() => {
     if (!mounted) return;
     const me = Symbol("sheet");
+    sheetMe.current = me;
     stack.push(me);
+    sheetCloseFns.push(close);
     lockScroll();
     const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const p = panel.current;
@@ -150,6 +167,7 @@ export function Sheet({
     return () => {
       window.removeEventListener("keydown", onKey, true);
       stack.splice(stack.indexOf(me), 1);
+      sheetCloseFns.splice(sheetCloseFns.indexOf(close), 1);
       unlockScroll();
       if (prev && prev.isConnected) prev.focus({ preventScroll: true });
     };

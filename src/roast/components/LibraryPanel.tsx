@@ -10,7 +10,7 @@ import { colorCalibrationCsv, colorCalibrationRows } from "../../shared/lib/roas
 import { useI18n } from "../../i18n/LocaleContext";
 import { downloadText } from "../lib/generate";
 import { formatClock } from "../lib/curve";
-import { daysSinceRoast, type SavedProfile } from "../../shared/lib/storage";
+import { daysSinceRoast, hasCurve, type SavedProfile } from "../../shared/lib/storage";
 import { tastesForLot } from "../../shared/lib/tasteLog";
 import type { MessageKey } from "../../i18n/en";
 
@@ -105,8 +105,11 @@ export default function LibraryPanel({
   const date = (item: SavedProfile) =>
     new Date(item.roastedOn ? `${item.roastedOn}T12:00:00` : item.createdAt).toLocaleDateString(locale === "es" ? "es" : "en");
 
-  const primary = (item: SavedProfile): { label: string; run: () => void; disabled?: boolean } =>
-    mode === "plan"
+  /** The row's one button. An entry with no curve has nothing to open, compare or roast. */
+  const primary = (item: SavedProfile): { label: string; run: () => void; disabled?: boolean } | null =>
+    !hasCurve(item)
+      ? null
+      : mode === "plan"
       ? { label: t("library.open"), run: () => onOpen(item, "edit") }
       : mode === "review"
         ? { label: t("library.addCompare"), run: () => onCompare(item) }
@@ -120,13 +123,14 @@ export default function LibraryPanel({
 
   function rowMenu(item: SavedProfile) {
     const inCoffees = isInCoffees(item.id);
+    const curve = hasCurve(item);
     return (
       <div className="mt-2 flex flex-wrap items-center gap-2" data-testid="library-row-menu">
-        {mode !== "plan" && menuItem("edit", t("library.editGenerate"), () => onOpen(item, "edit"))}
-        {mode !== "review" && menuItem("cmp", t("library.addCompare"), () => onCompare(item))}
-        {mode !== "roast" && menuItem("roast", t("library.roastNow"), () => onRoastNow(item), roastBusy)}
-        {menuItem("base", t("library.useBase"), () => onOpen(item, "base"))}
-        {menuItem("brew", t("library.brewRecipe"), () => onBrew(item))}
+        {curve && mode !== "plan" && menuItem("edit", t("library.editGenerate"), () => onOpen(item, "edit"))}
+        {curve && mode !== "review" && menuItem("cmp", t("library.addCompare"), () => onCompare(item))}
+        {curve && mode !== "roast" && menuItem("roast", t("library.roastNow"), () => onRoastNow(item), roastBusy)}
+        {curve && menuItem("base", t("library.useBase"), () => onOpen(item, "base"))}
+        {curve && menuItem("brew", t("library.brewRecipe"), () => onBrew(item))}
         {inCoffees ? (
           <span className="flex items-center gap-1 text-[13px] text-green">
             {t("coffees.inMine")} ·
@@ -137,7 +141,7 @@ export default function LibraryPanel({
         ) : (
           menuItem("coffee", t("library.addCoffee"), () => onAddToCoffees(item))
         )}
-        {menuItem("dl", t("common.download"), () => downloadText(`${item.name}.kpro`, item.kproText))}
+        {curve && menuItem("dl", t("common.download"), () => downloadText(`${item.name}.kpro`, item.kproText))}
         {renaming?.id === item.id ? (
           <form
             className="flex w-full items-center gap-2"
@@ -211,13 +215,14 @@ export default function LibraryPanel({
           <Card className="space-y-1 p-3 text-[13px]">
             <div className="font-semibold">{t("library.records")}</div>
             {[...(detail.roasts ?? [])].reverse().map((r) => (
-              <div key={r.id} className="flex flex-wrap gap-x-3 text-muted">
-                <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
-                {r.fcS != null && <span>{t("live.tl.fc")} {formatClock(r.fcS)}</span>}
-                {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
-                {r.dtr != null && <span>{t("live.dtr")} {(r.dtr * 100).toFixed(1)}%</span>}
-              </div>
-            ))}
+                          <div key={r.id} className="flex flex-wrap gap-x-3 text-muted">
+                            <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
+                            {r.fcS != null && <span>{t("live.tl.fc")} {formatClock(r.fcS)}</span>}
+                            {r.ccS != null && <span>{t("live.tl.cc")} {formatClock(r.ccS)}</span>}
+                            {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
+                            {r.dtr != null && <span>{t("live.dtr")} {(r.dtr * 100).toFixed(1)}%</span>}
+                          </div>
+                        ))}
           </Card>
         )}
       </div>
@@ -320,9 +325,11 @@ export default function LibraryPanel({
                         {days != null ? ` · ${t("library.daysAgo", { days })}` : ""}
                         {item.roasts?.length ? ` · ${t("library.roastCount", { n: item.roasts.length })}` : ""}
                       </div>
-                      <Button type="button" size="sm" className="shrink-0" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>
-                        {p.label}
-                      </Button>
+                      {p && (
+                        <Button type="button" size="sm" className="shrink-0" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>
+                          {p.label}
+                        </Button>
+                      )}
                       <Button
                         type="button"
                         variant="secondary"

@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.7.0 — 2026-12-26
+
+Every roast you finish is now kept in the Library.
+
+### Roast
+- **Finished roasts are kept in the Library**, saved as soon as you tap **Done**, with the date, the times you marked, and DTR when first crack is marked. This also works for a roast you did not save as a plan, and for one with no profile
+- **One plan, one entry:** more roasts of the same plan join the same entry
+- **No first crack?** You can now finish the roast. First crack and DTR stay empty
+- **Colour change** now shows in the roast records
+- A roast with no profile has no curve, so it cannot be opened, roasted again, compared or brewed
+- **Back up or restore** includes these roasts
+- Roasts finished in earlier versions without being saved cannot be recovered
+
+### Fixes
+- **"Why?" opens where you can see it.** On the Result sheet after a roast, it now closes the sheet and shows the science page, which was hidden behind the sheet
+
+### Tests
+- The browser checks wait for the Roast page to finish loading before they tap it (no change in the app)
+
 ## 1.6.1 — 2026-12-24
 
 ### Fixes

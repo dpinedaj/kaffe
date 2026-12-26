@@ -17,7 +17,7 @@ import type { OverlayCoachChatTurn } from "../ai/overlayCoach";
 import { createLiveCommentary } from "../ai/liveCommentary";
 import { parseCoachReply } from "../ai/overlayCoach";
 import { parseKpro, type KproProfile } from "../../../shared/lib/kpro";
-import type { RoastRecord, SavedProfile } from "../../../shared/lib/storage";
+import type { RoastEntry, RoastRecord, RoastSource, SavedProfile } from "../../../shared/lib/storage";
 import type { RoastLog } from "../klog";
 
 const AiPanel = lazy(() => import("../../components/AiPanel").then((m) => ({ default: m.AiPanel })));
@@ -31,6 +31,8 @@ export interface LivePreset {
   kproText: string;
   /** Library item this profile came from, so the roast can be stored with it. */
   libraryId?: string;
+  /** Bean settings the profile was made with. */
+  intent?: RoastEntry["intent"];
 }
 
 export type Stage = "idle" | "started" | "charged" | "marked" | "done";
@@ -62,6 +64,8 @@ export interface Summary {
   runStartMs: number;
   libraryId: string | undefined;
   record: RoastRecord;
+  /** The browser refused to store the roast (storage full). */
+  saveFailed: boolean;
 }
 
 export interface LiveSessionProps {
@@ -71,7 +75,9 @@ export interface LiveSessionProps {
   onOpenReview: () => void;
   /** Review with the plan (profile) and the imported log as two tracks. */
   onCompare: (plan: KproProfile | null, log: RoastLog) => void;
-  /** Store a roast record (your FC mark, end, DTR) with a Library entry. */
+  /** Keep a finished roast in the Library; returns the id of its entry. Throws when it cannot be stored. */
+  onStoreRoast: (record: RoastRecord, from: RoastSource) => string;
+  /** Update a roast record (an imported log) on a Library entry. */
   onRecordRoast: (libraryId: string, record: RoastRecord) => void;
   /** An alert fired: bring Roast mode to the front (it may be behind another mode). */
   onAlert?: () => void;
@@ -103,6 +109,7 @@ function useLiveEngine({
   onOpenReview,
   onCompare,
   onRecordRoast,
+  onStoreRoast,
   onAlert,
   onSnapshot,
   onContinueInCoach,
@@ -116,6 +123,8 @@ function useLiveEngine({
   onSnapshotRef.current = onSnapshot;
   const onRecordRef = useRef(onRecordRoast);
   onRecordRef.current = onRecordRoast;
+  const onStoreRef = useRef(onStoreRoast);
+  onStoreRef.current = onStoreRoast;
   const [profileId, setProfileId] = useState<string>(preset ? STUDIO_ID : NONE_ID);
   const [stage, setStage] = useState<Stage>("idle");
   // The floating coach stays out of the way while a roast is being recorded.
@@ -178,8 +187,8 @@ function useLiveEngine({
     release: null as null | (() => void),
     /** Mic level on the roast clock (from Charge), for the chart's Mic pane. */
     micHist: [] as MicSample[],
-    /** Library item the roast is stored with, fixed at Start. */
-    libraryId: undefined as string | undefined,
+    /** Where the roast is filed, fixed at Start: its Library item and the profile it follows. */
+    source: { entry: null } as RoastSource,
   });
 
   const sinceStart = () => (Date.now() - run.current.startedMs) / 1000;
@@ -300,8 +309,18 @@ function useLiveEngine({
     r.ccMarkMs = null;
     r.fcMarkMs = null;
     setLocked(selected);
-    r.libraryId =
-      profileId === STUDIO_ID ? preset?.libraryId : library.some((p) => p.id === profileId) ? profileId : undefined;
+    const item = library.find((p) => p.id === profileId);
+    const fromPreset = profileId === STUDIO_ID ? preset : null;
+    r.source = {
+      libraryId: fromPreset ? fromPreset.libraryId : item?.id,
+      entry: !selected
+        ? null
+        : fromPreset
+          ? { kproText: fromPreset.kproText, curveName: fromPreset.name, intent: fromPreset.intent }
+          : item
+            ? { kproText: item.kproText, curveName: item.curveName, intent: item.intent }
+            : null,
+    };
     setSummary(null);
     setAlertAt(null);
     setNote(null);
@@ -419,8 +438,13 @@ function useLiveEngine({
       endS: roastS || undefined,
       dtr: dtr ?? undefined,
     };
-    const libraryId = r.libraryId;
-    if (libraryId) onRecordRef.current(libraryId, record);
+    let libraryId: string | undefined;
+    let saveFailed = false;
+    try {
+      libraryId = onStoreRef.current(record, r.source);
+    } catch {
+      saveFailed = true;
+    }
     setSummary({
       markS,
       alertS: alert ? alert.t - offset : null,
@@ -431,6 +455,7 @@ function useLiveEngine({
       runStartMs: r.startedMs,
       libraryId,
       record,
+      saveFailed,
     });
     releaseAll();
     setAlertAt(null);
