@@ -506,3 +506,45 @@ Start button: PASS (4.7 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_05ab005e)
+
+Delivery: **keep every finished roast in the Library**, for the release card t_44d29d13. Filed because the browser-journey run was older than the product. Gate t_e4c49015 answered the same question at the same time; this is a separate run with its own clone and servers.
+Build under test: `ee5f94b`, from a fresh clone. The product is that of Kaffe 1.7.0 (`18962793a301`); only this file and `RETRO.md` changed since. It contains the live version (`origin/main`, checked after a fetch).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_05ab005e/`. Results were the same at the three sizes unless said.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| 1 | In the Library within 1 s, marks as on the finished screen | Full-length roast on a simulated clock; short roasts on the real clock, timed from the tap on Done | Colour change 4:30, first crack 7:12, end 8:26, DTR 14.5% (14.6% on the computer) on both screens. The row can be read 351 to 383 ms after Done, with and without animations | PASS |
+| 2 | Survives a reload | Reloaded | Same entry, 1 roast | PASS |
+| 3 | Planned curve, rename, notes | Compared the plan line on Live before the roast and from the stored entry after a reload; renamed; wrote a note | Identical line; name and note saved | PASS |
+| 4 | A saved plan keeps one entry | Roasted it from Plan, then from the Library | 1 entry: 1 roast, then 2 | PASS |
+| 5 | Two roasts of one unsaved plan are one entry | Roasted twice; again with a rename in between | 1 entry, 2 roasts, new name kept | PASS |
+| 6 | No profile: date and marks, no curve | No plan; then "No profile" after a plan | Entry "Roast" with its marks, no curve stored, no "Roast this now" | PASS |
+| 7 | No first crack leaves first crack and DTR empty | Done without the mark | Only colour change and end are shown | PASS |
+| 8 | Log import joins the same roast | Imported `example-align-a.klog`, opened plan against actual | Same roast with file name and 240 s stored; both curves in Review | PASS |
+| 9 | Backup and restore | Downloaded, merged into an empty browser | The roast is back in the Library | PASS |
+| 10 | English and Spanish | Same roast in Spanish | All labels in Spanish, name "Tueste" | PASS |
+
+**Control:** on Kaffe 1.6.1 (`3683dc7`) the same roasts leave the Library empty, so these checks can fail.
+
+**Tried to break it**, at the three sizes: storage full (a red message says the roast was not saved and how to keep it), reload in mid-roast, entry deleted during the roast, offline, triple click on Done, keyboard only, turning the device, a very long name with quotes and tags, two different plans, delete then reload, "Stop listening" (stores nothing), an older entry with every field filled (only its list of roasts changed), dark theme. No defect and no page error.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None that block. Still there, and already in the CEO's idea from t_b6eadcef: "1 roasts", "DTR now" on a finished roast, the imported log not shown in the Library, and the three small figures under the clock cut off at 1280×720.
+
+### QA evidence review
+- `tests/e2e/`, all 330 tests, run in parts: 327 passed, 0 failed. The 3 share-page tests skipped on a served app passed in a run of their own.
+- `e2e/`: 359 passed, 0 failed.
+- `brew-timer-rotate` and `polish`, which failed on a busy computer in earlier gates, passed first time: 54 of 54 and 42 of 42.
+- With the simulated clock the Library list is still blank one second after opening (`m-list.png`). On the real clock it is there (`m-list-real-2.png`), so this comes from the test clock, not the app.
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
+
+Fresh clone: ee5f94b PASS (1074 tests)
+Start button: PASS (2.4 s)
+Figures: none - every number above was read from the running app or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
+Gate: GO
