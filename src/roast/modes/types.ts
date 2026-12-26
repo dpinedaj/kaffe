@@ -6,6 +6,8 @@ export interface ModeSlots {
   /** Left panel content (tabs and inputs on desktop, collapsible phases on phones). */
   panel: ReactNode;
   tiles: StageTile[];
+  /** The tiles show in full, on two rows on narrow phones. */
+  wholeTiles?: boolean;
   /** Custom strip content instead of tiles (Roast mode). */
   strip?: ReactNode;
   note?: ReactNode;
