@@ -5,7 +5,7 @@ import CoachHost, { type CoachRequest } from "./shared/components/CoachHost";
 import type { AttachItem } from "./shared/components/AttachMenu";
 import type { AppMode } from "./shared/lib/appMode";
 import type { CoachAttachment } from "./shared/lib/ai/chatStore";
-import type { SavedProfile } from "./shared/lib/storage";
+import { hasCurve, type SavedProfile } from "./shared/lib/storage";
 import type { RoastIntent } from "./shared/lib/roastIntent";
 import { BrewCoachExtras } from "./brew/components/CoachCards";
 import { brewAttachment } from "./brew/lib/ai/attachments";
@@ -76,8 +76,8 @@ export default function CoachRoot({
     {
       key: "library",
       label: t("coach.attach.library"),
-      disabled: library.length === 0,
-      options: library.map((p) => ({
+      disabled: !library.some(hasCurve),
+      options: library.filter(hasCurve).map((p) => ({
         value: p.id,
         label: p.curveName || p.name,
         build: () => libraryAttachment(p, t("coach.label.library", { name: p.curveName || p.name })),

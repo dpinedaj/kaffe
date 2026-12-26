@@ -1,13 +1,17 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { en } from "../src/i18n/en";
 import { openCoffeeSheet } from "./brewNav";
+
+// A real curve: Brew does not offer a roast that has none.
+const KPRO = readFileSync("public/examples/example-profile-a.kpro", "utf8");
 
 const ITEM = {
   id: "lib-1",
   name: "Guji natural",
   favorite: false,
   createdAt: "2026-03-01T10:00:00.000Z",
-  kproText: "",
+  kproText: KPRO,
   curveName: "Guji natural",
   roastedOn: "2026-03-05",
   intent: {

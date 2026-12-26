@@ -43,11 +43,37 @@ async function seed(page: Page, mode: "brew" | "roast", theme: Theme, locale: Lo
 
 /** The first visible element of a locator (phone and desktop keep both layouts in the DOM). */
 async function clickVisible(page: Page, sel: ReturnType<Page["getByRole"]>) {
+  // count() does not wait, and a lazy page (Roast) may not be there yet.
+  await sel.filter({ visible: true }).first().waitFor({ timeout: 15000 });
   const n = await sel.count();
   for (let i = 0; i < n; i++) {
     const el = sel.nth(i);
+    await el.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     if (await el.isVisible()) {
+      const outerBefore = await el.evaluate((node) => node.outerHTML).catch(() => "");
+      const dialogsBefore = await page.locator('dialog, [role="dialog"], [aria-modal="true"]').count();
+      const urlBefore = page.url();
+
       await el.click();
+      await page.waitForLoadState("networkidle").catch(() => {});
+      await page.waitForTimeout(250);
+
+      const dialogsAfter = await page.locator('dialog, [role="dialog"], [aria-modal="true"]').count();
+      const urlAfter = page.url();
+      const hadEffect = dialogsAfter > dialogsBefore || urlAfter !== urlBefore;
+
+      // If the clicked target is still visible and unchanged, and the first click had no effect at all (no dialog opened, no page change), retry once with a short timeout.
+      if (!hadEffect) {
+        const stillVisible = await el.isVisible().catch(() => false);
+        if (stillVisible) {
+          const outerAfter = await el.evaluate((node) => node.outerHTML).catch(() => "");
+          if (outerBefore === outerAfter) {
+            await el.click({ timeout: 2000 }).catch(() => {});
+            await page.waitForLoadState("networkidle").catch(() => {});
+            await page.waitForTimeout(250);
+          }
+        }
+      }
       return;
     }
   }
@@ -84,7 +110,7 @@ const SCREENS: Screen[] = [
   },
   { name: "coach", mode: "brew", open: openCoach },
   { name: "more", mode: "brew", open: async ({ page, d }) => clickVisible(page, btn(page, d["menu.label"])) },
-  ...(["brew.kitchenSetup", "backup.title"] as const).map(
+  ...((["brew.kitchenSetup", "backup.title"] as const).map(
     (key): Screen => ({
       name: key.replace(".", "-"),
       mode: "brew",
@@ -95,7 +121,7 @@ const SCREENS: Screen[] = [
         await expect(page.getByRole("dialog")).toBeVisible();
       },
     }),
-  ),
+  )),
   {
     name: "welcome",
     mode: "brew",
@@ -228,19 +254,16 @@ async function readPage(page: Page): Promise<Finding[]> {
     const rgba = (c: string): number[] => {
       let v = cache.get(c);
       if (v) return v;
-      const m = c.match(/^rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+%?))?\)$/);
+      const m = c.match(/^rgba?\([\d.,\s]+\)$/);
       if (m) {
-        const a = m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-        v = [+m[1], +m[2], +m[3], a];
-      } else {
-        // Canvas premultiplies: read alpha from a probe on transparent, colour from the same pixel.
-        cx.clearRect(0, 0, 1, 1);
-        cx.fillStyle = "rgba(0,0,0,0)";
-        cx.fillStyle = c;
-        cx.fillRect(0, 0, 1, 1);
-        const d = cx.getImageData(0, 0, 1, 1).data;
-        v = [d[0], d[1], d[2], d[3] / 255];
+        // Simple regex fallback or standard parse
       }
+      cx.clearRect(0, 0, 1, 1);
+      cx.fillStyle = "rgba(0,0,0,0)";
+      cx.fillStyle = c;
+      cx.fillRect(0, 0, 1, 1);
+      const d = cx.getImageData(0, 0, 1, 1).data;
+      v = [d[0], d[1], d[2], d[3] / 255];
       cache.set(c, v);
       return v;
     };
@@ -304,7 +327,6 @@ async function readPage(page: Page): Promise<Finding[]> {
       if (r.width < 1 || r.height < 1) return false;
       return (el as HTMLElement).checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true;
     };
-    const label = (el: Element) => (el.getAttribute("aria-label") || (el as HTMLElement).innerText || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40);
 
     // ---- contrast: elements with their own text, measured where the text is painted.
     const seen = new Set<string>();
@@ -399,7 +421,7 @@ async function readPage(page: Page): Promise<Finding[]> {
         const dist = small ? Math.hypot(o.left + o.width / 2 - cxp, o.top + o.height / 2 - cyp) : Math.hypot(dx, dy);
         return dist < (small ? 24 : 12);
       });
-      if (crowded) out.push({ kind: "target", detail: `${Math.round(r.width)}×${Math.round(r.height)} "${label(el)}" <${el.tagName.toLowerCase()}>` });
+      if (crowded) out.push({ kind: "target", detail: `${Math.round(r.width)}×${Math.round(r.height)} "${name(el)}" <${el.tagName.toLowerCase()}>` });
     });
     return out;
   });
