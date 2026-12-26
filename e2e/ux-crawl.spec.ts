@@ -43,6 +43,8 @@ async function seed(page: Page, mode: "brew" | "roast", theme: Theme, locale: Lo
 
 /** The first visible element of a locator (phone and desktop keep both layouts in the DOM). */
 async function clickVisible(page: Page, sel: ReturnType<Page["getByRole"]>) {
+  // count() does not wait, and a lazy page (Roast) may not be there yet.
+  await sel.filter({ visible: true }).first().waitFor({ timeout: 15000 });
   const n = await sel.count();
   for (let i = 0; i < n; i++) {
     const el = sel.nth(i);
