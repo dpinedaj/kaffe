@@ -218,6 +218,11 @@ function RunControls({ part = "all" }: { part?: "all" | "primary" | "rest" }) {
           {t("live.markCc")}
         </Button>
       )}
+      {stage === "charged" && (
+        <Button type="button" variant="secondary" onClick={s.finish} className="w-full">
+          {t("live.done")}
+        </Button>
+      )}
       {charged && k.ccS != null && (
         <p className="px-1 text-[13px] text-muted">{t("live.sumCc", { t: formatClock(k.ccS) })}</p>
       )}
@@ -381,6 +386,7 @@ export function useRoastMode({
     stage === "done" && s.summary ? (
       <Card className="space-y-3 p-4">
         <h2 className="text-[17px] font-semibold">{t("live.summary")}</h2>
+        {s.summary.saveFailed && <p role="alert" className="text-[13px] text-red">{t("live.saveFailed")}</p>}
         <dl className="space-y-2 text-[15px]">
           {(
             [

@@ -18,7 +18,7 @@ import { klogRoastDateCandidates, loadSessions, matchSessionToLog, sessionRoastT
 import { parseAlog } from "../lib/alog";
 import { parseKlog, type RoastLog } from "../lib/klog";
 import { activeZones, encodeKpro, parseKpro, type Point } from "../../shared/lib/kpro";
-import { newSavedId, type SavedProfile } from "../../shared/lib/storage";
+import { hasCurve, newSavedId, type SavedProfile } from "../../shared/lib/storage";
 import {
   computeDeviationSummary,
   computePhases,
@@ -312,11 +312,11 @@ export function useReviewMode({
         </div>
         <div className="mt-4">
           <h3 className="mb-2 text-[13px] font-semibold text-label">{t("overlay.fromLibrary")}</h3>
-          {library.length === 0 ? (
+          {!library.some(hasCurve) ? (
             <div className="text-[13px] text-muted"><Short text={t("overlay.libraryEmpty")} title={t("overlay.fromLibrary")} max={80} /></div>
           ) : (
             <div className="flex flex-col gap-2">
-              {library.map((item) => {
+              {library.filter(hasCurve).map((item) => {
                 const loaded = tracks.some((t) => t.id === `lib-${item.id}`);
                 return (
                   <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl bg-card2 px-3 py-2">

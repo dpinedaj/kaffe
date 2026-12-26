@@ -1,38 +1,39 @@
-# Kaffe — discovery: review gates
+# Kaffe — discovery: Keep every finished roast in the Library
 
-## Product
-Kaffe is a local-first coffee studio for **brewing** and **roasting**: a React 19 + Vite 7 + Tailwind 4 PWA, free and open source (MIT), no account, no ads, no tracking, nothing leaves the device. It is publicly deployed on GitHub Pages (https://dpinedaj.github.io/kaffe/) and installable as an app on computer, tablet and phone (Chrome/Edge/Android install menu, Safari "Add to Home Screen"). Users design roast profiles, overlay them with roast logs, keep a library, open any roast in Brew with one tap, and share profiles and logs with other roasters (community/).
+## Problem
+Currently, roasts finished without saving a plan or roasts done directly via "Roast this now" or starting with no profile may not be consistently persisted or surfaced in the Library alongside all their marks (date/time, first crack, colour change, total time, DTR). Home roasters want every finished roast preserved automatically in their Library.
 
-Sources: README.md, AGENTS.md (this repo).
+## Target Users
+- Home roasters using Kaffe on computer (1280 px), tablet (834 px) or phone (412 px) via touch or mouse.
 
-## Users: real users, not an internal tool
-Kaffe is a public product for coffee roasters and brewers — it is not an internal tool for the operator or the factory. Evidence of real users: public installable PWA, sharing of roast profiles and logs with other roasters, donation links ("Buy me a coffee", GitHub Sponsors). Actual user numbers: **not measured / not found** (no analytics in the repo). Treat as: real users exist by design, usage not quantified.
+## User Stories
+1. **Unsaved roast:** Roast via "Roast this now" without saving → the finished roast appears in the Library.
+2. **Saved plan roast:** Roast a saved plan → the roast is added to that entry as a new session/roast, with no duplicate copy of the plan.
+3. **No profile roast:** Start with no profile → the finished roast still shows in the Library with date and marks.
 
-## The operator's goal
-Improve the roast model and the roast pages (project goal in `~/.hermes/factory/projects.json`, tenant `kaffe`).
+## Acceptance Criteria (Observable user outcomes across 1280, 834, 412 px devices)
+1. Core journey shows the finished roast in the Library within 1s with date/time, FC, CC, total time, and DTR matching the finished screen.
+2. Saved roasts survive page reload.
+3. Entry shows the planned curve roasted plus rename and notes capability.
+4. Saved plan keeps correct entry count when accessed from Plan and from Library.
+5. Two roasts of one unsaved plan group correctly as one entry with two roasts.
+6. No-profile roast creates an entry with date and marks, with no invented curve.
+7. No first crack leaves FC/DTR empty, not zero.
+8. Log import adds file name + FC to the same roast correctly.
+9. Backup export contains these roasts and restore brings them back.
+10. New UI text/labels are fully translated in both English (`src/i18n/en.ts`) and Spanish (`src/i18n/es.ts`).
 
-## Decision: which review gates apply
-Project kind: **software** (`projects.json`: kaffe, `"kind": "software"`, `"design_review": true`).
+## Stays the Same (House Baseline / Scope Boundaries)
+- Roast page layout, Live steps, and colours (no redesign; follows `/home/daniel/dev/software-factory/docs/design/BASELINE.md`).
+- Existing Library entries keep all fields.
+- "Stop listening" stores nothing.
+- No audio stored, nothing leaves the device (local-first PWA guarantee).
 
-Kaffe is a public product real users will see, so **all software review gates apply**. The business, brand and launch-kit steps are not skipped — the CEO skips those only for internal tools, games for the operator and small changes (PRODUCT_CYCLE.md, "The business, brand and launch-kit steps…").
+## Non-Goals
+- Recovering past stored sessions prior to this feature.
+- Countdown, planned temp, or first-load speed optimizations.
+- Accounts, cloud sync, or direct roaster control.
 
-| # | Gate | Card / artifact | Status | Evidence in project |
-|---|------|-----------------|--------|---------------------|
-| — | Idea | `[idea] Onboard kaffe and continue it` (t_fd40da25) | Done | CEO brief; project registered in projects.json (active, goal: improve roast model and roast pages) |
-| 1 | Business | `[discovery] Business case` → BUSINESS.md | **Pending** | No DISCOVERY.md / BUSINESS.md in the repo. This card records the gate scoping only; full stories/criteria follow in a later discovery card. |
-| 2 | Brand | `[design] Brand` → BRAND.md, design/brand/ | **Pending** | design_review is on; no BRAND.md in the repo. |
-| 3 | Mocks | `[design]` → mocks, prototype, DESIGN.md | **Pending / todo** | Board card t_c419addd "[design] Capture mocks for existing screens" (ui-ux, todo). |
-| 4 | Architecture | `[planning] Architecture` → ARCHITECTURE.md | **In progress** | Board card t_5a17d8ca "[planning] Onboard existing repo" (architect, running): ADR.md § Repo layout + structure.json. ARCHITECTURE.md itself not yet written. |
-| 5 | Try (QC) | `[validation]` → VALIDATION.md, QC gate | **Pending** | No VALIDATION.md; no release in this factory cycle yet. |
-| 5 | Launch kit | `[build] Launch kit` → marketing/LAUNCH_KIT.md | **Pending** | No `marketing/` directory in the repo. |
-| 6 | Results | `[feedback] Results review` → RESULTS.md | **Pending** | Filed 21 days after a release of a product with a business case; no release yet in this cycle. |
-
-Release (README/CHANGELOG/OPERATIONS) exists de facto for the live site (v1.5.0 shipped on GitHub Pages via `.github/workflows/pages.yml` before this factory cycle), so no formal release gate applies to it retroactively.
-
-## What this means for the roast model and roast pages
-Those improvements are build work on the existing live product. They enter the cycle through the pending gates above: mocks for the roast screens (computer, tablet, phone), architecture review if the model changes how the app runs locally, QC on the changed behavior, and a launch kit only if the operator wants a publicized release. If a review contradicts BUSINESS.md, a `[discovery] Business case: update after the … review` card is filed so every agent works from the corrected product (PRODUCT_CYCLE.md § How a gate works).
-
-## Pending follow-ups
-- `[discovery]` user stories + testable acceptance criteria for the roast model/roast pages work (this card scopes gates only).
-- `[discovery] Business case` card for Gate 1 operator review.
-- Brand (Gate 2) and mocks (Gate 3) cards for UI/UX; design_review is on.
+## Size & Recommend
+- **Size:** Medium.
+- **Recommend:** Implement immediately to ensure complete roast history capture in the Library.

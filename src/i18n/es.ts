@@ -1713,6 +1713,7 @@ export const es: Record<MessageKey, string> = {
   "live.charge": "Carga",
   "live.markFc": "Marcar primer crack",
   "live.done": "Listo",
+  "live.saveFailed": "No se pudo guardar este tueste en la Biblioteca: el almacenamiento del navegador está lleno. Descarga la sesión aquí abajo para conservarla.",
   "live.stopListening": "Dejar de escuchar",
   "live.listeningAway": "El tueste en vivo está escuchando",
   "live.open": "Abrir",

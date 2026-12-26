@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { Sheet } from "../../shared/components/Sheet";
-import type { SavedProfile } from "../../shared/lib/storage";
+import { hasCurve, type SavedProfile } from "../../shared/lib/storage";
 
 const SEARCH_AFTER = 8;
 
@@ -30,7 +30,7 @@ export function ProfilePicker({
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const sorted = useMemo(
-    () => [...library].sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.createdAt.localeCompare(a.createdAt)),
+    () => library.filter(hasCurve).sort((a, b) => Number(b.favorite) - Number(a.favorite) || b.createdAt.localeCompare(a.createdAt)),
     [library],
   );
   const shown = q.trim()

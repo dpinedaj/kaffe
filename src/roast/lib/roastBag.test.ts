@@ -8,7 +8,7 @@ const saved = (over: Partial<SavedProfile> = {}): SavedProfile => ({
   name: "Kenya_AA",
   favorite: false,
   createdAt: "2026-05-01T08:00:00Z",
-  kproText: "",
+  kproText: "x",
   intent: defaultIntent(),
   curveName: "Kenya AA light",
   ...over,
@@ -41,5 +41,12 @@ describe("bagFromSession", () => {
   });
   it("falls back to the session id and profile name", () => {
     expect(bagFromSession(session, "Plan A", undefined)).toEqual({ roastId: "s1", name: "Plan A", roastedAt: session.startedAt });
+  });
+});
+
+describe("an entry with no curve", () => {
+  it("goes to My coffees with its name and date only: there was no plan, so no bean", () => {
+    const b = bagFromSaved(saved({ kproText: "", curveName: "Roast", roasts: [{ id: "a", at: "2026-05-09T09:00:00Z" }] }));
+    expect(b).toEqual({ roastId: "r1", name: "Roast", roastedAt: "2026-05-09T09:00:00Z" });
   });
 });

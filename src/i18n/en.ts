@@ -1697,6 +1697,7 @@ export const en = {
   "live.charge": "Charge",
   "live.markFc": "Mark first crack",
   "live.done": "Done",
+  "live.saveFailed": "This roast could not be saved to the Library: the browser storage is full. Download the session below to keep it.",
   "live.stopListening": "Stop listening",
   "live.listeningAway": "Live roast is listening",
   "live.open": "Open",
