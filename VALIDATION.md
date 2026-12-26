@@ -416,3 +416,40 @@ Fresh clone: a1656f6 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_88170b1f)
+
+Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, for the release card t_6f97b4da. This card was filed because of the stopped round of t_b6eadcef (`main` lacked Kaffe 1.6.1). That is fixed: `git merge-base --is-ancestor 3683dc7 main` → exit 0.
+Build under test: `1896279` (Kaffe 1.7.0, prepared, not published), from a fresh clone. Since the last gate (`a1656f6`) only the version number, `CHANGELOG.md`, `README.md` and this file changed. Compared with the live 1.6.1 (`3683dc7`).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_88170b1f/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| One tap on "Why?" shows the science page, uncovered, at the three sizes | Opened the roast result, tapped "Why?" once, with and without reduced motion; then Back and a second tap | The sheet closes and "Development and DTR" shows. 94–95% of 361 sampled points reach the page, first and second tap; no dialog left | PASS |
+| The old build shows the fault | Same steps on 1.6.1 | Result sheet on top, 0% reachable at the three sizes (`why-montage.png`) | PASS |
+| No screen, layout or text changed | Compared the Plan screen and the Result sheet with 1.6.1, pixel by pixel, at three sizes | Computer and phone: 0 pixels differ. Tablet: the first pictures differed by 907 and 1626 pixels, taken before the screen settled; three settled pictures of each build have 0 pixels of difference | PASS |
+| Browser suite green, dead-button probes clean | All of `e2e/`, no retries, on the finished build | 359 passed, probes included | PASS |
+| The crawl waits for a slow Roast page | The roast screens at 375 and 1440 px, light and dark, both languages, with the processor slowed 6 times | 64 of 64 passed | PASS |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` on the clone | 1074 tests passed; Start button PASS (2.1 s) | PASS |
+
+Also tried, at the three sizes: triple tap, keyboard Enter, scrolling, turning the device, reloading, closing and reopening the sheet first, "Why?" inside Kitchen setup (dark), Science from the menu, and Spanish. No page errors, no sheet left behind, Back returns to the right screen. A reload on the science page returns to Plan or Brew, as before.
+
+1.7.0 also carries "keep every finished roast" (own GO: t_b6eadcef). A short check here, at the three sizes: a finished roast is in the Library, still there after a reload, and a saved plan roasted twice stays one entry with 2 roasts.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds up when misused 5.
+
+### Defects
+None that block.
+- Not blocking: turning the phone on the science page keeps the scroll distance, not the section, so "Development and DTR" moves off screen and "Boosts" shows. The page stays uncovered.
+
+### QA evidence review
+`tests/e2e/`, all 330 tests, in six parts merged into one report: 327 passed, 0 failed, 3 skipped. The 3 skipped are the share-page tests, which do not run when the app is already served; in a run of their own they passed.
+- The seven sturdy files ran 6 at a time. `brew-timer-rotate` and `polish`, which fail on a busy computer, ran afterwards at 3 at a time: 96 of 96 passed.
+- The "Why?" journeys use the real build with no faked answers, and check the science page that opens.
+
+Open waivers for `kaffe`: none.
+
+Fresh clone: 1896279 PASS
+Figures: none - every number above was read from the running app or the test logs
+Tested: live, in Chromium at the three sizes; no real phone
+Gate: GO
