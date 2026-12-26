@@ -91,3 +91,61 @@ On a real tablet (not Chromium at tablet size): turning mid-brew keeps the clock
 - `make check` and `make e2e` green; `factory-gate` GO; 261 browser journeys passed, 0 failed. `.gitignore` present; `qa-artifacts/` is not committed. Only `RETRO.md` is committed by this card, without an AI co-author line; no push.
 
 Decision: delivery **GREEN**. No new idea card — this delivery found no new defect; the next work for the project goal is the roast idea t_883b961c.
+
+## Retro — first crack study and phone labels (second build of Kaffe 1.6.1)
+
+Delivery: idea t_883b961c. A study of the first crack prediction, two phone fixes (Live chart labels, Review figures), and a science text that says what the study found. The version number 1.6.1 was reused: the timer fixes above went live first under the same number.
+
+Cards: study t_a46cc20a, roast page question t_a63cfb86 → phone fixes t_51c8a582 → model card t_9cb6b0ac → QA t_066b5788 → QC gate t_8537dbd1 → text fix t_1e8cc273 → QC gates t_19e783cd, t_3ab2122f, t_250f9b2a → release t_c0364952 (replaced t_b131f4f9). Pull request #81, merged by the operator as 3683dc7.
+Gate result: `factory-gate` GO on a clean checkout of the released build (0e91bc5, with QC's evidence) → delivery **GREEN**. In the project folder it says NO-GO: local `main` holds the next delivery, "keep every finished roast", which has not passed QC.
+
+### Is the goal met?
+
+Goal: a better roast model and a better roast page.
+
+- **Roast model: not met.** The prediction is the same as before. We now know how far off it is and the likely causes.
+- **Roast page: partly met.** Labels and figures read in full on phones, live. The improvement the operator chose, keeping every finished roast, is still being built and tested.
+
+### First crack error, on roasts held out by lot
+
+| | Temperature error (average) | Time error (average) |
+|---|---|---|
+| Before | 3.31 °C | 18.5 s |
+| After, live today | 3.31 °C (model unchanged) | 18.5 s |
+| Correction tried, not shipped | 2.08 °C | 16.0 s |
+
+18 roasts, 4 lots. The correction stayed out by the operator's decision ("No change"): one lot holds 13 of the 18 roasts, the likely gain runs from −0.4 to +1.7 °C, and it disappears if first crack is pressed about 10 s late. Showing the later crack also cut the development shown on a light washed plan from 36 s to 24 s and broke 18 tests.
+
+### What is live
+
+Checked on https://dpinedaj.github.io/kaffe/ on 2026-12-26, in headless Chromium:
+- Live labels and Review figures in full, at 360, 412, 834 and 1280 wide, English and Spanish: 28 of 28 checks.
+- The science page says the estimate moves with the taste goal, in both languages.
+- The brew clock survives turning a tablet-size screen. This closes the check left open by the release card, which looked before the new build was visible.
+
+Not checked: Safari, a real phone or tablet, a real roaster.
+
+### How the next real roasts will confirm it
+
+1. Press first crack at the first confident pops, every time, and record audio when possible, so a late press can be told apart from a wrong prediction.
+2. Measure the bulk density of each lot.
+3. With at least 8 lots, run the study script again (it stays on the operator's machine with the logs). Ship a correction only if it is at least 0.5 °C better on held-out lots, no worse on time, and still better when the press is assumed 5 to 10 s late.
+4. Decide the development shown on light plans before building it.
+
+### What worked
+
+- The study set its pass rule before scoring, and "no change" was accepted as a result.
+- The builder stopped with numbers when the correction broke the promised minimum development.
+- The phone label tests fail on the old code (24 of 28) and pass on the new one.
+
+### What failed or was slow
+
+- **A false claim passed three cards.** The build wrote that taste goals do not move the first crack estimate. QA accepted it and the first QC gate said GO after reading one function. In the app, Floral lowers it by about 2 °C. The next gate caught it by using the app, after the operator had already been asked to publish. A test now checks the number.
+- **The release waited most of a day.** A full pull request link in a comment stopped the card from restarting, and the shared folder held another delivery's unfinished work. A separate checkout solved it.
+- **The first live check came too early** and reported the new build as missing.
+
+### Open points
+
+- Local `main` does not contain pull request #81. "Keep every finished roast" must take in `origin/main` before its QC gate, or its release would undo the phone fixes. The two merge without conflicts today.
+- The Live clock fix (t_2d7fa78a) edits the same screen and folder, so it waits for that release.
+- Pages still publishes raw `main` until the Deploy workflow finishes, about 25 minutes after a merge. Settings → Pages → Source → "GitHub Actions" should stop that; it is the operator's choice.
