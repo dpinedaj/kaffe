@@ -254,3 +254,41 @@ The same spec on copies of the code outside the repo (computer size). The copies
 - Saving, reloading and saving again with no roast gives two entries. From the code, 1.6.1 keeps the same in-memory link, so this is not new (not run on 1.6.1).
 
 Figures: none - every number above was read from the running app or the test logs
+
+## QC gate — 2026-12-26 (t_1c165c62, round 3)
+
+Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages** (fixes t_5fbed4a4, t_c39e2860, t_59d356d3).
+Builds under test: `20e1a5b`, then again on `6db2074`, because the Library fix (t_d72f0771) was committed during this gate. Fresh clones, compared with Kaffe 1.6.1 (`b074b2a`).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/round3/` (`final/` is `6db2074`).
+
+**Scope:** this verdict covers those two fixes only. `main` also carries "keep every finished roast", which has its own gate (t_b6eadcef), still NO-GO until it runs again.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| One tap on "Why?" shows the science page, uncovered, at the three sizes | Opened the roast result, tapped "Why?" once, with and without reduced motion; then Back and a second tap. Both builds | The sheet closes and "Development and DTR" shows. 94–95% of 361 sampled points reach the page, first and second tap; no dialog left | PASS |
+| The old build shows the fault | Same steps on 1.6.1 | Result sheet on top, 0% reachable at the three sizes (`why-montage.png`) | PASS |
+| No screen, layout or text changed | Compared the Plan screen and the Result sheet with 1.6.1 at three sizes | The 6 pictures of `6db2074` are identical to the 1.6.1 pictures of round 2, byte for byte | PASS |
+| `CI=1 npm run e2e` green, dead-button probe clean | The exact command on `20e1a5b`; the same suite with `CI=1` on port 4611 on `6db2074` (4173 was in use) | `20e1a5b`: 331 passed, 0 flaky, 28 of 28 probes clean. `6db2074`: 331 passed, 0 flaky, the 28 probes included | PASS |
+| The crawl waits for a slow Roast page (D4) | Roast screens with the processor slowed 6 times, 375 and 1440 px, on `20e1a5b`; the spec of `3be2b44` as control | Current spec 32 of 32 passed; previous spec 6 of 8 failed | PASS |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` | `20e1a5b`: 1066 tests passed. `6db2074`: 1068 passed. Start button PASS on `6db2074` (2.2 s) | PASS |
+
+One tablet picture of 1.6.1 taken this round differed by 154 pixels from the new build. It was a frame caught before the screen settled: 6 settled pictures of each screen, old and new, had 0 pixels of difference.
+
+Also tried on both builds, at the three sizes: triple tap, keyboard Enter, scrolling, turning the device, reloading, closing and reopening the sheet first, "Why?" inside Kitchen setup (dark), Science from the menu, and Spanish. No page errors, no sheet left behind, Back returns to the right screen. A reload on the science page returns to Plan or Brew, as before.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds up when misused 5.
+
+### Defects
+None in this delivery. D1 to D4 of the earlier rounds are fixed.
+
+### QA evidence review
+- `tests/e2e/` on `20e1a5b`, all 276 tests, split over several processes: 273 passed (the 3 share-page tests in a run of their own), 3 failed. The 3 are one defect of the roast records delivery (t_d72f0771), not of this one.
+- On `6db2074`: roast records 36 of 36 passed, so that defect no longer shows. "Why?", roast finish and restyle journeys: 135 of 135 passed. The 18 keyboard-focus journeys "V9 … latte, cherry, green" were not repeated there; that commit changes no style or markup.
+- The t_59d356d3 handoff mentions 7 undiagnosed failures in its first slowed run. I saw none in 32.
+
+Open waivers for `kaffe`: none.
+
+Fresh clone: 6db2074 PASS
+Figures: none - every number above was read from the running app or the test logs
+Tested: live, in Chromium at the three sizes; no real phone
+Gate: GO
