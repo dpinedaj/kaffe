@@ -261,6 +261,21 @@ test('AC4: a saved plan stays one entry, roasted from Plan and from the Library,
   info.annotations.push({ type: 'observed', description: `entries after the later Save to library: ${items.length}; roasts per entry: ${items.map((i) => i.roasts?.length ?? 0)}` })
 })
 
+test('AC4: "Save to library" after roasting an unsaved plan keeps one entry, and the next roast joins it', async ({ page }, info) => {
+  await open(page)
+  await roastNow(page)
+  await drive(page)
+  await goTo(page, EN.plan)
+  await button(page, EN.save).first().click()
+  await openLibrary(page)
+  await shot(page, info, 'ac4-save-after-roast')
+  expect((await stored(page)).map((i) => i.roasts?.length ?? 0), 'roasts per entry after Save').toEqual([1])
+  await goTo(page, EN.plan)
+  await roastNow(page)
+  await drive(page)
+  expect((await stored(page)).map((i) => i.roasts?.length ?? 0), 'roasts per entry after the second roast').toEqual([2])
+})
+
 test('AC5: one unsaved plan roasted twice, more than a second apart, is one entry with two roasts', async ({ page }, info) => {
   await open(page)
   await roastNow(page)
