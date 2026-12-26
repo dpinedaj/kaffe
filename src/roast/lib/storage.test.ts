@@ -4,6 +4,8 @@ import {
   daysSinceRoast,
   intentFromSaved,
   mergeResave,
+  priorEntry,
+  storeRoastRecord,
   newSavedId,
   savedFromGenerated,
   loadLibrary,
@@ -180,6 +182,27 @@ describe("re-saving from Studio (mergeResave)", () => {
     expect(back.batchG).toBe(120);
     expect(back.colors?.length).toBe(1);
     expect(back.kproText).toBe(fresh.kproText);
+  });
+
+  it("saving a plan after its unsaved roast keeps that one entry, with the user's name and notes", () => {
+    const g = generateProfile(defaultIntent());
+    const entry = { kproText: g.kproText, curveName: g.curveName, intent: defaultIntent() };
+    const record = { at: "2026-01-05T10:00:00.000Z" } as Parameters<typeof storeRoastRecord>[1];
+    const { items, id } = storeRoastRecord([], record, { entry }, "Roast");
+    const roasted: SavedProfile = { ...items[0]!, name: "Mine", curveName: "Mine", notes: "n", favorite: true };
+
+    const prior = priorEntry([roasted], undefined, g.kproText);
+    const saved = mergeResave(savedFromGenerated(g.kproText, defaultIntent(), g.curveName, g.profile), prior);
+
+    expect(saved).toMatchObject({ id, name: "Mine", curveName: "Mine", notes: "n", favorite: true, createdAt: record.at });
+    expect(saved.roasts).toEqual([record]);
+  });
+
+  it("does not join a changed curve, or an entry that was never roasted", () => {
+    const g = generateProfile(defaultIntent());
+    const unroasted = savedFromGenerated(g.kproText, defaultIntent(), g.curveName, g.profile);
+    expect(priorEntry([unroasted], undefined, g.kproText)).toBeUndefined();
+    expect(priorEntry([{ ...unroasted, roasts: [{} as never] }], undefined, `${g.kproText}\nchanged:1`)).toBeUndefined();
   });
 
   it("returns the fresh entry when nothing was saved before", () => {

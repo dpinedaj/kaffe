@@ -1,5 +1,5 @@
 import type { RoastToBag } from "../../shared/lib/roastToBag";
-import type { SavedProfile } from "../../shared/lib/storage";
+import { hasCurve, type SavedProfile } from "../../shared/lib/storage";
 
 /** When a saved roast was roasted: its roast day (local noon, so the calendar day survives any zone), else its newest Live record, else `now`. */
 export function roastedAtOf(item: Pick<SavedProfile, "roastedOn" | "roasts">, now = new Date()): string {
@@ -11,11 +11,12 @@ export function roastedAtOf(item: Pick<SavedProfile, "roastedOn" | "roasts">, no
 
 /** A Library roast as a bag for My coffees. The roast id is the Library id, which Brew's Profile tab links by. */
 export function bagFromSaved(item: SavedProfile, now = new Date()): RoastToBag {
+  const bag = { roastId: item.id, name: item.curveName || item.name, roastedAt: roastedAtOf(item, now) };
+  // With no curve there was no plan either, so no bean to claim.
+  if (!hasCurve(item)) return bag;
   const i = item.intent;
   return {
-    roastId: item.id,
-    name: item.curveName || item.name,
-    roastedAt: roastedAtOf(item, now),
+    ...bag,
     originId: i.originId || undefined,
     varietyId: i.varietyId || undefined,
     process: i.process,

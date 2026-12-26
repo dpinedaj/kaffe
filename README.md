@@ -5,7 +5,7 @@
 A local-first coffee studio for **brewing** and **roasting**. Free, open source, offline, with no account, no ads and no tracking. Nothing leaves your device.
 
 - **Brew**: recipes from world champions and trusted community guides for 15 brewers, grinder clicks for ~210 mills, a step-by-step timer, [Bluetooth scales](docs/SCALES.md), a TDS / extraction chart and two-tap tasting that says what to change next.
-- **Roast**: design roast profiles for your [roaster](docs/ROASTERS.md), overlay them with your roast logs and keep a library. Any roast opens in Brew with one tap, and you can [share your profiles and logs](community/README.md) with other roasters.
+- **Roast**: design roast profiles for your [roaster](docs/ROASTERS.md), overlay them with your roast logs and keep a library. Every roast you finish is kept there with its times. Any roast opens in Brew with one tap, and you can [share your profiles and logs](community/README.md) with other roasters.
 
 ## Open it
 
