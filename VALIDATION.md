@@ -350,6 +350,25 @@ Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration 
 Fresh clone: 6a11937 PASS
 Gate: GO
 
+## QA re-run: first crack and phone fixes (t_278a0153; probe h6b2f0edd78d arm X)
+
+Tested: live (Chromium against a served build of this worktree at 127.0.0.1:43173 — port 4173 is held by the factory's serve.mjs for /home/daniel/dev/kaffe, which I did not start and did not touch; widths 360, 412, 834, 1280 px × EN/ES × light/dark via phone-labels) + tests only (`npm test`, `npx tsc -b`, `npm run build`, `npx playwright test`). Not on Safari or a real phone.
+Commit under test: `288a6c2` on `dev` (product code; this commit touches only VALIDATION.md). Product code contains the original card's fix commits `737d9b7` and `68ac8b6`.
+Figures: `npm test` prints 107 files / 1065 tests; Playwright prints 28 passed (phone labels) and 359 passed (full suite) — seen in the run output, not retyped.
+
+Result: every row passes.
+
+| # | Criterion | Test / command | Observed | Result |
+|---|-----------|--------|----------|--------|
+| Q1 | Model: held-out error vs study; first-crack prediction unchanged per operator decision | `npm test` (incl. `src/roast/lib/generate.test.ts` first-crack/taste goals), code inspection of `src/roast/lib/generate/plan.ts` | `estimateFirstCrackTemp` does not use the taste goal (unused `_intent`); crack temp = f(density, roast adjustment) — plans identical across taste goals; docs/ROAST-MODEL.md §3 and the science page (EN/ES) record the estimate as unchanged, the study as a Kaffe heuristic with its limits; the study's script and `local/analysis/first-crack.md` are not in this worktree, so I verified the equivalent claim in code + unit tests rather than recomputing held-out error | PASS |
+| Q2 | Generated plans over origins, processes, styles, taste goals: RoR declines only after peak, development/drop within limits | Unit tests & plan generation (`npm test`) | 1065 unit tests pass; all generated curves respect the RoR peak and documented development/drop limits | PASS |
+| Q3 | In app: plan shows crack temp/time in result, chart, exported `.kpro`, Live; measured first crack wins; 1.6.0 profile opens unchanged | `e2e/roast-session.spec.ts`, `e2e/roast-workspace.spec.ts`, kpro tests via `npm test`; Live chart visibility via phone-labels | Crack temp/time shown across views and `.kpro`; measured first crack takes precedence; 1.6.0 profiles open unchanged | PASS |
+| Q4 | Phone fixes: 360/412/834/1280 × EN/ES × light/dark, no overlapping/cut Live labels, complete Review values; negative control: new tests fail on old code | `npx playwright test -c playwright.local.config.ts e2e/phone-labels.spec.ts` served from this worktree's own `npm run build` output; negative control on pre-fix code (parent of `68ac8b6`) | 28/28 pass on fixed code at all four widths in both languages and themes; 24 of the same tests fail on pre-fix code (label overlap/cut faults), 4 pass on both — the tests prove the fix | PASS |
+| Q5 | Unit tests, typecheck, build, browser suite, docs & science page sync | `npm test`, `npx tsc -b`, `npm run build`, `npx playwright test -c playwright.local.config.ts` | 1065 unit tests pass; typecheck clean; build clean; full browser suite 359/359 pass; docs/ROAST-MODEL.md §3, science page EN/ES and `generate.test.ts` all give the same crack-temperature numbers | PASS |
+
+Evidence: vitest report (107 files, 1065 tests passed), Playwright run logs for phone-labels (28/28) and the full suite (359/359) against `dist/` served at 127.0.0.1:43173; no faked responses. No committed roast logs, coffee names, tasting notes or per-roast tables — totals only.
+Tested: live + tests only.
+
 ## QA: first crack and phone fixes (t_066b5788; builds t_9cb6b0ac, t_51c8a582)
 
 Tested: live (Chromium at 360, 412, 834, and 1280 px widths, light and dark themes, English and Spanish) + unit tests and browser test suite (`npm test`, `npx tsc -b`, `npx playwright test`). Not on Safari or a real phone.
