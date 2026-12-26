@@ -86,7 +86,7 @@ describe("lotRoasts", () => {
   });
 
   it("an unreadable .kpro leaves the level unknown", () => {
-    const bad = saved(1.6, "under", { kproText: "" });
+    const bad = saved(1.6, "under", { kproText: "garbage" });
     expect(lotRoasts([bad], intent)[0].level).toBeUndefined();
     expect(nextRoast(lotRoasts([bad], intent))).toBeUndefined();
   });

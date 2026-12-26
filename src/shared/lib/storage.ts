@@ -163,16 +163,26 @@ export function savedFromGenerated(
 /**
  * Re-saving a roast from Studio: take the regenerated curve (name, kpro, intent, curve name) and keep every
  * field the user entered on the existing entry (notes, roast date, favorite, colours, measured, lot, batch, roasts).
+ * A roasted entry whose curve did not change also keeps its names, which the user may have changed.
  */
 export function mergeResave(fresh: SavedProfile, prior: SavedProfile | undefined): SavedProfile {
   if (!prior) return fresh;
+  const keepNames = !!prior.roasts?.length && curveKey(prior.kproText) === curveKey(fresh.kproText);
   return {
     ...prior,
-    name: fresh.name,
+    name: keepNames ? prior.name : fresh.name,
     kproText: fresh.kproText,
     intent: fresh.intent,
-    curveName: fresh.curveName,
+    curveName: keepNames ? prior.curveName : fresh.curveName,
   };
+}
+
+/** The entry a save from Studio belongs to: the one already linked, else the one a roast of this curve created. */
+export function priorEntry(items: SavedProfile[], savedId: string | undefined, kproText: string): SavedProfile | undefined {
+  return (
+    items.find((it) => it.id === savedId) ??
+    items.find((it) => !!it.roasts?.length && curveKey(it.kproText) === curveKey(kproText))
+  );
 }
 
 /** Restore bean settings and the exact saved curve so Generate can edit or fork it. */
@@ -194,4 +204,61 @@ export function intentFromSaved(item: SavedProfile): RoastIntent {
     /* keep whatever anchors were stored on the intent */
   }
   return intent;
+}
+
+/** A roast finished with no profile is kept without a curve: it cannot be opened, roasted, compared or brewed from. */
+export function hasCurve(item: Pick<SavedProfile, "kproText">): boolean {
+  return item.kproText.trim() !== "";
+}
+
+/** The profile chosen when a roast started. */
+export interface RoastEntry {
+  kproText: string;
+  curveName: string;
+  intent?: RoastIntent;
+}
+
+/** Where a finished roast belongs: its Library item, else the profile it followed; neither means no profile. */
+export interface RoastSource {
+  libraryId?: string;
+  entry: RoastEntry | null;
+}
+
+/** The curve without the time it was generated, which changes every time the same plan is generated. */
+function curveKey(kproText: string): string {
+  return kproText.replace(/^profile_modified:.*\r?\n?/m, "");
+}
+
+/** File a finished roast: on its Library item, on the entry with the same curve, else as a new entry. */
+export function storeRoastRecord(
+  items: SavedProfile[],
+  record: RoastRecord,
+  { libraryId, entry }: RoastSource,
+  noProfileName: string,
+): { items: SavedProfile[]; id: string } {
+  const found =
+    items.find((it) => it.id === libraryId) ??
+    (entry ? items.find((it) => curveKey(it.kproText) === curveKey(entry.kproText)) : undefined);
+  if (found) return { items: items.map((it) => (it === found ? withRoastRecord(it, record) : it)), id: found.id };
+
+  const curveName = entry?.curveName || noProfileName;
+  let name = curveName;
+  if (entry) {
+    try {
+      name = parseKpro(entry.kproText, `${curveName}.kpro`).name;
+    } catch {
+      /* keep the curve name */
+    }
+  }
+  const item: SavedProfile = {
+    id: newSavedId(),
+    name,
+    favorite: false,
+    createdAt: record.at,
+    kproText: entry?.kproText ?? "",
+    intent: entry?.intent ?? defaultIntent(),
+    curveName,
+    roasts: [record],
+  };
+  return { items: [item, ...items], id: item.id };
 }

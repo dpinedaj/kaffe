@@ -1,6 +1,6 @@
 import { parseKpro } from "../../shared/lib/kpro";
 import type { RoastIntent } from "../../shared/lib/roastIntent";
-import type { RoastDevelopment, SavedProfile } from "../../shared/lib/storage";
+import { hasCurve, type RoastDevelopment, type SavedProfile } from "../../shared/lib/storage";
 
 /**
  * Roast log · dial-in: the roasts of one lot, how each developed in the cup (your verdict), and the level for the next
@@ -48,13 +48,13 @@ function sameLot(item: SavedProfile, intent: RoastIntent, lotId: string | undefi
 
 /** How many roasts the lot has (the card's big number). */
 export function lotCount(items: readonly SavedProfile[], intent: RoastIntent, lotId?: string): number {
-  return items.filter((it) => sameLot(it, intent, lotId)).length;
+  return items.filter((it) => hasCurve(it) && sameLot(it, intent, lotId)).length;
 }
 
 /** The newest `size` (the card shows LOG_SIZE) roasts of this lot, oldest first. */
 export function lotRoasts(items: readonly SavedProfile[], intent: RoastIntent, lotId?: string, size = LOG_SIZE): LotRoast[] {
   return items
-    .filter((it) => sameLot(it, intent, lotId))
+    .filter((it) => hasCurve(it) && sameLot(it, intent, lotId))
     .sort((a, b) => (a.roastedOn ?? a.createdAt).localeCompare(b.roastedOn ?? b.createdAt) || a.createdAt.localeCompare(b.createdAt))
     .slice(-size)
     .map((item) => ({ item, level: savedLevel(item), development: item.development }));

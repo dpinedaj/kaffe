@@ -17,6 +17,7 @@ import { useModeSwitch } from "./roast/hooks/useModeSwitch";
 import { coachScreen, migrateRoastRoute, type RoastRoute } from "./roast/lib/roastRoute";
 import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
 import { roasterById, type RoasterId } from "./shared/lib/roasters";
+import { closeAllSheets } from "./shared/components/Sheet";
 import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
 import { cloneFromCard, upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
 import { applyBrewCheck, type BrewCheck } from "./brew/lib/ai/checkProposal";
@@ -33,6 +34,9 @@ import {
   type SavedProfile,
   upsertProfile,
   withRoastRecord,
+  storeRoastRecord,
+  priorEntry,
+  hasCurve,
 } from "./shared/lib/storage";
 import { SaveFollowUp } from "./roast/components/SaveFollowUp";
 import { bagFromSaved } from "./roast/lib/roastBag";
@@ -117,7 +121,13 @@ export default function App() {
     return () => window.removeEventListener("hashchange", readHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => onOpenScience(setScience), []);
+  useEffect(() => {
+    const unsub = onOpenScience((target) => {
+      void closeAllSheets();
+      setScience(target);
+    });
+    return unsub;
+  }, []);
   const headerRef = useRef<HTMLElement>(null);
   const [headerH, setHeaderH] = useState(120);
 
@@ -224,7 +234,7 @@ export default function App() {
   async function saveCurrent() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
-    const prior = library.find((p) => p.id === savedId);
+    const prior = priorEntry(library, savedId, generated.kproText);
     // Re-saving a roast replaces its curve only: notes, roast date, favorite, colours, lot and live records stay.
     const item = mergeResave(
       savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId),
@@ -256,8 +266,14 @@ export default function App() {
         window.scrollTo({ top: 0 });
       }}
       onRecordRoast={(id, rec) => {
-        const item = library.find((p) => p.id === id);
+        const item = loadLibrary().find((p) => p.id === id);
         if (item) setLibrary(upsertProfile(withRoastRecord(item, rec)));
+      }}
+      onStoreRoast={(record, from) => {
+        const { items, id } = storeRoastRecord(loadLibrary(), record, from, t("library.roast"));
+        saveLibrary(items);
+        setLibrary(items);
+        return id;
       }}
       onAlert={() => go("roast", "roast")}
       visible={roast && (roastRoute === "roast" || (roastRoute === "library" && lastRoastMode.current === "roast"))}
@@ -339,7 +355,7 @@ export default function App() {
             onRoastNow: async () => {
               const { generateProfile } = await import("./roast/lib/generate");
               const g = generateProfile(intent);
-              setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText });
+              setLivePreset({ key: String(Date.now()), name: g.curveName, kproText: g.kproText, intent });
               setRoastRoute("roast");
             },
             onAskCoach: (a) => askCoach([a]),
@@ -434,7 +450,7 @@ export default function App() {
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
             onRoastNow={(item) => {
-              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id });
+              setLivePreset({ key: item.id + Date.now(), name: item.curveName || item.name, kproText: item.kproText, libraryId: item.id, intent: item.intent });
               setRoastRoute("roast");
               window.scrollTo({ top: 0 });
             }}
@@ -452,7 +468,7 @@ export default function App() {
             source={brewSource}
             setSource={setBrewSource}
             studioIntent={intent}
-            library={library}
+            library={library.filter(hasCurve)}
             openMine={openMine}
           />
         </div>
