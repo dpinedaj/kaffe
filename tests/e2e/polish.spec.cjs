@@ -292,7 +292,7 @@ for (const locale of ['en', 'es'])
         else await tab.mouse.click(x, y)
         await expect(tab.getByTestId('science-page')).toBeVisible()
         // No open dialog should cover the science page
-        await expect(tab.getByRole('dialog').count()).toBe(0)
+        await expect(tab.getByRole('dialog')).toHaveCount(0)
         await expect(tab.locator(`#${section}`)).toBeInViewport()
         await tab.close()
       }
