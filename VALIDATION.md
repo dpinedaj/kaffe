@@ -371,3 +371,48 @@ Start button: PASS (3.0 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_19e03899)
+
+Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, checked again for the release card t_6f97b4da, whose release gate had no journey results (the run before it could not start: port 4173 was in use).
+Build under test: `a1656f6`, `main` with the live Kaffe 1.6.1 merged in, from a fresh clone. Compared with 1.6.1 (`3683dc7`). "Keep every finished roast", also on `main`, has its own GO above (t_b6eadcef).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_19e03899/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| One tap on "Why?" shows the science page, uncovered, at the three sizes | Opened the roast result, tapped "Why?" once, with and without reduced motion; then Back and a second tap | The sheet closes and "Development and DTR" shows. 94–95% of 361 sampled points reach the page, first and second tap; no dialog left | PASS |
+| The old build shows the fault | Same steps on 1.6.1 | Result sheet on top, 0% reachable at the three sizes (`why-montage.png`) | PASS |
+| No screen, layout or text changed | Compared the Plan screen and the Result sheet with 1.6.1, pixel by pixel, at three sizes | 0 pixels differ in all 6 comparisons | PASS |
+| Browser suite green, dead-button probes clean | All of `e2e/` with `CI=1`, against the finished build on port 4621 | 359 passed, 0 flaky, probes included | PASS |
+| The crawl waits for a slow Roast page | The roast screens at 375 and 1440 px, light and dark, both languages, with the processor slowed 6 times | 64 of 64 passed | PASS |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` | 1074 tests passed; Start button PASS (3.3 s) | PASS |
+
+Also tried, at the three sizes: triple tap, keyboard Enter, scrolling, turning the device, reloading, closing and reopening the sheet first, "Why?" inside Kitchen setup (dark), Science from the menu, and Spanish. No page errors, no sheet left behind, Back returns to the right screen. A reload on the science page returns to Plan or Brew, as before.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds up when misused 5.
+
+### Defects
+None in this delivery.
+
+### QA evidence review
+Full runs of `tests/e2e/` (330 tests) on this build. The 3 share-page tests are skipped when the app is already served; run apart, they passed.
+
+| Run | Result |
+|---|---|
+| Mine, 6 at a time | 326 passed, 1 failed |
+| Mine, 8 at a time, while another full run was going | 320 passed, 7 failed |
+| Gate t_b6eadcef, 3 at a time: the run the release gate reads | 327 passed, 0 failed |
+
+The failures come from two tests that break on a busy computer, not from the app:
+- `brew-timer-rotate`, "before Start … end card" (4 failures): it must finish two turns before the clock, which also follows real time, reaches 0:45. With 4 s added to each turn it fails 9 of 9 on this build and 9 of 9 on 1.6.1.
+- `polish`, "Why?" (4 failures, tablet): over the 60 s limit of the test. Three stopped in the step that measures the button, one while opening the next tab; none on a check of the science page. Without heavy load the slowest still took 31 s.
+
+At 3 at a time, both groups repeated 3 times at the three sizes: 90 of 90 passed.
+An earlier run on `1eeaf3e` had 7 failures, all missing trace files: another run in the same folder had cleared them.
+
+Open waivers for `kaffe`: none.
+
+Fresh clone: a1656f6 PASS
+Figures: none - every number above was read from the running app or the test logs
+Tested: live, in Chromium at the three sizes; no real phone
+Gate: GO
