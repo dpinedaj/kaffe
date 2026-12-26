@@ -17,7 +17,6 @@ import { useModeSwitch } from "./roast/hooks/useModeSwitch";
 import { coachScreen, migrateRoastRoute, type RoastRoute } from "./roast/lib/roastRoute";
 import { clearMode, loadMode, loadRoaster, saveMode, saveRoaster, type AppMode } from "./shared/lib/appMode";
 import { roasterById, type RoasterId } from "./shared/lib/roasters";
-import { closeAllSheets } from "./shared/components/Sheet";
 import { onOpenScience, type ScienceTarget } from "./shared/lib/science";
 import { cloneFromCard, upsertMine, type UserBrewRecipe } from "./brew/lib/brewRecipes";
 import { applyBrewCheck, type BrewCheck } from "./brew/lib/ai/checkProposal";
@@ -120,13 +119,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", readHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => {
-    const unsub = onOpenScience((target) => {
-      void closeAllSheets();
-      setScience(target);
-    });
-    return unsub;
-  }, []);
+  useEffect(() => onOpenScience(setScience), []);
   const headerRef = useRef<HTMLElement>(null);
   const [headerH, setHeaderH] = useState(120);
 
