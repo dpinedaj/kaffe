@@ -210,19 +210,21 @@ Gate: NO-GO
 ## QA: keep every finished roast (t_5e19f18b)
 
 Tested: live (production build in headless Chromium: computer 1280, tablet 834, phone 412). No real phone, and the microphone is a silent stand-in.
-Code under test: `e5c7057` (product code is that of `b2de1ae`; later commits change tests and documents only).
+Code under test: `1eeaf3e` (product code is that of `6db2074`, which has the Library fix t_d72f0771).
 This replaces the evidence claimed by t_b4a3aba6, which never ran.
-Result: **FAIL. 33 journeys pass, 3 fail** (one defect, at the three sizes).
+Result: **PASS. 36 journeys pass**, 12 at each of the three sizes.
 
-Command: `/home/daniel/dev/software-factory/bin/factory-e2e /home/daniel/dev/kaffe roast-records` (run with `QA_PORT=4619`, because another card held port 4173) → `33 passed, 3 failed (5.9m)`.
+Command: `/home/daniel/dev/software-factory/bin/factory-e2e /home/daniel/dev/kaffe roast-records` → `36 passed (5.5m)`.
+
+History: on `e5c7057`, before the fix, the same command gave `33 passed, 3 failed` (criterion 4, saving a plan after roasting it). The first run on `1eeaf3e` gave `35 passed, 1 failed`: on the computer size AC3 ended with a missing trace file (`ENOENT` at `browserContext.close`), an error of the test tool with no failed check. The whole suite was run again and passed.
 
 | # | Criterion | Journey (`tests/e2e/roast-records.spec.cjs`) | Observed, same at the three sizes unless said | Result |
 |---|---|---|---|---|
-| 1 | Finished roast in the Library within 1 s, marks as on the finished screen | AC1 | Date and time, first crack, colour change, end and DTR equal the finished screen. Row seen 338-495 ms after the Library tap (earlier run of `7fb20b9`) | PASS |
+| 1 | Finished roast in the Library within 1 s, marks as on the finished screen | AC1 | Date and time, first crack, colour change, end and DTR equal the finished screen. Row seen 336-345 ms after the Library tap | PASS |
 | 2 | Survives a reload | AC2 | Stored entry identical after reload; times shown | PASS |
 | 3 | Planned curve, rename, notes | AC3 | Kenya natural stored as such; name and note kept after reload; Open restores origin and process; the Live plan line is the same as before the roast | PASS |
 | 4 | A saved plan keeps one entry, from Plan and from Library | AC4 saved plan | Saved, reloaded (curve generated again), roasted from Plan and from the Library: one entry, two roasts. A later Save kept both roasts | PASS |
-| 4 | Same, when the plan is saved after its first roast | AC4 "Save to library" after roasting an unsaved plan | **Two entries with the same name** (0 and 1 roasts); roasting again gives 1 and 1 | **FAIL** |
+| 4 | Same, when the plan is saved after its first roast | AC4 "Save to library" after roasting an unsaved plan | One entry with its roast after Save; the next roast joins it (2 roasts). Before the fix: two entries with the same name | PASS |
 | 5 | Two roasts of one unsaved plan are one entry | AC5 | Reload and more than 1 s between them: one entry, two roasts; a double tap on Done filed one | PASS |
 | 6 | No profile: date and marks, no curve | AC6 (both) | Fresh and after a plan: entry "Roast", no curve, date and three times, no "Roast this now" | PASS |
 | 7 | No first crack leaves first crack and DTR empty | AC7 | "—" on the finished screen; neither stored nor shown, no zero | PASS |
@@ -231,7 +233,7 @@ Command: `/home/daniel/dev/software-factory/bin/factory-e2e /home/daniel/dev/kaf
 | 10 | English and Spanish | AC10 | Spanish labels and the name "Tueste"; no English in the entry | PASS |
 
 ### Negative control
-The same spec on copies of the code outside the repo (computer size). The copies of the current code each had one fix removed.
+Run on `7fb20b9`, before the Library fix: the spec on copies of the code outside the repo (computer size). The copies of the then current code each had one fix removed.
 
 | Code | Journeys that fail |
 |---|---|
@@ -243,9 +245,10 @@ The same spec on copies of the code outside the repo (computer size). The copies
 | "No profile" takes the Plan curve | AC6 after a plan (the fresh one passes, as it should) |
 | Imported log not stored | AC8 |
 | One Spanish label in English | AC10 |
+| Without the Library fix (`e5c7057`, three sizes) | AC4 "Save to library" after roasting |
 
 ### Defect
-- **[major] Save to library after a roast duplicates the plan.** Plan, Roast this now, finish, Plan, Save to library: two entries with one name; the next roast goes to the second. Evidence: `qa-artifacts/roast-records/*-ac4-save-after-roast.png`. Fix card filed from t_5e19f18b.
+- Fixed (t_d72f0771): Save to library after a roast duplicated the plan. Its journey now passes at the three sizes; the pictures `qa-artifacts/roast-records/*-ac4-save-after-roast.png` show one entry.
 
 ### Seen, not failing a criterion
 - The Library shows neither the imported log's file name nor its first crack; a roast with no first-crack mark still shows none after the import.
