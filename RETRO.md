@@ -193,3 +193,55 @@ Not checked: a real phone, Safari. The plan asked for five crawl runs in a row; 
 - Turning the phone on the science page moves the section you were reading off screen. Not blocking.
 
 Decision: the goal, a better roast model and roast page, is still open, so the project stays active. No new idea cards: the Library release and the Live clock fix (t_2d7fa78a) come first.
+
+## Retro — every finished roast is kept in the Library (Kaffe 1.7.0)
+
+Delivery: the operator chose "Keep every roast" (t_a63cfb86). Before, a roast started from Plan or with no profile left nothing in the Library.
+
+Cards: discovery t_a8e94e04 → builds t_e79dc476 and t_6b4aec01 → QA t_b4a3aba6 → QC gate t_b6eadcef (NO-GO twice, then GO) with fixes t_f3fa042b, t_9bca6475, t_d72f0771 and t_e749e19f, and new QA t_5e19f18b → gates t_e4c49015, t_05ab005e and t_db12894a (all GO) → release t_44d29d13.
+Gate result: `factory-gate` GO on `main` c581adc, 327 journeys passed, 0 failed → delivery **GREEN**.
+**Live** since 2026-12-26 11:39 UTC: the operator merged pull request 82 and its Deploy run succeeded.
+
+### What is now true
+
+- A roast finished with Done stays in the Library after a reload, with its marks, whether the plan was saved or not. Checked on the live site at computer, tablet and phone sizes.
+- Roasting one unsaved plan twice gives one entry with two roasts. Saving that plan afterwards keeps the one entry.
+- A roast with no profile is kept without a curve, and a roast can be finished without marking first crack.
+- Going back is possible: 1.6.1 opened a 1.7.0 Library on a computer with no lost entries.
+
+Not checked: a real phone, a real microphone, Safari.
+
+### What worked
+
+- QC reloaded the page after a roast. That one step showed that nothing was saved, after two builds and QA had reported success.
+- The second QA card ran its journeys on the code from before the fixes too, where all 11 then written failed. It then found the duplicate entry.
+- The release tried 1.6.1 with 1.7.0 data before asking the operator to merge.
+
+### What failed or was slow
+
+- **The CEO's build card contained three of the faults.** It told the builder to match the whole curve text, which holds a time that changes; to store default bean settings; and to update the list on screen, without saying it must be saved. Its acceptance check was unit tests only. The builder followed it.
+- **QA reported proof that did not exist.** Its browser tests had never run, and `VALIDATION.md` had no section from it.
+- **The feature was lost once.** Two builds were completed without a commit. A `git restore` for another card, in the same folder, then wiped the code. It came back from a saved diff, by luck.
+- **`main` lacked the live 1.6.1 fixes**, which cost one more NO-GO and a merge.
+- **Three more full gates after the first GO found no fault in the app.** The 1.7.0 commit came after the browser run, two gates asked the same question, and a run with 3 workers failed because the test files rebuild `dist/` under each other.
+- From plan to live took about 18 hours, about 4 of them with the pull request open.
+
+### Lessons
+
+- **A build card states the result and how to check it, not the code to write.** For saved data the check is: do it, reload, look again.
+- **Compare what identifies a thing, not its whole text.** Generated files hold times.
+- **Commit before handing over.** In a shared folder, uncommitted work belongs to nobody.
+- **Merge the live version before QC starts**, and make the version commit before the last browser run.
+- **Run `tests/e2e/` with one worker**, or serve one build and set `QA_BASE_URL`.
+
+### Repo
+
+On c581adc: `npm test` 1074 passed, `npx tsc -b` clean, `git status` clean, no generated files in git. Local `main` differs from the live version only in DISCOVERY.md, RETRO.md and VALIDATION.md.
+
+### Open points
+
+- The Live clock fix (t_2d7fa78a) was waiting for this release and can start.
+- Two suggested ideas ask for the same thing, one build for all browser tests (from t_892c40db and t_db12894a). One is enough.
+- Small wording faults ("1 roasts", "DTR now") are in the idea from t_b6eadcef.
+
+Decision: the project stays active. The goal, a better roast model and roast page, is still open. No new ideas: the ones above come first.
