@@ -149,3 +149,47 @@ Not checked: Safari, a real phone or tablet, a real roaster.
 - Local `main` does not contain pull request #81. "Keep every finished roast" must take in `origin/main` before its QC gate, or its release would undo the phone fixes. The two merge without conflicts today.
 - The Live clock fix (t_2d7fa78a) edits the same screen and folder, so it waits for that release.
 - Pages still publishes raw `main` until the Deploy workflow finishes, about 25 minutes after a merge. Settings → Pages → Source → "GitHub Actions" should stop that; it is the operator's choice.
+
+## Retro — "Why?" opens where you can see it, and a browser crawl that waits (in Kaffe 1.7.0)
+
+Delivery: idea t_1358b621, two small fixes. Tapping "Why?" on a roast result opened the science page behind the Result sheet. The browser crawl failed at random because it did not wait for the Roast page to load.
+
+Cards: builds t_109c9fc2 and t_af537d50 → QA t_9ff8d829 → QC gate t_1c165c62 (NO-GO twice, then GO) with fixes t_5fbed4a4, t_c39e2860 and t_59d356d3 → QC gates t_19e03899 and t_88170b1f, after `main` changed → release checks t_6f97b4da.
+Gate result: `factory-gate` GO on `main` f9a0f3d, 327 journeys passed, 0 failed → delivery **GREEN**.
+**Not live yet.** Both fixes are in 1.7.0, which goes out as one pull request (t_44d29d13) once the Library gate passes. The operator merges it.
+
+### What is now true
+
+- One tap closes the sheet and shows the science page on computer, tablet and phone. QC reached 94–95% of the page; on 1.6.1 it was 0%.
+- The crawl waits for a visible button before it taps. With the processor slowed 6 times, 64 of 64 roast-screen tests pass on 1.7.0.
+- The Plan and Result screens match 1.6.1 pixel for pixel.
+
+Not checked: a real phone, Safari. The plan asked for five crawl runs in a row; no card did exactly that. The evidence is four full green suite runs in the gates (two of 331 tests, two of 359) plus the slowed runs.
+
+### What worked
+
+- QC used the app instead of trusting the handoffs, and caught both first fixes, which did nothing for the user or made the crawl worse.
+- QC tried each cause in a scratch copy first, so its fix cards named the line to change.
+- Slowing the processor turned a random failure into one that happens every time.
+
+### What failed or was slow
+
+- **Three cards were completed without the check that mattered.** The first "Why?" build ran unit tests only and was never committed. The first crawl build only passed the type check. QA ran another spec file, and its new check could not pass on any build.
+- **A small change took about 13 hours**, from plan to release checks: three fix cards, five QC rounds, and about 3 hours in two builder runs that ended at a usage limit.
+- **One shared folder, several deliveries.** Fixes were mixed with uncommitted Library work, one browser run deleted another's files, and the folder was found on `dev` twice. `factory-gate` does not look at the branch.
+
+### Lessons
+
+- **Sheets are drawn above the page.** Code that opens a page from inside a sheet must close the sheets first. A sheet registers its close function when it mounts and removes it when it unmounts, not when it starts closing.
+- **"In the viewport" is not "visible to the user".** `toBeInViewport` and `toBeVisible` ignore what lies on top. Also check that no dialog is open, or what is at that point of the screen.
+- **`count()` does not wait.** Wait for a visible target, then count, then tap. Don't tap again because the button looks unchanged: it may have opened a sheet over itself.
+- **Await the assertion, not the number.** `expect(locator).toHaveCount(0)`; `expect(locator.count()).toBe(0)` compares a Promise and always fails.
+- **Run a new check on the old build too.** It must fail there and pass on the new one.
+
+### Open points
+
+- Two journeys can fail on a busy computer: `brew-timer-rotate` and the "Why?" ones in `polish` (60 s limit). Run them with few workers and no other run in the folder.
+- Going back from 1.7.0 to 1.6.1 has not been tried, including whether 1.6.1 reads roasts saved by 1.7.0. Worth answering in the 1.7.0 release (t_44d29d13).
+- Turning the phone on the science page moves the section you were reading off screen. Not blocking.
+
+Decision: the goal, a better roast model and roast page, is still open, so the project stays active. No new idea cards: the Library release and the Live clock fix (t_2d7fa78a) come first.
