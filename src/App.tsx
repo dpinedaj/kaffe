@@ -35,6 +35,7 @@ import {
   upsertProfile,
   withRoastRecord,
   storeRoastRecord,
+  priorEntry,
   hasCurve,
 } from "./shared/lib/storage";
 import { SaveFollowUp } from "./roast/components/SaveFollowUp";
@@ -233,7 +234,7 @@ export default function App() {
   async function saveCurrent() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
-    const prior = library.find((p) => p.id === savedId);
+    const prior = priorEntry(library, savedId, generated.kproText);
     // Re-saving a roast replaces its curve only: notes, roast date, favorite, colours, lot and live records stay.
     const item = mergeResave(
       savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId),

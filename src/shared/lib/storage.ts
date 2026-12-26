@@ -163,16 +163,26 @@ export function savedFromGenerated(
 /**
  * Re-saving a roast from Studio: take the regenerated curve (name, kpro, intent, curve name) and keep every
  * field the user entered on the existing entry (notes, roast date, favorite, colours, measured, lot, batch, roasts).
+ * A roasted entry whose curve did not change also keeps its names, which the user may have changed.
  */
 export function mergeResave(fresh: SavedProfile, prior: SavedProfile | undefined): SavedProfile {
   if (!prior) return fresh;
+  const keepNames = !!prior.roasts?.length && curveKey(prior.kproText) === curveKey(fresh.kproText);
   return {
     ...prior,
-    name: fresh.name,
+    name: keepNames ? prior.name : fresh.name,
     kproText: fresh.kproText,
     intent: fresh.intent,
-    curveName: fresh.curveName,
+    curveName: keepNames ? prior.curveName : fresh.curveName,
   };
+}
+
+/** The entry a save from Studio belongs to: the one already linked, else the one a roast of this curve created. */
+export function priorEntry(items: SavedProfile[], savedId: string | undefined, kproText: string): SavedProfile | undefined {
+  return (
+    items.find((it) => it.id === savedId) ??
+    items.find((it) => !!it.roasts?.length && curveKey(it.kproText) === curveKey(kproText))
+  );
 }
 
 /** Restore bean settings and the exact saved curve so Generate can edit or fork it. */
