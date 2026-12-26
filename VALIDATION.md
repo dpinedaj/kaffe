@@ -169,3 +169,40 @@ Start button: PASS (2.2 s)
 Figures: none - every number above was read from the running app
 Tested: live at 1280, 834 and 412 px wide
 Gate: NO-GO
+
+## QC gate — 2026-12-26 (t_1c165c62, round 2)
+
+Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages** (fixes t_5fbed4a4 and t_c39e2860).
+Build under test: `248ce9b`, in a fresh clone. Compared with Kaffe 1.6.1 (`b074b2a`). The later commit `7fb20b9` adds one test file and was not run here.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/round2/`.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| One tap on "Why?" shows the science page, uncovered, at the three sizes | Opened the roast result, tapped "Why?" once, with and without reduced motion; then Back and a second tap | The sheet closes and "Development and DTR" shows. 94–95% of 361 sampled points reach the page (the rest is margin and the coach button), first and second tap; no dialog left | PASS |
+| The old build shows the fault | Same steps on 1.6.1 | Result sheet on top, 0% reachable at the three sizes (`why-montage.png`) | PASS |
+| No screen, layout or text changed by the fixes | Compared the Plan screen and the Result sheet with 1.6.1, pixel by pixel, at three sizes | 0 pixels differ in all 6 comparisons | PASS |
+| Dead-button probe clean | The 28 probes of `ux-crawl`, `CI=1` | 28 of 28 passed, no dead button | PASS |
+| `CI=1 npm run e2e` green | The other 303 tests of the suite, `CI=1`, same settings | 300 passed, 2 failed on both tries (`brew-save`), 1 crawl test flaky (`roast-review`) | FAIL |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` | 1066 tests passed; Start button PASS (3.6 s) | PASS |
+
+The suite ran in two parts, on port 4611 against a finished build, because another card was using port 4173. Other work was running on the computer at the same time.
+
+Also tried, at the three sizes: triple tap, keyboard Enter, scrolling the science page, turning the device, reloading, closing and reopening the sheet first, "Why?" inside Kitchen setup (dark), Science from the menu, and Spanish. No page errors, no sheet left behind, scrolling never stuck, Back returns to the right screen. A reload on the science page returns to Plan or Brew.
+
+Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds up when misused 5.
+
+### Defects
+Both are in test files. The product behaves correctly, but `pages.yml` runs `npm run e2e` before it publishes, so the site cannot be published while it is red.
+- **D3 [major] `e2e/brew-save.spec.ts` fails 2 of 2.** It passes on 1.6.1. Its fake Library roast has no curve, and since `49b276b` (the "keep every finished roast" delivery) Brew leaves out roasts with no curve. With a real curve in the fixture it passes 2 of 2, so users are not affected.
+- **D4 [major] The crawl still does not wait for the lazy Roast page.** `clickVisible` counts the buttons once; when the page has not rendered the count is 0 and it gives up. This caused the flaky test. With the processor slowed 6 times, 24 of 24 tests that click on a roast screen fail, the same as with the 1.6.1 spec. Waiting for a visible button before counting gave 20 of 20 in a scratch copy.
+
+### QA evidence review
+- `tests/e2e/` journeys: 237 passed, 0 failed, 3 skipped. The skipped one (share pages) needs its own build; run apart, it passes 3 of 3. "Why?" passes 18 of 18, and the dialog check now works.
+- The t_c39e2860 handoff ran only `ux-crawl`, so it could not see D3. It gives one run, not the five its card asked for.
+
+Defects D1 and D2 of the first round are fixed. Open waivers for `kaffe`: none.
+
+Fresh clone: 248ce9b PASS
+Figures: none - every number above was read from the running app or the test logs
+Tested: live, in Chromium at the three sizes; no real phone
+Gate: NO-GO
