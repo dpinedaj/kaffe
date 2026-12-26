@@ -313,3 +313,61 @@ The full gate runs on the merged commit: every criterion by hand at 1280, 834 an
 
 Tested: not run (git check only)
 Gate: NO-GO
+
+## QC gate — 2026-12-26 (t_b6eadcef, full round)
+
+Delivery: **keep every finished roast in the Library**. Build under test: `a1656f6`, which contains the live Kaffe 1.6.1 (`git merge-base --is-ancestor 3683dc7 main` → exit 0).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium, on a build made from a fresh clone. Evidence: `qa-artifacts/qc/t_b6eadcef/` (`m-*.png` show the three sizes side by side).
+The result was the same at the three sizes. Most roasts lasted 2 to 6 seconds; one per size was a full-length roast on a simulated clock.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| 1 | The finished roast is in the Library within 1 s, marks as on the finished screen | Plan, Roast this now, Start, Charge, colour change, first crack, Done, Library; then the same at full length | Entry there with date and time. Full length on the phone: colour change 4:31, first crack 7:13, end 8:28, DTR 14.6% on both screens. My look at the list came after 0.5 s; QA's journey holds the 1 s limit and passed in my run | PASS |
+| 2 | Survives a reload | Reloaded after 1 | Same entry, 1 roast stored | PASS |
+| 3 | Planned curve, rename and notes | Compared the plan line on Live before the roast with the line after a reload, loaded from the stored entry; renamed; wrote a note | The two lines are identical; name and note saved. A Kenya natural plan is stored as Kenya natural | PASS |
+| 4 | A saved plan keeps one entry, from Plan and from Library | Saved, roasted from Plan, then from the Library | One entry: 1 roast, then 2 | PASS |
+| 5 | Two roasts of one unsaved plan are one entry | Roasted the same plan twice; again with a rename in between | One entry with 2 roasts; the new name stays | PASS |
+| 6 | No profile: date and marks, no invented curve | No plan at all; then "No profile" picked after a plan | Entry "Roast", no curve, date and marks. Its menu offers only Add to My coffees, Rename and Delete | PASS |
+| 7 | No first crack leaves first crack and DTR empty | Done without marking first crack | The entry shows colour change and end only, no zero | PASS |
+| 8 | Log import adds file name and first crack to the same roast | Imported `example-align-a.klog` on the finished screen, then opened plan against actual | Same roast, now with the file name and 240 s stored; Review shows both curves | PASS |
+| 9 | Backup holds the roasts and restore brings them back | Downloaded a backup, restored it in an empty browser | The roast is in the file and back in the Library | PASS |
+| 10 | English and Spanish | Same roast in Spanish | "Tueste", "Registros de tuestes", "Primer crack", "Cambio de color", "Final"; no English left | PASS |
+| – | Existing entries keep all fields | Roasted an entry with favourite, notes, roast date, lot, batch, verdict, measured values and an old roast | Only the list of roasts changed; the old roast is intact | PASS |
+| – | "Stop listening" stores nothing | Started and stopped | 0 entries | PASS |
+
+**Control:** the same full-length roast on Kaffe 1.6.1 (`3683dc7`) leaves no entry in the Library, so these checks can fail.
+
+**Tried to break it**, at the three sizes: storage full at Done (a red message says the roast was not saved and to download the session; nothing half-stored), reload in mid-roast, entry deleted while it is being roasted (filed again as a new entry), offline, triple click on Done right after Charge (1 roast), keyboard only, turning the device during the roast, a name of over 100 characters with quotes and tags, two different plans (two entries, each with its bean), delete then reload, dark theme. No defect and no page error.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None that block. D1 to D7 of the earlier rounds are fixed.
+
+Not blocking, sent to the CEO as one idea, with the weak timer test:
+- The list says "1 roasts" ("1 tuestes"). It is an old text, but this delivery makes it common.
+- A finished roast's record says "DTR now".
+- The Library shows neither the imported log's name nor its first crack.
+- At 1280×720 the three small figures under the Live clock are cut off ("7…", "1…", "6…"). Kaffe 1.6.1 does the same, and the summary below shows the numbers in full.
+
+### QA evidence review
+Browser runs on this commit (`tests/e2e/`, 330 tests; 3 share-page tests are skipped when the app is already served, and passed in a run of their own):
+
+| Run | Result |
+|---|---|
+| Mine, on the clone, 6 at a time | 326 passed, 1 failed |
+| Gate t_19e03899, 6 at a time | 326 passed, 1 failed |
+| Mine, 6 at a time | 323 passed, 4 failed |
+| Mine, 3 at a time | 327 passed, 0 failed (the run saved in `qa-artifacts/`) |
+
+- **The failures are timing problems of two tests, not of the app.** (a) `brew-timer-rotate`, "last 10 s": the test expects 0:38, but its clock also follows real time. On a busy machine it had passed 0:45, where the brew step changes as it should. (b) `polish`, "Why?" brew altitude: over the 60 s limit. All the tests that failed in my runs passed when repeated with little load (12 of 12, and 5 of 5). This delivery changes nothing in `src/brew`.
+- The 36 roast record journeys passed in each of my three full runs. They read the stored entry and the screen, and QA's negative controls show they can fail.
+- `e2e/`, all 359 tests: 359 passed, including the 1.6.1 phone label checks.
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
+
+Fresh clone: a1656f6 PASS (1074 tests)
+Start button: PASS (3.0 s)
+Figures: none - every number above was read from the running app or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
+Gate: GO
