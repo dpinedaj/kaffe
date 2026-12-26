@@ -548,3 +548,47 @@ Start button: PASS (2.4 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_db12894a)
+
+Delivery: **keep every finished roast in the Library**, for the release card t_44d29d13. Filed because the last browser-journey run had 4 failures.
+Build under test: `10796fa` on `main`, from a fresh clone. It contains the live Kaffe 1.7.0 (`origin/main`, checked after a fetch) and differs from it only in `DISCOVERY.md`, `RETRO.md` and this file. The product has not changed since the last GO (t_05ab005e).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_db12894a/`. Results were the same at the three sizes unless said.
+
+**The 4 failures came from how the tests were run, not from the app.** The traces of all 4 show the page address itself answering 404. Without `QA_BASE_URL`, each file in `tests/e2e/` rebuilds the shared `dist/` folder when it starts. That run used 3 workers, so one file emptied the folder while the others were testing from it. On a frozen copy of the same build, all 4 pass.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| 1 | In the Library within 1 s, marks as on the finished screen | Full-length roast on a simulated clock; short roasts on the real clock, timed from the tap on Done | Colour change 4:30, first crack 7:12, end 8:26, DTR 14.5% (phone) or 14.6% on both screens. The row is on screen 435 to 533 ms after Done | PASS |
+| 2 | Survives a reload | Reloaded | Same entry, 1 roast | PASS |
+| 3 | Planned curve, rename, notes | Compared the plan line on Live before the roast and from the stored entry after a reload; renamed; wrote a note | Identical line; name and note saved | PASS |
+| 4 | A saved plan keeps one entry | Roasted it from Plan, then from the Library | 1 entry: 1 roast, then 2 | PASS |
+| 5 | Two roasts of one unsaved plan are one entry | Roasted twice; again with a rename in between | 1 entry, 2 roasts, new name kept | PASS |
+| 6 | No profile: date and marks, no curve | No plan; then "No profile" after a plan | Entry "Roast" with its marks, no curve stored, menu without plan actions | PASS |
+| 7 | No first crack leaves first crack and DTR empty | Done without the mark | Only colour change and end are shown | PASS |
+| 8 | Log import joins the same roast | Imported `example-align-a.klog`, opened plan against actual | Same roast with file name and 240 s stored; both curves in Review | PASS |
+| 9 | Backup and restore | Downloaded, merged into an empty browser | The roast is back in the Library | PASS |
+| 10 | English and Spanish | Same roast in Spanish | All Library labels in Spanish, name "Tueste" | PASS |
+
+**On the live site** (dpinedaj.github.io/kaffe), at the three sizes: criteria 1 (without the timing), 2, 4 and 7, and "Stop listening" stores nothing. All pass, no page error.
+
+**Tried to break it**, at the three sizes: storage full (a red message says the roast was not saved and how to keep it), reload in mid-roast, entry deleted during the roast, offline, triple click on Done, keyboard only, turning the device, a very long name with quotes and tags, two different plans, delete then reload, "Stop listening", an older entry with every field filled (only its list of roasts changed), dark theme. No defect and no page error.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None in the app. Still there, and already in the CEO's idea from t_b6eadcef: "1 roasts", "DTR now" on a finished roast, the imported log not shown in the Library, and the three small figures under the clock cut off at 1280×720.
+
+### QA evidence review
+- `tests/e2e/`, all 330 tests on the frozen copy, 8 at a time: 327 passed, 0 failed, 3 skipped (the run saved in `qa-artifacts/`). The 3 skipped share-page tests passed in a run of their own.
+- `e2e/`: 359 passed, 0 failed.
+- Test weakness, not blocking: the files in `tests/e2e/` break each other when run in parallel without `QA_BASE_URL`. Sent to the CEO as one idea. Until it is fixed, use one worker, or serve one build and set `QA_BASE_URL`.
+- Not repeated here: the control on Kaffe 1.6.1 (t_05ab005e: the same roasts leave its Library empty).
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
+
+Fresh clone: 10796fa PASS (1074 tests)
+Start button: PASS (2.9 s)
+Figures: none - every number above was read from the running app or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site; no real phone or microphone
+Gate: GO
