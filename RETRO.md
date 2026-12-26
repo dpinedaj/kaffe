@@ -121,7 +121,7 @@ Goal: a better roast model and a better roast page.
 Checked on https://dpinedaj.github.io/kaffe/ on 2026-12-26, in headless Chromium:
 - Live labels and Review figures in full, at 360, 412, 834 and 1280 wide, English and Spanish: 28 of 28 checks.
 - The science page says the estimate moves with the taste goal, in both languages.
-- The brew clock survives turning a tablet-size screen. This closes the check left open by the release card, which looked before the new build was visible.
+- The brew clock survives turning a tablet-size screen. This closes the check left open by the release card.
 
 Not checked: Safari, a real phone or tablet, a real roaster.
 
@@ -142,7 +142,7 @@ Not checked: Safari, a real phone or tablet, a real roaster.
 
 - **A false claim passed three cards.** The build wrote that taste goals do not move the first crack estimate. QA accepted it and the first QC gate said GO after reading one function. In the app, Floral lowers it by about 2 °C. The next gate caught it by using the app, after the operator had already been asked to publish. A test now checks the number.
 - **The release waited most of a day.** A full pull request link in a comment stopped the card from restarting, and the shared folder held another delivery's unfinished work. A separate checkout solved it.
-- **The first live check came too early** and reported the new build as missing.
+- **The release card reported the new text as not live**, about 36 minutes after the merge, when the deploy had already finished. It most likely searched the main script only; the science page loads from its own file. Opening the page shows the text.
 
 ### Open points
 
