@@ -453,3 +453,56 @@ Fresh clone: 18962793a301 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
+
+## QC gate — 2026-12-26 (t_e4c49015)
+
+Delivery: **keep every finished roast in the Library**, checked again for the release card t_44d29d13.
+Build under test: `18962793a301`, Kaffe 1.7.0 on `main`, from a fresh clone. It contains the live 1.6.1 (`git merge-base --is-ancestor origin/main main` after a fetch: exit 0). Since the build of the last GO (`a1656f6`) only the version, `CHANGELOG.md`, `README.md` and this file changed.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_e4c49015/` (`m-*.png` show the three sizes side by side).
+Why the release gate said NO-GO: its journey run was older than the 1.7.0 commit. The shared folder was also on `dev` with unfinished work of another card for part of the time; it is back on `main` and clean.
+
+The result was the same at the three sizes. Most roasts lasted 2 to 4 seconds; one per size was a full-length roast on a simulated clock.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| 1 | The finished roast is in the Library within 1 s, marks as on the finished screen | Plan, Roast this now, Start, Charge, colour change, first crack, Done, Library; then the same at full length | Row fully drawn 315–332 ms after the Library tap. Full length: colour change 4:30, first crack 7:12, end 8:26, DTR 14.5% on both screens | PASS |
+| 2 | Survives a reload | Reloaded after 1 | Same entry, 1 roast stored | PASS |
+| 3 | Planned curve, rename and notes | Compared the plan line on Live before the roast with the one loaded from the stored entry after a reload; renamed; wrote a note | Lines identical; name and note saved | PASS |
+| 4 | A saved plan keeps one entry, from Plan and from Library | Saved, roasted from Plan, then from the Library | One entry: 1 roast, then 2 | PASS |
+| 5 | Two roasts of one unsaved plan are one entry | Roasted the same plan twice; again with a rename in between | One entry with 2 roasts; the new name stays | PASS |
+| 6 | No profile: date and marks, no invented curve | No plan at all; then "No profile" picked after a plan | Entry "Roast", no curve, date and marks; its menu offers Add to My coffees, Rename and Delete | PASS |
+| 7 | No first crack leaves first crack and DTR empty | Done without marking first crack | The entry shows colour change and end only | PASS |
+| 8 | Log import adds file name and first crack to the same roast | Imported `example-align-a.klog`, then opened plan against actual | Same roast, file name and 240 s stored; Review shows both curves | PASS |
+| 9 | Backup holds the roasts and restore brings them back | Downloaded a backup, restored it in an empty browser | The roast is in the file and back in the Library | PASS |
+| 10 | English and Spanish | Same roast in Spanish | "Tueste", "Registros de tuestes", "Primer crack", "Cambio de color", "Final"; no English left | PASS |
+| – | Existing entries keep all fields | Roasted an entry with favourite, notes, lot, verdict, measured values and an old roast | Only the list of roasts changed; the old roast is intact | PASS |
+| – | "Stop listening" stores nothing | Started and stopped | 0 entries | PASS |
+
+**Control:** the same roast on Kaffe 1.6.1 (`3683dc7`) leaves 0 entries at the three sizes, so these checks can fail.
+
+**Tried to break it**, at the three sizes: storage full at Done (a red message says the roast was not saved and to download the session), reload in mid-roast, entry deleted while it is being roasted, offline, triple click on Done right after Charge (1 roast), keyboard only, turning the device, a name of over 100 characters with quotes and tags, two different plans (two entries, each with its bean), delete then reload, dark theme. No defect and no page error.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None that block. Seen again and already with the CEO as one idea: "1 roasts" ("1 tuestes"), "DTR now" on a finished roast, the imported log not shown in the Library, and the three small figures under the Live clock cut off at 1280 px (also in 1.6.1; card t_2d7fa78a).
+
+### QA evidence review
+| Run on this build | Result |
+|---|---|
+| `tests/e2e/`, all 330 tests, 4 at a time (the run saved in `qa-artifacts/`) | 327 passed, 0 failed, 3 skipped |
+| The 3 skipped share-page tests, in a run of their own | passed |
+| `e2e/`, all 359 tests, 4 at a time | 355 passed, 4 failed |
+| `e2e/`, the 68 screens at 1440 px, which hold those 4, on a frozen copy of the build | 68 passed |
+
+- **The 4 failures were my doing, not the app's.** The share-page run rebuilds `dist/`, and I ran it while the same folder was being served, so files went missing for a moment (404). An earlier `tests/e2e/` run had 1 failure in that same period (a brew timer page that never showed Start); I stopped it and ran the whole suite again on the frozen copy, the first line above.
+- The 36 roast record journeys passed. They use the real build, with no faked answers, and read the stored entry and the screen.
+- The shared folder's `dist/` came from `dev` at first, so nothing was tested on it: every run used a build made from the fresh clone.
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
+
+Fresh clone: 18962793a301 PASS (1074 tests)
+Start button: PASS (4.7 s)
+Figures: none - every number above was read from the running app or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
+Gate: GO
