@@ -420,7 +420,7 @@ Gate: GO
 ## QC gate — 2026-12-26 (t_88170b1f)
 
 Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, for the release card t_6f97b4da. This card was filed because of the stopped round of t_b6eadcef (`main` lacked Kaffe 1.6.1). That is fixed: `git merge-base --is-ancestor 3683dc7 main` → exit 0.
-Build under test: `1896279` (Kaffe 1.7.0, prepared, not published), from a fresh clone. Since the last gate (`a1656f6`) only the version number, `CHANGELOG.md`, `README.md` and this file changed. Compared with the live 1.6.1 (`3683dc7`).
+Build under test: `18962793a301` (Kaffe 1.7.0, prepared, not published), from a fresh clone. Since the last gate (`a1656f6`) only the version number, `CHANGELOG.md`, `README.md` and this file changed. Compared with the live 1.6.1 (`3683dc7`).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_88170b1f/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -449,7 +449,7 @@ None that block.
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: 1896279 PASS
+Fresh clone: 18962793a301 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
