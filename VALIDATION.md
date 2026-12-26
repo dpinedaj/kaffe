@@ -399,3 +399,39 @@ Open waivers for `kaffe`: none (checked `decisions.jsonl`). No sign-in, payment,
 Tested: live (Chromium at 360/412/834/1280 px, light/dark, EN/ES — QA device runs plus my own Playwright run against a served build; no faked responses) + code inspection for the crack-temperature row.
 Fresh clone: 8abca20 PASS
 Gate: GO
+
+## QC gate — 2026-12-25 (t_250f9b2a)
+
+Repeat gate for **Kaffe 1.6.1 as it would be published**. Build under test: `b657960` on `release/1.6.1`; its product is still `b24574d`, only this file changed since. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. **Not on Safari or a real tablet or phone.** Pictures (not in git): `qa-artifacts/qc/t_250f9b2a/`.
+
+Why it ran again: the factory's gate reads the project folder, which has `main` checked out. Newer work there (Library roast records, "Why?", the browser crawl) is a separate delivery with its own NO-GO gates. None of it is in this branch, and this verdict does not cover it.
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| The taste goal moves the first crack estimate as the texts say | Light washed Colombia plan, no goal, then Floral, on three sizes; opened the science page in English and Spanish on three sizes | 205 °C at 5:26 becomes 203 °C at 5:09 on every size. The page says "about 2 °C lower" in both languages | PASS |
+| Live: chart labels do not overlap | Start, Charge, colour change, first crack 3 s later, in real seconds, on three sizes | Five labels, no overlap measured | PASS |
+| Review: the four figures show in full | Loaded the example profile and log through the file button, also right after a finished live roast, on three sizes | 4:53 → 4:00 (−53 s); 212.0 °C → 212.0 °C (+0.0 °C); 5:30 → 5:00 (−30 s); 11.2% → 20.0% (+8.8 pt). Nothing cut, no sideways scroll | PASS |
+| Turning the device keeps the brew | Started a V60 in real seconds, turned at 0:06 and back, on three sizes | 0:06, 0:08, 0:10, still running | PASS |
+| Saved roasts stay | Saved a Floral plan and reloaded; saved in 1.6.0, then opened this build at the same address, on three sizes | Listed after the reload; the 1.6.0 entry is identical and listed | PASS |
+| Unit tests, types, build | `make setup`, `make test`, `tsc -b`, `npm run build` in a new clone | 107 files, 1065 tests pass; types and build clean | PASS |
+| Browser journeys | `factory-e2e` on three sizes and the project's own suite, on the clone's build | 261 passed, 0 failed, 3 skipped (share pages; run in a second clone: that file passed, 12 of 12). Own suite: 359 passed, 0 failed | PASS |
+| The Start button | `factory-start` on the clone | PASS in 2.2 s | PASS |
+
+No page or console errors in the plan, live, Review and brew runs.
+
+Experience (1–5): works as promised 4, clear to use 4, looks finished 3 (cut figures below), holds up when misused 4 (a reload still loses a running brew, as recorded in the earlier gates; not tried again here).
+
+### Defects
+None that block. Still there, already recorded by the earlier gates as older than this version: on a 1280 computer the three small Live figures are cut ("0…", "1…", "0…"); on the phone the phase reads "DEVELOPME…"; the default V60 says "Do not swirl" above a card that explains how to swirl.
+
+### QA evidence review
+- The journeys ran through `QA_BASE_URL` with 9 workers. That skips the 3 share-page checks, so I ran their file in a second clone that builds for itself.
+- No browser journey compares taste goals; the unit test and the hands-on check above do.
+- A finished live roast is not kept in the Library in this version. This version does not promise it; it is the separate delivery named above.
+
+Open waivers for `kaffe`: none. No sign-in, payment, personal data or migration is touched, so no second review.
+
+**Tested: live**
+Fresh clone: b657960 PASS
+Figures: none - every number above was read from the running app or a test log
+Gate: GO
