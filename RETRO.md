@@ -57,97 +57,37 @@ Decision: delivery **GREEN**. No harness card: no card of this delivery blocked,
 
 Next for the operator: the phone check on their own device, then merge the PR (setting Pages source to "GitHub Actions" first). If the screen turns off on the phone, the conditional notice idea above becomes the natural next slice.
 
-# Retro — restyle, three colour styles, new logo and icon (Kaffe 1.6.0)
+## Retro — brew timer fixes (Kaffe 1.6.1)
 
-Delivery: Kaffe looks new and works the same. Honey latte is the default; Coffee cherry and Kaffe green are in the app menu under "Colours", each by day and by night. The logo follows the style; the installed icon is a fixed cream bean on mocha.
+Delivery: 1.6.1 — the brew timer survives turning the tablet, running or paused, with the Rate and Measure sheet; beeps and voice cues keep playing through a whole brew; "Drawdown done" shows the time on the clock after Jump here and while paused; plus small polish (tick colour follows the chosen style, "Why?" easier to tap, screen readers announce the language).
 
-**Result: GREEN. The restyle is live** at https://dpinedaj.github.io/kaffe/ (1.6.0, pull request #79, `e2226cf` on `main`), because the operator chose "Publish now". `dev` was not pushed.
+Cards: build → QA → QC gate → release t_4b711352. Build under test: 76059f8 on release/1.6.1, merged to main 5d8359f (PR #80) by the operator.
+Gate result: `factory-gate` GO → delivery **GREEN**
 
-Cards: design t_8680fffa → builds t_5165d4e0, t_0f2ea70c → design review t_34a53087 (fixes t_44caf583, t_82596fcc) and QA t_6ffbaca2 (fix t_b91ac202) → QC gate t_49e9c8c3 → release t_fd5eab16 (second QC gate t_7294cd50).
+### Answers
 
-## Why GREEN
+**Is 1.6.1 live?**
+Yes. Deploy run 51779998137 at 12:08 UTC; the live app at https://dpinedaj.github.io/kaffe/ shows 1.6.1 (the page returned HTTP 200 with last-modified matching the deploy). Verified live in Chromium at tablet size: the clock kept ticking through a turn. Not checked on Safari or a real tablet, and sound was not checked live.
 
-- `factory-gate`: GO, run again for this retro. QC gave GO twice; no waivers.
-- Run again for this retro: 1052 unit tests pass, typecheck passes, the live address answers, working tree clean, no generated files in git.
-- From QC, not run again here: 165 factory journeys and 314 project browser tests pass on `01ab2e8`; only `VALIDATION.md` changed after it. 108 screens showed no change in words or layout.
+**Are the two old faults closed?**
+Yes. Both pre-existing faults (identical in 9cc3bbf, logged in the VALIDATION.md defects section) are fixed in 1.6.1:
+- Rotating a tablet mid-brew no longer resets the clock to 0:00 and loses the brew; the timer and the Rate/Measure sheet keep running across the width change, on all three sizes (QC evidence: `qa-artifacts/qc/t_3ab2122f/tablet-turned.png`).
+- "Drawdown done" now shows the clock time after Jump here and while paused.
 
-**Not proven:** Safari, a real iPhone or Android phone, and how an installed copy behaves on a real phone. QC did test the 1.5.1 → 1.6.0 update in Chromium.
+**Were the silenced beeps a real fault?**
+Yes. Beeps and voice cues could fall silent after a screen change — for example on turning the tablet. 1.6.1 keeps them playing through a whole brew. It was a real fault, now fixed.
 
-## The operator's decisions
+**What does a real tablet still have to prove?**
+On a real tablet (not Chromium at tablet size): turning mid-brew keeps the clock and the Rate/Measure sheet, the beeps and voice cues keep playing through rotation, and the screen stays on during the brew. Safari is untested too.
 
-- Mocks v4: changes requested. The layout was right, but the new style could not be seen. Asked for two colour directions on one screen first.
-- Mocks v5: picked "Honey latte". v6: added the other two styles and the "Colours" setting. v7: approved, with app icon 3.
-- Release: "Publish now".
+### Open points
 
-## What worked
+- Phone fixes and corrected first crack text are not live yet (t_b131f4f9; a PR from the release branch to main awaits the operator's review and merge).
+- Pages legacy source publishes raw main until the Deploy workflow replaces it (about a 20-minute blank window per push); the operator may set repository Settings → Pages → Source to "GitHub Actions".
+- Neither is a 1.6.1 defect; both are tracked separately.
 
-- Two directions on one screen (v5) got a clear choice in one round.
-- Both builds took 71 minutes together, because the approved mocks came with real tokens.
-- Comparing old and new builds element by element proved "same layout" with numbers.
-- The release branch kept the new design pictures (264 MB for v7 alone) out of the public repo.
+### Repo hygiene
 
-## What failed or was slow
+- `make check` and `make e2e` green; `factory-gate` GO; 261 browser journeys passed, 0 failed. `.gitignore` present; `qa-artifacts/` is not committed. Only `RETRO.md` is committed by this card, without an AI co-author line; no push.
 
-- **Design took over 13 of the 20 hours**, including waits for review and a usage limit. v4 restyled every screen before anyone had agreed on the look, and was sent back. One run also hit the 120-minute limit and another ran out of turns.
-- **Three small fix cards.** The Roast date field had no focus ring; its fix was too broad and gave two other date fields a second ring; the Close link was too faint in Kaffe green by day.
-- **QA's first run stopped at 120 minutes**, and the shared `node_modules` was emptied during testing. The likely cause, not confirmed, is a temporary copy that linked to it.
-- **A second QC gate was needed** only because the version and changelog were committed after the last browser run.
-
-## Lessons
-
-1. A restyle shows two directions on one screen first. The other screens wait for the operator's pick.
-2. Commit the version and changelog before the final browser run and QC gate.
-3. A temporary copy of a project gets its own `node_modules`, never a link to the real one.
-4. A shared style rule is checked on every element it matches, in every colour style, before the build card closes.
-
-## Open points
-
-- The operator's phone check: glass top bar, logo, banner, and the screen staying on during a brew (still open from 1.5.1).
-- Factory documents and design pictures (about 145 MB in `design/`) have been public on `main` since #77 and #78. Removing them needs the operator's decision. Until then, never merge `dev` into `main`; release from a branch.
-- The operator's side asked to keep AI co-author lines out of the public repo. The 1.6.0 commit has one, as #77 and #78 already did.
-
-## Next
-
-- The project goal, a better roast model and roast page, is **not met** by this delivery. The next step is the existing card t_883b961c, starting from the new tokens in `src/index.css`. Its scope needs correcting first; the evidence is in a comment on that card. No duplicate filed.
-- QC's small findings are in t_ffdb5f4b, also waiting for the operator.
-- One team-tuning card is filed, because cards in this delivery blocked, timed out and needed fixes.
-
-# Retro — small polish after the restyle (goes out with Kaffe 1.6.1)
-
-**Result: GREEN. Not live yet.** The fixes are on `dev` (`6a11937`) and wait for release 1.6.1, together with the brew timer fixes. Release card t_4b711352 asks the operator before publishing. The live site is still 1.6.0.
-
-Cards: idea t_ffdb5f4b → build t_44bb1e42 → QA t_ca6ad188 (fix t_902df237) → QC gate t_c3690b1c.
-
-## What changes for users
-
-- The tick follows the colour style and theme you pick, also when the browser cannot save them.
-- Kaffe opens when the browser blocks site data. Before, the page was blank. QA found this older fault; it is not in the 1.6.1 changelog.
-- "Why?" is easier to tap, and nothing around it moved.
-- Screen readers say which language is chosen.
-- `design/tokens.md` now has the right sheet header value (0.92).
-
-## Why GREEN
-
-- `factory-gate`: GO, run again for this retro. No waivers.
-- Also run again: 1059 unit tests, the typecheck, the project's 10 polish browser tests, and QA's 42 polish journeys (14 each on computer, tablet and phone) on a copy of `6a11937`. All pass.
-- From QA and QC, not run again: the full 261 factory journeys.
-
-**Not proven:** Safari, a real phone or tablet.
-
-## What failed or was slow
-
-- **The build card's criterion was incomplete.** The CEO described blocked storage as "`getItem` throws". Some browsers deny `localStorage` itself. QA tested that case and found the blank page, which cost one fix card and a second QA run.
-- **The gate record is mixed up.** t_c3690b1c renamed the 1.6.1 timer gate's section (t_1c9bc5b7) in `VALIDATION.md` instead of adding its own. The table is the timer gate's evidence, which also covers the polish, and t_c3690b1c left no evidence folder. The timer gate's original text is in `3b4f423`. This is why the polish journeys were run again here.
-- Two runs stopped on a usage limit and were retried (about 40 and 33 minutes).
-
-## Lessons
-
-1. "Storage blocked" means three cases: writing fails, reading and writing fail, and touching `localStorage` fails. Test each from a fresh page load.
-2. Each QC gate adds its own section and names its own evidence folder.
-
-## Open points
-
-- The two phone faults, overlapping labels in Live and cut numbers in Review, are being fixed in t_51c8a582, under the approved roast idea t_883b961c. They have their own QA and gate, so they are not part of 1.6.1.
-- `design/restyle.css` still says 0.84. Making `design/tokens.md` again from it would undo the 0.92.
-- "Why?" on the roast result opens behind the Result sheet, as in 1.6.0. QC filed an idea for it.
-- One team-tuning card is filed for the gate record and the storage check. No new idea is filed.
+Decision: delivery **GREEN**. No new idea card — this delivery found no new defect; the next work for the project goal is the roast idea t_883b961c.

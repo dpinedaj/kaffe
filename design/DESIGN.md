@@ -1,67 +1,51 @@
 # Kaffe: design
 
-Status: iteration **v7**, three colour styles and the "Colours" setting, waiting for review.
+Status: restyle (iteration **v4**) waiting for the operator's review. Stylesheet: `design/restyle.css`.
 Restyle only (`docs/design/BASELINE.md` §7): colours, material, edges, shadow, blur, radius, hover and focus.
-No screen, size, spacing, word, number, icon meaning or behaviour changes. Approved exceptions: logo and icon colours, and one
-new setting, "Colours".
+No screen, size, spacing, word, number, icon or behaviour changes.
 
 ## Material today
-- **Night:** near-black "obsidian" cards with a faint white sheen; neutral grey glass bars; solid menus and sheets.
-- **Day:** flat white cards on a pale mint-grey canvas, backdrop glow off.
-- **Kept:** one accent, the dark hero banner and rail, warm for the main action, the opaque running timer.
+- **Night:** "obsidian" cards (near-black, a faint white sheen, a hairline edge). Floating bars are a neutral grey
+  glass; menus and sheets are plain solid cards.
+- **Day:** flat white cards with a soft shadow on a pale mint-grey canvas. The backdrop glow is switched off.
+- **Already good, kept:** one accent, the dark hero banner, the dark rail by day, warm only for the main action,
+  solid cards under charts and forms, the opaque phone header.
 
-## Colour styles
-| Style | Mood | Material by day | Night |
-|---|---|---|---|
-| **Honey latte** (default) | beans and steamed milk: espresso, caramel, honey | tinted glass over a soft latte backdrop | obsidian, amber light |
-| **Coffee cherry** | the ripe fruit: cherry red and plum over cacao | tinted glass over a soft rose backdrop | obsidian, cherry and plum light |
-| **Kaffe green** | the previous look (v4) | solid porcelain cards on sage | obsidian with a trace of leaf green |
-
-A style is one named set of tokens for day and one for night (`design/restyle.css`, part 1); the rules (part 2) only read
-tokens, so another style needs two new sets, a sample and a logo, and no screen changes. `data-style` on `<html>` picks the
-set; `data-theme` still picks day or night. The installed icon, tab and share picture do not follow the style.
-
-**"Colours" interaction:** three buttons in a labelled group, in the menu's Tab order after "Theme"; Space or Enter picks;
-the menu stays open and the colours change at once.
-
-## Material proposed (Honey latte and Coffee cherry)
+## Material proposed: "green bean by day, dark roast by night"
 | Layer | Day | Night |
 |---|---|---|
-| Canvas | soft latte backdrop | near-black brown with amber light |
-| Cards | **tinted cream glass** (60 %), white lit edge | **obsidian**: three steps, one clear gold top edge |
-| Long text, steps | 88 % solid panel | 92 % solid panel |
-| Bars, menus, sheet headers | liquid glass | liquid glass |
-| Sheet bodies | 95 % opaque | 95 % opaque |
+| Canvas | sage with a still light scene (leaf green, a trace of crema) | near-black green, the same scene, fainter |
+| Cards | **solid** porcelain, white lit top edge, green-grey hairline, shadow in the canvas's hue | **obsidian**: three clear steps (canvas, card, raised card), one lit top edge, leaf green deep inside |
+| Bars, menus, sheets | liquid glass: tint, rim, lit edge, blur | the same, over dark |
 | Running timer, Live tab | solid, no blur | solid, no blur |
 
-**Why tinted glass by day.** The operator asked to see the new style at first glance. §6's risk (small text on a
-changing backdrop) is handled with the solid panel for long text, a backdrop that is one still soft scene, and measured
-contrast (`tokens.md`). Cards have no blur of their own.
+**Why solid by day** (§6: obsidian by day becomes solid with a tinted neutral). Kaffe's screens are dense: up to seven
+cards of 12–13 px values, charts and forms in one view. Tinted glass would lower the contrast of that small text and
+put a changing backdrop behind charts. The day identity comes from the hue instead: every neutral leans to the sage of
+green coffee.
 
-**Why Honey latte's colours.** Roasted beans and steamed milk: espresso, mocha, caramel and honey. Taken from no baseline
-example or product.
+**Why these colours.** They come from coffee before and after the roast, and from the mint and banner green Kaffe
+already uses. The accent stays Kaffe's mint and the warm stays its crema orange. Only the neutrals, the depth steps and
+the day's text greens moved. None is taken from the baseline examples or another product.
 
-**Clean glass over the dark banner.** By day the blur behind sheet headers is brightened, so the banner shows as a warm tint.
-Menus are 90 to 95 % opaque, nearly solid on a phone, so the banner's buttons never show through in patches.
+**Sheets** hold text and forms, so the glass is in the rim and header; from 76 px down the body is 97–98.5 % opaque.
 
-**Logo and icon.** Same bean, same size. In the app the tile follows the theme (for example caramel by day, latte cream by night;
-both read on the dark rail and on the header). The installed icon is one fixed version, because a launcher cannot
-follow the app's theme.
+**Floating layer rules.** Phone blur is 16 px, wider screens 28 px. No blur on the running timer's dock or anywhere on
+the Live tab (§6 limit 2). Reduced transparency, more contrast and browsers without `backdrop-filter` get solid surfaces.
 
-**Phone header:** glass, with the strip under the status bar opaque (Safari 26, commit d3eeaba). Needs a real iPhone.
+**Phone header:** left opaque. Safari 26 blurs the top edge itself (commit d3eeaba), and glass there brings that back.
 
-**Fallbacks:** reduced transparency, more contrast and no `backdrop-filter` give solid surfaces.
-
-**Focus:** one 2 px ring, offset 2 px; inside the field in value rows that clip. Keyboard order is unchanged.
+**Focus:** one 2 px ring, offset 2 px (dark green by day, mint on dark surfaces). In value rows that clip their
+content, the ring sits just inside the field. Keyboard order is unchanged.
 
 ## For the build
-`restyle.css` finds surfaces by utility classes, ARIA roles and colour attributes, because this card may not change app
-code. The build should move the values into `src/index.css` and the files listed in `MOCKS.md`, with named material
-utilities, and not copy the selectors.
+`restyle.css` finds floating surfaces by their utility classes and ARIA roles, because no app code may change in this
+card. After approval the build should move the values into `src/index.css` and name the materials as utilities
+(menu, sheet), not copy the selectors. The colours set in code are listed in `MOCKS.md`.
 
 ## Tells
-`factory-tells` flags Inter, the pulsing dot and, on Brew and the Roast pages, sparkle icons (3 tells, over the budget of 2).
-All are in today's app and a restyle may not change them: kept, none added.
+`factory-tells` flags the captured pages for Inter, sparkle icons and the pulsing dot. All three are in today's app and
+a restyle may not change them; none is added here.
 
 ## Design → code map (ADR.md §Repo layout)
 | Page | Built in |
@@ -71,6 +55,4 @@ All are in today's app and a restyle may not change them: kept, none added.
 | brew | `src/brew/pages/`, `src/brew/components/` |
 | roast-plan, roast-live, roast-review, roast-library | `src/roast/` |
 | science | `src/shared/pages/SciencePage.tsx`, `src/science/content.ts` |
-| colours, material | `src/index.css` |
-| "Colours" row | `src/shared/components/AppMenu.tsx`, `src/shared/lib/theme.ts` |
-| logo, app icon, share picture | `public/icons/`, `public/og.png` |
+| colors, material, type, spacing | `src/index.css` |

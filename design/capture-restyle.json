@@ -57,54 +57,6 @@
        "wait": 600
       }
      ]
-    },
-    {
-     "name": "cherry",
-     "from": "brew#cherry-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Show welcome screen')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "brew#cherry-dark-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Show welcome screen')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "brew#green-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Show welcome screen')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "brew#green-dark-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Show welcome screen')"
-      },
-      {
-       "wait": 700
-      }
-     ]
     }
    ]
   },
@@ -463,174 +415,6 @@
        "wait": 600
       }
      ]
-    },
-    {
-     "name": "more-es",
-     "from": "brew#more",
-     "steps": [
-      {
-       "click": "[role=menu] button:text-is('ES')"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry-more",
-     "from": "brew#more",
-     "steps": [
-      {
-       "click": "[role=menu] [data-colour=cherry]"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry",
-     "from": "brew#cherry-more",
-     "steps": [
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry-sheet",
-     "from": "brew#cherry-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Back up or restore')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "brew#cherry-more",
-     "steps": [
-      {
-       "click": "[role=menu] button:text-is('Dark')"
-      },
-      {
-       "wait": 300
-      },
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark-more",
-     "from": "brew#cherry-dark",
-     "steps": [
-      {
-       "click": "button[aria-label='Menu']"
-      },
-      {
-       "wait": 400
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark-sheet",
-     "from": "brew#cherry-dark-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Back up or restore')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-more",
-     "from": "brew#more",
-     "steps": [
-      {
-       "click": "[role=menu] [data-colour=green]"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "brew#green-more",
-     "steps": [
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green-sheet",
-     "from": "brew#green-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Back up or restore')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "brew#green-more",
-     "steps": [
-      {
-       "click": "[role=menu] button:text-is('Dark')"
-      },
-      {
-       "wait": 300
-      },
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green-dark-more",
-     "from": "brew#green-dark",
-     "steps": [
-      {
-       "click": "button[aria-label='Menu']"
-      },
-      {
-       "wait": 400
-      }
-     ]
-    },
-    {
-     "name": "green-dark-sheet",
-     "from": "brew#green-dark-more",
-     "steps": [
-      {
-       "click": "[role=menuitem]:has-text('Back up or restore')"
-      },
-      {
-       "wait": 700
-      }
-     ]
     }
    ]
   },
@@ -652,54 +436,6 @@
     {
      "name": "dark",
      "from": "brew#dark",
-     "steps": [
-      {
-       "click": "button[aria-label='How Kaffe works']"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    },
-    {
-     "name": "cherry",
-     "from": "brew#cherry",
-     "steps": [
-      {
-       "click": "button[aria-label='How Kaffe works']"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "brew#cherry-dark",
-     "steps": [
-      {
-       "click": "button[aria-label='How Kaffe works']"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "brew#green",
-     "steps": [
-      {
-       "click": "button[aria-label='How Kaffe works']"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "brew#green-dark",
      "steps": [
       {
        "click": "button[aria-label='How Kaffe works']"
@@ -1331,114 +1067,6 @@
        "wait": 1500
       }
      ]
-    },
-    {
-     "name": "cherry-more",
-     "from": "roast-plan#more",
-     "steps": [
-      {
-       "click": "[role=menu] [data-colour=cherry]"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry",
-     "from": "roast-plan#cherry-more",
-     "steps": [
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "roast-plan#cherry-more",
-     "steps": [
-      {
-       "click": "[role=menu] button:text-is('Dark')"
-      },
-      {
-       "wait": 300
-      },
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark-more",
-     "from": "roast-plan#cherry-dark",
-     "steps": [
-      {
-       "click": "button[aria-label='Menu']"
-      },
-      {
-       "wait": 400
-      }
-     ]
-    },
-    {
-     "name": "green-more",
-     "from": "roast-plan#more",
-     "steps": [
-      {
-       "click": "[role=menu] [data-colour=green]"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "roast-plan#green-more",
-     "steps": [
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "roast-plan#green-more",
-     "steps": [
-      {
-       "click": "[role=menu] button:text-is('Dark')"
-      },
-      {
-       "wait": 300
-      },
-      {
-       "press": "Escape"
-      },
-      {
-       "wait": 500
-      }
-     ]
-    },
-    {
-     "name": "green-dark-more",
-     "from": "roast-plan#green-dark",
-     "steps": [
-      {
-       "click": "button[aria-label='Menu']"
-      },
-      {
-       "wait": 400
-      }
-     ]
     }
    ]
   },
@@ -1460,54 +1088,6 @@
     {
      "name": "dark",
      "from": "roast-plan#dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry",
-     "from": "roast-plan#cherry",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "roast-plan#cherry-dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "roast-plan#green",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "roast-plan#green-dark",
      "steps": [
       {
        "click": "[data-testid=mode-bar] [role=tab]:has-text('Live')"
@@ -1616,54 +1196,6 @@
        "wait": 1200
       }
      ]
-    },
-    {
-     "name": "cherry",
-     "from": "roast-plan#cherry",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "roast-plan#cherry-dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "roast-plan#green",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "roast-plan#green-dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Review')"
-      },
-      {
-       "wait": 700
-      }
-     ]
     }
    ]
   },
@@ -1711,594 +1243,154 @@
        "wait": 700
       }
      ]
-    },
-    {
-     "name": "cherry",
-     "from": "roast-plan#cherry",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "cherry-dark",
-     "from": "roast-plan#cherry-dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green",
-     "from": "roast-plan#green",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "name": "green-dark",
-     "from": "roast-plan#green-dark",
-     "steps": [
-      {
-       "click": "[data-testid=mode-bar] [role=tab]:has-text('Library')"
-      },
-      {
-       "wait": 700
-      }
-     ]
     }
    ]
   }
  ],
  "go": [
   {
-   "click": "html[data-style=latte][data-theme=light] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=latte][data-theme=light] button[aria-label='How Kaffe works'][aria-current='page']",
+   "click": "html[data-theme=light] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-theme=light] button[aria-label='How Kaffe works'][aria-current='page']",
    "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog][aria-label^='V60 '] button[aria-label='Close']",
+   "click": "html[data-theme=dark] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-theme=dark] button[aria-label='How Kaffe works'][aria-current='page']",
+   "to": "brew#dark"
+  },
+  {
+   "click": "html[data-theme=light] [role=dialog][aria-label^='V60 '] button[aria-label='Close']",
    "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
+   "click": "html[data-theme=light] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
    "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] [data-testid=library-layer] button[aria-label='Close'], html[data-style=latte][data-theme=light] [data-testid=library-sheet] button[aria-label='Close']",
+   "click": "html[data-theme=dark] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
+   "to": "brew#dark"
+  },
+  {
+   "click": "html[data-theme=light] [data-testid=library-layer] button[aria-label='Close'], html[data-theme=light] [data-testid=library-sheet] button[aria-label='Close']",
    "to": "roast-plan"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] button:has-text('Quick & easy')",
+   "click": "html[data-theme=light] button:has-text('Quick & easy')",
    "to": "brew#everyday"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] header [role=tab][aria-label='Brew'], html[data-style=latte][data-theme=light] header [role=tab]:has-text('Brew'), html[data-style=latte][data-theme=light] [role=menuitemradio]:has-text('Brew')",
+   "click": "html[data-theme=light] header [role=tab][aria-label='Brew'], html[data-theme=light] header [role=tab]:has-text('Brew'), html[data-theme=light] [role=menuitemradio]:has-text('Brew')",
    "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=light] header [role=tab][aria-label='Roast'], html[data-style=latte][data-theme=light] header [role=tab]:has-text('Roast'), html[data-style=latte][data-theme=light] [role=menuitemradio]:has-text('Roast')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] button[aria-label='How Kaffe works']",
-   "to": "science"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=menuitem]:has-text('Show welcome screen')",
-   "to": "welcome"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Live')",
-   "to": "roast-live"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Review')",
-   "to": "roast-review"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Library')",
-   "to": "roast-library"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] button:has-text('\u2190 Back')",
-   "to": "welcome"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=menuitem]:has-text('How Kaffe works')",
-   "to": "science"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Brewer')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Coffee')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Cup')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Kitchen setup')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Grind')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Timer')) button:has-text('Done')",
-   "to": "brew"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Green coffee')) button:has-text('Done')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Roast target')) button:has-text('Done')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Flavor')) button:has-text('Done')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light] [role=dialog]:has(h3:text-is('Boost zones')) button:has-text('Done')",
-   "to": "roast-plan"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=cherry]",
-   "to": "brew#cherry-more"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=green]",
-   "to": "brew#green-more"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#default"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:has([data-testid=mode-bar]) [data-colour=cherry]",
-   "to": "roast-plan#cherry-more"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:has([data-testid=mode-bar]) [data-colour=green]",
-   "to": "roast-plan#green-more"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=light]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#default"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=dark] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=latte][data-theme=dark] button[aria-label='How Kaffe works'][aria-current='page']",
+   "click": "html[data-theme=dark] header [role=tab][aria-label='Brew'], html[data-theme=dark] header [role=tab]:has-text('Brew'), html[data-theme=dark] [role=menuitemradio]:has-text('Brew')",
    "to": "brew#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
-   "to": "brew#dark"
+   "click": "html[data-theme=light] header [role=tab][aria-label='Roast'], html[data-theme=light] header [role=tab]:has-text('Roast'), html[data-theme=light] [role=menuitemradio]:has-text('Roast')",
+   "to": "roast-plan"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] header [role=tab][aria-label='Brew'], html[data-style=latte][data-theme=dark] header [role=tab]:has-text('Brew'), html[data-style=latte][data-theme=dark] [role=menuitemradio]:has-text('Brew')",
-   "to": "brew#dark"
-  },
-  {
-   "click": "html[data-style=latte][data-theme=dark] header [role=tab][aria-label='Roast'], html[data-style=latte][data-theme=dark] header [role=tab]:has-text('Roast'), html[data-style=latte][data-theme=dark] [role=menuitemradio]:has-text('Roast')",
+   "click": "html[data-theme=dark] header [role=tab][aria-label='Roast'], html[data-theme=dark] header [role=tab]:has-text('Roast'), html[data-theme=dark] [role=menuitemradio]:has-text('Roast')",
    "to": "roast-plan#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] button[aria-label='How Kaffe works']",
+   "click": "html[data-theme=light] button[aria-label='How Kaffe works']",
+   "to": "science"
+  },
+  {
+   "click": "html[data-theme=dark] button[aria-label='How Kaffe works']",
    "to": "science#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [role=menuitem]:has-text('Show welcome screen')",
+   "click": "html[data-theme=light] [role=menuitem]:has-text('Show welcome screen')",
+   "to": "welcome"
+  },
+  {
+   "click": "html[data-theme=dark] [role=menuitem]:has-text('Show welcome screen')",
    "to": "welcome#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
+   "to": "roast-plan"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
    "to": "roast-plan#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Live')",
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Live')",
+   "to": "roast-live"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Live')",
    "to": "roast-live#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Review')",
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Review')",
+   "to": "roast-review"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Review')",
    "to": "roast-review#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Library')",
+   "click": "html[data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Library')",
+   "to": "roast-library"
+  },
+  {
+   "click": "html[data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Library')",
    "to": "roast-library#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark] [role=menuitem]:has-text('How Kaffe works')",
+   "click": "html[data-theme=light] button:has-text('\u2190 Back')",
+   "to": "welcome"
+  },
+  {
+   "click": "html[data-theme=light] [role=menuitem]:has-text('How Kaffe works')",
+   "to": "science"
+  },
+  {
+   "click": "html[data-theme=dark] [role=menuitem]:has-text('How Kaffe works')",
    "to": "science#dark"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=cherry]",
-   "to": "brew#cherry-dark-more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Brewer')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=green]",
-   "to": "brew#green-dark-more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Coffee')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#dark"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Cup')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:not(:has([data-testid=mode-bar])) [role=menu] button:text-is('Light')",
-   "to": "brew#more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Kitchen setup')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=cherry]",
-   "to": "roast-plan#cherry-dark-more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Grind')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=green]",
-   "to": "roast-plan#green-dark-more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Timer')) button:has-text('Done')",
+   "to": "brew"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#dark"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Green coffee')) button:has-text('Done')",
+   "to": "roast-plan"
   },
   {
-   "click": "html[data-style=latte][data-theme=dark]:has([data-testid=mode-bar]) [role=menu] button:text-is('Light')",
-   "to": "roast-plan#more"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Roast target')) button:has-text('Done')",
+   "to": "roast-plan"
   },
   {
-   "click": "html[data-style=cherry][data-theme=light] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=cherry][data-theme=light] button[aria-label='How Kaffe works'][aria-current='page']",
-   "to": "brew#cherry"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Flavor')) button:has-text('Done')",
+   "to": "roast-plan"
   },
   {
-   "click": "html[data-style=cherry][data-theme=light] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
-   "to": "brew#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] header [role=tab][aria-label='Brew'], html[data-style=cherry][data-theme=light] header [role=tab]:has-text('Brew'), html[data-style=cherry][data-theme=light] [role=menuitemradio]:has-text('Brew')",
-   "to": "brew#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] header [role=tab][aria-label='Roast'], html[data-style=cherry][data-theme=light] header [role=tab]:has-text('Roast'), html[data-style=cherry][data-theme=light] [role=menuitemradio]:has-text('Roast')",
-   "to": "roast-plan#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] button[aria-label='How Kaffe works']",
-   "to": "science#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [role=menuitem]:has-text('Show welcome screen')",
-   "to": "welcome#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
-   "to": "roast-plan#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Live')",
-   "to": "roast-live#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Review')",
-   "to": "roast-review#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Library')",
-   "to": "roast-library#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] [role=menuitem]:has-text('How Kaffe works')",
-   "to": "science#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=latte]",
-   "to": "brew#more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=green]",
-   "to": "brew#green-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "brew#cherry-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:has([data-testid=mode-bar]) [data-colour=latte]",
-   "to": "roast-plan#more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:has([data-testid=mode-bar]) [data-colour=green]",
-   "to": "roast-plan#green-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "roast-plan#cherry-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=light] button:has-text('I brew coffee')",
-   "to": "brew#cherry"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=cherry][data-theme=dark] button[aria-label='How Kaffe works'][aria-current='page']",
-   "to": "brew#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
-   "to": "brew#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] header [role=tab][aria-label='Brew'], html[data-style=cherry][data-theme=dark] header [role=tab]:has-text('Brew'), html[data-style=cherry][data-theme=dark] [role=menuitemradio]:has-text('Brew')",
-   "to": "brew#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] header [role=tab][aria-label='Roast'], html[data-style=cherry][data-theme=dark] header [role=tab]:has-text('Roast'), html[data-style=cherry][data-theme=dark] [role=menuitemradio]:has-text('Roast')",
-   "to": "roast-plan#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] button[aria-label='How Kaffe works']",
-   "to": "science#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [role=menuitem]:has-text('Show welcome screen')",
-   "to": "welcome#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
-   "to": "roast-plan#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Live')",
-   "to": "roast-live#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Review')",
-   "to": "roast-review#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Library')",
-   "to": "roast-library#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] [role=menuitem]:has-text('How Kaffe works')",
-   "to": "science#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=latte]",
-   "to": "brew#dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=green]",
-   "to": "brew#green-dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "brew#cherry-dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:not(:has([data-testid=mode-bar])) [role=menu] button:text-is('Light')",
-   "to": "brew#cherry-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=latte]",
-   "to": "roast-plan#dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=green]",
-   "to": "roast-plan#green-dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#cherry-dark"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "roast-plan#cherry-dark-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark]:has([data-testid=mode-bar]) [role=menu] button:text-is('Light')",
-   "to": "roast-plan#cherry-more"
-  },
-  {
-   "click": "html[data-style=cherry][data-theme=dark] button:has-text('I brew coffee')",
-   "to": "brew#cherry-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=green][data-theme=light] button[aria-label='How Kaffe works'][aria-current='page']",
-   "to": "brew#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
-   "to": "brew#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] header [role=tab][aria-label='Brew'], html[data-style=green][data-theme=light] header [role=tab]:has-text('Brew'), html[data-style=green][data-theme=light] [role=menuitemradio]:has-text('Brew')",
-   "to": "brew#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] header [role=tab][aria-label='Roast'], html[data-style=green][data-theme=light] header [role=tab]:has-text('Roast'), html[data-style=green][data-theme=light] [role=menuitemradio]:has-text('Roast')",
-   "to": "roast-plan#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] button[aria-label='How Kaffe works']",
-   "to": "science#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [role=menuitem]:has-text('Show welcome screen')",
-   "to": "welcome#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
-   "to": "roast-plan#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Live')",
-   "to": "roast-live#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Review')",
-   "to": "roast-review#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [data-testid=mode-bar] [role=tab]:has-text('Library')",
-   "to": "roast-library#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] [role=menuitem]:has-text('How Kaffe works')",
-   "to": "science#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=latte]",
-   "to": "brew#more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:not(:has([data-testid=mode-bar])) [data-colour=cherry]",
-   "to": "brew#cherry-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "brew#green-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:has([data-testid=mode-bar]) [data-colour=latte]",
-   "to": "roast-plan#more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:has([data-testid=mode-bar]) [data-colour=cherry]",
-   "to": "roast-plan#cherry-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "roast-plan#green-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=light] button:has-text('I brew coffee')",
-   "to": "brew#green"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] button[aria-label='How Kaffe works'][aria-pressed='true'], html[data-style=green][data-theme=dark] button[aria-label='How Kaffe works'][aria-current='page']",
-   "to": "brew#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [role=dialog][aria-label='Back up or restore'] button:text-is('Close')",
-   "to": "brew#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] header [role=tab][aria-label='Brew'], html[data-style=green][data-theme=dark] header [role=tab]:has-text('Brew'), html[data-style=green][data-theme=dark] [role=menuitemradio]:has-text('Brew')",
-   "to": "brew#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] header [role=tab][aria-label='Roast'], html[data-style=green][data-theme=dark] header [role=tab]:has-text('Roast'), html[data-style=green][data-theme=dark] [role=menuitemradio]:has-text('Roast')",
-   "to": "roast-plan#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] button[aria-label='How Kaffe works']",
-   "to": "science#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [role=menuitem]:has-text('Show welcome screen')",
-   "to": "welcome#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Plan')",
-   "to": "roast-plan#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Live')",
-   "to": "roast-live#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Review')",
-   "to": "roast-review#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [data-testid=mode-bar] [role=tab]:has-text('Library')",
-   "to": "roast-library#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] [role=menuitem]:has-text('How Kaffe works')",
-   "to": "science#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=latte]",
-   "to": "brew#dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:not(:has([data-testid=mode-bar])) [data-colour=cherry]",
-   "to": "brew#cherry-dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "brew#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:not(:has([data-testid=mode-bar])) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "brew#green-dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:not(:has([data-testid=mode-bar])) [role=menu] button:text-is('Light')",
-   "to": "brew#green-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=latte]",
-   "to": "roast-plan#dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:has([data-testid=mode-bar]) [data-colour=cherry]",
-   "to": "roast-plan#cherry-dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=true]",
-   "to": "roast-plan#green-dark"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:has([data-testid=mode-bar]) button[aria-label='Menu'][aria-expanded=false]",
-   "to": "roast-plan#green-dark-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark]:has([data-testid=mode-bar]) [role=menu] button:text-is('Light')",
-   "to": "roast-plan#green-more"
-  },
-  {
-   "click": "html[data-style=green][data-theme=dark] button:has-text('I brew coffee')",
-   "to": "brew#green-dark"
+   "click": "html[data-theme=light] [role=dialog]:has(h3:text-is('Boost zones')) button:has-text('Done')",
+   "to": "roast-plan"
   }
  ]
 }

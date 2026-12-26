@@ -1,7 +1,7 @@
 {
  "ok": true,
  "app": "scratch/t_8680fffa/restyled",
- "iteration": "v7",
+ "iteration": "v4",
  "max_diff": 0.01,
  "not_followed": {
   "Theme": [
@@ -70,15 +70,15 @@
    "brew",
    "roast-plan"
   ],
+  "ES": [
+   "brew",
+   "roast-plan"
+  ],
   "System": [
    "brew",
    "roast-plan"
   ],
   "Light": [
-   "brew",
-   "roast-plan"
-  ],
-  "Honey latte": [
    "brew",
    "roast-plan"
   ],
@@ -125,72 +125,12 @@
   "Import": [
    "brew"
   ],
-  "ES": [
-   "brew",
-   "roast-plan"
-  ],
   "Dark": [
    "brew",
    "roast-plan"
   ],
   "Kitchen setupAltitude, water, grinder an": [
    "brew"
-  ],
-  "Tostar": [
-   "brew"
-  ],
-  "Pregúntale a Luci": [
-   "brew"
-  ],
-  "Cómo funciona Kaffe": [
-   "brew"
-  ],
-  "Tema": [
-   "brew"
-  ],
-  "Idioma: EN": [
-   "brew"
-  ],
-  "Menú": [
-   "brew"
-  ],
-  "Cómo funciona KaffeLa ciencia y las fuen": [
-   "brew"
-  ],
-  "Sistema": [
-   "brew"
-  ],
-  "Claro": [
-   "brew"
-  ],
-  "Oscuro": [
-   "brew"
-  ],
-  "Latte con miel": [
-   "brew"
-  ],
-  "Modo aprendizaje": [
-   "brew"
-  ],
-  "Configurar la cocinaAltitud, agua, molin": [
-   "brew"
-  ],
-  "Ver pantalla de bienvenida→": [
-   "brew"
-  ],
-  "Respaldo y restauraciónGuarda todo lo de": [
-   "brew"
-  ],
-  "Estándar V60": [
-   "brew"
-  ],
-  "Coffee cherry": [
-   "brew",
-   "roast-plan"
-  ],
-  "Kaffe green": [
-   "brew",
-   "roast-plan"
   ],
   "Roast": [
    "science"
@@ -247,200 +187,128 @@
    "roast-plan"
   ]
  },
- "worst": 0.0037,
+ "worst": 0.0034,
  "problems": [],
  "shots": [
   {
    "shot": "brew--backup--desktop",
-   "diff": 0.0022
+   "diff": 0
   },
   {
    "shot": "brew--backup--phone",
-   "diff": 0.0028
+   "diff": 0
   },
   {
    "shot": "brew--backup--tablet",
-   "diff": 0.0013
+   "diff": 0
   },
   {
    "shot": "brew--brewer--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--brewer--phone",
-   "diff": 0.0017
+   "diff": 0
   },
   {
    "shot": "brew--brewer--tablet",
-   "diff": 0.0008
-  },
-  {
-   "shot": "brew--cherry--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "brew--cherry--phone",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--cherry--tablet",
-   "diff": 0.0011
-  },
-  {
-   "shot": "brew--cherry-dark--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "brew--cherry-dark--phone",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--cherry-dark--tablet",
-   "diff": 0.0011
-  },
-  {
-   "shot": "brew--cherry-dark-more--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "brew--cherry-dark-more--phone",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--cherry-dark-more--tablet",
-   "diff": 0.0011
-  },
-  {
-   "shot": "brew--cherry-dark-sheet--desktop",
-   "diff": 0.0025
-  },
-  {
-   "shot": "brew--cherry-dark-sheet--phone",
-   "diff": 0.0031
-  },
-  {
-   "shot": "brew--cherry-dark-sheet--tablet",
-   "diff": 0.0015
-  },
-  {
-   "shot": "brew--cherry-more--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "brew--cherry-more--phone",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--cherry-more--tablet",
-   "diff": 0.0011
-  },
-  {
-   "shot": "brew--cherry-sheet--desktop",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--cherry-sheet--phone",
-   "diff": 0.0029
-  },
-  {
-   "shot": "brew--cherry-sheet--tablet",
-   "diff": 0.0013
+   "diff": 0
   },
   {
    "shot": "brew--coach--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--coach--phone",
-   "diff": 0.0018
+   "diff": 0
   },
   {
    "shot": "brew--coach--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--coffee--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--coffee--phone",
-   "diff": 0.0017
+   "diff": 0
   },
   {
    "shot": "brew--coffee--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--cup--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--cup--phone",
-   "diff": 0.0017
+   "diff": 0.0021
   },
   {
    "shot": "brew--cup--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--dark--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--dark--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--dark--tablet",
-   "diff": 0.0011
+   "diff": 0
   },
   {
    "shot": "brew--dark-coach--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--dark-coach--phone",
-   "diff": 0.0018
+   "diff": 0
   },
   {
    "shot": "brew--dark-coach--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--dark-menu--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--dark-menu--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--dark-menu--tablet",
-   "diff": 0.0018
+   "diff": 0
   },
   {
    "shot": "brew--dark-more--desktop",
-   "diff": 0.0024
+   "diff": 0
   },
   {
    "shot": "brew--dark-more--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--dark-more--tablet",
-   "diff": 0.0025
+   "diff": 0
   },
   {
    "shot": "brew--dark-sheet--desktop",
-   "diff": 0.0024
+   "diff": 0
   },
   {
    "shot": "brew--dark-sheet--phone",
-   "diff": 0.003
+   "diff": 0
   },
   {
    "shot": "brew--dark-sheet--tablet",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--dark-timer--desktop",
@@ -456,7 +324,7 @@
   },
   {
    "shot": "brew--default--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--default--phone",
@@ -464,167 +332,83 @@
   },
   {
    "shot": "brew--default--tablet",
-   "diff": 0.0011
+   "diff": 0
   },
   {
    "shot": "brew--everyday--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--everyday--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--everyday--tablet",
-   "diff": 0.0016
-  },
-  {
-   "shot": "brew--green--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "brew--green--phone",
-   "diff": 0.0018
-  },
-  {
-   "shot": "brew--green--tablet",
-   "diff": 0.0022
-  },
-  {
-   "shot": "brew--green-dark--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-more--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-more--phone",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-more--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-sheet--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-sheet--phone",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-dark-sheet--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-more--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "brew--green-more--phone",
-   "diff": 0.0018
-  },
-  {
-   "shot": "brew--green-more--tablet",
-   "diff": 0.0008
-  },
-  {
-   "shot": "brew--green-sheet--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-sheet--phone",
-   "diff": 0
-  },
-  {
-   "shot": "brew--green-sheet--tablet",
    "diff": 0
   },
   {
    "shot": "brew--grind--desktop",
-   "diff": 0.0021
+   "diff": 0
   },
   {
    "shot": "brew--grind--phone",
-   "diff": 0.0017
+   "diff": 0
   },
   {
    "shot": "brew--grind--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--kitchen--desktop",
-   "diff": 0.0019
+   "diff": 0.0002
   },
   {
    "shot": "brew--kitchen--phone",
-   "diff": 0.0017
+   "diff": 0
   },
   {
    "shot": "brew--kitchen--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--kitchen-setup--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--kitchen-setup--phone",
-   "diff": 0.0017
+   "diff": 0
   },
   {
    "shot": "brew--kitchen-setup--tablet",
-   "diff": 0.0008
+   "diff": 0
   },
   {
    "shot": "brew--menu--desktop",
-   "diff": 0.0021
+   "diff": 0
   },
   {
    "shot": "brew--menu--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--menu--tablet",
-   "diff": 0.0011
+   "diff": 0
   },
   {
    "shot": "brew--more--desktop",
-   "diff": 0.0019
+   "diff": 0.0001
   },
   {
    "shot": "brew--more--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--more--tablet",
-   "diff": 0.0025
-  },
-  {
-   "shot": "brew--more-es--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "brew--more-es--phone",
-   "diff": 0.0023
-  },
-  {
-   "shot": "brew--more-es--tablet",
-   "diff": 0.0011
+   "diff": 0
   },
   {
    "shot": "brew--recipes--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--recipes--phone",
@@ -632,11 +416,11 @@
   },
   {
    "shot": "brew--recipes--tablet",
-   "diff": 0.0025
+   "diff": 0
   },
   {
    "shot": "brew--timer--desktop",
-   "diff": 0
+   "diff": 0.0004
   },
   {
    "shot": "brew--timer--phone",
@@ -648,47 +432,23 @@
   },
   {
    "shot": "brew--timer-setup--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "brew--timer-setup--phone",
-   "diff": 0.0017
+   "diff": 0.0021
   },
   {
    "shot": "brew--timer-setup--tablet",
-   "diff": 0.0008
-  },
-  {
-   "shot": "roast-library--cherry--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-library--cherry--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--cherry--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--cherry-dark--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-library--cherry-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--cherry-dark--tablet",
    "diff": 0
   },
   {
    "shot": "roast-library--dark--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-library--dark--phone",
-   "diff": 0.0001
+   "diff": 0
   },
   {
    "shot": "roast-library--dark--tablet",
@@ -696,7 +456,7 @@
   },
   {
    "shot": "roast-library--default--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-library--default--phone",
@@ -708,660 +468,348 @@
   },
   {
    "shot": "roast-library--filled--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-library--filled--phone",
-   "diff": 0.0033
+   "diff": 0.0034
   },
   {
    "shot": "roast-library--filled--tablet",
    "diff": 0.0006
   },
   {
-   "shot": "roast-library--green--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "roast-library--green--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--green--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--green-dark--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-library--green-dark--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-live--cherry--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-live--cherry--phone",
-   "diff": 0.0027
-  },
-  {
-   "shot": "roast-live--cherry--tablet",
-   "diff": 0.0012
-  },
-  {
-   "shot": "roast-live--cherry-dark--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-live--cherry-dark--phone",
-   "diff": 0.0027
-  },
-  {
-   "shot": "roast-live--cherry-dark--tablet",
-   "diff": 0.0012
-  },
-  {
    "shot": "roast-live--dark--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-live--dark--phone",
-   "diff": 0.0027
+   "diff": 0
   },
   {
    "shot": "roast-live--dark--tablet",
-   "diff": 0.0012
+   "diff": 0
   },
   {
    "shot": "roast-live--default--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-live--default--phone",
-   "diff": 0.0031
+   "diff": 0
   },
   {
    "shot": "roast-live--default--tablet",
-   "diff": 0.0012
-  },
-  {
-   "shot": "roast-live--green--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "roast-live--green--phone",
-   "diff": 0.0021
-  },
-  {
-   "shot": "roast-live--green--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "roast-live--green-dark--desktop",
    "diff": 0
-  },
-  {
-   "shot": "roast-live--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-live--green-dark--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--cherry--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-plan--cherry--phone",
-   "diff": 0.002
-  },
-  {
-   "shot": "roast-plan--cherry--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "roast-plan--cherry-dark--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-plan--cherry-dark--phone",
-   "diff": 0.002
-  },
-  {
-   "shot": "roast-plan--cherry-dark--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "roast-plan--cherry-dark-more--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-plan--cherry-dark-more--phone",
-   "diff": 0.002
-  },
-  {
-   "shot": "roast-plan--cherry-dark-more--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "roast-plan--cherry-more--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-plan--cherry-more--phone",
-   "diff": 0.002
-  },
-  {
-   "shot": "roast-plan--cherry-more--tablet",
-   "diff": 0.0009
   },
   {
    "shot": "roast-plan--coach--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--coach--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--coach--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--coffee--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--coffee--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--coffee--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark--phone",
-   "diff": 0.002
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-coach--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-coach--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-coach--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-menu--desktop",
-   "diff": 0.0021
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-menu--phone",
-   "diff": 0.002
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-menu--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-more--desktop",
-   "diff": 0.0024
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-more--phone",
-   "diff": 0.002
+   "diff": 0
   },
   {
    "shot": "roast-plan--dark-more--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--default--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-plan--default--phone",
-   "diff": 0.002
+   "diff": 0
   },
   {
    "shot": "roast-plan--default--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--flavor--desktop",
-   "diff": 0.0018
+   "diff": 0.0005
   },
   {
    "shot": "roast-plan--flavor--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--flavor--tablet",
-   "diff": 0.0007
-  },
-  {
-   "shot": "roast-plan--green--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "roast-plan--green--phone",
-   "diff": 0.0015
-  },
-  {
-   "shot": "roast-plan--green--tablet",
-   "diff": 0.0007
-  },
-  {
-   "shot": "roast-plan--green-dark--desktop",
    "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-dark--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-dark-more--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-dark-more--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-dark-more--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "roast-plan--green-more--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "roast-plan--green-more--phone",
-   "diff": 0.0015
-  },
-  {
-   "shot": "roast-plan--green-more--tablet",
-   "diff": 0.0007
   },
   {
    "shot": "roast-plan--log--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--log--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--log--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--menu--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-plan--menu--phone",
-   "diff": 0.002
+   "diff": 0.0001
   },
   {
    "shot": "roast-plan--menu--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--more--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-plan--more--phone",
-   "diff": 0.002
+   "diff": 0
   },
   {
    "shot": "roast-plan--more--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "roast-plan--result--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--result--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--result--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--target--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-plan--target--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--target--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-plan--zones--desktop",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "roast-plan--zones--phone",
-   "diff": 0.0015
+   "diff": 0
   },
   {
    "shot": "roast-plan--zones--tablet",
-   "diff": 0.0007
-  },
-  {
-   "shot": "roast-review--cherry--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-review--cherry--phone",
-   "diff": 0.0031
-  },
-  {
-   "shot": "roast-review--cherry--tablet",
-   "diff": 0.0012
-  },
-  {
-   "shot": "roast-review--cherry-dark--desktop",
-   "diff": 0.0019
-  },
-  {
-   "shot": "roast-review--cherry-dark--phone",
-   "diff": 0.0031
-  },
-  {
-   "shot": "roast-review--cherry-dark--tablet",
-   "diff": 0.0012
+   "diff": 0
   },
   {
    "shot": "roast-review--dark--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-review--dark--phone",
-   "diff": 0.0031
+   "diff": 0
   },
   {
    "shot": "roast-review--dark--tablet",
-   "diff": 0.0012
+   "diff": 0
   },
   {
    "shot": "roast-review--dark-loaded--desktop",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-review--dark-loaded--phone",
-   "diff": 0.0037
+   "diff": 0.0013
   },
   {
    "shot": "roast-review--dark-loaded--tablet",
-   "diff": 0.0022
+   "diff": 0.001
   },
   {
    "shot": "roast-review--default--desktop",
-   "diff": 0.0019
+   "diff": 0
   },
   {
    "shot": "roast-review--default--phone",
-   "diff": 0.0031
+   "diff": 0
   },
   {
    "shot": "roast-review--default--tablet",
-   "diff": 0.0012
-  },
-  {
-   "shot": "roast-review--green--desktop",
-   "diff": 0.0014
-  },
-  {
-   "shot": "roast-review--green--phone",
-   "diff": 0.0024
-  },
-  {
-   "shot": "roast-review--green--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "roast-review--green-dark--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "roast-review--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "roast-review--green-dark--tablet",
    "diff": 0
   },
   {
    "shot": "roast-review--loaded--desktop",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "roast-review--loaded--phone",
-   "diff": 0.0037
+   "diff": 0.0013
   },
   {
    "shot": "roast-review--loaded--tablet",
-   "diff": 0.0022
-  },
-  {
-   "shot": "science--cherry--desktop",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--cherry--phone",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--cherry--tablet",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--cherry-dark--desktop",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--cherry-dark--phone",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--cherry-dark--tablet",
-   "diff": 0.0002
+   "diff": 0.001
   },
   {
    "shot": "science--dark--desktop",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "science--dark--phone",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "science--dark--tablet",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "science--default--desktop",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "science--default--phone",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "science--default--tablet",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--green--desktop",
-   "diff": 0.0001
-  },
-  {
-   "shot": "science--green--phone",
-   "diff": 0.0002
-  },
-  {
-   "shot": "science--green--tablet",
-   "diff": 0.0001
-  },
-  {
-   "shot": "science--green-dark--desktop",
    "diff": 0
-  },
-  {
-   "shot": "science--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "science--green-dark--tablet",
-   "diff": 0
-  },
-  {
-   "shot": "welcome--cherry--desktop",
-   "diff": 0.001
-  },
-  {
-   "shot": "welcome--cherry--phone",
-   "diff": 0.0026
-  },
-  {
-   "shot": "welcome--cherry--tablet",
-   "diff": 0.001
-  },
-  {
-   "shot": "welcome--cherry-dark--desktop",
-   "diff": 0.001
-  },
-  {
-   "shot": "welcome--cherry-dark--phone",
-   "diff": 0.0026
-  },
-  {
-   "shot": "welcome--cherry-dark--tablet",
-   "diff": 0.001
   },
   {
    "shot": "welcome--dark--desktop",
-   "diff": 0.001
+   "diff": 0
   },
   {
    "shot": "welcome--dark--phone",
-   "diff": 0.0026
+   "diff": 0
   },
   {
    "shot": "welcome--dark--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "welcome--default--desktop",
-   "diff": 0.001
+   "diff": 0
   },
   {
    "shot": "welcome--default--phone",
-   "diff": 0.0026
+   "diff": 0
   },
   {
    "shot": "welcome--default--tablet",
-   "diff": 0.0009
-  },
-  {
-   "shot": "welcome--green--desktop",
-   "diff": 0.0008
-  },
-  {
-   "shot": "welcome--green--phone",
-   "diff": 0.002
-  },
-  {
-   "shot": "welcome--green--tablet",
-   "diff": 0.0007
-  },
-  {
-   "shot": "welcome--green-dark--desktop",
-   "diff": 0
-  },
-  {
-   "shot": "welcome--green-dark--phone",
-   "diff": 0
-  },
-  {
-   "shot": "welcome--green-dark--tablet",
    "diff": 0
   },
   {
    "shot": "welcome--roaster--desktop",
-   "diff": 0.001
+   "diff": 0
   },
   {
    "shot": "welcome--roaster--phone",
-   "diff": 0.0026
+   "diff": 0
   },
   {
    "shot": "welcome--roaster--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "welcome--roaster-style--desktop",
-   "diff": 0.001
+   "diff": 0
   },
   {
    "shot": "welcome--roaster-style--phone",
-   "diff": 0.0026
+   "diff": 0
   },
   {
    "shot": "welcome--roaster-style--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "welcome--style--desktop",
-   "diff": 0.0033
+   "diff": 0.0029
   },
   {
    "shot": "welcome--style--phone",
-   "diff": 0.0026
+   "diff": 0
   },
   {
    "shot": "welcome--style--tablet",
-   "diff": 0.0009
+   "diff": 0
   }
  ],
  "files": {
-  "welcome.html": "938c3f04c925e943e0e10f1404b1e8c60cc54b5bea6c733973d4e16b16e2ff03",
-  "brew.html": "ce0b97add4f80865daff9d903cfb6c12921b1800b739cb5d4ca43c6530f812c3",
-  "science.html": "9b0ad8f045872c195537bd47cf683bb04dcb158fc407c911260d7b9d80856656",
-  "roast-plan.html": "44b7840640cf0dbf167647421cbc9e8ed3a93a89955698f787be530ab3bd19d8",
-  "roast-live.html": "10df6b807f206060e3c003f5575dd76794b513d5308299ed8c18397fc996b4e4",
-  "roast-review.html": "889841298fc4e61dbb204d234f974b913f2fdf856016e394e3fb4e2eeb9396f1",
-  "roast-library.html": "48aacebe264f338630b3ff54282ea4b38066d601396c93f4254e03fe21784747"
+  "welcome.html": "7034d7791c8e781af0168a2ff6b7502970d8affa3df14c31bb1d484035217408",
+  "brew.html": "996bbaf13fa46c4763357bea572101566c56678eabd37a3fcfdfcedf53981f35",
+  "science.html": "7f319fe3fd65674b082c506f227c071162602e58668976ef3df258d249f14ee8",
+  "roast-plan.html": "b38b93a1bf1cfdb1bc458940426d714b2c69a958c86521f06c0ca1405e42062b",
+  "roast-live.html": "f61b7994174a06a5cb86124a8702bfe1cf94c1473ef0f64c54a704aa91e36a2a",
+  "roast-review.html": "f0fa01dfc83d7e9a2b682f87635b3fd0d3bf68a3f1f23242fdd3245324575ae1",
+  "roast-library.html": "d91038cf5a3f88a9cc339d89cd7912fcada12c064b77937890a340e9bb4a0fe3"
  }
 }
