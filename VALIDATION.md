@@ -206,3 +206,51 @@ Fresh clone: 248ce9b PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: NO-GO
+
+## QA: keep every finished roast (t_5e19f18b)
+
+Tested: live (production build in headless Chromium: computer 1280, tablet 834, phone 412). No real phone, and the microphone is a silent stand-in.
+Code under test: `e5c7057` (product code is that of `b2de1ae`; later commits change tests and documents only).
+This replaces the evidence claimed by t_b4a3aba6, which never ran.
+Result: **FAIL. 33 journeys pass, 3 fail** (one defect, at the three sizes).
+
+Command: `/home/daniel/dev/software-factory/bin/factory-e2e /home/daniel/dev/kaffe roast-records` (run with `QA_PORT=4619`, because another card held port 4173) → `33 passed, 3 failed (5.9m)`.
+
+| # | Criterion | Journey (`tests/e2e/roast-records.spec.cjs`) | Observed, same at the three sizes unless said | Result |
+|---|---|---|---|---|
+| 1 | Finished roast in the Library within 1 s, marks as on the finished screen | AC1 | Date and time, first crack, colour change, end and DTR equal the finished screen. Row seen 338-495 ms after the Library tap (earlier run of `7fb20b9`) | PASS |
+| 2 | Survives a reload | AC2 | Stored entry identical after reload; times shown | PASS |
+| 3 | Planned curve, rename, notes | AC3 | Kenya natural stored as such; name and note kept after reload; Open restores origin and process; the Live plan line is the same as before the roast | PASS |
+| 4 | A saved plan keeps one entry, from Plan and from Library | AC4 saved plan | Saved, reloaded (curve generated again), roasted from Plan and from the Library: one entry, two roasts. A later Save kept both roasts | PASS |
+| 4 | Same, when the plan is saved after its first roast | AC4 "Save to library" after roasting an unsaved plan | **Two entries with the same name** (0 and 1 roasts); roasting again gives 1 and 1 | **FAIL** |
+| 5 | Two roasts of one unsaved plan are one entry | AC5 | Reload and more than 1 s between them: one entry, two roasts; a double tap on Done filed one | PASS |
+| 6 | No profile: date and marks, no curve | AC6 (both) | Fresh and after a plan: entry "Roast", no curve, date and three times, no "Roast this now" | PASS |
+| 7 | No first crack leaves first crack and DTR empty | AC7 | "—" on the finished screen; neither stored nor shown, no zero | PASS |
+| 8 | Log import adds file name and first crack to the same roast | AC8 | A broken file is refused with a message, nothing changes. `example-align-a.klog`: same roast, file name and 240 s stored, kept after reload. The Library shows neither (see below) | PASS |
+| 9 | Backup holds the roasts; restore brings them back | AC9 | Downloaded, restored by Merge in a new empty browser: identical entries. A wrong file is refused with a message | PASS |
+| 10 | English and Spanish | AC10 | Spanish labels and the name "Tueste"; no English in the entry | PASS |
+
+### Negative control
+The same spec on copies of the code outside the repo (computer size). The copies of the current code each had one fix removed.
+
+| Code | Journeys that fail |
+|---|---|
+| `3be2b44`, before the fixes | all 11 that existed then (AC1-AC10, AC6 twice) |
+| Finished roast not saved | AC2, AC7, AC9 |
+| Generation time compared as part of the curve | AC4 (saved plan), AC5 |
+| Bean settings replaced by defaults | AC3 |
+| No Done without first crack | AC7 |
+| "No profile" takes the Plan curve | AC6 after a plan (the fresh one passes, as it should) |
+| Imported log not stored | AC8 |
+| One Spanish label in English | AC10 |
+
+### Defect
+- **[major] Save to library after a roast duplicates the plan.** Plan, Roast this now, finish, Plan, Save to library: two entries with one name; the next roast goes to the second. Evidence: `qa-artifacts/roast-records/*-ac4-save-after-roast.png`. Fix card filed from t_5e19f18b.
+
+### Seen, not failing a criterion
+- The Library shows neither the imported log's file name nor its first crack; a roast with no first-crack mark still shows none after the import.
+- A finished roast's record is labelled "DTR now" / "DTR ahora".
+- The Plan banner says "1 roasts".
+- Saving, reloading and saving again with no roast gives two entries. From the code, 1.6.1 keeps the same in-memory link, so this is not new (not run on 1.6.1).
+
+Figures: none - every number above was read from the running app or the test logs
