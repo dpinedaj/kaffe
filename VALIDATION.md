@@ -593,78 +593,31 @@ Figures: none - every number above was read from the running app or the test log
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site; no real phone or microphone
 Gate: GO
 
-## Design review (t_25f37bdf, build t_e5312ad5)
+## QA: app icon per colour style (t_b1bca66a, build t_e5312ad5)
 
-Build `599428d` (Kaffe 1.8.0) against mocks v5 (`design/screens/v5/`, `design/icons/`) and against the app before the build (`5e1f229`), in headless Chromium at 1280×720, 834×1194 and 412×839. Device, installed window and language are emulated.
+Build under test: `599428d` (Kaffe 1.8.0). Evidence: `qa-artifacts/t_b1bca66a/`. **Result: A5 fails in a browser tab (one defect); the rest passes.**
 
-**Result: pass.** The menu note, the install guide and the shipped icon files match. The first pass found one defect (smaller bean on the cherry and green iPhone/iPad Home Screen icons); it was fixed in `3f342ac` (t_d445003a) and re-checked below.
+The install journeys serve the build as `https://dpinedaj.github.io/kaffe/`, mapped to this machine, in real Chromium with a throwaway home. They install through the DevTools protocol, so the browser's install dialog itself was not clicked.
 
-Screenshots are in `qa-artifacts/design/t_25f37bdf/` (not in git). Each name below is one file; `sheet-*.png` puts them side by side, and `sheet-approved-<size>.png` puts the approved pictures next to the build.
-
-### Screens
-
-| Screen and state | Language | Day / night | Computer | Tablet | Phone |
+| # | Criterion | Test | Command | Observed | Result |
 |---|---|---|---|---|---|
-| Menu, not installed (no note) | English | day | MATCH `menu-tab-en-day-computer.png` | MATCH `menu-tab-en-day-tablet.png` | MATCH `menu-tab-en-day-phone.png` |
-| Menu, not installed (no note) | English | night | MATCH `menu-tab-en-night-computer.png` | MATCH `menu-tab-en-night-tablet.png` | MATCH `menu-tab-en-night-phone.png` |
-| Menu, not installed (no note) | Spanish | day | MATCH `menu-tab-es-day-computer.png` | MATCH `menu-tab-es-day-tablet.png` | MATCH `menu-tab-es-day-phone.png` |
-| Menu, not installed (no note) | Spanish | night | MATCH `menu-tab-es-night-computer.png` | MATCH `menu-tab-es-night-tablet.png` | MATCH `menu-tab-es-night-phone.png` |
-| Menu, installed on Android | English | day | MATCH `menu-android-en-day-computer.png` | MATCH `menu-android-en-day-tablet.png` | MATCH `menu-android-en-day-phone.png` |
-| Menu, installed on Android | English | night | MATCH `menu-android-en-night-computer.png` | MATCH `menu-android-en-night-tablet.png` | MATCH `menu-android-en-night-phone.png` |
-| Menu, installed on Android | Spanish | day | MATCH `menu-android-es-day-computer.png` | MATCH `menu-android-es-day-tablet.png` | MATCH `menu-android-es-day-phone.png` |
-| Menu, installed on Android | Spanish | night | MATCH `menu-android-es-night-computer.png` | MATCH `menu-android-es-night-tablet.png` | MATCH `menu-android-es-night-phone.png` |
-| Menu, installed on iPhone | English | day | MATCH `menu-ios-en-day-computer.png` | MATCH `menu-ios-en-day-tablet.png` | MATCH `menu-ios-en-day-phone.png` |
-| Menu, installed on iPhone | English | night | MATCH `menu-ios-en-night-computer.png` | MATCH `menu-ios-en-night-tablet.png` | MATCH `menu-ios-en-night-phone.png` |
-| Menu, installed on iPhone | Spanish | day | MATCH `menu-ios-es-day-computer.png` | MATCH `menu-ios-es-day-tablet.png` | MATCH `menu-ios-es-day-phone.png` |
-| Menu, installed on iPhone | Spanish | night | MATCH `menu-ios-es-night-computer.png` | MATCH `menu-ios-es-night-tablet.png` | MATCH `menu-ios-es-night-phone.png` |
-| Menu, installed on a computer | English | day | MATCH `menu-computer-en-day-computer.png` | MATCH `menu-computer-en-day-tablet.png` | MATCH `menu-computer-en-day-phone.png` |
-| Menu, installed on a computer | English | night | MATCH `menu-computer-en-night-computer.png` | MATCH `menu-computer-en-night-tablet.png` | MATCH `menu-computer-en-night-phone.png` |
-| Menu, installed on a computer | Spanish | day | MATCH `menu-computer-es-day-computer.png` | MATCH `menu-computer-es-day-tablet.png` | MATCH `menu-computer-es-day-phone.png` |
-| Menu, installed on a computer | Spanish | night | MATCH `menu-computer-es-night-computer.png` | MATCH `menu-computer-es-night-tablet.png` | MATCH `menu-computer-es-night-phone.png` |
-| Install guide, Honey latte | English | day | MATCH `guide-latte-en-day-computer.png` | MATCH `guide-latte-en-day-tablet.png` | MATCH `guide-latte-en-day-phone.png` |
-| Install guide, Honey latte | English | night | MATCH `guide-latte-en-night-computer.png` | MATCH `guide-latte-en-night-tablet.png` | MATCH `guide-latte-en-night-phone.png` |
-| Install guide, Honey latte | Spanish | day | MATCH `guide-latte-es-day-computer.png` | MATCH `guide-latte-es-day-tablet.png` | MATCH `guide-latte-es-day-phone.png` |
-| Install guide, Honey latte | Spanish | night | MATCH `guide-latte-es-night-computer.png` | MATCH `guide-latte-es-night-tablet.png` | MATCH `guide-latte-es-night-phone.png` |
-| Install guide, Coffee cherry | English | day | MATCH `guide-cherry-en-day-computer.png` | MATCH `guide-cherry-en-day-tablet.png` | MATCH `guide-cherry-en-day-phone.png` |
-| Install guide, Coffee cherry | English | night | MATCH `guide-cherry-en-night-computer.png` | MATCH `guide-cherry-en-night-tablet.png` | MATCH `guide-cherry-en-night-phone.png` |
-| Install guide, Coffee cherry | Spanish | day | MATCH `guide-cherry-es-day-computer.png` | MATCH `guide-cherry-es-day-tablet.png` | MATCH `guide-cherry-es-day-phone.png` |
-| Install guide, Coffee cherry | Spanish | night | MATCH `guide-cherry-es-night-computer.png` | MATCH `guide-cherry-es-night-tablet.png` | MATCH `guide-cherry-es-night-phone.png` |
-| Install guide, Kaffe green | English | day | MATCH `guide-green-en-day-computer.png` | MATCH `guide-green-en-day-tablet.png` | MATCH `guide-green-en-day-phone.png` |
-| Install guide, Kaffe green | English | night | MATCH `guide-green-en-night-computer.png` | MATCH `guide-green-en-night-tablet.png` | MATCH `guide-green-en-night-phone.png` |
-| Install guide, Kaffe green | Spanish | day | MATCH `guide-green-es-day-computer.png` | MATCH `guide-green-es-day-tablet.png` | MATCH `guide-green-es-day-phone.png` |
-| Install guide, Kaffe green | Spanish | night | MATCH `guide-green-es-night-computer.png` | MATCH `guide-green-es-night-tablet.png` | MATCH `guide-green-es-night-phone.png` |
+| A1 | Install takes the chosen style's icon, also right after a change | `icon-install.spec.cjs` (3 real installs, storage full) | C1 | Colour changed with no reload, then installed: the stored 192, 512 and maskable icons are that style's (under 0.5% from its file, over 3% from the others). Chromium offered the install again for the new manifest | PASS |
+| A2 | Installed app in another style: that style's manifest and icons, same app | `icon-install.spec.cjs`, `icon-upgrade.spec.cjs` | C1 | In a real app window each style gave its manifest, no errors, same app id, `start_url`, `scope`. From 1.7.1 (`616f14d`) with its worker and cache: cherry manifest and icons, byte equal to the new files, under the old worker and after the update; one installed app | PASS |
+| A3 | Every icon pair differs by 9.0 % or less, check can fail | `installIcons.test.ts`, `icon-install.spec.cjs` A3 | `npm test`, C1 | Largest pair cherry and green: 8.65% (maskable 512), on the files and on what Chromium installed; the SVG drawn at 192 and 512 also stays under 9%. With bright logo colours the check went red at 42% (`a3-red.txt`) | PASS |
+| A4 | Honey latte icon unchanged, byte for byte | hash against `616f14d`, `installIcons.test.ts` | `a4.txt` | The 6 latte icon files are identical to 1.7.1; its manifest changed only in `related_applications` | PASS |
+| A5 | Menu note, EN and ES, no cut text 320 to 1920 px | `icon-note.spec.cjs`, `icon-style.spec.cjs`, `icon-install.spec.cjs` "every load" | C1 | Text is word for word the mocks'; 13 widths from 320 to 1920, 3 device texts, 2 languages: whole and uncovered; no note when not installed. **But in a browser tab of the installed app at computer width the note was missing on 3, 4 and 11 of 40 loads** (`note-race-red.log`). The app window was not affected; tablet and phone runs showed no miss | **FAIL** |
+| A6 | Still knows it is installed; works offline | `icon-install.spec.cjs`, `icon-style.spec.cjs` | C1 | Installed as each of the 3 styles, a tab in each of the 3 got no install offer and no Install button. Offline, the app window reloaded in every style with its manifest and touch icon | PASS |
 
-What was checked in those 84 states:
-- Note text equals the `MOCKS.md` table letter for letter in all 36 installed states, and there is no note in the 12 not-installed ones. It is 12 px, 8 px under the three style buttons, inside the menu and not cut. The menu scrolls to it where needed.
-- Nothing else moved: every element in the menu and in the guide has the same text, position and size as before the build (the note's own height and the version number left out; the guide's bouncing arrow held still).
-- The guide picture is the style's own 192 px icon, 48×48 with 16 px corners.
-- Tablet guide: the approved picture has the arrow at the top right, mine at the bottom. The app points top right only for an iPad user agent; I used an iPhone one at every size, and this build did not change that code.
-- No page errors. No new "looks AI-made" tell.
+C1: `/home/daniel/dev/software-factory/bin/factory-e2e . --workers=1`, run per device.
 
-### Shipped icon files
+- Tablet: 143 passed. Phone: 143 passed. Computer: 140 passed, 3 failed (`e2e-desktop.log`).
+- The 3 failures: the A5 defect above; and two older journeys (`brew-timer-rotate` narrower window, `restyle-journeys` V3) that passed when run alone on a frozen copy of the same build. Their cause in the full run was not looked into.
+- Can the new journeys fail: with the style switch removed, the cherry install and the 1.7.1 upgrade journeys both went red (`mutation-red.log`, `mutation-upgrade-red.log`).
+- `npm test`: 1085 passed. `npx tsc -b`: pass.
 
-Measured on the files in the built app (mean difference, RGBA, 192 px; limit 9.0 %).
+**Not tested: a real Android phone, checked after release by the operator (retro card).** Safari, an iPhone and Chrome's own delayed icon update on an installed app were not tested either.
 
-| Files | Latte and cherry | Latte and green | Cherry and green | Against `design/icons/` | Verdict | Picture |
-|---|---|---|---|---|---|---|
-| `icon-192.png` | 3.62 % | 5.92 % | 7.47 % | cherry and green within 0.09 % | MATCH | `sheet-approved-phone.png` (guide) |
-| `icon-512.png` | 3.63 % | 5.94 % | 7.49 % | within 0.03 % | MATCH | files opened by the measurement |
-| `maskable-512.png` | 4.20 % | 6.85 % | 8.65 % | within 0.01 % | MATCH | `sheet-touch.png`, lower row |
-| `icon.svg` | 3.62 % | 5.92 % | 7.48 % | cherry and green identical | MATCH | `design/icons/contact-sheet.png` |
-| `apple-touch-icon.png` | 3.81 % | 6.21 % | 7.84 % | each 0.05 % from its own `icon.svg` art on a full square | MATCH (re-check on `3f342ac`; was 10.80 %) | `sheet-touch-3f342ac.png` |
+**Defect:** A5, the fix card filed by t_b1bca66a. One-line cause in `AppMenu.tsx`: the browser's answer can land before the menu starts listening.
 
-The Honey latte files are byte for byte what they were before the build.
-
-### Defect (fixed)
-
-**iPhone and iPad Home Screen icons:** Honey latte has a large bean; Coffee cherry and Kaffe green have one about 22 % smaller. The approved design changes only the tile colour, and the guide picture (large bean) promises it. Cause: `scripts/style-icons.mjs` draws the two new touch icons from the maskable art, while the latte one is the rounded icon's art on a full square (0.05 % apart). The 9.0 % limit is Chrome's and Chrome updates from the manifest icons, so the 10.80 % alone does not block an Android update; the visible size difference is the fault. The fix also brings the pair under 9.0 %.
-
-Not checked: a real phone, Safari, the icon after a real install.
-
-Tested: live, built app in Chromium
-
-### Re-check of the fix (`3f342ac`)
-
-Built from a clean copy of `3f342ac` and measured on the files in that build. The three touch icons now have the same bean, in the same place; only the tile colour differs (`sheet-touch-3f342ac.png`). All pairs of every icon file are 8.65 % or less (limit 9.0 %). Honey latte's five files are unchanged from before the build. The fix changed no page or text file (only the two PNGs and a test under `src/` and `public/`), so the 84 screen states above still stand.
-
-Tested: the built files, viewed and measured; no real iPhone or iPad.
+Figures: none - every number above was printed by the test logs in `qa-artifacts/t_b1bca66a/`
+Tested: live in Chromium against the built app, on this machine
