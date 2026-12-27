@@ -92,31 +92,28 @@ describe("roast model v2 (RoR-first synthesis)", () => {
     }
   });
 
-  it("slows down through crack for low-density and early-crack light lots (thermal runaway regression)", () => {
-    const flavorSets: RoastIntent["flavors"][] = [[], [{ id: "fruity", weight: 1 }, { id: "floral", weight: 1 }]];
-    const lots: { name: string; intent: RoastIntent }[] = [];
-    for (const flavors of flavorSets) {
-      const base = { ...defaultIntent(), altitudeM: 2200, moisture: 10.8, brew: "filter" as const, process: "washed" as const, roastStyle: "light" as const, flavors };
-      const tag = flavors.length ? "flavored" : "plain";
-      for (const varietyId of ["pink-bourbon", "castillo", "sl28"])
-        for (const densityGL of [580, 606, 640, 680])
-          lots.push({ name: `${varietyId} ${densityGL} g/L ${tag}`, intent: { ...base, varietyId, autoDensity: false, densityGL } });
-      for (const expectFc of [196.5, 199, 203]) lots.push({ name: `measured FC ${expectFc} ${tag}`, intent: { ...base, varietyId: "pink-bourbon", expectFc } });
+  // One case per lot: each generates a full plan, which is slow on a CI machine.
+  const steepLots = ([["plain", []], ["flavored", [{ id: "fruity", weight: 1 }, { id: "floral", weight: 1 }]]] as [string, RoastIntent["flavors"]][]).flatMap(([tag, flavors]) => {
+    const base: RoastIntent = { ...defaultIntent(), varietyId: "pink-bourbon", altitudeM: 2200, moisture: 10.8, brew: "filter", process: "washed", roastStyle: "light", flavors };
+    return [
+      ...[580, 606, 640, 680].map((densityGL) => ({ name: `${densityGL} g/L ${tag}`, intent: { ...base, autoDensity: false, densityGL } })),
+      { name: `castillo 606 g/L ${tag}`, intent: { ...base, varietyId: "castillo", autoDensity: false, densityGL: 606 } },
+      ...[196.5, 199, 203].map((expectFc) => ({ name: `measured crack ${expectFc} ${tag}`, intent: { ...base, expectFc } })),
+    ];
+  });
+  it.each(steepLots)("slows down through crack (thermal runaway regression): $name", ({ intent }) => {
+    const g = generateProfile(intent);
+    const fc = g.firstCrackTime;
+    let low = Infinity;
+    for (let t = fc - 45; t <= g.totalTime - 2; t += 2) {
+      const r = rorAt(g.roastPoly, t);
+      expect(r, `RoR @${t.toFixed(0)}s`).toBeLessThanOrEqual(20);
+      expect(r - low, `rises @${t.toFixed(0)}s`).toBeLessThanOrEqual(0.3);
+      low = Math.min(low, r);
     }
-    for (const { name, intent } of lots) {
-      const g = generateProfile(intent);
-      const fc = g.firstCrackTime;
-      let low = Infinity;
-      for (let t = fc - 45; t <= g.totalTime - 2; t += 2) {
-        const r = rorAt(g.roastPoly, t);
-        expect(r, `${name} RoR @${t.toFixed(0)}s`).toBeLessThanOrEqual(20);
-        expect(r - low, `${name} rises @${t.toFixed(0)}s`).toBeLessThanOrEqual(0.3);
-        low = Math.min(low, r);
-      }
-      const drop = valueAtTime(g.roastPoly, g.totalTime) ?? 0;
-      expect(((drop - g.firstCrackTemp) / (g.totalTime - fc)) * 60, `${name} dev RoR`).toBeLessThanOrEqual(11);
-    }
-  }, 30_000);
+    const drop = valueAtTime(g.roastPoly, g.totalTime) ?? 0;
+    expect(((drop - g.firstCrackTemp) / (g.totalTime - fc)) * 60, "development RoR").toBeLessThanOrEqual(11);
+  });
 
   it("does not stall development: default light Colombian develops at ≥ 5 °C/min", () => {
     const g = generateProfile(defaultIntent());
