@@ -21,14 +21,6 @@ export const FAN_START_FRAC = 18 / 600;
 export const FAN_MAIL_ALPHA = 0.78;
 /** Fraction of development elapsed when the low plateau is reached. */
 export const FAN_DEV_BETA = 0.72;
-/**
- * Late air for steep designs (Kaffe heuristic, docs/ROAST-MODEL.md §9). A fast rise through first
- * crack leaves the least margin if beans stop circulating, so the end RPM is lifted: nothing up to
- * FROM °C/min, the full lift from FULL °C/min.
- */
-export const FAN_STEEP_ROR_FROM = 13;
-export const FAN_STEEP_ROR_FULL = 20;
-export const FAN_STEEP_LIFT_RPM = 600;
 const FAN_DROP_CP2_FRAC = (540 - 300) / (558 - 300);
 const FAN_MIN = 12000;
 const FAN_MAX = 16800;
@@ -53,8 +45,6 @@ export interface FanCurveInput {
   densityGL?: number;
   volatileWeight?: number;
   heavyWeight?: number;
-  /** Mean design RoR around first crack (°C/min). */
-  crackRor?: number;
 }
 
 export interface FanSchedule {
@@ -79,20 +69,13 @@ function fanEarlyExtra(input: FanCurveInput): number {
   return size + wetHold;
 }
 
-/** Extra end RPM for a design that rises fast through first crack (late bean lock margin). */
-export function steepCrackLift(crackRor?: number): number {
-  if (crackRor == null || !Number.isFinite(crackRor)) return 0;
-  const x = (crackRor - FAN_STEEP_ROR_FROM) / (FAN_STEEP_ROR_FULL - FAN_STEEP_ROR_FROM);
-  return Math.round(FAN_STEEP_LIFT_RPM * clamp(x, 0, 1));
-}
-
 function fanLateExtra(input: FanCurveInput): number {
   const style = input.roastStyle === "dark" ? -100 : input.roastStyle === "light" ? 80 : 0;
   const rtd = input.drinkPlan === "rtd" ? -80 : 0;
   const espresso = input.brew === "espresso" ? -50 : 0;
   const heavy = -40 * (input.heavyWeight ?? 0);
   const volatile = 25 * (input.volatileWeight ?? 0);
-  return Math.round(style + rtd + espresso + heavy + volatile) + steepCrackLift(input.crackRor);
+  return Math.round(style + rtd + espresso + heavy + volatile);
 }
 
 export function planFanSchedule(input: FanCurveInput): FanSchedule {
