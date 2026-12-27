@@ -50,7 +50,11 @@ make coverage     # unit tests with HTML coverage report in coverage/
 make e2e          # Playwright browser smoke tests (first run: npx playwright install chromium)
 ```
 
-CI (`.github/workflows/pages.yml`) runs `npm ci && npm test && npm run build` on every push to `main`, then deploys to GitHub Pages.
+CI has two workflows:
+- **Deploy** (`.github/workflows/pages.yml`), on every push to `main`: unit tests, the core browser tests (`npm run e2e:core`) and the build, then GitHub Pages.
+- **Checks** (`.github/workflows/checks.yml`), on every pull request: typecheck, unit tests, the core browser tests and the UX crawl (`npm run e2e:crawl`) split over 6 machines. The same set runs nightly on `main`.
+
+Browser tests are skipped when only docs changed (root `*.md`, `docs/`, `design/`; see `scripts/ci-needs-browser.sh`). A deploy compares with the last commit that deployed.
 
 ## Project commands
 
