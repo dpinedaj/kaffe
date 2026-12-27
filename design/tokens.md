@@ -91,3 +91,7 @@ Bean `#fbeedb` on every tile.
 | Honey latte | `#7a5038` | 6.05:1 |
 | Coffee cherry | `#702d3c` | 8.62:1 |
 | Kaffe green | `#3a5840` | 6.93:1 |
+
+## Send to another device (v6)
+No new tokens; the dialog uses today's (`src/index.css`). Lowest measured text contrast in it, phone, by style:
+day latte 5.2:1, cherry 5.2:1, green 4.6:1; night latte 5.3:1, cherry 5.6:1, green 5.2:1.

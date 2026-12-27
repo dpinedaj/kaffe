@@ -76,3 +76,23 @@ a restyle may not change them; none is added here.
 | Guide icon | `src/shared/components/InstallGuide.tsx` |
 | Icons and manifests | `public/icons/`, `public/` (from `design/icons/*.svg`) |
 | Manifest and touch icon switch | `src/shared/lib/theme.ts`, `index.html` |
+
+## Send to another device (v6, waiting for review)
+- **One dialog, one view at a time:** choose → what is in the file → result. Only one accent button per view. When a
+  file is chosen, the send buttons leave.
+- **Sync is by hand** and the texts say so. Never “synced”, “received” or “up to date on both”.
+- **Tone:** a closed share menu is muted text; a failure is orange with a way out and “Nothing changed”; Replace is
+  red, below a divider, with the confirmation it has today.
+- **Keyboard:** (i), main button, download, folder, open a file, Close. In the file view: Merge, Replace, Close.
+  Escape closes. After a view changes, move focus to its title or message; results use `role="status"`, failures
+  `role="alert"`. Result titles are normal text with a green tick (the green text fails on Coffee cherry).
+- **Counts:** number first (17 px, tabular), label after, two columns; zero rows hidden.
+- **Small screens:** the dialog scrolls inside 90 % of the height, as today.
+- **Tells:** none added; the captured ones are the shipped app's.
+
+### Design to code map
+| Design | Built in |
+|---|---|
+| Dialog and its states | `src/shared/components/BackupDialog.tsx` |
+| Menu line, all texts | `src/shared/components/AppMenu.tsx`, `src/i18n/en.ts`, `src/i18n/es.ts` |
+| Merge rules, edit times, `.txt` | `src/shared/lib/backup.ts` |

@@ -1,7 +1,7 @@
 {
  "ok": true,
- "app": "scratch/t_d4849d6d/app/dist",
- "iteration": "v5",
+ "app": "scratch/t_efe9eb10/app/dist",
+ "iteration": "v6",
  "max_diff": 0.01,
  "not_followed": {
   "Theme": [
@@ -129,13 +129,6 @@
    "menu-iphone",
    "menu-computer"
   ],
-  "ES": [
-   "brew",
-   "roast-plan",
-   "menu-android",
-   "menu-iphone",
-   "menu-computer"
-  ],
   "System": [
    "brew",
    "roast-plan",
@@ -217,6 +210,13 @@
   "Import": [
    "brew"
   ],
+  "ES": [
+   "brew",
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
+  ],
   "Dark": [
    "brew",
    "roast-plan",
@@ -229,6 +229,57 @@
    "menu-android",
    "menu-iphone",
    "menu-computer"
+  ],
+  "Tostar": [
+   "brew"
+  ],
+  "Pregúntale a Luci": [
+   "brew"
+  ],
+  "Cómo funciona Kaffe": [
+   "brew"
+  ],
+  "Tema": [
+   "brew"
+  ],
+  "Idioma: EN": [
+   "brew"
+  ],
+  "Estándar V60": [
+   "brew"
+  ],
+  "Menú": [
+   "brew"
+  ],
+  "Cómo funciona KaffeLa ciencia y las fuen": [
+   "brew"
+  ],
+  "Sistema": [
+   "brew"
+  ],
+  "Claro": [
+   "brew"
+  ],
+  "Oscuro": [
+   "brew"
+  ],
+  "Latte con miel✓": [
+   "brew"
+  ],
+  "Cereza de café": [
+   "brew"
+  ],
+  "Verde Kaffe": [
+   "brew"
+  ],
+  "Modo aprendizaje": [
+   "brew"
+  ],
+  "Configurar la cocinaAltitud, agua, molin": [
+   "brew"
+  ],
+  "Ver pantalla de bienvenida→": [
+   "brew"
   ],
   "Roast": [
    "science"
@@ -281,7 +332,7 @@
    "roast-review",
    "roast-library"
   ],
-  "Back up or restoreSave everything on thi": [
+  "Back up or restoreSync by hand: send it ": [
    "roast-plan",
    "menu-android",
    "menu-iphone",
@@ -301,6 +352,138 @@
   },
   {
    "shot": "brew--backup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-closed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-closed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-closed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-downloaded--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-downloaded--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-downloaded--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-failed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-failed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-failed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-file--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-file--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-file--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-limit--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-limit--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-limit--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-merged--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-merged--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-merged--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-nomemory--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-nomemory--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-nomemory--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-noshare--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-noshare--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-noshare--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-sent--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-sent--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-sent--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-uptodate--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-uptodate--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-uptodate--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-wrong--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-wrong--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--backup-wrong--tablet",
    "diff": 0
   },
   {
@@ -364,6 +547,138 @@
    "diff": 0
   },
   {
+   "shot": "brew--dark-backup-closed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-closed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-closed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-downloaded--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-downloaded--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-downloaded--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-failed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-failed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-failed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-file--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-file--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-file--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-limit--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-limit--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-limit--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-merged--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-merged--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-merged--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-nomemory--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-nomemory--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-nomemory--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-noshare--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-noshare--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-noshare--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-sent--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-sent--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-sent--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-uptodate--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-uptodate--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-uptodate--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-wrong--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-wrong--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-backup-wrong--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--dark-coach--desktop",
    "diff": 0
   },
@@ -373,7 +688,7 @@
   },
   {
    "shot": "brew--dark-coach--tablet",
-   "diff": 0.0011
+   "diff": 0
   },
   {
    "shot": "brew--dark-menu--desktop",
@@ -385,7 +700,7 @@
   },
   {
    "shot": "brew--dark-menu--tablet",
-   "diff": 0.0007
+   "diff": 0
   },
   {
    "shot": "brew--dark-more--desktop",
@@ -397,7 +712,7 @@
   },
   {
    "shot": "brew--dark-more--tablet",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "brew--dark-sheet--desktop",
@@ -436,6 +751,174 @@
    "diff": 0
   },
   {
+   "shot": "brew--es-backup--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-closed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-closed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-closed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-downloaded--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-downloaded--phone",
+   "diff": 0.0001
+  },
+  {
+   "shot": "brew--es-backup-downloaded--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-failed--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-failed--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-failed--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-file--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-file--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-file--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-limit--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-limit--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-limit--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-merged--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-merged--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-merged--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-nomemory--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-nomemory--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-nomemory--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-noshare--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-noshare--phone",
+   "diff": 0.0003
+  },
+  {
+   "shot": "brew--es-backup-noshare--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-sent--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-sent--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-sent--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-uptodate--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-uptodate--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-uptodate--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-wrong--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-wrong--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-backup-wrong--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-more--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-more--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-more--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--everyday--desktop",
    "diff": 0
   },
@@ -469,7 +952,7 @@
   },
   {
    "shot": "brew--kitchen--tablet",
-   "diff": 0.0009
+   "diff": 0
   },
   {
    "shot": "brew--kitchen-setup--desktop",
@@ -661,7 +1144,7 @@
   },
   {
    "shot": "menu-computer--default--tablet",
-   "diff": 0.0014
+   "diff": 0
   },
   {
    "shot": "menu-iphone--dark--desktop",
@@ -1049,16 +1532,16 @@
   }
  ],
  "files": {
-  "welcome.html": "b80c358dc2fcc4dbd7aa07ff8b0dde270460df8d3eeb002fe43994c82abcb199",
-  "brew.html": "38ea7aeb3e928cc52d761feae26bcbb7d35a513949904fd1f5d59bd4a415e6df",
-  "science.html": "30a29291473986ecbdc6138c37f18523aaed6f6780cfd782256ed8fa62c6ced8",
-  "roast-plan.html": "fca600b80459525a1d3a3d7a7189d348070c848cc62c4327aa88b71a859b6b92",
-  "roast-live.html": "379d83b34d5723dd23bbb71372fb1366aff32017eeca0d69cba00dece76460b6",
-  "roast-review.html": "39b932a69f54931cfe4610d87bbbadeb2235957bf4c4ec380f7956f83e21761a",
-  "roast-library.html": "9984c50279b8de4ba0eddd6d11e2357f4642a69486693d9fef8bf05e030d287a",
-  "menu-android.html": "984b078d81f70cf1cd1f8481dc919280519e310ef9cf0b1363647632fc2c6140",
-  "menu-iphone.html": "0fada189c7304aeb08abafb87e595074d59e288ecff97b49cd19aa2bd457a2b2",
-  "menu-computer.html": "9f7cb342838862a5f4f62007ff37e034aa8d334157f24f481e7aea65077a2021",
-  "install-guide.html": "479066945b47bf9698649be14b4be2be2f3ae2eaf396e929aeb84b6e3f2b8754"
+  "welcome.html": "43ccd37b48f0f86101589ab8ded07fb7dd2156e836ef58b96ed4edcd37b5198c",
+  "brew.html": "8bae77bb75019c49d24041d12631de99aeaa0e3901d5ac498f4f4dfbaa1ac690",
+  "science.html": "8535f6a87730a77e9548e817921e0c05a8eac037ee146cfac4246a14d8abb383",
+  "roast-plan.html": "b7f95618488c0745a8896a6ce07405e457909e34fb63675af58b063997a39899",
+  "roast-live.html": "01b71b7d43d2aa57690dd4e2f3a7cfba1757d08297c43f08e0ad9c4a4083d433",
+  "roast-review.html": "36594d8ff19ca2a37f8fadb395bf019fa65e68653598e42a8ef61f7464a634d6",
+  "roast-library.html": "d4357406d8b09a27c9c54b0b0c9469888559fca375eb744abe08ae7118427591",
+  "menu-android.html": "1b85a38ce011ce12f74cb671d204999f518d80cffc86e8831f4cf2799346f0f9",
+  "menu-iphone.html": "88b299a6c3143286aecb2a0fce8d19276484de8f09c7e0d3fd03898d2f8dbc19",
+  "menu-computer.html": "dc3204804374f6ef8f47596b74408c3df5e5ca614167a5fa18fcb2bb8e28511f",
+  "install-guide.html": "c4e31b76d1754c1a4a39596b054a0695e4eeb581bacafa78fce9d7eb6be88fbc"
  }
 }
