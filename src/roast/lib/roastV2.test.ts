@@ -92,6 +92,32 @@ describe("roast model v2 (RoR-first synthesis)", () => {
     }
   });
 
+  it("slows down through crack for low-density and early-crack light lots (thermal runaway regression)", () => {
+    const flavorSets: RoastIntent["flavors"][] = [[], [{ id: "fruity", weight: 1 }, { id: "floral", weight: 1 }]];
+    const lots: { name: string; intent: RoastIntent }[] = [];
+    for (const flavors of flavorSets) {
+      const base = { ...defaultIntent(), altitudeM: 2200, moisture: 10.8, brew: "filter" as const, process: "washed" as const, roastStyle: "light" as const, flavors };
+      const tag = flavors.length ? "flavored" : "plain";
+      for (const varietyId of ["pink-bourbon", "castillo", "sl28"])
+        for (const densityGL of [580, 606, 640, 680])
+          lots.push({ name: `${varietyId} ${densityGL} g/L ${tag}`, intent: { ...base, varietyId, autoDensity: false, densityGL } });
+      for (const expectFc of [196.5, 199, 203]) lots.push({ name: `measured FC ${expectFc} ${tag}`, intent: { ...base, varietyId: "pink-bourbon", expectFc } });
+    }
+    for (const { name, intent } of lots) {
+      const g = generateProfile(intent);
+      const fc = g.firstCrackTime;
+      let low = Infinity;
+      for (let t = fc - 45; t <= g.totalTime - 2; t += 2) {
+        const r = rorAt(g.roastPoly, t);
+        expect(r, `${name} RoR @${t.toFixed(0)}s`).toBeLessThanOrEqual(20);
+        expect(r - low, `${name} rises @${t.toFixed(0)}s`).toBeLessThanOrEqual(0.3);
+        low = Math.min(low, r);
+      }
+      const drop = valueAtTime(g.roastPoly, g.totalTime) ?? 0;
+      expect(((drop - g.firstCrackTemp) / (g.totalTime - fc)) * 60, `${name} dev RoR`).toBeLessThanOrEqual(11);
+    }
+  }, 30_000);
+
   it("does not stall development: default light Colombian develops at ≥ 5 °C/min", () => {
     const g = generateProfile(defaultIntent());
     expect(g.dtr).toBeGreaterThan(0.06);
