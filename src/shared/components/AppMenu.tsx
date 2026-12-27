@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LocaleSwitch, useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
-import { applyUpdate, installHelp, promptInstall, pwaState, subscribePwa, type PwaState } from "../lib/pwa";
+import { applyUpdate, iconNote, installHelp, promptInstall, pwaState, subscribePwa, type PwaState } from "../lib/pwa";
 import type { RoasterId } from "../lib/roasters";
 import { openScience } from "../lib/science";
 import { openKitchenSetup } from "../lib/kitchen";
@@ -193,6 +193,11 @@ export function AppMenu({
                 </button>
               ))}
             </div>
+            {pwa.installed && (
+              <p data-testid="icon-note" className="mt-2 text-[12px] leading-relaxed text-muted">
+                {t(`colours.note.${iconNote()}`)}
+              </p>
+            )}
           </div>
           <div className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
             <span className="min-w-0">

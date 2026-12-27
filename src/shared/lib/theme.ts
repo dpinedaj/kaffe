@@ -1,3 +1,5 @@
+import { dropInstallPrompt } from "./pwa";
+
 export type ThemePref = "system" | "light" | "dark";
 export type ResolvedTheme = "light" | "dark";
 
@@ -5,6 +7,19 @@ export type ResolvedTheme = "light" | "dark";
 export type ColourStyle = "latte" | "cherry" | "green";
 export const COLOUR_STYLES: readonly ColourStyle[] = ["latte", "cherry", "green"];
 export const DEFAULT_STYLE: ColourStyle = "latte";
+
+/**
+ * The files an install takes its icon from. Every style has its own manifest (same app id, only the icons differ) and
+ * touch icon; Honey latte keeps the plain names it has always had. index.html repeats this before the first paint.
+ */
+export function installFiles(style: ColourStyle): { manifest: string; touchIcon: string; icon: string } {
+  const suffix = style === DEFAULT_STYLE ? "" : `-${style}`;
+  return {
+    manifest: `./manifest${suffix}.webmanifest`,
+    touchIcon: `./icons/apple-touch-icon${suffix}.png?v=3`,
+    icon: `./icons/icon${suffix}-192.png?v=3`,
+  };
+}
 
 export const THEME_KEY = "kaffe.theme";
 export const STYLE_KEY = "kaffe.colours";
@@ -92,6 +107,18 @@ export function applyTheme(resolved: ResolvedTheme, style: ColourStyle): void {
   root.style.colorScheme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", THEME_COLOR[style][resolved]);
+  applyInstallFiles(style);
+}
+
+/** Points the page at the style's manifest and touch icon, so an install (or an installed app) takes that icon. */
+function applyInstallFiles(style: ColourStyle): void {
+  const files = installFiles(style);
+  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", files.touchIcon);
+  const manifest = document.querySelector('link[rel="manifest"]');
+  // Only a real change: Chrome starts its install check again each time, and drops the prompt it had offered.
+  if (!manifest || manifest.getAttribute("href") === files.manifest) return;
+  dropInstallPrompt();
+  manifest.setAttribute("href", files.manifest);
 }
 
 /** Reads a CSS custom property (e.g. "--color-card") from the root at call time, so canvas/chart code follows the theme. */

@@ -4,6 +4,8 @@ import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
 import { isIos, type InstallHelp } from "../lib/pwa";
+import { installFiles } from "../lib/theme";
+import { useTheme } from "../hooks/useTheme";
 
 /** Where that browser keeps the button that opens Share (or the menu that holds it). */
 function arrowAt(kind: InstallHelp): "top-right" | "bottom-center" | "bottom-right" | null {
@@ -40,6 +42,7 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const arrow = arrowAt(kind);
+  const { style } = useTheme();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -74,7 +77,7 @@ export function InstallGuide({ kind, onClose }: { kind: InstallHelp; onClose: ()
     >
       <div className="sheet-layer relative w-full max-w-sm rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center gap-3">
-          <img src="./icons/icon-192.png?v=3" alt="" className="h-12 w-12 rounded-2xl" />
+          <img src={installFiles(style).icon} alt="" className="h-12 w-12 rounded-2xl" />
           <div className="min-w-0">
             <div className="text-[17px] font-semibold text-fg">{t("install.guide.title")}</div>
             <div className="text-[13px] text-muted">{t("install.guide.subtitle")}</div>
