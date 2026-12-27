@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.2 — 2026-12-27
+
+### Roast
+- **Fixed: some light profiles climbed too fast after first crack.** This affected low-density beans and lots with a low first crack temperature. The plan squeezed development into 36 seconds, and on a Nano 7 that curve ended in thermal runaway stops. Kaffe now gives development enough time for the rise to keep slowing down
+- **Generate these profiles again.** Saved profiles and files already on the roaster do not change. Do not use an old light profile for a lot like this
+- These light roasts now finish later and can taste a little more developed
+- **Removed the extra late fan from 1.8.1.** Tried on the old curve, it did not prevent the stop
+
+## 1.8.1 — 2026-12-27
+
+### Roast
+- **More air late in fast roasts.** When a plan climbs fast through first crack, Kaffe now keeps the fan up to 600 RPM higher at the end, to lower the risk of beans that stop circulating (Kaffelogic calls it late bean lock, and it can end a roast with a thermal runaway warning). Other plans keep the same fan
+- **Already saved a profile?** It does not change. Generate it again to get the new fan
+- This is a Kaffe estimate, not a guarantee: check circulation, empty the chaff collector and use a smaller batch if beans stall
+
 ## 1.8.0 — 2026-12-27
 
 The installed app's icon now follows the colour style, where the browser allows it.
