@@ -14,6 +14,8 @@ A local-first coffee studio for **brewing** and **roasting**. Free, open source,
 - **Chrome / Edge / Android**: open the **⋯** menu and tap **Install**.
 - **iPhone / iPad**: Safari → Share → **Add to Home Screen**.
 
+Three colour styles (**⋯ → Colours**): where the browser allows it, the installed icon follows the one you pick.
+
 Updates install themselves; the **⋯** menu shows **Update ready** when one arrives. English and Spanish.
 
 ## The science, in short

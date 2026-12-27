@@ -477,7 +477,7 @@ test('V16 saved coffees and no saved style: Honey latte, every entry kept', asyn
   expect(errors).toEqual([])
 })
 
-test('V17 the logo follows style and day/night; installed, tab and share icons stay one', async ({ page }) => {
+test('V17 the logo follows style and day/night; tab and share icons stay one', async ({ page }) => {
   await start(page)
   const look = () =>
     page.evaluate(() => {
@@ -486,7 +486,7 @@ test('V17 the logo follows style and day/night; installed, tab and share icons s
       return {
         fills: [...logo.querySelectorAll('rect, path, ellipse, circle')].map((n) => getComputedStyle(n).fill).join(' '),
         size: `${Math.round(r.width)}x${Math.round(r.height)}`,
-        links: [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="manifest"], meta[property="og:image"]')].map((n) => n.href || n.content).join(' '),
+        links: [...document.querySelectorAll('link[rel~="icon"], meta[property="og:image"]')].map((n) => n.href || n.content).join(' '),
       }
     })
   const all = []
