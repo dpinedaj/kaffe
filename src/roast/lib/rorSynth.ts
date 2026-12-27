@@ -103,7 +103,8 @@ interface Solved {
   bulge: number;
 }
 
-function bisect(f: (x: number) => number, lo: number, hi: number, iters = 36): number {
+/** 24 halvings of the widest bracket (260 °C/min) leave under 0.0001 °C/min. */
+function bisect(f: (x: number) => number, lo: number, hi: number, iters = 24): number {
   let a = lo;
   let b = hi;
   for (let i = 0; i < iters; i++) {

@@ -197,7 +197,15 @@ export function buildLightCapped(
       devSlope: Number((((dropTemp - fcTemp) / dev) * 60).toFixed(1)),
     };
   };
+  // The passes below revisit the same state, and each build solves the whole curve.
+  const built = new Map<string, LightBuild>();
   const make = (st: LightCapState): LightBuild => {
+    const key = `${st.boost}|${st.devScale}|${st.level}`;
+    const hit = built.get(key) ?? solve(st);
+    built.set(key, hit);
+    return hit;
+  };
+  const solve = (st: LightCapState): LightBuild => {
     const dropTemp = levelToTemp(roastLevels, st.level) ?? 210;
     let p = shape(st, dropTemp);
     let build = buildRoastCurve(startV, p, fcTemp, dropTemp);
@@ -233,7 +241,7 @@ export function buildLightCapped(
       // Jumping to the minimum left low-density lots 12 °C to climb in 36 s (RoR rising after crack).
       let lo = MIN_LIGHT_DEVELOPMENT_S / dev0;
       let hi = st.devScale;
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 5; i++) {
         const mid = 0.5 * (lo + hi);
         const trial = make({ ...st, devScale: mid });
         if (!trial.build.feasible || trial.dose <= capX * ref) lo = mid;
