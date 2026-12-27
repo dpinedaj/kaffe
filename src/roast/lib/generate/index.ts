@@ -72,15 +72,11 @@ export {
   FAN_LOW_FRAC,
   FAN_MAIL_ALPHA,
   FAN_START_FRAC,
-  FAN_STEEP_LIFT_RPM,
-  FAN_STEEP_ROR_FROM,
-  FAN_STEEP_ROR_FULL,
   type FanCurveInput,
   type FanSchedule,
   buildOfficialFanAnchors,
   buildOfficialFanCurve,
   planFanSchedule,
-  steepCrackLift,
 } from "./fan";
 export {
   CHARGE_TEMP,

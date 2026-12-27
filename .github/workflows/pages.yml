@@ -4,6 +4,7 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -14,16 +15,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: scope
+        # Compare with the last commit that deployed, not the last push: a docs-only push must not
+        # publish code whose browser tests failed on an earlier push.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""' || true)"
+          scripts/ci-needs-browser.sh "$base" | tee -a "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-        env:
-          CI: true
+      - if: steps.scope.outputs.browser == 'true'
+        run: npx playwright install --with-deps chromium
+      # The slow UX crawl runs on pull requests and nightly instead (checks.yml).
+      - if: steps.scope.outputs.browser == 'true'
+        run: npm run e2e:core
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

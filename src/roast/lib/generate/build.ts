@@ -142,6 +142,8 @@ export function fitAnchorsToPlan(anchors: Point[], plan: DurationPlan, fcTemp: n
 const MAX_MAIL_BOOST = 0.5;
 /** Last resort once development and drop are at their floors: keep steepening up to +100 % (still ≤ MAIL_SLOPE_MAX °C/min). */
 const MAX_MAIL_BOOST_LAST = 1.0;
+/** Fastest design RoR (°C/min) at first crack for a light plan that cannot decline cleanly. Kaffe heuristic (docs §4). */
+export const LIGHT_CRACK_ROR_MAX = 16;
 /** Smallest drop − crack gap (°C): 36 s of development at the 5 °C/min RoR floor needs 3 °C. */
 export const MIN_DROP_GAP_C = 3;
 /** Heavy flavors (body, deep sweet) at Light may sit above the 1.15× cap, up to this. */
@@ -227,7 +229,20 @@ export function buildLightCapped(
     } else if (!overCap) {
       break;
     } else if (st.devScale > MIN_LIGHT_DEVELOPMENT_S / Math.max(dev0, 1) + 1e-6 && dev0 > MIN_LIGHT_DEVELOPMENT_S) {
-      st = { ...st, devScale: MIN_LIGHT_DEVELOPMENT_S / dev0 };
+      // Shorten only as far as the cap needs, and only while the RoR can still decline into the drop.
+      // Jumping to the minimum left low-density lots 12 °C to climb in 36 s (RoR rising after crack).
+      let lo = MIN_LIGHT_DEVELOPMENT_S / dev0;
+      let hi = st.devScale;
+      for (let i = 0; i < 7; i++) {
+        const mid = 0.5 * (lo + hi);
+        const trial = make({ ...st, devScale: mid });
+        if (!trial.build.feasible || trial.dose <= capX * ref) lo = mid;
+        else hi = mid;
+      }
+      const under = make({ ...st, devScale: lo });
+      st = { ...st, devScale: under.build.feasible && under.dose <= capX * ref ? lo : hi };
+      cur = make(st);
+      break;
     } else {
       const nextLvl = Math.round((st.level - 0.1) * 10) / 10;
       const nextDrop = levelToTemp(roastLevels, nextLvl) ?? 0;
@@ -254,6 +269,11 @@ export function buildLightCapped(
       }
     }
     if (best.dose <= capX * ref) cur = best;
+  }
+  // Never hand out a curve that cannot decline and is still climbing hard at crack: give development
+  // the time it needs, even above the dose cap (reported by doseCapMet).
+  for (let i = 0; i < 20 && !cur.build.feasible && cur.build.rorFc > LIGHT_CRACK_ROR_MAX; i++) {
+    cur = make({ ...cur.state, devScale: cur.state.devScale * 1.04 });
   }
   return cur;
 }
