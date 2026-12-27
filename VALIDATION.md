@@ -621,3 +621,42 @@ C1: `/home/daniel/dev/software-factory/bin/factory-e2e <copy> --project=<device>
 
 Figures: none - every number above was printed by the test logs in `qa-artifacts/t_b1bca66a/`
 Tested: live in Chromium against the built app, on this machine
+
+## QC gate — 2026-12-27 (t_9a47b2d0)
+
+Delivery: **the app icon follows the colour style**, Kaffe 1.8.0.
+Build under test: `b620687` on `main`, built from a fresh clone; the product is that of `d5fe632`. Evidence: `qa-artifacts/qc/t_9a47b2d0/`.
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, as computer, Android, iPhone and iPad, in English and Spanish: 20 runs by script, pictures looked at by eye.
+Real installs: a visible Chromium on a virtual screen, with the build served under the public address on this machine. I clicked "Install Kaffe" in the menu and "Install" in Chrome's own dialog.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| A1 | Install offers the chosen style's icon, also right after a change | For each style: opened Kaffe in another style, changed it, installed with no reload | Chrome's dialog, its "Successfully installed" message and the stored 192, 512 and maskable files all had the chosen icon: 0.00% from that style's files. 0 reloads. The iPhone and iPad guide shows the chosen icon too | PASS |
+| A2 | Installed app in another style presents that style, same app | Opened the installed app window, changed style, reloaded | The new style's manifest and icons, no errors; same `id`, `start_url`, `scope` and app id. One installed app each time. The 1.7.1 upgrade journey also passed in my run | PASS |
+| A3 | Every pair 9.0% or less, with a check that fails | Measured the built files with my own script; made one icon slightly brighter | Largest pair per file: 192 7.47%, 512 7.45%, maskable 8.65%, iPhone/iPad icon 7.84%. With the brighter icon (9.09%) `installIcons.test.ts` went red | PASS |
+| A4 | Honey latte unchanged | Compared the 6 built files with 1.7.1 (`616f14d`); opened Kaffe with nothing chosen | All 6 the same, byte for byte. A first visit gets Honey latte's manifest and icons, at the same addresses as before | PASS |
+| A5 | The menu says what to expect, in plain words | Read the note for Android, iPhone, iPad and computer, in both languages, and in the really installed app | Whole and readable at the three sizes, no note when not installed. It says "can take a day or more" and "may stay", as in the mocks. Each claim is supported by `ADR.md` D6 or, for iPhone, is worded as not known | PASS |
+| A6 | Knows it is installed; works offline | Opened a browser tab after each real install; stopped the server and reloaded the app; went offline in all 20 runs | No install offer and no Install button; the note shows in the tab. Offline, the app opens, and all three styles still load their manifest and icons | PASS |
+
+**Tried to break it:** 13 fast style changes in a row (the last one wins), storage full and two open tabs (QA's journeys, in my run), change of style while offline then reload. No page error and no sideways scroll in any run.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 5, holds up when misused 5.
+
+### Defects
+None that blocks. Two small findings:
+- `CHANGELOG.md` says no update can change the old green icon. That is true on Android. On a computer, Chrome offers it under "Review app update" (`ADR.md` D6), as the app's own note says. Sent to the release card to correct before publishing.
+- On an iPad the install guide says "Tap Share below" and its arrow points to the top right. It was there before 1.8.0. Sent to the CEO as an idea.
+
+### QA evidence review
+- `tests/e2e/`, on the frozen build, 8 at a time: 426 passed, 0 failed, 3 skipped across the three sizes. The 3 skipped share-page tests passed in a run of their own.
+- The install journeys use no faked answers and check the files Chrome stored. They install without Chrome's dialog; I covered that by hand.
+
+**Not tested:** a real Android phone (after release, by the operator: Android builds the installed app from the public address), a real iPhone or iPad, Safari, and Chrome's own later icon update on an app already installed.
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, personal data, migration or security change.
+
+Fresh clone: b620687 PASS (1086 tests)
+Start button: PASS (2.3 s)
+Figures: none - every number above was read from the running app, the built files or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium on this machine, with 3 real installs on a computer; no real phone
+Gate: GO
