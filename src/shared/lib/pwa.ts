@@ -98,8 +98,10 @@ function emit() {
   listeners.forEach((fn) => fn(s));
 }
 
+/** Calls `fn` with the current state at once: an answer can land between a component's first render and this call. */
 export function subscribePwa(fn: (s: PwaState) => void): () => void {
   listeners.add(fn);
+  fn(pwaState());
   return () => listeners.delete(fn);
 }
 
