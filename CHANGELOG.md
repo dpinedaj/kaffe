@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.1 — 2026-12-26
+
+### Roast
+- **The live clock reads in full.** Every figure and the phase name now show completely on phones, tablets and computers, in English and Spanish. On the desktop Clock card, each figure has its own row.
+- **The pinned clock on phones shows again.** It was hidden behind the top bar.
+
+### Brew
+- **No swirl card on blooms that say not to swirl.** The Hedrick and Winton blooms now show a center pour.
+
 ## 1.7.0 — 2026-12-26
 
 Every roast you finish is now kept in the Library.
