@@ -167,3 +167,109 @@ for (const [width, height] of SIZES)
       await expect(stats).toContainText("→");
       await check("planned-and-log");
     });
+
+/** Texts inside the elements that do not show in full: past their own box or their tile, or off the screen. */
+function cutTexts(page: Page, testId: string) {
+  return page.getByTestId(testId).filter({ visible: true }).first().evaluate((root) => {
+    const out: string[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>("*")) {
+      if (el.children.length || !el.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const own = el.getBoundingClientRect();
+      const tile = el.parentElement!.getBoundingClientRect();
+      // Width from the glyphs; height from the line box, because with tight leading the glyph box is taller than the line.
+      const wide = [...range.getClientRects()].some(
+        (r) => r.right > own.right + 0.5 || r.right > tile.right + 0.5 || r.right > window.innerWidth + 0.5,
+      );
+      const tall = own.height > 0 && (own.bottom > tile.bottom + 0.5 || own.top < tile.top - 0.5);
+      if (wide || tall) out.push(el.textContent);
+    }
+    return out;
+  });
+}
+
+/** How far the desk Clock card's content runs past the card. */
+function cardOverflow(page: Page) {
+  return page.getByTestId("roast-strip").filter({ visible: true }).first().evaluate((root) => {
+    const last = root.lastElementChild!.getBoundingClientRect().bottom;
+    let card = root.parentElement;
+    let over = 0;
+    for (; card && card !== document.body; card = card.parentElement) {
+      const style = getComputedStyle(card);
+      if (style.overflowY === "visible") continue;
+      over = Math.max(over, card.scrollHeight - card.clientHeight, Math.round(last - card.getBoundingClientRect().bottom));
+      break;
+    }
+    return over;
+  });
+}
+
+// 800 px tall desktops, and 1440x720, where the two-line step button in the banner leaves the Clock card the least room.
+const LIVE_SIZES = [...SIZES, [1440, 720], [1280, 800], [1366, 800], [1440, 800], [1440, 900], [1920, 1080]] as const;
+
+for (const [width, height] of LIVE_SIZES)
+  for (const [locale, msg] of LOCALES)
+    test(`Live figures ${width}x${height} ${locale}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, locale);
+      await pickStyle(page, msg["style.light"]);
+      await page.getByRole("button", { name: msg["studio.roastNow"] }).filter({ visible: true }).first().click();
+      await expect(page.getByTestId("live-plan")).toBeVisible();
+      const strip = page.getByTestId("roast-strip").filter({ visible: true }).first();
+      const check = async (state: string, phase: RegExp | string) => {
+        await expect(strip.getByTestId("roast-clock")).toContainText(phase);
+        await shot(page, `live-figures-${width}x${height}-${locale}-${state}`);
+        await expect.poll(() => cutTexts(page, "roast-strip"), { message: state }).toEqual([]);
+        if (width >= 1024) expect(await cardOverflow(page), state).toBeLessThanOrEqual(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      };
+      const primary = page.getByTestId("roast-primary");
+
+      await check("before-start", msg["live.phase.preheat"]);
+      await primary.click(); // Start
+      await check("started", msg["live.phase.preheat"]);
+      await primary.click(); // Charge
+      await page.clock.fastForward("00:09");
+      await check("after-charge", msg["live.phase.drying"]);
+      await page.clock.fastForward("03:00");
+      await page.getByRole("button", { name: msg["live.markCc"] }).click();
+      await check("colour-change", msg["live.phase.maillard"]);
+      await page.clock.fastForward("09:25"); // a two-digit clock, long past the expected first crack
+      await expect(strip.getByTestId("roast-clock")).toContainText(/12:\d\d/);
+      await check("past-first-crack", msg["live.phase.maillard"]);
+      await primary.click(); // Mark first crack
+      await page.clock.fastForward("01:00");
+      await check("first-crack-marked", msg["live.phase.development"]);
+      await primary.click(); // Done
+      await check("done", msg["live.done"]);
+    });
+
+// Short phone screens: on taller ones this page cannot scroll far enough to pin the clock.
+for (const [width, height] of [[360, 460], [412, 500]] as const)
+  for (const [locale, msg] of LOCALES)
+    test(`Live pinned clock ${width} ${locale}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, locale);
+      await page.getByRole("button", { name: msg["studio.roastNow"] }).filter({ visible: true }).first().click();
+      const primary = page.getByTestId("roast-primary");
+      await primary.click(); // Start
+      await primary.click(); // Charge
+      await page.clock.fastForward("12:34");
+      const mini = page.getByTestId("roast-mini-clock");
+      const check = async (state: string, phase: string) => {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect(mini).toHaveAttribute("aria-hidden", "false");
+        await expect(mini).toHaveCSS("opacity", "1");
+        await expect(mini).toContainText(phase);
+        // Really on screen, not under the app header.
+        await expect
+          .poll(() => mini.evaluate((m) => { const r = m.getBoundingClientRect(); return m.contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)); }), { message: state })
+          .toBe(true);
+        await expect.poll(() => cutTexts(page, "roast-mini-clock"), { message: state }).toEqual([]);
+        await shot(page, `live-pinned-${width}-${locale}-${state}`);
+      };
+      await check("past-first-crack", msg["live.phase.maillard"]);
+      await primary.click(); // Mark first crack
+      await check("first-crack-marked", msg["live.phase.development"]);
+    });
