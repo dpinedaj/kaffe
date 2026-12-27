@@ -6,6 +6,7 @@ import {
   THEME_EVENT,
   applyTheme,
   dropUnsaved,
+  installFiles,
   isColourStyle,
   isThemePref,
   loadColourStyle,
@@ -25,16 +26,24 @@ function fakePage(stored: Record<string, string>, prefersDark: boolean) {
   const root = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
   let themeColor = "";
   const meta = { setAttribute: (_: string, v: string) => void (themeColor = v) };
+  const link = (href: string) => ({
+    getAttribute: () => href,
+    setAttribute: (_: string, v: string) => void (href = v),
+  });
+  const manifest = link("./manifest.webmanifest");
+  const touchIcon = link("./icons/apple-touch-icon.png?v=3");
+  const querySelector = (q: string) => (q.includes("manifest") ? manifest : q.includes("apple") ? touchIcon : meta);
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => data.get(k) ?? null,
     setItem: (k: string, v: string) => void data.set(k, v),
   });
-  vi.stubGlobal("document", { documentElement: root, querySelector: () => meta });
+  vi.stubGlobal("document", { documentElement: root, querySelector });
   const events: string[] = [];
   const matchMedia = () => ({ matches: prefersDark });
   vi.stubGlobal("window", { matchMedia, dispatchEvent: (e: Event) => void events.push(e.type) });
   vi.stubGlobal("matchMedia", matchMedia);
-  return { root, data, events, themeColor: () => themeColor };
+  const files = () => ({ manifest: manifest.getAttribute(), touchIcon: touchIcon.getAttribute() });
+  return { root, data, events, files, themeColor: () => themeColor };
 }
 
 /** Runs the script index.html runs before the first paint. */
@@ -96,9 +105,21 @@ describe("colour style", () => {
     firstPaint();
     expect(page.root.dataset).toEqual({ theme: resolved, style });
     expect(page.themeColor()).toBe(THEME_COLOR[style][resolved]);
+    const { manifest, touchIcon } = installFiles(style);
+    expect(page.files()).toEqual({ manifest, touchIcon });
     applyTheme(resolved, style);
     expect(page.root.dataset).toEqual({ theme: resolved, style });
     expect(page.themeColor()).toBe(THEME_COLOR[style][resolved]);
+    expect(page.files()).toEqual({ manifest, touchIcon });
+  });
+
+  it("a change of style points at that style's manifest and touch icon, and back", () => {
+    const page = fakePage({}, true);
+    for (const style of ["cherry", "green", "latte"] as const) {
+      applyTheme("dark", style);
+      const { manifest, touchIcon } = installFiles(style);
+      expect(page.files()).toEqual({ manifest, touchIcon });
+    }
   });
 
   it("the browser bar colour is each set's page colour", () => {

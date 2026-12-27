@@ -1,4 +1,73 @@
-# Kaffe mocks (v4): the same app in new materials
+# Kaffe mocks (v5): app icon per colour style
+
+**What to look at:** `design/icons/contact-sheet.png`, then the clickable pages `design/prototype/menu-android.html`,
+`menu-iphone.html`, `menu-computer.html` and `install-guide.html` (add `#cherry`, `#green`, `#dark`, `#dark-cherry`,
+`#dark-green` to the last one). All pictures: `design/screens/v5/`.
+
+## Icons
+Same bean and geometry as the approved honey latte icon; only the tile changes. Sources: `design/icons/`
+(`icon-cherry.svg`, `icon-green.svg`, `maskable-cherry.svg`, `maskable-green.svg`). Nothing added to `public/`.
+
+| Tile | Colour |
+|---|---|
+| Honey latte (unchanged) | `#7a5038` |
+| Coffee cherry | `#702d3c` |
+| Kaffe green | `#3a5840` |
+
+Measured on the delivered files with Chrome's formula (mean difference, RGBA, 192 px). Limit: 9.0 %.
+
+| Pair | Maskable (full square) | Rounded `icon` |
+|---|---|---|
+| Latte and cherry | 4.20 % | 3.62 % |
+| Latte and green | 6.86 % | 5.92 % |
+| Cherry and green | 8.66 % | 7.48 % |
+
+**Why dark tiles and not the bright logo colours:** Chrome silently refuses bigger icon changes.
+The old mint icon is about 33 % away from today's (rounded icon), so a phone that still has it needs one reinstall.
+
+## Note under Colours (only when installed)
+| State | English | Español |
+|---|---|---|
+| Not installed | no note | sin nota |
+| Installed, Android | The app icon can take a day or more to match: close and reopen Kaffe. An old icon never changes? Back up first (“Back up or restore”), remove Kaffe, then install it again. | El ícono de la app puede tardar un día o más en cambiar: cierra y vuelve a abrir Kaffe. ¿Sigue un ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo. |
+| Installed, iPhone or iPad | The Home Screen icon may stay as it was when you added Kaffe. To match these colours, back up first (“Back up or restore”), remove Kaffe, then add it again. | El ícono en la pantalla de inicio puede quedarse como estaba cuando agregaste Kaffe. Para que use estos colores, primero haz una copia (“Respaldo y restauración”), quita Kaffe y agrégala de nuevo. |
+| Installed, computer | In Chrome, the app icon can take a day or more to match; check the app’s menu for “Review app update”. Still the old icon? Back up first (“Back up or restore”), remove Kaffe, then install it again. | En Chrome, el ícono de la app puede tardar un día o más en cambiar; busca en el menú de la app la opción para revisar la actualización. ¿Sigue el ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo. |
+
+The app cannot see which icon is on the device, so no text claims to.
+
+**iPhone and iPad:** I read Apple's "Configuring Web Applications" and WebKit's posts on web push, storage policy,
+Safari 17.0 and Safari 26.0. None says whether a Home Screen icon updates after it was added. So the text says
+"may stay", not "never changes". Not tested on a device.
+
+**Mac Safari** web apps would get the computer text; its first sentence speaks only of Chrome. Safari's behaviour
+there was not checked.
+
+## Install guide
+The icon at the top is the style's icon. Six states: three styles, day and night.
+
+## Screens
+| Page | What it is | States | In v5 |
+|---|---|---|---|
+| `menu-android`, `menu-iphone`, `menu-computer` | App menu when installed | default, dark | new |
+| `install-guide` | Add to Home Screen steps (iPhone) | default, cherry, green, dark, dark-cherry, dark-green | new |
+| `welcome`, `brew`, `science`, `roast-plan`, `roast-live`, `roast-review`, `roast-library` | Unchanged screens; `brew` menu shows the not-installed state | as before | captured again from today's app (1.7.0) |
+
+## How these were made
+`factory-capture` on a copy of today's app with the note and the icon picture added
+(`scratch/t_d4849d6d/`). The platform is faked in that copy only. No app code changed in the repository.
+189 pages match the copy (worst 0.33 % of pixels). Spanish was checked in one phone render (computer text), not in
+the prototype.
+
+## Tells
+`factory-tells`: every page is over the budget of 2, with gradient text, Inter, a pulsing dot and, on some pages,
+sparkle icons. All come from the shipped app; this card adds none and changes none.
+
+## Seen, not changed
+On the phone, the floating Luci sits over the open menu's lower right corner (today's app does the same).
+
+---
+
+## Earlier: v4 (restyle)
 
 **What to look at:** `design/pairs/` has before and after side by side, computer, tablet and phone:
 `day-*.jpg` and `night-*.jpg`. Clickable: `design/prototype/welcome.html` (in the menu, "Dark" turns the night on).

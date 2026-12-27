@@ -42,6 +42,16 @@
       "platform": "webapp",
       "url": "https://dpinedaj.github.io/kaffe/manifest.webmanifest",
       "id": "https://dpinedaj.github.io/kaffe/"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://dpinedaj.github.io/kaffe/manifest-cherry.webmanifest",
+      "id": "https://dpinedaj.github.io/kaffe/"
+    },
+    {
+      "platform": "webapp",
+      "url": "https://dpinedaj.github.io/kaffe/manifest-green.webmanifest",
+      "id": "https://dpinedaj.github.io/kaffe/"
     }
   ]
 }
