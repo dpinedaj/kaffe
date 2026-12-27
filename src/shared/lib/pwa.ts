@@ -113,10 +113,26 @@ export async function promptInstall(): Promise<boolean> {
   return choice.outcome === "accepted";
 }
 
+/**
+ * The saved prompt belongs to the manifest the page had when Chrome offered it: after a change of manifest it is dead
+ * (prompt() would never answer). Chrome offers a new one once it has checked the new manifest.
+ */
+export function dropInstallPrompt(): void {
+  if (!deferred) return;
+  deferred = null;
+  emit();
+}
+
 export function applyUpdate(): void {
   if (!waiting) return;
   navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload(), { once: true });
   waiting.postMessage("skip-waiting");
+}
+
+/** Which note about the installed icon applies: browsers differ in when, and whether, they change it. */
+export function iconNote(ua = navigator.userAgent, ios = isIos()): "ios" | "android" | "desktop" {
+  if (ios) return "ios";
+  return /Android/.test(ua) ? "android" : "desktop";
 }
 
 export function isIos(): boolean {

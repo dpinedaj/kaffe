@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.8.0 — 2026-12-27
+
+The installed app's icon now follows the colour style, where the browser allows it.
+
+### App icon
+- **Each style has its own icon:** Honey latte (unchanged), Coffee cherry and Kaffe green. Kaffe offers the icon of the style you have chosen when you install it
+- **Already installed?** Pick a style and the menu says what to expect. On Android, and in Chrome on a computer, the icon can take a day or more to change. On iPhone and iPad it may stay as it was when you added Kaffe
+- **Still the old green icon** from before 1.6.0? No update can change it: the difference is too big and Chrome refuses it without a word. **Back up first** (menu, "Back up or restore"), remove Kaffe, install it again, then restore your backup if anything is missing
+
 ## 1.7.1 — 2026-12-26
 
 ### Roast

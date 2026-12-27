@@ -35,6 +35,15 @@ Kaffe is a static, local-first client-side PWA for coffee brewing guidance and r
 ### D5: Local-first data, no accounts
 **Decision:** All user data (recipes, coffees, journal, roast library, green lots, cupping notes, backups, chats) lives in IndexedDB via `src/shared/lib/storage.ts` and `src/shared/lib/idb.ts`. Backups are one-file JSON export/import. No sign-in, no sync, no cloud account.
 
+### D6: The installed icon follows the colour style, inside Chrome's limit
+**Decision:** each colour style has its own manifest (`public/manifest*.webmanifest`: same `id`, `start_url` and `scope`, only the icons differ) and touch icon. `index.html` sets them before the first paint and `applyTheme` on change. **Any two installed icons must differ by 9.0 % or less** (`src/shared/lib/installIcons.test.ts`), so the tiles are dark: the in-app logo colours differ by 17 to 43 % and cannot be used.
+
+**Why:** Chrome on Android drops an icon change of 11 % or more without any message (`WebApkUpdateManager.imageDiffValue`, mean difference over all pixels and RGBA channels; Chromium 159.0.8154.112 and 160.0.8195.60). Chrome on a computer (144+) applies under 10 % silently, at most daily, and holds a bigger change behind "Review app update"; it looks at an icon only when its URL in the manifest changed ([developer.chrome.com](https://developer.chrome.com/blog/improvements-to-web-app-updates)). A new or redrawn icon must pass this limit against what phones already have, under a new URL.
+
+**Related apps:** all three manifest URLs are listed in every manifest. Android reads only the first 3 `related_applications` (`MAX_ALLOWED_RELATED_APPS` in `InstalledAppProviderImpl.java`), so a fourth style needs another way. Android also confirms the app directly only when the tab's manifest URL equals the installed one; until the installed app has updated, a browser tab may not know it is installed (the menu then has no icon note). It still offers no second install: Chrome decides that by `start_url` and `id`.
+
+**Saved install prompt:** changing the manifest link restarts Chrome's install check (`AppBannerManager::DidUpdateWebManifestURL`), which leaves the earlier `beforeinstallprompt` event dead, so it is dropped.
+
 ## Repo layout
 
 ```
