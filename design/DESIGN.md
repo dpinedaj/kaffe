@@ -56,3 +56,23 @@ a restyle may not change them; none is added here.
 | roast-plan, roast-live, roast-review, roast-library | `src/roast/` |
 | science | `src/shared/pages/SciencePage.tsx`, `src/science/content.ts` |
 | colors, material, type, spacing | `src/index.css` |
+
+## App icon per colour style (v5)
+- **Icon limit:** every pair of installed icons differs by 9.0 % or less (Chrome's `imageDiffValue`, 192 px). Measure
+  again on the PNGs that ship, and keep a test for it. A new tile colour has to pass this first.
+- **Manifest:** one per style with the same `id` (`/kaffe/`) and versioned icon URLs; only the icons differ. The
+  manifest link and `apple-touch-icon` follow the style, both at first paint (`index.html` script) and on change.
+- **PNG set per new style:** 192, 512, maskable 512 and apple-touch 180, cached by the service worker.
+- **Note:** `colours.note.{android,ios,desktop}`, only when `pwa.installed`, under the three style buttons
+  (`text-[12px] leading-relaxed text-muted`). `isIos()` first, then an Android user agent, else computer. Plain text,
+  nothing focusable. Exact wording: `MOCKS.md`.
+- **Install guide:** `InstallGuide` reads the style itself (`useTheme`), so the menu and the header button agree.
+  The picture stays decorative (`alt=""`).
+
+### Design to code map
+| Design | Built in |
+|---|---|
+| Note under Colours | `src/shared/components/AppMenu.tsx`, `src/i18n/en.ts`, `src/i18n/es.ts` |
+| Guide icon | `src/shared/components/InstallGuide.tsx` |
+| Icons and manifests | `public/icons/`, `public/` (from `design/icons/*.svg`) |
+| Manifest and touch icon switch | `src/shared/lib/theme.ts`, `index.html` |

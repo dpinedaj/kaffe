@@ -82,3 +82,12 @@ Tone colours (blue, green, orange, purple, teal, pink) and the warm are unchange
 
 Not counted: disabled controls, the Luci pet, and the word "Rest" in the Plan target card, which sits under the card's
 "More below" fade by design (same before and after).
+
+## App icon tiles (v5)
+Bean `#fbeedb` on every tile.
+
+| Style | Tile | Bean on tile |
+|---|---|---|
+| Honey latte | `#7a5038` | 6.05:1 |
+| Coffee cherry | `#702d3c` | 8.62:1 |
+| Kaffe green | `#3a5840` | 6.93:1 |

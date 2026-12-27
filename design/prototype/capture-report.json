@@ -1,7 +1,7 @@
 {
  "ok": true,
- "app": "scratch/t_8680fffa/restyled",
- "iteration": "v4",
+ "app": "scratch/t_d4849d6d/app/dist",
+ "iteration": "v5",
  "max_diff": 0.01,
  "not_followed": {
   "Theme": [
@@ -10,7 +10,11 @@
    "roast-plan",
    "roast-live",
    "roast-review",
-   "roast-library"
+   "roast-library",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Language: ES": [
    "brew",
@@ -18,37 +22,81 @@
    "roast-plan",
    "roast-live",
    "roast-review",
-   "roast-library"
+   "roast-library",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Standard V60": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Hoffmann Ultimate": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "4:6 · acidity": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "4:6 · sweetness": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Split-temp finish": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "One-pour center": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Rao spin": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Five pours, cooler after bloom": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Better 1-cup": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Japanese iced": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Ask Luci": [
    "brew",
@@ -56,7 +104,11 @@
    "roast-plan",
    "roast-live",
    "roast-review",
-   "roast-library"
+   "roast-library",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "Menu": [
    "brew",
@@ -64,27 +116,67 @@
    "roast-plan",
    "roast-live",
    "roast-review",
-   "roast-library"
+   "roast-library",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer",
+   "install-guide"
   ],
   "EN": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "ES": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "System": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "Light": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
+  ],
+  "Honey latte✓": [
+   "brew",
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
+  ],
+  "Coffee cherry": [
+   "brew",
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
+  ],
+  "Kaffe green": [
+   "brew",
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "Learning mode": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "★ Double bloom + one pour2:30 · Clear": [
    "brew"
@@ -127,10 +219,16 @@
   ],
   "Dark": [
    "brew",
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "Kitchen setupAltitude, water, grinder an": [
-   "brew"
+   "brew",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ],
   "Roast": [
    "science"
@@ -184,10 +282,13 @@
    "roast-library"
   ],
   "Back up or restoreSave everything on thi": [
-   "roast-plan"
+   "roast-plan",
+   "menu-android",
+   "menu-iphone",
+   "menu-computer"
   ]
  },
- "worst": 0.0034,
+ "worst": 0.0033,
  "problems": [],
  "shots": [
   {
@@ -244,7 +345,7 @@
   },
   {
    "shot": "brew--cup--phone",
-   "diff": 0.0021
+   "diff": 0
   },
   {
    "shot": "brew--cup--tablet",
@@ -272,7 +373,7 @@
   },
   {
    "shot": "brew--dark-coach--tablet",
-   "diff": 0
+   "diff": 0.0011
   },
   {
    "shot": "brew--dark-menu--desktop",
@@ -284,11 +385,11 @@
   },
   {
    "shot": "brew--dark-menu--tablet",
-   "diff": 0
+   "diff": 0.0007
   },
   {
    "shot": "brew--dark-more--desktop",
-   "diff": 0
+   "diff": 0.0005
   },
   {
    "shot": "brew--dark-more--phone",
@@ -296,7 +397,7 @@
   },
   {
    "shot": "brew--dark-more--tablet",
-   "diff": 0
+   "diff": 0.0014
   },
   {
    "shot": "brew--dark-sheet--desktop",
@@ -328,7 +429,7 @@
   },
   {
    "shot": "brew--default--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--default--tablet",
@@ -360,7 +461,7 @@
   },
   {
    "shot": "brew--kitchen--desktop",
-   "diff": 0.0002
+   "diff": 0
   },
   {
    "shot": "brew--kitchen--phone",
@@ -368,7 +469,7 @@
   },
   {
    "shot": "brew--kitchen--tablet",
-   "diff": 0
+   "diff": 0.0009
   },
   {
    "shot": "brew--kitchen-setup--desktop",
@@ -396,7 +497,7 @@
   },
   {
    "shot": "brew--more--desktop",
-   "diff": 0.0001
+   "diff": 0
   },
   {
    "shot": "brew--more--phone",
@@ -412,7 +513,7 @@
   },
   {
    "shot": "brew--recipes--phone",
-   "diff": 0.0023
+   "diff": 0
   },
   {
    "shot": "brew--recipes--tablet",
@@ -420,7 +521,7 @@
   },
   {
    "shot": "brew--timer--desktop",
-   "diff": 0.0004
+   "diff": 0
   },
   {
    "shot": "brew--timer--phone",
@@ -436,10 +537,154 @@
   },
   {
    "shot": "brew--timer-setup--phone",
-   "diff": 0.0021
+   "diff": 0
   },
   {
    "shot": "brew--timer-setup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--cherry--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--cherry--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--cherry--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-cherry--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-cherry--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-cherry--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-green--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-green--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--dark-green--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--green--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--green--phone",
+   "diff": 0
+  },
+  {
+   "shot": "install-guide--green--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "menu-android--dark--desktop",
+   "diff": 0.0003
+  },
+  {
+   "shot": "menu-android--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-android--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "menu-android--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "menu-android--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-android--default--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "menu-computer--dark--desktop",
+   "diff": 0.0003
+  },
+  {
+   "shot": "menu-computer--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-computer--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "menu-computer--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "menu-computer--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-computer--default--tablet",
+   "diff": 0.0014
+  },
+  {
+   "shot": "menu-iphone--dark--desktop",
+   "diff": 0.0003
+  },
+  {
+   "shot": "menu-iphone--dark--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-iphone--dark--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "menu-iphone--default--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "menu-iphone--default--phone",
+   "diff": 0
+  },
+  {
+   "shot": "menu-iphone--default--tablet",
    "diff": 0
   },
   {
@@ -472,7 +717,7 @@
   },
   {
    "shot": "roast-library--filled--phone",
-   "diff": 0.0034
+   "diff": 0.0033
   },
   {
    "shot": "roast-library--filled--tablet",
@@ -564,7 +809,7 @@
   },
   {
    "shot": "roast-plan--dark-more--desktop",
-   "diff": 0
+   "diff": 0.0005
   },
   {
    "shot": "roast-plan--dark-more--phone",
@@ -616,7 +861,7 @@
   },
   {
    "shot": "roast-plan--menu--phone",
-   "diff": 0.0001
+   "diff": 0
   },
   {
    "shot": "roast-plan--menu--tablet",
@@ -688,7 +933,7 @@
   },
   {
    "shot": "roast-review--dark-loaded--phone",
-   "diff": 0.0013
+   "diff": 0.0012
   },
   {
    "shot": "roast-review--dark-loaded--tablet",
@@ -712,7 +957,7 @@
   },
   {
    "shot": "roast-review--loaded--phone",
-   "diff": 0.0013
+   "diff": 0.0012
   },
   {
    "shot": "roast-review--loaded--tablet",
@@ -792,7 +1037,7 @@
   },
   {
    "shot": "welcome--style--desktop",
-   "diff": 0.0029
+   "diff": 0.0023
   },
   {
    "shot": "welcome--style--phone",
@@ -804,12 +1049,16 @@
   }
  ],
  "files": {
-  "welcome.html": "7034d7791c8e781af0168a2ff6b7502970d8affa3df14c31bb1d484035217408",
-  "brew.html": "996bbaf13fa46c4763357bea572101566c56678eabd37a3fcfdfcedf53981f35",
-  "science.html": "7f319fe3fd65674b082c506f227c071162602e58668976ef3df258d249f14ee8",
-  "roast-plan.html": "b38b93a1bf1cfdb1bc458940426d714b2c69a958c86521f06c0ca1405e42062b",
-  "roast-live.html": "f61b7994174a06a5cb86124a8702bfe1cf94c1473ef0f64c54a704aa91e36a2a",
-  "roast-review.html": "f0fa01dfc83d7e9a2b682f87635b3fd0d3bf68a3f1f23242fdd3245324575ae1",
-  "roast-library.html": "d91038cf5a3f88a9cc339d89cd7912fcada12c064b77937890a340e9bb4a0fe3"
+  "welcome.html": "b80c358dc2fcc4dbd7aa07ff8b0dde270460df8d3eeb002fe43994c82abcb199",
+  "brew.html": "38ea7aeb3e928cc52d761feae26bcbb7d35a513949904fd1f5d59bd4a415e6df",
+  "science.html": "30a29291473986ecbdc6138c37f18523aaed6f6780cfd782256ed8fa62c6ced8",
+  "roast-plan.html": "fca600b80459525a1d3a3d7a7189d348070c848cc62c4327aa88b71a859b6b92",
+  "roast-live.html": "379d83b34d5723dd23bbb71372fb1366aff32017eeca0d69cba00dece76460b6",
+  "roast-review.html": "39b932a69f54931cfe4610d87bbbadeb2235957bf4c4ec380f7956f83e21761a",
+  "roast-library.html": "9984c50279b8de4ba0eddd6d11e2357f4642a69486693d9fef8bf05e030d287a",
+  "menu-android.html": "984b078d81f70cf1cd1f8481dc919280519e310ef9cf0b1363647632fc2c6140",
+  "menu-iphone.html": "0fada189c7304aeb08abafb87e595074d59e288ecff97b49cd19aa2bd457a2b2",
+  "menu-computer.html": "9f7cb342838862a5f4f62007ff37e034aa8d334157f24f481e7aea65077a2021",
+  "install-guide.html": "479066945b47bf9698649be14b4be2be2f3ae2eaf396e929aeb84b6e3f2b8754"
  }
 }
