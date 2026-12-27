@@ -19,5 +19,10 @@ export default defineConfig({
     reuseExistingServer: !CI,
     timeout: 180_000,
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // The UX crawl is most of the run time, so it is its own project: deploys skip it, pull requests
+  // and the nightly run split it (.github/workflows/checks.yml). `npm run e2e` still runs both.
+  projects: [
+    { name: "chromium", testIgnore: "**/ux-crawl.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "crawl", testMatch: "**/ux-crawl.spec.ts", use: { ...devices["Desktop Chrome"] } },
+  ],
 });
