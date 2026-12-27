@@ -592,3 +592,73 @@ Start button: PASS (2.9 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site; no real phone or microphone
 Gate: GO
+
+## Design review (t_25f37bdf, build t_e5312ad5)
+
+Build `599428d` (Kaffe 1.8.0) against mocks v5 (`design/screens/v5/`, `design/icons/`) and against the app before the build (`5e1f229`), in headless Chromium at 1280×720, 834×1194 and 412×839. Device, installed window and language are emulated.
+
+**Result: one defect.** The menu note and the install guide match. The cherry and green iPhone/iPad Home Screen icons do not (fix card filed: smaller bean).
+
+Screenshots are in `qa-artifacts/design/t_25f37bdf/` (not in git). Each name below is one file; `sheet-*.png` puts them side by side, and `sheet-approved-<size>.png` puts the approved pictures next to the build.
+
+### Screens
+
+| Screen and state | Language | Day / night | Computer | Tablet | Phone |
+|---|---|---|---|---|---|
+| Menu, not installed (no note) | English | day | MATCH `menu-tab-en-day-computer.png` | MATCH `menu-tab-en-day-tablet.png` | MATCH `menu-tab-en-day-phone.png` |
+| Menu, not installed (no note) | English | night | MATCH `menu-tab-en-night-computer.png` | MATCH `menu-tab-en-night-tablet.png` | MATCH `menu-tab-en-night-phone.png` |
+| Menu, not installed (no note) | Spanish | day | MATCH `menu-tab-es-day-computer.png` | MATCH `menu-tab-es-day-tablet.png` | MATCH `menu-tab-es-day-phone.png` |
+| Menu, not installed (no note) | Spanish | night | MATCH `menu-tab-es-night-computer.png` | MATCH `menu-tab-es-night-tablet.png` | MATCH `menu-tab-es-night-phone.png` |
+| Menu, installed on Android | English | day | MATCH `menu-android-en-day-computer.png` | MATCH `menu-android-en-day-tablet.png` | MATCH `menu-android-en-day-phone.png` |
+| Menu, installed on Android | English | night | MATCH `menu-android-en-night-computer.png` | MATCH `menu-android-en-night-tablet.png` | MATCH `menu-android-en-night-phone.png` |
+| Menu, installed on Android | Spanish | day | MATCH `menu-android-es-day-computer.png` | MATCH `menu-android-es-day-tablet.png` | MATCH `menu-android-es-day-phone.png` |
+| Menu, installed on Android | Spanish | night | MATCH `menu-android-es-night-computer.png` | MATCH `menu-android-es-night-tablet.png` | MATCH `menu-android-es-night-phone.png` |
+| Menu, installed on iPhone | English | day | MATCH `menu-ios-en-day-computer.png` | MATCH `menu-ios-en-day-tablet.png` | MATCH `menu-ios-en-day-phone.png` |
+| Menu, installed on iPhone | English | night | MATCH `menu-ios-en-night-computer.png` | MATCH `menu-ios-en-night-tablet.png` | MATCH `menu-ios-en-night-phone.png` |
+| Menu, installed on iPhone | Spanish | day | MATCH `menu-ios-es-day-computer.png` | MATCH `menu-ios-es-day-tablet.png` | MATCH `menu-ios-es-day-phone.png` |
+| Menu, installed on iPhone | Spanish | night | MATCH `menu-ios-es-night-computer.png` | MATCH `menu-ios-es-night-tablet.png` | MATCH `menu-ios-es-night-phone.png` |
+| Menu, installed on a computer | English | day | MATCH `menu-computer-en-day-computer.png` | MATCH `menu-computer-en-day-tablet.png` | MATCH `menu-computer-en-day-phone.png` |
+| Menu, installed on a computer | English | night | MATCH `menu-computer-en-night-computer.png` | MATCH `menu-computer-en-night-tablet.png` | MATCH `menu-computer-en-night-phone.png` |
+| Menu, installed on a computer | Spanish | day | MATCH `menu-computer-es-day-computer.png` | MATCH `menu-computer-es-day-tablet.png` | MATCH `menu-computer-es-day-phone.png` |
+| Menu, installed on a computer | Spanish | night | MATCH `menu-computer-es-night-computer.png` | MATCH `menu-computer-es-night-tablet.png` | MATCH `menu-computer-es-night-phone.png` |
+| Install guide, Honey latte | English | day | MATCH `guide-latte-en-day-computer.png` | MATCH `guide-latte-en-day-tablet.png` | MATCH `guide-latte-en-day-phone.png` |
+| Install guide, Honey latte | English | night | MATCH `guide-latte-en-night-computer.png` | MATCH `guide-latte-en-night-tablet.png` | MATCH `guide-latte-en-night-phone.png` |
+| Install guide, Honey latte | Spanish | day | MATCH `guide-latte-es-day-computer.png` | MATCH `guide-latte-es-day-tablet.png` | MATCH `guide-latte-es-day-phone.png` |
+| Install guide, Honey latte | Spanish | night | MATCH `guide-latte-es-night-computer.png` | MATCH `guide-latte-es-night-tablet.png` | MATCH `guide-latte-es-night-phone.png` |
+| Install guide, Coffee cherry | English | day | MATCH `guide-cherry-en-day-computer.png` | MATCH `guide-cherry-en-day-tablet.png` | MATCH `guide-cherry-en-day-phone.png` |
+| Install guide, Coffee cherry | English | night | MATCH `guide-cherry-en-night-computer.png` | MATCH `guide-cherry-en-night-tablet.png` | MATCH `guide-cherry-en-night-phone.png` |
+| Install guide, Coffee cherry | Spanish | day | MATCH `guide-cherry-es-day-computer.png` | MATCH `guide-cherry-es-day-tablet.png` | MATCH `guide-cherry-es-day-phone.png` |
+| Install guide, Coffee cherry | Spanish | night | MATCH `guide-cherry-es-night-computer.png` | MATCH `guide-cherry-es-night-tablet.png` | MATCH `guide-cherry-es-night-phone.png` |
+| Install guide, Kaffe green | English | day | MATCH `guide-green-en-day-computer.png` | MATCH `guide-green-en-day-tablet.png` | MATCH `guide-green-en-day-phone.png` |
+| Install guide, Kaffe green | English | night | MATCH `guide-green-en-night-computer.png` | MATCH `guide-green-en-night-tablet.png` | MATCH `guide-green-en-night-phone.png` |
+| Install guide, Kaffe green | Spanish | day | MATCH `guide-green-es-day-computer.png` | MATCH `guide-green-es-day-tablet.png` | MATCH `guide-green-es-day-phone.png` |
+| Install guide, Kaffe green | Spanish | night | MATCH `guide-green-es-night-computer.png` | MATCH `guide-green-es-night-tablet.png` | MATCH `guide-green-es-night-phone.png` |
+
+What was checked in those 84 states:
+- Note text equals the `MOCKS.md` table letter for letter in all 36 installed states, and there is no note in the 12 not-installed ones. It is 12 px, 8 px under the three style buttons, inside the menu and not cut. The menu scrolls to it where needed.
+- Nothing else moved: every element in the menu and in the guide has the same text, position and size as before the build (the note's own height and the version number left out; the guide's bouncing arrow held still).
+- The guide picture is the style's own 192 px icon, 48×48 with 16 px corners.
+- Tablet guide: the approved picture has the arrow at the top right, mine at the bottom. The app points top right only for an iPad user agent; I used an iPhone one at every size, and this build did not change that code.
+- No page errors. No new "looks AI-made" tell.
+
+### Shipped icon files
+
+Measured on the files in the built app (mean difference, RGBA, 192 px; limit 9.0 %).
+
+| Files | Latte and cherry | Latte and green | Cherry and green | Against `design/icons/` | Verdict | Picture |
+|---|---|---|---|---|---|---|
+| `icon-192.png` | 3.62 % | 5.92 % | 7.47 % | cherry and green within 0.09 % | MATCH | `sheet-approved-phone.png` (guide) |
+| `icon-512.png` | 3.63 % | 5.94 % | 7.49 % | within 0.03 % | MATCH | files opened by the measurement |
+| `maskable-512.png` | 4.20 % | 6.85 % | 8.65 % | within 0.01 % | MATCH | `sheet-touch.png`, lower row |
+| `icon.svg` | 3.62 % | 5.92 % | 7.48 % | cherry and green identical | MATCH | `design/icons/contact-sheet.png` |
+| `apple-touch-icon.png` | 8.38 % | **10.80 %** | 8.65 % | cherry and green follow the maskable art (0.05 %) | **DEVIATION** | `sheet-touch.png`, upper row |
+
+The Honey latte files are byte for byte what they were before the build.
+
+### Defect
+
+**iPhone and iPad Home Screen icons:** Honey latte has a large bean; Coffee cherry and Kaffe green have one about 22 % smaller. The approved design changes only the tile colour, and the guide picture (large bean) promises it. Cause: `scripts/style-icons.mjs` draws the two new touch icons from the maskable art, while the latte one is the rounded icon's art on a full square (0.05 % apart). The 9.0 % limit is Chrome's and Chrome updates from the manifest icons, so the 10.80 % alone does not block an Android update; the visible size difference is the fault. The fix also brings the pair under 9.0 %.
+
+Not checked: a real phone, Safari, the icon after a real install.
+
+Tested: live, built app in Chromium
