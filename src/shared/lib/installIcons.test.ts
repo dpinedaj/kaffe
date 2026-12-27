@@ -60,8 +60,14 @@ describe("the installed icon", () => {
   });
 
   // Chrome on Android silently drops a change of 11 % or more, Chrome on a computer asks from 10 % (ADR.md D6).
-  it.each(kinds.map((k, n) => [`${k.sizes} ${k.purpose ?? "any"}`, n] as const))("%s: every pair of styles differs by 9 %% or less", (_, n) => {
-    const images = manifests.map((m) => pixels(read(m.icons.filter((i) => i.type === "image/png")[n].src)));
+  // The iPhone and iPad touch icon is held to the same limit, so the bean keeps one size and place.
+  const sets = [
+    ...kinds.map((k, n) => [`${k.sizes} ${k.purpose ?? "any"}`, manifests.map((m) => m.icons.filter((i) => i.type === "image/png")[n].src)] as const),
+    ["apple-touch", COLOUR_STYLES.map((style) => installFiles(style).touchIcon)] as const,
+  ];
+
+  it.each(sets)("%s: every pair of styles differs by 9 %% or less", (_, srcs) => {
+    const images = srcs.map((src) => pixels(read(src)));
     for (let i = 0; i < images.length; i++) {
       for (let j = i + 1; j < images.length; j++) {
         const diff = difference(images[i], images[j]);
