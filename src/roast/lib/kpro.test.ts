@@ -9,6 +9,10 @@ import {
   densityFromAltitude,
   FLAVOR_DELTA,
   FAN_HOLD_RPM,
+  FAN_STEEP_LIFT_RPM,
+  FAN_STEEP_ROR_FROM,
+  FAN_STEEP_ROR_FULL,
+  steepCrackLift,
   FC_BELOW_DROP_C,
   offZone,
   YELLOW_TEMP,
@@ -317,6 +321,26 @@ describe("generator", () => {
     const midOfficial = sampleAtTime(expandCurve(parsed.fan), tHold + 45);
     expect(midOfficial).not.toBeNull();
     expect(Math.abs((midOfficial ?? 0) - afterDrop)).toBeLessThan(80);
+  });
+
+  it("keeps more late air when the design climbs fast through first crack", () => {
+    const intent = { ...defaultIntent(), originId: "colombia", varietyId: "pink-bourbon", roastStyle: "light" as const, brew: "filter" as const, flavors: [] };
+    const gentle = generateProfile(intent);
+    const steep = generateProfile({ ...intent, expectFc: 196.5 });
+    const at = (g: typeof gentle, t: number) => sampleAtTime(g.fanPoly, t) ?? 0;
+    expect(at(steep, 40)).toBeCloseTo(at(gentle, 40), 3);
+    expect(at(steep, steep.totalTime) - at(gentle, gentle.totalTime)).toBeGreaterThan(400);
+    expect(at(steep, steep.firstCrackTime) - at(gentle, gentle.firstCrackTime)).toBeGreaterThan(350);
+    expect(at(steep, 40) - at(steep, steep.totalTime)).toBeGreaterThanOrEqual(690);
+  });
+
+  it("ramps the steep-crack lift from 13 to 20 °C/min and never past 600 RPM", () => {
+    expect(steepCrackLift(undefined)).toBe(0);
+    expect(steepCrackLift(11)).toBe(0);
+    expect(steepCrackLift(FAN_STEEP_ROR_FROM)).toBe(0);
+    expect(steepCrackLift(16.5)).toBe(300);
+    expect(steepCrackLift(FAN_STEEP_ROR_FULL)).toBe(FAN_STEEP_LIFT_RPM);
+    expect(steepCrackLift(40)).toBe(FAN_STEEP_LIFT_RPM);
   });
 
   it("lengthens drying and raises preheat when moisture is above 11%", () => {

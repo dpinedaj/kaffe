@@ -433,6 +433,7 @@ const ROAST_EN: ScienceTab = {
       body: [
         "The Nano’s default fan is **14 700 RPM**. Across **101** public Nano profiles (Sep 2026), 72 start around 14 700, the median drop is **1 500 RPM**, and most ease the fan down mid-roast rather than at crack.",
         "Kaffe follows that current official shape — more air while drying to move moisture and keep the bed even, then less in development so the heater can finish — easing from about 14 700 to 13 200 RPM, with no late cliff and no crash at crack. Batch size doesn’t change the shape; the BOOST firmware adjusts fan speed for load around the **120 g** reference.",
+        "When the curve climbs fast through first crack (above about **13 °C/min**), Kaffe keeps up to **600 RPM** more air at the end. This is a Kaffe heuristic from a small set of logs, meant to lower the risk of beans that stop circulating late in the roast; it is not a guarantee. If beans stall or the roaster reports a thermal runaway, check circulation, empty the chaff collector and try a smaller batch first.",
       ],
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
     },
@@ -897,6 +898,7 @@ const ROAST_ES: ScienceTab = {
       body: [
         "El fan por defecto del Nano es **14 700 RPM**. En **101** perfiles públicos del Nano (sep. 2026), 72 empiezan cerca de 14 700, la bajada mediana es de **1 500 RPM** y la mayoría baja el fan a mitad del tueste, no en el crack.",
         "Kaffe sigue esa forma oficial actual — más aire durante el drying para sacar la humedad y mantener el lecho parejo, y menos en development para que el calentador termine — bajando de cerca de 14 700 a 13 200 RPM, sin caída tardía y sin desplome en el crack. El tamaño de la carga no cambia la forma; el firmware BOOST ajusta la velocidad del fan según la carga, alrededor de la referencia de **120 g**.",
+        "Cuando la curva sube rápido al pasar por el first crack (más de unos **13 °C/min**), Kaffe deja hasta **600 RPM** más de aire al final. Es una heurística de Kaffe basada en pocos registros, pensada para bajar el riesgo de que los granos dejen de circular al final del tueste; no es una garantía. Si los granos se frenan o el tostador avisa de un thermal runaway, revisa la circulación, vacía el colector de cascarilla y prueba primero con una carga menor.",
       ],
       refs: ["kl-fan-default", "kl-profiles-census", "kl-fan-community", "kl-fan-load", "kl-ref-load", "schwartzberg-2002"],
     },

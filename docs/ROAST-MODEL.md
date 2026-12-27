@@ -309,6 +309,16 @@ $$
 
 $\Delta$ is the uniform Studio transform (flavor / density / process / moisture on the whole curve). Light $+80$ / dark $-100$ on the *end* only; RTD $-80$ end; espresso $-50$ end. Clamped 12 000–16 800; drop at least 700 RPM.
 
+**Late air for steep designs** (Kaffe heuristic). $N_{\mathrm{end}}$ is raised when the design climbs fast through crack:
+
+$$
+\delta_{\mathrm{steep}} = 600\cdot\mathrm{clamp}\!\left(\frac{\overline{\mathrm{RoR}}_{\mathrm{FC}}-13}{20-13},\,0,\,1\right)
+$$
+
+$\overline{\mathrm{RoR}}_{\mathrm{FC}}$ is the mean design RoR from 30 s before crack to 30 s after it (or to the drop, if sooner). Typical light designs sit near 9–11 °C/min and get no lift; a low crack temperature (estimated or measured) with a light drop can reach 20 °C/min and gets all of it. The hold RPM and the timing do not change.
+
+Why: when beans stop circulating at or after crack ("late bean lock"), hot air is trapped under the bed and the roaster can stop with a [thermal runaway](https://kaffelogic.atlassian.net/wiki/spaces/RWK/pages/21364737/Thermal+runaway+and+thermal+dip) warning. Kaffelogic’s advice is a smaller batch first, then more air where the beans lock. The 13 / 20 °C/min limits and the 600 RPM are Kaffe choices from a small set of Nano 7 logs, where the one late lock came on the steepest design; gentler designs ran with less late air and did not lock. The lift is **not yet proven** to prevent a lock, and it does not replace a circulation check, a clean chaff collector or a smaller load.
+
 Batch size does **not** change this shape. BOOST firmware adds $\Delta\mathrm{RPM} = 34.3\,(m-120)$ on a **120 g** reference ([JP Studio fan chart](https://kaffelogicjp.com/en/pages/studio_fanprofile); [reference load size](https://kaffelogic.atlassian.net/wiki/spaces/RWK/pages/11698443/Reference+load+size)). High-altitude *machine* calibration (spin faster for thinner air) stays on the roaster, not in the `.kpro`.
 
 Implementation: `planFanSchedule` / `buildOfficialFanCurve` in `src/roast/lib/generate/fan.ts`.
