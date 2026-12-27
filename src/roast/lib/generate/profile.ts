@@ -1,4 +1,4 @@
-import { expandCurve, formatClock, levelToTemp, lightDoseRef, rebuildFromAnchors, rorSeries, thermalDose, timeAtValue } from "../curve";
+import { expandCurve, formatClock, levelToTemp, lightDoseRef, rebuildFromAnchors, rorSeries, thermalDose, timeAtValue, valueAtTime } from "../curve";
 import { flavorById, originById, varietyById, STYLES } from "../../../shared/lib/knowledge";
 import { encodeKpro, parseKpro, type CurveData, type KproProfile, type Point } from "../../../shared/lib/kpro";
 import { BASELINE_KPRO } from "../template";
@@ -215,6 +215,10 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
   const zones = resolveZones(intent, firstCrackTime, totalTime, rorPoly, densityClass, endTemp, firstCrackTemp);
   const dryEndTime = timeAtValue(roastPoly, YELLOW_TEMP) ?? firstCrackTime * 0.35;
   const roastEndT = roastAnchors[roastAnchors.length - 1]?.t ?? totalTime;
+  const crackFrom = Math.max(roastPoly[0]?.t ?? 0, firstCrackTime - 30);
+  const crackTo = Math.min(totalTime, firstCrackTime + 30);
+  const crackRise = (valueAtTime(roastPoly, crackTo) ?? 0) - (valueAtTime(roastPoly, crackFrom) ?? 0);
+  const crackRor = crackTo > crackFrom ? (crackRise / (crackTo - crackFrom)) * 60 : undefined;
   const fan = buildOfficialFanCurve({
     totalTime: Math.max(totalTime, roastEndT),
     firstCrackTime,
@@ -229,6 +233,7 @@ export function generateProfile(intent: RoastIntent): GeneratedRoast {
     densityGL: resolvedDensityGL,
     volatileWeight: flavorMass(intent, VOLATILE_FLAVORS),
     heavyWeight: flavorMass(intent, HEAVY_FLAVORS),
+    crackRor,
   });
   const dose = thermalDose(roastPoly, totalTime);
   const dtr = totalTime > 0 ? Math.max(0.08, (totalTime - firstCrackTime) / totalTime) : 0.14;
