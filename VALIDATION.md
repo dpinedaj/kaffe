@@ -597,7 +597,7 @@ Gate: GO
 
 Build `599428d` (Kaffe 1.8.0) against mocks v5 (`design/screens/v5/`, `design/icons/`) and against the app before the build (`5e1f229`), in headless Chromium at 1280×720, 834×1194 and 412×839. Device, installed window and language are emulated.
 
-**Result: one defect.** The menu note and the install guide match. The cherry and green iPhone/iPad Home Screen icons do not (fix card filed: smaller bean).
+**Result: pass.** The menu note, the install guide and the shipped icon files match. The first pass found one defect (smaller bean on the cherry and green iPhone/iPad Home Screen icons); it was fixed in `3f342ac` (t_d445003a) and re-checked below.
 
 Screenshots are in `qa-artifacts/design/t_25f37bdf/` (not in git). Each name below is one file; `sheet-*.png` puts them side by side, and `sheet-approved-<size>.png` puts the approved pictures next to the build.
 
@@ -651,14 +651,20 @@ Measured on the files in the built app (mean difference, RGBA, 192 px; limit 9.0
 | `icon-512.png` | 3.63 % | 5.94 % | 7.49 % | within 0.03 % | MATCH | files opened by the measurement |
 | `maskable-512.png` | 4.20 % | 6.85 % | 8.65 % | within 0.01 % | MATCH | `sheet-touch.png`, lower row |
 | `icon.svg` | 3.62 % | 5.92 % | 7.48 % | cherry and green identical | MATCH | `design/icons/contact-sheet.png` |
-| `apple-touch-icon.png` | 8.38 % | **10.80 %** | 8.65 % | cherry and green follow the maskable art (0.05 %) | **DEVIATION** | `sheet-touch.png`, upper row |
+| `apple-touch-icon.png` | 3.81 % | 6.21 % | 7.84 % | each 0.05 % from its own `icon.svg` art on a full square | MATCH (re-check on `3f342ac`; was 10.80 %) | `sheet-touch-3f342ac.png` |
 
 The Honey latte files are byte for byte what they were before the build.
 
-### Defect
+### Defect (fixed)
 
 **iPhone and iPad Home Screen icons:** Honey latte has a large bean; Coffee cherry and Kaffe green have one about 22 % smaller. The approved design changes only the tile colour, and the guide picture (large bean) promises it. Cause: `scripts/style-icons.mjs` draws the two new touch icons from the maskable art, while the latte one is the rounded icon's art on a full square (0.05 % apart). The 9.0 % limit is Chrome's and Chrome updates from the manifest icons, so the 10.80 % alone does not block an Android update; the visible size difference is the fault. The fix also brings the pair under 9.0 %.
 
 Not checked: a real phone, Safari, the icon after a real install.
 
 Tested: live, built app in Chromium
+
+### Re-check of the fix (`3f342ac`)
+
+Built from a clean copy of `3f342ac` and measured on the files in that build. The three touch icons now have the same bean, in the same place; only the tile colour differs (`sheet-touch-3f342ac.png`). All pairs of every icon file are 8.65 % or less (limit 9.0 %). Honey latte's five files are unchanged from before the build. The fix changed no page or text file (only the two PNGs and a test under `src/` and `public/`), so the 84 screen states above still stand.
+
+Tested: the built files, viewed and measured; no real iPhone or iPad.
