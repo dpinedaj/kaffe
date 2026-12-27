@@ -660,3 +660,43 @@ Start button: PASS (2.3 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium on this machine, with 3 real installs on a computer; no real phone
 Gate: GO
+
+## QC gate — 2026-12-27 (t_2aa06a20)
+
+Delivery: **the app icon follows the colour style (Kaffe 1.8.0)**, again, for the release card t_8f1219e7. Filed because files changed after the last GO (t_9a47b2d0) and three automatic checks were out of date.
+Build under test: `0ab649c` on `main`, from a fresh clone. **The app has not changed since that GO**: only the mocks (`design/`), one corrected `CHANGELOG.md` line, one `README.md` line and this file. Its app files are the same as the ones the operator merged as 1.8.0 (`11b5319`).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_2aa06a20/`.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|---|
+| A1 | Install takes the chosen style's icon, also right after a change | 3 real installs through Chrome's own dialog, one per style, each right after a colour change | No reload; the 3 stored icon files (192, 512, maskable 512) are exactly that style's (0.00% difference) | PASS |
+| A2 | Another style chosen: that style's icons, same app | Switched style inside each installed app and reloaded | The new style's manifest, same id, start page and scope, no errors, 1 installed app | PASS |
+| A3 | Every pair differs by 9.0% or less | Measured every icon file | Largest 8.65% (cherry and green, maskable 512) | PASS |
+| A4 | Honey latte's icon unchanged | Compared its 6 files with 1.7.1 | Same bytes, 6 of 6; a first visit gets Honey latte | PASS |
+| A5 | The menu says what to expect, in English and Spanish | Read the note as an installed app on a computer, Android, iPhone and iPad | Three texts, one per kind of device, in both languages; none promises that the icon will change | PASS |
+| A6 | Knows it is installed; works offline | New tab after each install; went offline and changed style; stopped the server | No "Install" offer in the tab; every manifest and icon loads offline (60 of 60); the app opens with the server gone | PASS |
+
+**The rest of the app**, at the three sizes: first visit, a brew started from the recipe (the clock runs, 0:06 to 0:09 in 3 s), reload, the roast plan with its curve. No page error, nothing wider than the screen. 13 fast colour taps end on the last one chosen.
+
+**On the live site** (dpinedaj.github.io/kaffe), at the three sizes: it now serves **1.8.2**. For each style, the manifest and all its icons load with status 200, and there is no page error. 1.8.1 and 1.8.2 were merged after 1.8.0 and change roast plans; they are not in this `main` and **this gate did not check them**.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None in the app. One in how the site is published, already in `RETRO.md` as the operator's choice, now seen happening:
+- **After every merge the live site is a blank page until the Deploy run ends.** At 21:51 UTC today it was blank at computer and phone size (`live-computer.png`, `live-phone.png`). In a copy of that situation, people who already use Kaffe also got the blank page; it came back by itself afterwards. GitHub Pages first publishes the raw source. By the run times, 1.8.0 and 1.8.1 left it blank for about 23 to 25 minutes each, and 1.8.2 for about 9. Fix: repository Settings → Pages → Source → "GitHub Actions". Sent to the release card.
+
+### QA evidence review
+- `tests/e2e/`, on a frozen build, 8 at a time: 426 passed, 0 failed, 3 skipped across the three sizes. The 3 skipped share-page tests passed in a run of their own.
+- A first run was stopped and does not count: 5 tests had failed while the computer was overloaded by my parallel runs and another project (load 59 on 32 cores). Three were 60 s timeouts and two read the brew clock too late. All 5 passed in the full run above, on a quieter computer.
+- `e2e/`: 383 passed, 0 failed.
+
+**Not tested:** a real Android phone (by the operator, in the retro), a real iPhone or iPad, Safari, and Chrome's own later icon update on an app already installed.
+
+Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, personal data, migration or security change.
+
+Fresh clone: 0ab649c PASS (1086 tests)
+Start button: PASS (2.2 s)
+Figures: none - every number above was read from the running app, the built files or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site, with 3 real installs on a computer; no real phone
+Gate: GO
