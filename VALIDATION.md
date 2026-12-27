@@ -595,7 +595,7 @@ Gate: GO
 
 ## QA: app icon per colour style (t_b1bca66a, build t_e5312ad5)
 
-Build under test: `599428d` (Kaffe 1.8.0). Evidence: `qa-artifacts/t_b1bca66a/`. **Result: A5 fails in a browser tab (one defect); the rest passes.**
+Build under test: `d5fe632` (Kaffe 1.8.0). Evidence: `qa-artifacts/t_b1bca66a/`. **Result: A1 to A6 pass.** The first round, on `599428d`, failed A5; the fix (t_5bb9fdeb) was re-tested here with the whole suite.
 
 The install journeys serve the build as `https://dpinedaj.github.io/kaffe/`, mapped to this machine, in real Chromium with a throwaway home. They install through the DevTools protocol, so the browser's install dialog itself was not clicked.
 
@@ -605,19 +605,19 @@ The install journeys serve the build as `https://dpinedaj.github.io/kaffe/`, map
 | A2 | Installed app in another style: that style's manifest and icons, same app | `icon-install.spec.cjs`, `icon-upgrade.spec.cjs` | C1 | In a real app window each style gave its manifest, no errors, same app id, `start_url`, `scope`. From 1.7.1 (`616f14d`) with its worker and cache: cherry manifest and icons, byte equal to the new files, under the old worker and after the update; one installed app | PASS |
 | A3 | Every icon pair differs by 9.0 % or less, check can fail | `installIcons.test.ts`, `icon-install.spec.cjs` A3 | `npm test`, C1 | Largest pair cherry and green: 8.65% (maskable 512), on the files and on what Chromium installed; the SVG drawn at 192 and 512 also stays under 9%. With bright logo colours the check went red at 42% (`a3-red.txt`) | PASS |
 | A4 | Honey latte icon unchanged, byte for byte | hash against `616f14d`, `installIcons.test.ts` | `a4.txt` | The 6 latte icon files are identical to 1.7.1; its manifest changed only in `related_applications` | PASS |
-| A5 | Menu note, EN and ES, no cut text 320 to 1920 px | `icon-note.spec.cjs`, `icon-style.spec.cjs`, `icon-install.spec.cjs` "every load" | C1 | Text is word for word the mocks'; 13 widths from 320 to 1920, 3 device texts, 2 languages: whole and uncovered; no note when not installed. **But in a browser tab of the installed app at computer width the note was missing on 3, 4 and 11 of 40 loads** (`note-race-red.log`). The app window was not affected; tablet and phone runs showed no miss | **FAIL** |
+| A5 | Menu note, EN and ES, no cut text 320 to 1920 px | `icon-note.spec.cjs`, `icon-style.spec.cjs`, `icon-install.spec.cjs` "every load" | C1 | Text is word for word the mocks'; 13 widths from 320 to 1920, 3 device texts, 2 languages: whole and uncovered; no note when not installed. A browser tab of the installed app showed the note on all 40 loads on each device. Before the fix it was missing on 3, 4 and 11 of 40 computer loads (`note-race-red.log`) | PASS |
 | A6 | Still knows it is installed; works offline | `icon-install.spec.cjs`, `icon-style.spec.cjs` | C1 | Installed as each of the 3 styles, a tab in each of the 3 got no install offer and no Install button. Offline, the app window reloaded in every style with its manifest and touch icon | PASS |
 
-C1: `/home/daniel/dev/software-factory/bin/factory-e2e . --workers=1`, run per device.
+C1: `/home/daniel/dev/software-factory/bin/factory-e2e <copy> --project=<device> --workers=1`, on a clean clone of `d5fe632` per device, so no other run could rebuild `dist/`.
 
-- Tablet: 143 passed. Phone: 143 passed. Computer: 140 passed, 3 failed (`e2e-desktop.log`).
-- The 3 failures: the A5 defect above; and two older journeys (`brew-timer-rotate` narrower window, `restyle-journeys` V3) that passed when run alone on a frozen copy of the same build. Their cause in the full run was not looked into.
+- Computer: 143 passed. Tablet: 143 passed. Phone: 143 passed (`e2e-<device>-d5fe632.log`). No failures, skips or retries.
+- The two older journeys that failed in the first computer run (`brew-timer-rotate` narrower window, `restyle-journeys` V3) passed in this full run.
 - Can the new journeys fail: with the style switch removed, the cherry install and the 1.7.1 upgrade journeys both went red (`mutation-red.log`, `mutation-upgrade-red.log`).
-- `npm test`: 1085 passed. `npx tsc -b`: pass.
+- `npm test`: 1086 passed. `npx tsc -b`: pass.
 
 **Not tested: a real Android phone, checked after release by the operator (retro card).** Safari, an iPhone and Chrome's own delayed icon update on an installed app were not tested either.
 
-**Defect:** A5, the fix card filed by t_b1bca66a. One-line cause in `AppMenu.tsx`: the browser's answer can land before the menu starts listening.
+**Defect found and closed:** A5, the note could be missed because the browser's answer landed before the menu started listening (fixed in `d5fe632`).
 
 Figures: none - every number above was printed by the test logs in `qa-artifacts/t_b1bca66a/`
 Tested: live in Chromium against the built app, on this machine
