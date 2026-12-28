@@ -103,12 +103,17 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   const [view, setView] = useState<View>({ at: "home" });
   const [canShare] = useState(canShareBackup);
 
+  // "writing" from the moment a merge or replace starts, "written" once it is in.
+  const restored = useRef<"writing" | "written">(undefined);
+
   // After a merge or replace the merged data is already written, but the app
   // holds its lists in memory and only re-reads storage on load. Reload so
   // nothing merged is overwritten by the old in-memory lists, however the
-  // person leaves (Close, Escape, tap outside).
+  // person leaves (Close, Escape, tap outside). Storage is written before the
+  // Coach chats are, so while that runs there is no way out; it ends in a reload.
   const handleClose = () => {
-    if (view.at === "merged" || view.at === "replaced") {
+    if (restored.current === "writing") return;
+    if (restored.current === "written") {
       window.location.reload();
       return;
     }
@@ -193,11 +198,16 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
 
   async function restore(backup: BackupFile, mode: RestoreMode) {
     if (mode === "replace" && !window.confirm(t("backup.replaceConfirm"))) return;
+    if (restored.current === "writing") return;
+    restored.current = "writing";
     let chatsSkipped = false;
     try {
       const report = await applyBackup(localStorage, backup, mode, () => (chatsSkipped = true));
+      restored.current = "written";
       setView(mode === "merge" ? { at: "merged", report, chatsSkipped } : { at: "replaced", chatsSkipped });
     } catch {
+      // Rolled back: nothing changed, so leaving needs no reload.
+      restored.current = undefined;
       setView({ at: "error", text: t(mode === "merge" ? "backup.mergeFailed" : "backup.restoreFailed") });
     }
   }

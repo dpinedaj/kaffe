@@ -563,6 +563,55 @@ exports.define = function define({ test, expect, factory }) {
     expect(ids(await everything(a))['kaffe.coffees.v1']).toEqual(['c-a', 'c-b'])
   })
 
+  for (const how of ['Escape', 'outside']) {
+    test(`S3/S6: ${how} while a merge is still writing loses nothing (t_658bac71)`, async ({ browser }, info) => {
+      test.setTimeout(90_000)
+      const a = await device(browser, info, { storage: asStorage({ 'kaffe.coffees.v1': [coffee('c-a', 'Coffee a')] }) })
+      const b = await device(browser, info, { storage: asStorage({ 'kaffe.coffees.v1': [coffee('c-b', 'Coffee b')] }) })
+      await putChats(b, [chat('chat-b', 'Chat b')])
+      const file = await send(b)
+      const dialog = await openBackup(a)
+      await pick(dialog, file)
+      const mergeButton = dialog.getByRole('button', { name: 'Merge', exact: true })
+      await expect(mergeButton).toBeVisible()
+      // Hold the chat store: an open write transaction makes the merge wait for it, after its lists are stored.
+      await a.evaluate(
+        () =>
+          new Promise((resolve, reject) => {
+            const req = indexedDB.open('kaffe')
+            req.onerror = () => reject(req.error)
+            req.onsuccess = () => {
+              const store = req.result.transaction('coachChats', 'readwrite').objectStore('coachChats')
+              window.__hold = true
+              const spin = () => {
+                if (window.__hold) store.count().onsuccess = spin
+                else req.result.close()
+              }
+              spin()
+              resolve()
+            }
+          }),
+      )
+      await mergeButton.click()
+      // localStorage only: reading the chats would wait behind the hold.
+      await expect.poll(() => a.evaluate(() => JSON.parse(localStorage.getItem('kaffe.coffees.v1')).map((c) => c.id).sort())).toEqual(['c-a', 'c-b'])
+      if (how === 'Escape') await a.keyboard.press('Escape')
+      else await a.mouse.click(5, 5)
+      await expect(dialog, 'no way out while writing').toBeVisible()
+      await a.evaluate(() => (window.__hold = false))
+      await expect(dialog.getByRole('status')).toContainText('Merged')
+      await Promise.all([a.waitForEvent('load'), how === 'Escape' ? a.keyboard.press('Escape') : a.mouse.click(5, 5)])
+      await visible(a.getByRole('button', { name: /^My coffees/ }).or(a.getByTestId('tile-coffee'))).click()
+      const mine = a.getByRole('dialog').filter({ has: a.getByRole('heading', { name: 'My coffees', exact: true }) })
+      if (!(await mine.count())) await visible(a.getByRole('button', { name: /^My coffees/ })).click()
+      await mine.getByRole('button', { name: /^Coffee a/ }).first().click()
+      await mine.getByRole('button', { name: 'Archive', exact: true }).click()
+      await expect(mine.getByRole('button', { name: /Archived \(1\)/ })).toBeVisible()
+      expect(ids(await everything(a))['kaffe.coffees.v1']).toEqual(['c-a', 'c-b'])
+      expect((await chatStore(a, [])).map((c) => c.id)).toEqual(['chat-b'])
+    })
+  }
+
   test('S3/S5: a taste added on B to a brew both have reaches A (t_658bac71)', async ({ browser }, info) => {
     const brew = { at: day(3), lot: 'coffee:c1', method: 'v60', recipe: 'Brew', doseG: 15, waterG: 250, ratio: 16.7, grind: 'medium' }
     const taste = { balance: 'balanced', strength: 'right' }
