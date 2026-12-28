@@ -281,7 +281,114 @@ test.describe("S1–S8: Send to another device", () => {
     expect(text).not.toContain("byok");
     expect(text).toContain("kaffe.backup");
 
-    await expect(page.getByText(/offline|download/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: en["backup.export"] })).toBeVisible();
+  });
+
+  test("Edge: damaged file (not JSON) → merge fails, nothing changes", async ({ page }) => {
+    await seedProfileA(page);
+    await openBackupDialog(page);
+    const fileA = await exportBackup(page);
+    expect(fileA).not.toBeNull();
+
+    const contextB = await page.context().browser()!.newContext();
+    const bPage = await contextB.newPage();
+    await seedProfileB(bPage);
+    await bPage.goto("/");
+    await bPage.waitForLoadState("networkidle");
+    const welcomeBrew = bPage.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) });
+    if (await welcomeBrew.isVisible().catch(() => false)) {
+      await welcomeBrew.click();
+      await bPage.getByRole("button", { name: new RegExp(en["welcome.style.tuned.title"]) }).click();
+    }
+    await bPage.getByRole("button", { name: en["menu.label"] }).click();
+    await bPage.getByRole("menuitem", { name: /Back up or restore/ }).click();
+    const before = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    const [fileChooser] = await Promise.all([
+      bPage.waitForEvent("filechooser"),
+      bPage.getByRole("button", { name: en["backup.import"] }).click(),
+    ]);
+    await fileChooser.setFiles({
+      name: "bad.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("not json at all"),
+    });
+    await expect(bPage.getByRole("button", { name: en["backup.merge"] })).toBeHidden();
+    const after = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    expect(after).toBe(before); // unchanged by failed merge
+
+    await contextB.close();
+  });
+
+  test("Edge: not a Kaffe file (wrong kind) → merge fails, nothing changes", async ({ page }) => {
+    await seedProfileA(page);
+    await openBackupDialog(page);
+    const fileA = await exportBackup(page);
+    expect(fileA).not.toBeNull();
+
+    const contextB = await page.context().browser()!.newContext();
+    const bPage = await contextB.newPage();
+    await seedProfileB(bPage);
+    await bPage.goto("/");
+    await bPage.waitForLoadState("networkidle");
+    const welcomeBrew = bPage.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) });
+    if (await welcomeBrew.isVisible().catch(() => false)) {
+      await welcomeBrew.click();
+      await bPage.getByRole("button", { name: new RegExp(en["welcome.style.tuned.title"]) }).click();
+    }
+    await bPage.getByRole("button", { name: en["menu.label"] }).click();
+    await bPage.getByRole("menuitem", { name: /Back up or restore/ }).click();
+    const before = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    const [fileChooser] = await Promise.all([
+      bPage.waitForEvent("filechooser"),
+      bPage.getByRole("button", { name: en["backup.import"] }).click(),
+    ]);
+    await fileChooser.setFiles({
+      name: "wrong.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ kind: "not.backup", data: {} })),
+    });
+    await expect(bPage.getByRole("button", { name: en["backup.merge"] })).toBeHidden();
+    const after = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    expect(after).toBe(before); // unchanged by failed merge
+
+    await contextB.close();
+  });
+
+  test("Edge: oversized file (storage full) → merge fails, nothing changes", async ({ page }) => {
+    await seedProfileA(page);
+    await openBackupDialog(page);
+    const fileA = await exportBackup(page);
+    expect(fileA).not.toBeNull();
+
+    const contextB = await page.context().browser()!.newContext();
+    const bPage = await contextB.newPage();
+    await seedProfileB(bPage);
+    await bPage.goto("/");
+    await bPage.waitForLoadState("networkidle");
+    const welcomeBrew = bPage.getByRole("button", { name: new RegExp(en["welcome.brew.title"]) });
+    if (await welcomeBrew.isVisible().catch(() => false)) {
+      await welcomeBrew.click();
+      await bPage.getByRole("button", { name: new RegExp(en["welcome.style.tuned.title"]) }).click();
+    }
+    await bPage.getByRole("button", { name: en["menu.label"] }).click();
+    await bPage.getByRole("menuitem", { name: /Back up or restore/ }).click();
+    const before = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    const [fileChooser] = await Promise.all([
+      bPage.waitForEvent("filechooser"),
+      bPage.getByRole("button", { name: en["backup.import"] }).click(),
+    ]);
+    const big = "x".repeat(10_000_000);
+    const bigPayload = JSON.stringify({ kind: "kaffe.backup", version: 1, data: { "kaffe.coffees.v1": [{ id: "big", name: big }] } });
+    await fileChooser.setFiles({
+      name: "big.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(bigPayload),
+    });
+    await expect(bPage.getByRole("button", { name: en["backup.merge"] })).toBeHidden();
+    const after = await bPage.evaluate(() => localStorage.getItem("kaffe.coffees.v1"));
+    expect(after).toBe(before); // unchanged by failed merge
+
+    await contextB.close();
   });
 
   test("S8: All data still there after reload; live version opens unchanged", async ({
