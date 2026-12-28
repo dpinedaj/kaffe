@@ -1,4 +1,4 @@
-import { migrateProfile, type SavedProfile } from "./storage";
+import { migrateProfile, type SavedProfile, MAX_ROAST_RECORDS } from "./storage";
 import { idbAvailable, idbGetAll, idbPutMany } from "./idb";
 import { sanitizeSources } from "./ai/skills/sources";
 import { KNOWN_SKILL_IDS } from "./ai/skills/types";
@@ -125,7 +125,10 @@ function cleanList(spec: BackupKey, value: unknown): unknown[] | undefined {
   if (spec.key === "kaffe.library.v1") {
     return items
       .filter((x) => typeof (x as { kproText?: unknown }).kproText === "string")
-      .map((x) => migrateProfile(x as unknown as SavedProfile));
+      .map((x) => {
+        const p = migrateProfile(x as unknown as SavedProfile);
+        return capLibraryProfileRoasts(p as unknown as Record<string, unknown>);
+      });
   }
   return items;
 }
@@ -208,6 +211,12 @@ export function backupFileName(now: Date = new Date()): string {
   return `kaffe-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`;
 }
 
+/** Name for sharing through the device's share sheet: text/plain so Android and Chromium accept it. */
+export function shareFileName(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `kaffe-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.txt`;
+}
+
 export type BackupError = "tooBig" | "notJson" | "notBackup" | "newer" | "empty";
 
 export type ParsedBackup = { ok: true; backup: BackupFile; ignored: number } | { ok: false; error: BackupError };
@@ -277,9 +286,78 @@ export function countBackup(backup: BackupFile): BackupCounts {
 
 export type RestoreMode = "merge" | "replace";
 
+/** Edit time of an item, when it carries one: recipes hold ISO strings; Coach chats hold epoch ms.
+ * Missing or old (0) means no edit time: the current copy stays, as today. */
+function editTimeOf(x: unknown): number | undefined {
+  if (!isObject(x)) return undefined;
+  const v = x.updatedAt ?? x.createdAt;
+  if (typeof v === "number" && Number.isFinite(v) && v > 0) return v;
+  if (typeof v === "string") {
+    const t = Date.parse(v);
+    if (!Number.isNaN(t) && t > 0) return t;
+  }
+  return undefined;
+}
+
+/** Roast record time (ISO time of Start), when known. Records from before this version carry none (0). */
+function roastTimeOf(x: unknown): number {
+  if (!isObject(x) || typeof x.at !== "string") return 0;
+  const t = Date.parse(x.at);
+  return Number.isNaN(t) ? 0 : t;
+}
+
+/** One record array, newest first, capped at MAX_ROAST_RECORDS: the same id keeps the newer mark. */
+function mergeRoasts(cur: unknown[], inc: unknown[]): unknown[] {
+  const byId = new Map<string, unknown>();
+  for (const r of cur as Record<string, unknown>[]) if (typeof r.id === "string") byId.set(r.id, r);
+  for (const r of inc as Record<string, unknown>[]) {
+    if (typeof r.id !== "string") continue;
+    const prev = byId.get(r.id);
+    if (prev === undefined || roastTimeOf(r) > roastTimeOf(prev)) byId.set(r.id, r);
+  }
+  return [...byId.values()].sort((a, b) => roastTimeOf(a) - roastTimeOf(b)).slice(-MAX_ROAST_RECORDS);
+}
+
+/** Library profiles keep their roasts capped at MAX_ROAST_RECORDS, newest kept. */
+function capLibraryProfileRoasts(p: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(p.roasts)) return p;
+  return { ...p, roasts: [...p.roasts].sort((a, b) => roastTimeOf(a) - roastTimeOf(b)).slice(-MAX_ROAST_RECORDS) };
+}
+
+/** Two versions of the same list item: the later edit wins, when both carry an edit time; otherwise the
+ * current copy stays. Library profiles merge their roasts from both sides, and the newer profile wins
+ * on profile fields. */
+function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown): unknown {
+  if (spec.key === "kaffe.library.v1") {
+    const c = cur as Record<string, unknown>;
+    const i = inc as Record<string, unknown>;
+    const roasts = mergeRoasts((c.roasts ?? []) as unknown[], (i.roasts ?? []) as unknown[]);
+    const curT = editTimeOf(c);
+    const inT = editTimeOf(i);
+    if (curT !== undefined && inT !== undefined && inT > curT) return { ...i, roasts };
+    return { ...c, roasts };
+  }
+  const curT = editTimeOf(cur);
+  const inT = editTimeOf(inc);
+  if (curT !== undefined && inT !== undefined && inT > curT) return inc;
+  return cur;
+}
+
 function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[]): unknown[] {
-  const seen = new Set(current.map((x) => identityOf(spec, x)));
-  return [...current, ...incoming.filter((x) => !seen.has(identityOf(spec, x)))];
+  const byId = new Map<string, unknown>();
+  for (const x of current) byId.set(identityOf(spec, x), x);
+  const result = [...current];
+  for (const x of incoming) {
+    const id = identityOf(spec, x);
+    const cur = byId.get(id);
+    if (cur === undefined) { byId.set(id, x); result.push(x); continue; }
+    const merged = mergeItemFor(spec, cur, x);
+    if (merged !== cur) { const i = result.indexOf(cur); result[i] = merged; byId.set(id, merged); }
+  }
+  if (spec.key === "kaffe.library.v1") {
+    return result.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
+  }
+  return result;
 }
 
 /** Thrown by applyBackup when storage refused a write; everything was put back as it was. */
@@ -312,6 +390,7 @@ export async function applyBackup(
   const before = new Map<string, string | null>();
   const next = new Map<string, string | null>();
   for (const spec of BACKUP_KEYS) {
+    if (mode === "merge" && spec.area === "settings") continue; // a merge never changes settings
     const existing = storage.getItem(spec.key);
     before.set(spec.key, existing);
     const incoming = backup.data[spec.key];
@@ -355,8 +434,17 @@ export async function applyBackup(
       } else if (mode === "replace") {
         await idbPutMany("coachChats", (chats ?? []) as object[], true);
       } else if (chats?.length) {
-        const have = new Set((await idbGetAll<{ id: string }>("coachChats")).map((c) => c.id));
-        await idbPutMany("coachChats", (chats as { id: string }[]).filter((c) => !have.has(c.id)));
+        const have = new Map<string, unknown>();
+        for (const c of (await idbGetAll<{ id: string }>("coachChats"))) have.set(c.id, c);
+        for (const c of chats as { id: string }[]) {
+          const prev = have.get(c.id);
+          if (prev === undefined) { have.set(c.id, c); continue; }
+          // Same id: the later edit wins, when both carry an edit time.
+          const curT = editTimeOf(prev);
+          const inT = editTimeOf(c);
+          if (curT !== undefined && inT !== undefined && inT > curT) have.set(c.id, c);
+        }
+        await idbPutMany("coachChats", [...have.values()] as object[], true);
       }
     } catch {
       // The localStorage part is already in and fine: keep it. Only chats the file carried are worth reporting.
