@@ -907,3 +907,47 @@ Tested: live, in Chromium at 1280 px, on builds of 1.9.0 and 1.8.2 (`67442f0`) s
 Test scripts: `scratch/t_c92bba20/` (`live.cjs`, `live2.cjs`, `mod.test.ts`; not in git). My servers are stopped.
 
 Second review: CHANGES REQUESTED
+
+## Second review, second round: 2026-12-28 (t_c92bba20)
+
+Scope: Kaffe 1.9.0 at `a3f6ec6`, after the fixes for F1 to F3, against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium on builds of 1.9.0 and 1.8.2 (`67442f0`), one browser profile per device; my own runs at computer size, one at phone size in Spanish. List limits, random round trips and green lot and cupping edits were run through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
+`npm test`: 1137 passed. `npx tsc -b`: clean. `factory-e2e . send-device`: 51 passed (computer, tablet, phone).
+
+### Defect that blocks the release
+
+- **F4, major: a corrected refractometer reading never reaches the other device.** `mergeItemFor` in `src/shared/lib/backup.ts`; `recordExtract` in `src/brew/lib/journal.ts` writes no edit time.
+  - Seen, by tapping Measure on B: reading 1.30, sent to A, arrives. B measures the same brew again, 1.50, and sends: A keeps 1.30. The result says "1 older item differs and has no edit date", but the edit was made minutes earlier in 1.9.0. Sending again does not help.
+  - Fails S5: the later edit must win, and only items last edited before this version are exempt.
+  - The join by field was one of the two fixes I offered for F3. It covers a reading that is added, not one that is changed; I should have asked for the edit time.
+  - Fix: give the taste and the reading each its own edit time and let the later one win. One time for the whole entry is not enough: a taste added later on A would carry A's old reading over B's correction.
+
+### The first round's defects
+
+| Defect | Observation | Result |
+|---|---|---|
+| F1 | Merge, then Close or Escape, then rename a plan or edit a coffee: everything merged is still stored. Replace, then each of the three exits: the restored plan stays. With the chat store held during Replace, Escape, outside tap and Close leave the dialog open, and it reloads afterwards | Fixed |
+| F2 | 100 + 100 taste notes: 120 kept, all 100 newer ones there, also after one more taste. All 20 newer extraction readings stay. Journal 15 + 15: 20 stored; the old file again adds 0. The note about older entries shows in Spanish at phone size | Fixed |
+| F3 | A taste, and a reading typed by tapping, added on B reach A as "Updated: 1 journal entry" | Fixed for added ones; changed ones are F4 |
+
+### The points asked for
+
+| Point | Observation | Result |
+|---|---|---|
+| Loss and order | 400 random pairs of devices (journal, taste, extraction, sessions, plans with roasts), A to B and back: both end equal every time, and the same file again changes nothing | PASS |
+| Rollback | A refused write: "Nothing changed", storage and chats identical; Close then needs no reload | PASS |
+| Coach chats | The later chat wins, one only on A stays, a new one is added. A write that fails halfway leaves the store as it was and the dialog says so | PASS |
+| Edit times | Later edits of coffees, plans, green lots and cuppings win. Journal readings do not (F4) | FAIL |
+| 1.8.2 backups in 1.9.0 | Merge and Replace work; the second merge says "Already up to date" | PASS |
+| 1.9.0 file in 1.8.2 | Merge adds new items and chats; Replace works; its file merges back with the roasts of both | PASS |
+| AI key | With a made-up key stored, neither the key nor its storage name is in the file | PASS |
+
+### Minor, not blocking
+
+- **M1, still there:** when reading the Coach chats fails, the download says "File downloaded" and holds no chats. Using that file with Replace would delete the other device's chats.
+- **M2, still there (read only):** a chat saved in another tab while a merge refills the store could be lost.
+- **M3, now reproduced:** with Kaffe open in two tabs, merge in one, then rename a plan in the other: the merged plan is gone from storage. 1.8.2 loses any edit made in another tab the same way, so this delivery did not cause it. Merging the file again brings the plan back. Worth its own card: reload the lists when another tab changes them.
+
+Test scripts: `scratch/t_c92bba20/` (`live.cjs` to `live4.cjs`, `mod.test.ts`, `round.test.ts`; not in git). My servers are stopped.
+
+Second review: CHANGES REQUESTED
