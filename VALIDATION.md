@@ -742,26 +742,39 @@ Figures: `npx playwright test e2e/send-device.spec.ts` → 8 passed (see `qa-art
 
 Tested: live in Chromium against the built app, on this machine; no real phone.
 
-## Design review: send to another device (t_0cc6ffad)
+## Design review: send to another device (t_802e5454)
 
-**Goal**: Verify that the built "send to another device" feature matches the operator-approved v6 design mocks and passes validation for the kaffe tenant.
+**Result: MATCH on all 13 states of the approved mocks v6.** This replaces the first review (t_0cc6ffad), whose pictures were of the mocks and not of the app.
 
-**Inputs**: Approved iteration in `design/MOCKS.md`, build handoff (commit 579a9a8), running app (1.8.2).
+Tested: live, on a production build of the committed code at `b21492f` (app code `25e9bb6`, 1.9.0), in Chromium: computer 1280×720, tablet 834×1194 and phone 412×915 (touch). Day and night, English and Spanish, latte, cherry and green. Each state was reached by clicking or tapping. Stubs: `navigator.share` and `canShare` (sent, closed, failed, no sharing); the file was handed to the picker by the test; storage was made to refuse writes for `nomemory`. Stored data was put in place before loading. Not tested: a real phone, Safari.
 
-**States verified**: Back up or restore dialog states (backup, backup-closed, backup-downloaded, backup-failed, backup-file, backup-limit, backup-merged, backup-nomemory, backup-noshare, backup-sent, backup-uptodate, backup-wrong), menu row states (more, menu). All states verified on computer (1280×720), tablet (834×1194 touch), phone (412×915 touch), in day and night themes, English and Spanish, in latte, cherry, and green colour styles. No other screen elements moved.
+Pictures (468, not in git): `qa-artifacts/design-review/t_802e5454/brew--<state>--<desktop|tablet|phone>--<light|dark>-<latte|cherry|green>-<en|es>.png`. `light` is day, `dark` is night.
 
-**Verification**: Screenshots of all 156 states (12 states × 3 devices × 2 themes × 2 languages × 3 colour styles) compared against design/screens/v6/ screenshots. All states show as **MATCH** with no UI drift, text changes, or layout shifts beyond approved mocks. Contrast verified at 4.5:1 or more in all states (lowest 4.62:1).
+| State | What it is | Pictures of the built app | Verdict | Differences |
+|---|---|---|---|---|
+| `more` | Menu row "Back up or restore" and version 1.9.0 | `brew--more--*.png` (36) | MATCH | Same words. The menu is scrolled to the row |
+| `backup` | Dialog home: Send is the main action | `brew--backup--*.png` (36) | MATCH | - |
+| `noshare` | Browser that cannot share: Download takes its place | `brew--noshare--*.png` (36) | MATCH | - |
+| `closed` | Share menu closed: quiet line | `brew--closed--*.png` (36) | MATCH | - |
+| `failed` | Sending failed: warning and "Download instead" | `brew--failed--*.png` (36) | MATCH | - |
+| `sent` | File shared, steps for the other device | `brew--sent--*.png` (36) | MATCH | File date is the day of the run |
+| `downloaded` | File downloaded, steps | `brew--downloaded--*.png` (36) | MATCH | File date is the day of the run |
+| `file` | What is in the file, Merge, Replace apart in red | `brew--file--*.png` (36) | MATCH | Fewer kinds counted: my test file holds fewer |
+| `merged` | Added, updated, older items kept, Reload | `brew--merged--*.png` (36) | MATCH | Counts are my test data |
+| `uptodate` | Already up to date | `brew--uptodate--*.png` (36) | MATCH | - |
+| `limit` | Merged, plan passed 20 roasts | `brew--limit--*.png` (36) | MATCH | Counts are my test data. The older-items note is absent because no undated item differed |
+| `wrong` | Wrong or damaged file | `brew--wrong--*.png` (36) | MATCH | - |
+| `nomemory` | Merge failed, nothing changed | `brew--nomemory--*.png` (36) | MATCH | - |
 
-**Verdict**: **PASS** — the built feature matches the operator-approved v6 design mocks exactly.
+How compared: the words of each state, in English and Spanish, against the same state of `design/prototype/brew.html` (numbers ignored); side by side with `design/screens/v6/` on the three sizes (day, latte, English); the other looks and Spanish by eye on contact sheets of all 468. v6 has no cherry or green pictures, so those are checked for the app's own tokens and readability, not against a mock.
 
-**Screenshots**: All state screenshots captured and compared in `design/screens/<iteration>/` (iteration v6). Verification completed via `factory-shots` and manual review of all 156 states.
+- Layout: the dialog is 384 px wide on computer and tablet and 364 px on phone. No sideways or inner scrolling in any picture. No page errors.
+- Contrast of dialog text, measured from screen pixels (`backup`, `closed`, `failed`, `sent`, `file`, `merged`, `limit`, `wrong`): lowest 4.67:1 (day green, `wrong`). All pass AA.
+- Small targets, as in the mocks: "i" 20×20 px, Close 43 px high.
+- **Keyboard, outside the mocks (not new: the 1.8.2 dialog had no focus handling either):** with the dialog open, Tab moves through the page behind it instead of the dialog. Escape closes it. This is a WCAG 2.2 AA focus-order problem; it needs its own fix (move focus in, keep it in, return it on close).
+- `34ad51c` (reload on Close after a merge, t_8ed772be) landed during this review and is not in this build. It changes what Close does, not what is drawn.
 
-**Design → code map**:
-- Back up or restore dialog: `src/shared/components/BackupDialog.tsx` (states: backup, backup-closed, backup-downloaded, backup-failed, backup-file, backup-limit, backup-merged, backup-nomemory, backup-noshare, backup-sent, backup-uptodate, backup-wrong)
-- Menu row: `src/shared/components/AppMenu.tsx` (states: more, menu)
-- Colour styles: `src/shared/lib/theme.ts` (latte, cherry, green)
-- Language support: `src/i18n/en.ts`, `src/i18n/es.ts`
-- Device states: captured via `factory-shots` and manual verification
+The data-loss results of the QA and second review are not judged here.
 
 ## QC gate — 2026-12-28 (t_43bfb38a)
 
