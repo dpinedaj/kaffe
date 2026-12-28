@@ -1083,20 +1083,35 @@ Figures: none - every number above was read from the running app, its stored dat
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
 Gate: GO
 
-## QA: browser tests share one build (t_f0fce6d6, build t_c0e95cf0)
+## QA: browser tests share one build (t_f0fce6d6, finished by t_8173d220; build t_c0e95cf0)
 
-Build under test: `49f182a`, fresh clone under `scratch/t_f0fce6d6/clone`.
+Build under test: `49f182a` (check 1 runs 1 to 3); checks 4 to 6 on a fresh clone of `a549c7c`, same code and tests.
+Logs: `A` = `scratch/t_f0fce6d6/logs/`, `B` = `scratch/t_8173d220/logs/`. `E` = `/home/daniel/dev/software-factory/bin/factory-e2e`.
 
 | # | Check | Command | Observed | Verdict |
 |---|---|---|---|---|
-| 1 | Three complete runs in a row, 4 workers, 0 failed, no 404 | | | pending |
-| 2 | Only the shared helper builds the current code | | | pending |
-| 3 | A run leaves `dist/` untouched | | | pending |
-| 4 | No server or temporary folder left behind | | | pending |
-| 5 | `QA_BASE_URL` still works | | | pending |
-| 6 | The tests can still fail; a broken build stops the run | | | pending |
-| 7 | Nothing weakened; same number of tests | | | pending |
-| 8 | No product file changed | | | pending |
+| 1 | Three complete runs in a row, 4 workers, 0 failed, no 404 | `E <clone> --workers=4`, no `QA_BASE_URL` (`scratch/t_f0fce6d6/three.sh`) | Runs 1 to 3: 486 of 486 each, 0 flaky, in 908, 1096 and 917 s; no 404 for the page and no missing build (`A/report1.json` to `report3.json`, `A/summary`). Other runs, some with failures, are listed under the table (`B/later-runs-failures.txt`) | PASS |
+| 2 | Only the shared helper builds the current code | `grep -rnE "npm.*build\|vite.*build" tests/e2e` | Current code: only `run-build.cjs`. The other two builds are of older versions (`icon-upgrade.spec.cjs`, `send-device.journeys.cjs`) (`B/check2.txt`) | PASS |
+| 3 | A run leaves `dist/` untouched | `sha256sum` of `dist/` before and after each run | Run 1: no `dist/` before or after. Runs 2 and 3: identical checksums (`A/dist-before-N`, `A/dist-after-N`). `dist-after-1b` differs because QA ran `npm run build --dry-run` in that clone at 16:54:59, which does build | PASS |
+| 4 | No server or temporary folder left behind | `E` on one file, `TMPDIR` set to an own folder (`B/check4.py`, `B/check6.py`) | Complete run (27 passed), failing run (3 failed) and Ctrl-C run (exit 130): no `kaffe-*` folder in `os.tmpdir()`, no preview server or builder 3 s after each. The same listing showed both during the complete and Ctrl-C runs (`B/check4.txt`, `B/check6.txt`). The old job (pid 2337580) had already exited and no `kaffe-e2e-*` folder of its was left; that says nothing about a stopped run, which the Ctrl-C run covers. `procs=2` after run 3: what they were can no longer be known | PASS |
+| 5 | `QA_BASE_URL` still works | Own logging server on a fresh build, first answering 200; `QA_BASE_URL=http://127.0.0.1:4612 E <clone> roast-finish.spec.cjs roast-date-focus.spec.cjs --workers=3` | 57 passed. My server logged 2226 browser requests, 127 of them page loads, no 404. No `[run-build]` line, no `kaffe-*` folder and no build process seen (`B/check5.txt`, `B/check5-requests.log`, `B/check5-run.log`) | PASS |
+| 6 | The tests can still fail; a broken build stops the run | `E <clone> roast-finish.spec.cjs --workers=3` with each break in the clone's `src/i18n/en.ts` | "No profile (clock only)" changed to "(timer only)": new build, 3 failed (desktop, tablet, phone) waiting for the old text, 27 passed. A type error: stopped after 11 s with `TS2322` and "The build for this test run failed", 3 failed, 27 did not run (`B/check6a-broken-text.log`, `B/check6b-type-error.log`) | PASS |
+| 7 | Nothing weakened; same number of tests | `git diff 49f182a^..49f182a`; `E <clone> --list` on both commits | 486 tests before and after, same names. No assertion, test, skip or retry weakened; the start-up wait for the server moved into the helper. One longer limit: `floating-layer` "share pages" now has 180 s, as it may be the first to wait for the build; it also no longer skips with `QA_BASE_URL` (`B/check7.txt`) | PASS |
+| 8 | No product file changed | `git diff --stat 49f182a^..49f182a -- src public vite package.json` | Empty; the commit changes `tests/e2e/` and `CONTRIBUTING.md` only (`B/check8.txt`) | PASS |
+
+**Other runs of check 1.**
+- `run1b` (16:42): 486 of 486.
+- `2b` (475 passed, 11 failed) and `3b` (478 passed, 8 failed): QA disturbed both. During `2b` other test runs were started in the same clone, which clears its results folder. During `3b` QA deleted every `kaffe-e2e-*` folder at 17:31, including the one being served (`B/old-session-commands.txt`). Neither counts as a clean or a failed run of the change; not every failure in them is explained by this.
+- A run at 17:42: 480 passed, 6 failed, with no interference found. Five hit the 60 s limit (four `icon-install`, one "Why?" brew altitude) and one is `brew-timer-rotate` "last 10 s". Traces: `A/run-1742-failures/`. The `icon-install` traces show long image comparisons. Run again alone: `icon-install` and `brew-timer-rotate` 75 of 75, "brew altitude" 6 of 6 (`B/rerun-failed.log`, `B/rerun-polish.log`), with the machine still loaded (load 10 to 21). No 404 and no missing build.
+- An attempt at about 16:17: 484 passed, 2 failed (`icon-install`, desktop, 60 s limit). Its log was overwritten; only the old session's note of it is left.
+
+**Open, not caused by this change:** those test files can fail on a busy machine. `brew-timer-rotate` "last 10 s" saw the highlighted step move from 0:00 to 0:45 while the screen was being turned, so it depends on timing.
+
+**Note:** at 17:05 the old `check-4-5-6.sh` edited `src/` in the real project, not a clone. The files match `HEAD` now; another card working in that folder during that run could have built the edited text.
+
+Tested: live (Chromium at desktop, tablet and phone sizes, local builds)
+
+Result: PASS
 
 ## Second review: Mon Dec 28 2026 (t_4418125b)
 
