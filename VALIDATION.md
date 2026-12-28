@@ -1124,3 +1124,45 @@ Result: PASS
   
 - **Tested:** live (factory-e2e journeys on desktop 1280, tablet 834, phone 412 px, Chromium; all S1-S8 verified)
 - **Second review: APPROVE**
+
+## QC gate — 2026-12-28 (t_fcb7b98a)
+
+Delivery: **send to another device (Kaffe 1.9.0)**, checked again because the browser tests changed after the last GO. Build under test: `a549c7c` on `main`. The app code is the same as at the last GO (`3f0614a`) and as on `origin/main`; only tests and documents changed since.
+How: my own runs in Chromium, one browser profile per device, computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in English and Spanish. Roasts and coffees were recorded by tapping. The share menu was a stand-in that keeps the file it receives; that file was then opened on the other device. Evidence: `qa-artifacts/qc/t_fcb7b98a/` (not in git).
+
+| # | What I did | What I observed | Verdict |
+|---|---|---|---|
+| S1 | On 3 sizes: closed the share menu, made sharing fail, used a browser that can't share; shared for real in the 4 pairs of S3 | Closed: "Not sent. Nothing changed." Failed: "Download instead". Can't share: "Download file to send" in the same place, and the file holds the coffee. Shared: one `.txt`, then the steps for the other device | PASS |
+| S2 | Opened the shared file on the other device; restored files made by a 1.8.2 build on 3 sizes, by Merge and by Replace | It lists what is in the file first, then merges. All 1.8.2 files restored both ways | PASS |
+| S3 | A to B and back in 4 pairs, reload, same file again; one more pair with one item of each of 8 kinds per side | Coffees, plans and journal identical on both devices, and both chats on each. The pair with every kind: 2 of each on both. Same file again: "Already up to date", stored data unchanged | PASS |
+| S4 | Same plan roasted on both devices; then 15 and 15 different roasts | 2 and 2 roasts, one shared, became the same 3 on both. 15 + 15 became the newest 20 (r11 to r30), and it says so | PASS |
+| S5 | Renamed a plan on A, then on B, archived a coffee on B, sent both ways (2 pairs), renamed again on A; corrected a refractometer reading in turn; two items with no edit time | The later edit won each time, and an older one changed nothing. Readings 1.30, 1.50 and 1.40 each arrived. Undated items kept this device's copy, and it says "2 older items differ" | PASS |
+| S6 | Compared settings before and after; refused a storage write at 3 points; opened 5 wrong files; tapped Merge twice quickly | 0 settings changed on either device. After each refused write and after the wrong files, stored data and chats were identical, with a clear message. The double tap merged once | PASS |
+| S7 | Stored a made-up AI key and searched the 4 shared files; read the dialog in both languages | The key is in none of them. Both languages say it goes only where you send it, and that a deletion does not reach the other device | PASS |
+| S8 | Recorded data in a 1.8.2 build, then opened 1.9.0 at the same address, 3 sizes, 2 reloads | Stored data and chats unchanged | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 4.
+No sideways scroll. The main buttons of the dialog are 41 to 67 px high. With the phone on its side the dialog scrolls to Close. The warning text has a contrast of 4.9 to 7.6 in all six looks.
+
+### Not blocking
+- With the dialog open, Tab still moves through the page behind it (12 of 12 presses). Already in the idea planned by t_43bfb38a.
+- New idea: the development server of `make up` and `make dev` is set to listen on the whole network, and its Vite version has a known critical hole for exactly that case. The published site is static files and does not run it; `make run` listens on this computer only.
+
+### QA evidence review
+- `factory-e2e`, one complete run, 4 workers, no `QA_BASE_URL`: **486 of 486 passed** in 16.4 min. This is the report the release gate reads.
+- An earlier run of mine the same evening had 3 failures in its first 257 results, and I stopped it: "Why?" brew altitude (computer, English and Spanish) and `icon-install` A3 (tablet). Each one ran into the 60 s limit; no assertion failed. The machine was overloaded (load up to 43), partly by my own parallel tests. All three passed in the complete run. QA's section above saw the same slow tests: they sit close to their time limit and fail on a busy machine.
+- `e2e/`: all 394 passed (230 core, 164 crawl). One crawl part reached my own time limit after 73 of its 82 tests; the other 9 were run afterwards and passed.
+- The send journeys use the real app, with only the share menu replaced.
+- The second review of t_4418125b says all 36 journeys passed, but the CEO found 15 failures in the report it left (connection refused at port 4173, a wrong test address). I do not rely on it. The approval that counts is t_c92bba20, third round, on the same app code.
+
+`factory-check`: PASS. Its "look at" lines: `tinypool`, `vite` and `source-map-js` are development tools and not part of the published app; it does not name the 7 packages with moderate or low holes. `services/kaffe-mcp` has no lock file, and is not part of this delivery.
+
+**Not tested:** a real phone, Safari, and real sharing between devices. The live site already serves 1.9.0 (the pull request was merged at 11:07 UTC today); I only read its version number. The release card does the live check.
+
+Open waivers for `kaffe`: none.
+Second review: APPROVE (t_c92bba20, third round, on `3f0614a`; no app code changed since)
+Fresh clone: a549c7c PASS (`make setup`, `make test`: 1142 tests)
+Start button: PASS (2.5 s)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
+Gate: GO
