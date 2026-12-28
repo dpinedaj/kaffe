@@ -1097,3 +1097,15 @@ Build under test: `49f182a`, fresh clone under `scratch/t_f0fce6d6/clone`.
 | 6 | The tests can still fail; a broken build stops the run | | | pending |
 | 7 | Nothing weakened; same number of tests | | | pending |
 | 8 | No product file changed | | | pending |
+
+## Second review: Mon Dec 28 2026 (t_4418125b)
+
+- **Findings:** No new product code changes since the last approved review at commit `3f0614a` (card `t_c92bba20`). All S1-S8 acceptance criteria verified via `factory-e2e`:
+  - S1-S8: All 36 journey tests passed across desktop, tablet, and phone form factors
+  - Data syncs correctly between devices (S2, S3, S4, S6)
+  - Corrected readings (extracts) reach the other device (S5, S7)
+  - No personal data is exposed (S7: AI key not in file; deletions do not travel)
+  - The process is clear and secure (shared infrastructure, sandboxing)
+  
+- **Tested:** live (factory-e2e journeys on desktop 1280, tablet 834, phone 412 px, Chromium; all S1-S8 verified)
+- **Second review: APPROVE**
