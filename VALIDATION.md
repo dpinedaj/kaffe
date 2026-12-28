@@ -1042,3 +1042,43 @@ No defect blocks the release.
 Test scripts: `scratch/t_c92bba20/` (`live.cjs`, `live2.cjs`, `live5.cjs`, `exit-paths.mjs`, `mod.test.ts`, `round.test.ts`, `round3.test.ts`; not in git). My servers are stopped.
 
 Second review: APPROVE
+
+## QC gate — 2026-12-28 (t_43bfb38a, round 2)
+
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `99626fe` on `main` (app code `3f0614a`), from a fresh clone.
+**It does what was promised.** The three defects of the first round (D1 Send screen missing, D2 later edits not travelling, D3 preferences written and roast log lost) are gone.
+How: Chromium, one browser profile per device, computer 1280×720, tablet 834×1194 touch, phone 412×915 touch. Pairs: computer and phone, phone and tablet (English); tablet and phone, phone and computer (Spanish). The share menu was a stand-in that keeps the file it receives; that file was then opened on the other device. Roasts and coffees were recorded by tapping. Evidence: `qa-artifacts/qc/t_43bfb38a/r2/` (not in git).
+
+| # | What I did | What I observed | Verdict |
+|---|---|---|---|
+| S1 | Opened "Back up or restore" from the menu on 3 sizes: shared, closed the share menu, made sharing fail; then a browser that can't share | Shared: one `.txt` with everything, then the steps for the other device. Closed: "Not sent. Nothing changed." Failed: an offer to download instead. Can't share: "Download file to send" in the same place, and it saved the file | PASS |
+| S2 | Opened the shared file on the other device; restored files made by a 1.8.2 build on 3 sizes, by Merge and by Replace | It lists what is in the file first (for example 2 coffees, 2 plans, 2 roasts, 2 chats) and merges on tapping Merge. All 1.8.2 files restored both ways | PASS |
+| S3 | A to B and B to A in 4 pairs, then reload, then the same file again; one more pair with one item of every kind on each side | Both coffees, plans, roasts and chats on both devices, stored content identical. The pair with every kind: 2 of each of the 8 kinds on both. Same file again: "Already up to date", stored data unchanged | PASS |
+| S4 | Roasted the same plan on both devices; then 15 and 15 different roasts | 2 and 2 roasts, one shared, became the same 3 on both. 15 + 15 became the newest 20 (r11 to r30), and it says so | PASS |
+| S5 | Renamed the same plan on A, then on B, archived a coffee on B, sent both ways (2 pairs); renamed again on A; corrected a refractometer reading in turn on each; two items with no edit time | B's later name and the archived coffee reached A; A's older name did not overwrite B; A's last name then reached B. Readings 1.30, 1.50 and 1.40 each arrived. Items with no edit time kept this device's copy, and it says "2 older items differ" | PASS |
+| S6 | Compared all other stored settings before and after the merges, with different theme, colours and timer sound; made storage refuse a write at three different points; opened 5 wrong files; tapped Merge twice quickly | 0 settings changed on either device. After each refused write and each wrong file, stored data and chats were identical and the message was clear. The double tap merged once | PASS |
+| S7 | Stored a made-up AI key and searched the 4 shared files; read every text in English and Spanish | The key is not in any file. Both languages say it goes only where you send it, and that a deletion does not reach the other device. The menu says "Sync by hand", and no text promises automatic sync | PASS |
+| S8 | Recorded a roast and a coffee in a 1.8.2 build, then opened 1.9.0 at the same address, 3 sizes, 2 reloads | Stored data and chats unchanged, all of it listed. Merged data still there after a reload | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 4.
+Dialog buttons are 41 to 67 px high, there is no sideways scroll, and with the phone on its side the dialog scrolls to Close.
+
+### Not blocking (one idea card filed)
+- With the dialog open, Tab moves through the page behind it (12 of 12 presses). Escape closes it. 1.8.2 did the same.
+- From the second review: no warning when the chats can't be read, a second open tab can overwrite a merge, and a reading corrected on a device still on 1.8.2 stays behind without a note.
+
+### QA evidence review
+- The journeys in `send-device.journeys.cjs` check outcomes: every kind of item on both devices, stored data before and after, the key, and a real 1.8.2 build. They use the real app with only the share menu replaced.
+- The "QC gate" heading inside QA's section above is QA's own. It is not this gate, and I did not rely on it.
+- `factory-e2e`, all journeys on 3 sizes, in separate copies so they don't rebuild each other's files: 485 of 486 passed. The other one ("Why?" brew altitude, tablet, Spanish) ran out of time while the machine was busy, and passed when run again.
+- `e2e/`: 393 of 394 passed at first. The one that did not, "Why?" tap size at 412 px in English, then passed 16 times out of 16. This delivery does not touch that part of the app; the test probably measures while the sheet is still moving.
+
+**Not tested:** a real phone, Safari (its engine does not start on this machine), and real sharing between devices. They are checked after release.
+
+Open waivers for `kaffe`: none.
+Second review: APPROVE (t_c92bba20, third round, on `3f0614a`; no app code changed since)
+Fresh clone: 99626fe PASS (`make setup`, `make test`: 1142 tests)
+Start button: PASS (5.7 s)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
+Gate: GO
