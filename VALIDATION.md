@@ -999,3 +999,46 @@ Gate: GO
 Fresh clone: a3f6ec6 PASS
 Tested: live
 Gate: GO
+
+## Second review, third round: 2026-12-28 (t_c92bba20)
+
+Scope: Kaffe 1.9.0 at `3f0614a`, after the fix for F4, against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium at computer size, on fresh builds of 1.9.0 and 1.8.2 (`67442f0`), one browser profile per device. The journeys ran at computer, tablet and phone size. List limits, random round trips and green lot and cupping edits ran through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
+`npm test`: 1142 passed. `npx tsc -b`: clean. `factory-e2e . merge-edits send-device`: 57 passed.
+
+No defect blocks the release.
+
+### F4, a corrected reading: fixed
+
+| Tried | Observation |
+|---|---|
+| Measure by tapping: 1.30 on B, sent to A; 1.50 on B, sent; 1.40 on A, sent back | A shows 1.30, then 1.50; B then shows 1.40. Each says "Updated: 1 journal entry". Sending again both ways says "Already up to date". One entry, also after a reload |
+| B corrects to 1.50, then A gets a later taste (written into A's storage) while it holds 1.30 | Both devices end with 1.50 and A's taste. The later taste does not bring back the old reading |
+| A reading from 1.8.2 (no save time), corrected in 1.9.0, then the 1.8.2 file again | The correction stays |
+| Files with a save time that is text, a number or an object | Ignored; this device's reading stays |
+| A file with a save time in the year 2999 | It wins, as the later one; a correction made on this device after it still sticks |
+
+### The points asked for
+
+| Point | Observation | Result |
+|---|---|---|
+| Loss and order | 400 random pairs with save times present and absent, A to B and back: both end equal, and the same file again changes nothing. 4186 stored tastes and readings compared with the latest one of either side: all match | PASS |
+| Limits | 100 + 100 taste notes: all 100 newer ones stay, also after one more taste. All 20 newer extraction readings stay. Journal 15 + 15: 20 kept, the old file adds 0 | PASS |
+| Leaving the dialog | Merge, then Close or Escape, then an edit: everything merged is still stored. Replace, then Close, Escape or outside tap: the restored plan stays | PASS |
+| Rollback | A refused write: "Nothing changed", storage and chats identical | PASS |
+| Coach chats | The later chat wins, one only on A stays, a new one is added. A write that fails halfway leaves the store as it was, and the dialog says so | PASS |
+| Edit times | Later edits of coffees, plans, green lots, cuppings, readings and tastes win | PASS |
+| 1.8.2 backups in 1.9.0 | Merge and Replace work; the second merge says "Already up to date" | PASS |
+| 1.9.0 file in 1.8.2 | Merge adds new items and chats; Replace works; its file merges back with the roasts of both | PASS |
+| AI key | With a made-up key stored, neither the key nor its storage name is in the file | PASS |
+
+### Minor, not blocking
+
+- **M1, still there** (`readIdbSection` in `src/shared/lib/backup.ts`): when reading the Coach chats fails, the download holds no chats and says nothing. Replace with that file would delete the other device's chats. Fix: say that the chats are missing.
+- **M2, still there (read only):** a chat saved in another tab while a merge refills the store could be lost. Fix: read and refill in one transaction.
+- **M3, not run again:** an edit in a second open tab erases what was just merged; 1.8.2 loses edits the same way. Fix: reload the lists when another tab changes them.
+- **M4, new** (`tally` in `src/shared/lib/backup.ts`): a reading corrected on a device still on 1.8.2 has no save time, so 1.9.0 keeps its own timed one and does not say that the two differ. It ends once both devices run 1.9.0. Fix: count it in the "no edit date" line.
+
+Test scripts: `scratch/t_c92bba20/` (`live.cjs`, `live2.cjs`, `live5.cjs`, `exit-paths.mjs`, `mod.test.ts`, `round.test.ts`, `round3.test.ts`; not in git). My servers are stopped.
+
+Second review: APPROVE
