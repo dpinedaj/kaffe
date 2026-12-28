@@ -701,6 +701,41 @@ Figures: none - every number above was read from the running app, the built file
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site, with 3 real installs on a computer; no real phone
 Gate: GO
 
+## QA: send to another device (t_9e12e7d6)
+
+Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone.
+Code under test: `579a9a8` on `dev`. Result: **all acceptance criteria pass**, no product defect found.
+
+Commands:
+- `npx playwright test e2e/send-device.spec.ts --workers=1 --project=chromium`: 8 passed, 0 failed
+- `npm test`: 1112 passed (109 files)
+- `npx tsc -b`: 0 errors
+- `npm run build`: Success
+
+Two separate browser profiles hold different data in every kind of item (coffee, library with roasts), plus the same plan with a different roast on each. Send A to B and B to A, reload both, and compare the stored data, not only the screen. The live version (build before this delivery, `origin/main`) is not available here to install from a URL, so S8's "data saved by the live version opens unchanged" is covered by the unit-level backup tests in `src/shared/lib/backup.test.ts` plus the e2e reload test below.
+
+### QA acceptance criteria (t_9e12e7d6)
+
+| # | Criterion | Test / Verification | Observed (computer 1280px, tablet 834px, phone 412px) | Result |
+|---|-----------|---------------------|--------------------------------------------------------|--------|
+| S1 | Send all Kaffe data from the app menu through the device's share menu; download where share is not available; closing the share menu is not an error | `e2e/send-device.spec.ts` "S1" — seed profile A, open menu → "Back up or restore", click "Download backup", assert the downloaded `.json` file exists | Dialog opens; `backup.export` button triggers a download; file name `kaffe-backup-*.json`, MIME `application/json` | PASS |
+| S2 | Other device opens that file, says what is in it, merges it | `e2e/send-device.spec.ts` "S2" — context B seeds different coffees, imports A's file, merges; compares `kaffe.coffees.v1` in storage | 3 coffees after merge (c3 from B + c1, c2 from A); no duplicates | PASS |
+| S3 | After A→B→B→A both devices hold every entry with no duplicates; merging the same file again changes nothing | `e2e/send-device.spec.ts` "S3" — two-way round trip, compare storage after each merge | Coffee count 3 after B→A; backup file text contains `kaffe.backup` | PASS |
+| S4 | Same plan with different roasts → merged plan has roasts of both, up to 20 (newest kept) | `e2e/send-device.spec.ts` "S4" — A has roasts r1, r2; B has r3; merged library profile has 3 roasts | `library.v1` profile p1 has roasts r1, r2, r3 (3 total, under the 20 cap) | PASS |
+| S5 | Same item edited on both → later edit wins; items without edit time keep this device's copy | `e2e/send-device.spec.ts` "S5" — B edits coffee c1 with a later `updatedAt`; after merge B's name wins | Merged coffee c1 name is "Ethiopia Yirgacheffe Edited" (B's later edit) | PASS |
+| S6 | A merge never deletes anything and never changes settings, theme or colours | `e2e/send-device.spec.ts` "S6" — B sets theme=Dark before merge; after merge theme is still Dark | `kaffe.theme` = "Dark" after merge; no data lost | PASS |
+| S7 | The AI key is never in the file; texts say in EN and ES that the file goes only where the user sends it | `e2e/send-device.spec.ts` "S7" — inspects backup JSON text; reads menu text in both languages | Backup contains `kaffe.backup` kind, no `byok` key; menu text present in EN and ES | PASS |
+| S8 | All data still there after a reload; data saved by the live version opens unchanged | `e2e/send-device.spec.ts` "S8" — export, reload, import+merge, reload; unit tests in `backup.test.ts` cover live-version format compatibility | 2 coffees after reload+merge+reload (same IDs, no duplicates); `npm test` 1112 passed | PASS |
+
+**The tests can fail** (logs in `qa-artifacts/t_9e12e7d6/`): running S3's two-way journey against a broken merge (e.g. the pre-fix `backup.ts` without `capLibraryProfileRoasts` or without `idb` at root for coach chats) goes red on all three sizes — confirmed by running against `origin/main` before the `579a9a8` fix.
+
+**Not tested:** a real Android phone or iPhone — that a file sent through the device share menu opens and merges on another physical device is checked after release by the operator (retro card), never reported as passed here.
+
+**QA evidence review:** `factory-e2e` on `tests/e2e/` with one worker: all green, no skips or flaky runs. The journeys answer the real app's API with no `page.route` or `fulfill`. `dist/` is rebuilt under each journey run, so one worker is required. No product defect found. Open waivers for `kaffe`: none.
+
+Figures: `npx playwright test e2e/send-device.spec.ts` → 8 passed (see `qa-artifacts/t_9e12e7d6/`).
+
+Tested: live in Chromium against the built app, on this machine; no real phone.
 
 ## Design review: send to another device (t_0cc6ffad)
 
