@@ -801,3 +801,48 @@ Start button: PASS (4.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
 Gate: NO-GO
+
+## Second review: 2026-12-28 (t_c92bba20)
+
+Scope: Kaffe 1.9.0 at `99d1ffc` (app code `25e9bb6`), against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium at 1280 px, on builds of 1.9.0 and 1.8.2 (`67442f0`) served side by side, one browser profile per device. The list limits (F2) were run through the app's own save functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`, tablet and phone sizes. `npm test`: 1120 passed; `npx tsc -b`: clean.
+
+### Defects that block the release
+
+- **F1, critical: closing the result without reloading erases what was just merged.** `src/shared/components/BackupDialog.tsx` (`onClose`: Close, Escape, tap outside). The app keeps the lists it had before the merge, and its next save writes them over the merged ones.
+  - Seen: A has Plan A, merges a file with Plan B, storage holds both. Close, rename Plan A: storage holds only "Plan A2". The same with Escape, and with coffees (Coffee B gone after renaming Coffee A). With "Reload to see it" first, both stay.
+  - After "Replace everything" and Close, the rename puts the old list back and loses the restored plan.
+  - 1.8.2 does the same, but this delivery makes merging the normal way to move data. Fails S3 and S6.
+  - Fix: once a merge or replace has written, every way out of the dialog must reload the page or refresh the app's lists.
+- **F2, major: a merge ignores the limits of three lists, and later use drops merged entries silently.** `src/shared/lib/backup.ts` (`mergeList` adds the file's items at the end).
+  - Taste notes (`tasteLog.ts`, first 120 kept): 100 older on A and 100 newer from B give 200. Saving one more taste leaves all 100 of A's and 19 of B's: 81 newer notes are gone while older ones stay.
+  - Extraction history (24 kept): of B's 20 newer readings, 3 are left after one more reading.
+  - Journal (newest 20 per coffee): 15 + 15 brews of one coffee report "15 added", 30 are stored, 20 are shown, with no note. After the next save, merging A's old file reports 10 added again although nothing new appears.
+  - Fails S3 and S6. Fix: sort these lists newest first and apply each list's own limit in the merge, count only what stays, and say when older entries were left out. Raising the taste limit is an option.
+- **F3, major: a taste or a refractometer reading added to a brew that both devices have never travels.** `mergeItemFor`, `src/brew/lib/journal.ts` (`recordTaste`, `recordExtract` write no edit time).
+  - Seen: both hold one brew, B's copy has a taste. A merges B's file: "Already up to date", plus "1 older item differs and has no edit date". A's brew stays without the taste, although the edit was made in 1.9.0. Sending again never fixes it.
+  - Fails S3 and S5. Fix: join journal entries by field as roasts are, or give them an edit time.
+
+### Minor
+
+- **M1:** `readIdbSection` turns a failed read of Coach chats into "no chats". With the read forced to fail, the download said "File downloaded" and held no chats; nothing told the user. Using that file with Replace would delete the chats. Say that the chats are missing. The function is older than this delivery.
+- **M2:** a chat saved in another tab between reading the store and refilling it would be lost, because the merge clears it in a second transaction. Read only, not reproduced. A merge needs no clear: write only the added and changed chats.
+- **M3:** another open Kaffe tab keeps old lists as in F1 (no `storage` listener for them). Read only.
+
+### Asked for, and what I saw
+
+| Point | Observation | Result |
+|---|---|---|
+| Loss and order in `mergeList` | F2, F3 | FAIL |
+| `mergeRoasts` (now `joinRoasts`) | One plan with `r1` on one side and `r2` on the other ends with both, oldest first. The limit of 20 is covered by the unit tests, which pass | PASS |
+| Rollback | A refused write to the green lots: "Nothing changed", storage identical, chats untouched | PASS |
+| Coach chats | The later chat wins both ways, a chat only on A stays, a new one is added. A write that failed halfway left the store as it was and the dialog says chats were skipped | PASS |
+| Edit times | A later edit reaches the other device for coffees and plans; journal entries have none (F3) | FAIL |
+| 1.8.2 backups in 1.9.0 | A backup made by the 1.8.2 build merges and replaces, chats included on merge. A second merge says "Already up to date" and changes nothing. The timer sound setting stays on merge | PASS |
+| 1.9.0 file in 1.8.2 | Merge adds new items and chats and keeps its own copy of shared ones; Replace works; the plan opens and can be renamed. Its file merges back into 1.9.0 with both devices' roasts | PASS |
+| AI key | With a made-up key stored, neither the key nor its storage name is in the file | PASS |
+| Spanish | The first screen says the file goes only where you send it and the key is never in it | PASS |
+
+Test scripts: `scratch/t_c92bba20/` (`live.cjs`, `live2.cjs`, `mod.test.ts`; not in git). My servers are stopped.
+
+Second review: CHANGES REQUESTED
