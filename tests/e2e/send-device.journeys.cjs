@@ -545,6 +545,33 @@ exports.define = function define({ test, expect, factory }) {
     }
   })
 
+  // Found by the second review (t_c92bba20). Red on 25e9bb6 until the fix cards land.
+  test('S3/S6: after a merge, Close instead of Reload and one more edit erases nothing (t_8ed772be)', async ({ browser }, info) => {
+    test.setTimeout(90_000)
+    const a = await device(browser, info, { storage: asStorage({ 'kaffe.coffees.v1': [coffee('c-a', 'Coffee a')] }) })
+    const b = await device(browser, info, { storage: asStorage({ 'kaffe.coffees.v1': [coffee('c-b', 'Coffee b')] }) })
+    const dialog = await mergeInto(a, await send(b))
+    await expect(dialog.getByRole('status')).toContainText('Merged')
+    await close(dialog)
+    // No reload from here on: the person just carries on.
+    await visible(a.getByRole('button', { name: /^My coffees/ }).or(a.getByTestId('tile-coffee'))).click()
+    const mine = a.getByRole('dialog').filter({ has: a.getByRole('heading', { name: 'My coffees', exact: true }) })
+    if (!(await mine.count())) await visible(a.getByRole('button', { name: /^My coffees/ })).click()
+    await mine.getByRole('button', { name: /^Coffee a/ }).first().click()
+    await mine.getByRole('button', { name: 'Archive', exact: true }).click()
+    await expect(mine.getByRole('button', { name: /Archived \(1\)/ })).toBeVisible()
+    expect(ids(await everything(a))['kaffe.coffees.v1']).toEqual(['c-a', 'c-b'])
+  })
+
+  test('S3/S5: a taste added on B to a brew both have reaches A (t_658bac71)', async ({ browser }, info) => {
+    const brew = { at: day(3), lot: 'coffee:c1', method: 'v60', recipe: 'Brew', doseG: 15, waterG: 250, ratio: 16.7, grind: 'medium' }
+    const taste = { balance: 'balanced', strength: 'right' }
+    const a = await device(browser, info, { storage: asStorage({ 'kaffe.journal.v1': [brew] }) })
+    const b = await device(browser, info, { storage: asStorage({ 'kaffe.journal.v1': [{ ...brew, taste }] }) })
+    await mergeInto(a, await send(b))
+    expect((await everything(a))['kaffe.journal.v1'][0].taste).toEqual(taste)
+  })
+
   if (!factory) return
 
   test('S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores', async ({ browser }, info) => {

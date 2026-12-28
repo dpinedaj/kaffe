@@ -806,6 +806,8 @@ Gate: NO-GO
 
 ## QA: send to another device, second round (t_5cb1fb4c)
 
+**Result: FAIL. S3, S5 and S6 do not pass on `25e9bb6`.** S1, S2, S4, S7 and S8 pass.
+
 **The section "QA: send to another device (t_9e12e7d6)" is withdrawn.** It passed S1 to S8 while the Send screen did not exist. Its tests could not fail for what it claimed, it ran at one size, and the evidence folder it names does not exist.
 
 Tested: live (production build in Chromium, two browser profiles as two devices, computer, tablet and phone sizes with touch on the last two). The share menu is a stand-in that records the file the app hands it. Not on a real phone.
@@ -821,10 +823,10 @@ Data is put in storage in the app's own format; the edits, merges, sends, look c
 |---|---|---|---|---|
 | S1 | From the app menu: Send, with the share menu closed, failing, then working; then a browser that cannot share | One `.txt` with every kind of item reaches the share menu. Closed: "Not sent. Nothing changed.", no error. Failed: Download is offered. No sharing: Download takes the place of Send | Send is never offered (`red-S1.log`) | PASS |
 | S2 | B opens the file A sent | The picker accepts `.txt`. The counts of the 9 kinds are listed and nothing is stored until Merge; then the same counts under "Added". A backup made in 1.8.2 restores (in the S8 test) | Opening a file merges it at once (`red-S2.log`) | PASS |
-| S3 | A to B, B to A, reload both, same file again on A | Both hold the same coffees, recipes, journal, taste, extraction, plans, roasts, green lots, cuppings, roast sessions and Coach chats, each once. A roast log imported on B only reaches A. Second merge: "Already up to date", nothing changes | A roast both have keeps only this device's fields (`red-S3.log`) | PASS |
+| S3 | A to B, B to A, reload both, same file again on A | Both hold the same coffees, recipes, journal, taste, extraction, plans, roasts, green lots, cuppings, roast sessions and Coach chats, each once. A roast log imported on B only reaches A. Second merge: "Already up to date", nothing changes **But:** merged items are erased after Close without Reload (t_8ed772be), and a taste added to a brew both have does not travel (t_658bac71). | A roast both have keeps only this device's fields (`red-S3.log`) | FAIL |
 | S4 | One plan, 15 different roasts on each, both ways | Both keep the newest 20 (`r11`–`r30`); the result says the oldest were left out | The oldest 20 are kept (`red-S4.log`) | PASS |
-| S5 | A renames a coffee, plan, green lot and recipe by tapping; then B renames the same ones. A's older file goes to B, B's to A | B keeps its names; A takes B's. Undated items that differ stay as each device had them | This device always wins (`red-S5a.log`); the file always wins (`red-S5b.log`) | PASS |
-| S6 | A and B pick theme and colours by tapping; storage refuses one write; four bad files (cut, not Kaffe, newer, too big); then a real merge | Failed merge and refused files change nothing. After the merge every item B had is still there; theme, colours and every preference are as before | No roll-back (`red-S6a.log`); preferences written (`red-S6b.log`) | PASS |
+| S5 | A renames a coffee, plan, green lot and recipe by tapping; then B renames the same ones. A's older file goes to B, B's to A | B keeps its names; A takes B's. Undated items that differ stay as each device had them **But:** a taste added later on one device to a shared brew does not win: it never arrives (t_658bac71). | This device always wins (`red-S5a.log`); the file always wins (`red-S5b.log`) | FAIL |
+| S6 | A and B pick theme and colours by tapping; storage refuses one write; four bad files (cut, not Kaffe, newer, too big); then a real merge | Failed merge and refused files change nothing. After the merge every item B had is still there; theme, colours and every preference are as before **But:** after Close without Reload, the next edit deletes what was merged (t_8ed772be). | No roll-back (`red-S6a.log`); preferences written (`red-S6b.log`) | FAIL |
 | S7 | With an AI key stored: send and download, in English and Spanish | The key is in neither file. Both languages say the file goes only where you send it, and that deleting on one device does not delete on the other | The key goes into the file (`red-S7.log`) | PASS |
 | S8 | Build 1.8.2 (`67442f0`), save a coffee, green lot and plan in it by tapping (other kinds placed in storage), swap to this build on the same address, reload twice | Stored data and chats are identical after the update, and the coffee, lot and plan are on screen | The new version rewrites stored coffees on start (`red-S8.log`) | PASS |
 
@@ -833,6 +835,19 @@ The same tests on `a69ef4d`, the build the first round passed: all 8 red (`red-o
 **Limits:** no edit by tapping for Coach chats (renaming one needs the coach panel; not exercised) or cuppings (the app can only add or delete them), so "later edit wins" is shown for coffees, recipes, plans and green lots. Not tested: a real phone, Safari, real sharing of a `.txt` between devices.
 
 Figures: none - every number above is a test count or a value the tests assert
+
+### Defects found by the second review (t_c92bba20), and my re-run
+
+My first tests passed S3, S5 and S6 because they always tapped Reload after a merge and gave the two devices different brews. Two tests added since are red on a build of `25e9bb6` on computer, tablet and phone (`defects-25e9bb6.log`):
+
+| Test | Expected | Observed | Fix card |
+|---|---|---|---|
+| S3/S6: merge, Close instead of Reload, archive a coffee | Both coffees stored | The merged coffee is gone | t_8ed772be |
+| S3/S5: B has a taste on a brew both have; A merges B's file (brews placed in storage) | A's brew has the taste | No taste | t_658bac71 |
+
+The third finding, list limits dropping merged taste notes, readings and brews (t_47ad5006), is the reviewer's observation; I did not re-run it and have no test for it yet. It is open against S3 and S6.
+
+The 24 passes above and the 468-test run were made before these two tests were added. With them, `factory-e2e . send-device-qa` and the CI run stay red until the fixes land.
 
 
 ## Second review: 2026-12-28 (t_c92bba20)
