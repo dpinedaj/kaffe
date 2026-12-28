@@ -7,6 +7,7 @@ import { loadLibrary, saveLibrary, upsertProfile, withRoastRecord, type SavedPro
 import { loadCoffees, setCoffeeArchived, upsertCoffee, type Coffee } from "./brew/lib/coffees";
 import { loadLots, saveLots, upsertLot } from "./roast/lib/green";
 import { loadCuppings, saveCuppings } from "./roast/lib/cupping";
+import { loadJournal, recordBrew, recordExtract, recordTaste, type JournalEntry, type JournalExtract, type JournalTaste } from "./brew/lib/journal";
 
 type Device = Map<string, string>;
 let disk: Device = new Map();
@@ -160,5 +161,57 @@ describe("edits travel between devices", () => {
     expect(report.keptUndated).toMatchObject({ coffees: 1, library: 0 });
     expect(report.trimmedPlans).toHaveLength(1);
     expect(loadLibrary()[0].roasts).toHaveLength(20);
+  });
+});
+
+describe("a taste or reading added to a brew both devices have", () => {
+  const at = "2026-12-01T09:00:00.000Z";
+  const brew: JournalEntry = { at, lot: "coffee:c1", method: "v60", recipe: "Brew", doseG: 15, waterG: 250, ratio: 16.7, grind: "medium" };
+  const taste: JournalTaste = { balance: "balanced", strength: "right" };
+  const extract: JournalExtract = { tds: 1.35, ey: 20, unit: "tds" };
+  const addTaste = () => recordTaste(brew.lot, taste, brew);
+  const addExtract = () => recordExtract(brew.lot, at, extract);
+  const nothing = () => undefined;
+
+  it.each([
+    ["a taste only on B", nothing, addTaste, { taste }],
+    ["a reading only on B", nothing, addExtract, { extract }],
+    ["a taste on A and a reading on B", addTaste, addExtract, { taste, extract }],
+  ])("%s reaches both", async (_, onA, onB, expected) => {
+    recordBrew(brew);
+    const A = disk;
+    const B: Device = new Map(A);
+    onA();
+    const fromA = send();
+    disk = B;
+    onB();
+    const fromB = send();
+
+    for (const [device, file, gains] of [[A, fromB, true], [B, fromA, onA !== nothing]] as const) {
+      disk = device;
+      const report = await merge(file);
+      expect(loadJournal()).toEqual([{ ...brew, ...expected }]);
+      expect(report.updated.journal).toBe(gains ? 1 : 0);
+      expect(report.keptUndated.journal).toBe(0);
+      const once = new Map(disk);
+      const again = await merge(file);
+      expect(disk).toEqual(once);
+      expect(again.changed).toBe(false);
+      expect(again.keptUndated.journal).toBe(0);
+    }
+  });
+
+  it("two different readings keep this device's and say so", async () => {
+    recordBrew(brew);
+    const A = disk;
+    disk = new Map(A);
+    recordExtract(brew.lot, at, { ...extract, tds: 1.4 });
+    const file = send();
+    disk = A;
+    addExtract();
+    const report = await merge(file);
+    expect(loadJournal()[0].extract).toEqual(extract);
+    expect(report.keptUndated.journal).toBe(1);
+    expect(report.updated.journal).toBe(0);
   });
 });

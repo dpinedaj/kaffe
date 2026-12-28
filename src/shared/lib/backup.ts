@@ -386,14 +386,20 @@ function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur:
   if (differs) report.updated[kind]++;
   // A plan's roasts are joined, so a difference in them alone is not a copy that was left behind.
   const skip = kind === "library" ? ["roasts"] : [];
-  if (editTimeOf(cur) === undefined && editTimeOf(inc) === undefined && contentText(cur, skip) !== contentText(inc, skip)) {
+  // A journal entry is joined by field, so only a field both sides have, differently, is left behind.
+  const other = kind === "journal" ? { ...(merged as object), ...(inc as object) } : inc;
+  const mine = kind === "journal" ? merged : cur;
+  if (editTimeOf(cur) === undefined && editTimeOf(inc) === undefined && contentText(mine, skip) !== contentText(other, skip)) {
     report.keptUndated[kind]++;
   }
 }
 
-/** Two versions of the same list item: the later edit wins (see incomingIsLater). Library plans also keep the
+/** Two versions of the same list item: the later edit wins (see incomingIsLater). Journal entries have no edit
+ * time and are joined by field: a taste or reading added on either side stays, and where both have one, this
+ * device's does. Library plans also keep the
  * roasts of both sides, up to MAX_ROAST_RECORDS. */
 function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown, report: RestoreReport): unknown {
+  if (spec.key === "kaffe.journal.v1") return { ...(inc as object), ...(cur as object) };
   const winner = incomingIsLater(cur, inc) ? inc : cur;
   if (spec.key !== "kaffe.library.v1") return winner;
   const roasts = joinRoasts(
