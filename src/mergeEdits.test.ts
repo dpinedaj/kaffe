@@ -158,7 +158,7 @@ describe("edits travel between devices", () => {
     const report = await merge(file);
     expect(loadCoffees()[0].name).toBe("Shared bag");
     expect(report.keptUndated).toMatchObject({ coffees: 1, library: 0 });
-    expect(report.trimmedPlans).toBe(1);
+    expect(report.trimmedPlans).toHaveLength(1);
     expect(loadLibrary()[0].roasts).toHaveLength(20);
   });
 });

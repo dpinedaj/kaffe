@@ -85,7 +85,7 @@ async function openBackupDialog(page: Page) {
 async function exportBackup(page: Page): Promise<File | null> {
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: en["backup.export"] }).click(),
+    page.getByRole("button", { name: new RegExp(`^(${en["backup.export"]}|${en["backup.downloadToSend"]})`) }).click(),
   ]);
   if (!download) return null;
   const buf = await readFile(await download.path());
@@ -281,7 +281,8 @@ test.describe("S1–S8: Send to another device", () => {
     expect(text).not.toContain("byok");
     expect(text).toContain("kaffe.backup");
 
-    await expect(page.getByRole("button", { name: en["backup.export"] })).toBeVisible();
+    await expect(page.getByRole("dialog")).toContainText(en["backup.downloadedTitle"]);
+    await expect(page.getByRole("dialog")).toContainText(en["backup.noDelete"]);
   });
 
   test("Edge: damaged file (not JSON) → merge fails, nothing changes", async ({ page }) => {

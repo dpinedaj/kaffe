@@ -264,7 +264,10 @@ export interface BackupCounts {
   journal: number;
   recipes: number;
   tasteLog: number;
+  /** Library plans. */
   library: number;
+  /** Roast records inside the Library plans. */
+  roasts: number;
   green: number;
   cupping: number;
   chats: number;
@@ -279,10 +282,21 @@ export function countBackup(backup: BackupFile): BackupCounts {
     recipes: n("kaffe.brew.mine.v1"),
     tasteLog: n("kaffe.taste.v1"),
     library: n("kaffe.library.v1"),
+    roasts: roastIds(backup.data["kaffe.library.v1"]).size,
     green: n("kaffe.green.v1"),
     cupping: n("kaffe.cupping.v1"),
     chats: backup.idb?.coachChats?.length ?? 0,
   };
+}
+
+/** Every roast record in a list of Library plans, as "plan|roast". */
+function roastIds(plans: unknown): Set<string> {
+  const out = new Set<string>();
+  for (const p of Array.isArray(plans) ? plans : []) {
+    if (!isObject(p) || !Array.isArray(p.roasts)) continue;
+    for (const r of p.roasts) if (isObject(r) && typeof r.id === "string") out.add(`${String(p.id)}|${r.id}`);
+  }
+  return out;
 }
 
 export type RestoreMode = "merge" | "replace";
@@ -342,7 +356,7 @@ const COUNT_OF: Record<string, keyof BackupCounts> = {
   "kaffe.cupping.v1": "cupping",
 };
 
-const noCounts = (): BackupCounts => ({ coffees: 0, journal: 0, recipes: 0, tasteLog: 0, library: 0, green: 0, cupping: 0, chats: 0 });
+const noCounts = (): BackupCounts => ({ coffees: 0, journal: 0, recipes: 0, tasteLog: 0, library: 0, roasts: 0, green: 0, cupping: 0, chats: 0 });
 
 /** What a restore did, for the dialog. All but `written` is filled by a merge only. */
 export interface RestoreReport {
@@ -353,16 +367,20 @@ export interface RestoreReport {
   updated: BackupCounts;
   /** Items that differ and have no edit time on either side: this device's copy stayed. */
   keptUndated: BackupCounts;
-  /** Library plans whose roasts from both sides passed the limit, so the oldest were left out. */
-  trimmedPlans: number;
+  /** Names of the Library plans whose roasts from both sides passed the limit, so the oldest were left out. */
+  trimmedPlans: string[];
+  /** A merge put something on this device that was not there (also in lists the counts don't cover). */
+  changed: boolean;
 }
 
-const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: 0 });
+const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: [], changed: false });
 
 /** Count one item found on both sides; `merged` is what will be stored. */
 function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur: unknown, inc: unknown, merged: unknown) {
+  const differs = contentText(merged, ["updatedAt"]) !== contentText(cur, ["updatedAt"]);
+  if (differs) report.changed = true;
   if (!kind) return;
-  if (contentText(merged, ["updatedAt"]) !== contentText(cur, ["updatedAt"])) report.updated[kind]++;
+  if (differs) report.updated[kind]++;
   // A plan's roasts are joined, so a difference in them alone is not a copy that was left behind.
   const skip = kind === "library" ? ["roasts"] : [];
   if (editTimeOf(cur) === undefined && editTimeOf(inc) === undefined && contentText(cur, skip) !== contentText(inc, skip)) {
@@ -379,7 +397,10 @@ function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown, report: Resto
     ((cur as Record<string, unknown>).roasts ?? []) as unknown[],
     ((inc as Record<string, unknown>).roasts ?? []) as unknown[],
   );
-  if (roasts.length > MAX_ROAST_RECORDS) report.trimmedPlans++;
+  if (roasts.length > MAX_ROAST_RECORDS) {
+    const { curveName, name } = winner as { curveName?: unknown; name?: unknown };
+    report.trimmedPlans.push(String(curveName || name || ""));
+  }
   const out = { ...(winner as Record<string, unknown>) };
   if (roasts.length) out.roasts = roasts.slice(-MAX_ROAST_RECORDS);
   return out;
@@ -396,6 +417,7 @@ function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[], rep
     if (cur === undefined) {
       byId.set(id, x);
       result.push(x);
+      report.changed = true;
       if (kind) report.added[kind]++;
       continue;
     }
@@ -407,7 +429,10 @@ function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[], rep
     }
   }
   if (spec.key === "kaffe.library.v1") {
-    return result.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
+    const plans = result.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
+    const had = roastIds(current);
+    report.added.roasts += [...roastIds(plans)].filter((id) => !had.has(id)).length;
+    return plans;
   }
   return result;
 }
@@ -455,9 +480,7 @@ export async function applyBackup(
     let value: unknown = incoming;
     if (incoming !== undefined && mode === "merge") {
       const cur = parseJson(existing);
-      const kind = COUNT_OF[spec.key];
-      if (Array.isArray(cur)) value = mergeList(spec, cur, incoming as unknown[], report);
-      else if (kind) report.added[kind] += (incoming as unknown[]).length;
+      value = mergeList(spec, Array.isArray(cur) ? cur : [], incoming as unknown[], report);
     }
     if (incoming !== undefined) next.set(spec.key, spec.kind === "text" ? (value as string) : JSON.stringify(value));
     else if (mode === "replace") next.set(spec.key, null);
@@ -510,6 +533,7 @@ export async function applyBackup(
         report.added.chats = chatReport.added.chats;
         report.updated.chats = chatReport.updated.chats;
         report.keptUndated.chats = chatReport.keptUndated.chats;
+        report.changed ||= chatReport.changed || chatReport.added.chats > 0;
       }
     } catch {
       // The localStorage part is already in and fine: keep it. Only chats the file carried are worth reporting.

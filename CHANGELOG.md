@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0 — 2026-12-28
+
+Send your data to another device, by hand.
+
+### Back up or restore
+- **Send to another device:** where the browser can share files, one button opens your device's share menu with a `.txt` copy of everything. Elsewhere, "Download file to send" takes its place. The steps for the other device are shown after
+- **Merge or restore a file** takes `.json` and `.txt`, lists what is in the file first, and after merging says what was added and updated
+- **Later edits now travel** for coffees, roast plans, green lots and cupping notes. Older items with no edit date keep this device's copy, and Kaffe says how many differ
+- **A merge no longer changes your settings.** Replace everything still restores them
+- A roast plan keeps its newest 20 roasts; Kaffe now says when a merge passes that
+- **Nothing syncs on its own**, and what you delete on one device is not deleted on the other
+
 ## 1.8.2 — 2026-12-27
 
 ### Roast

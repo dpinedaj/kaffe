@@ -65,7 +65,7 @@ async function openBackup(p) {
 
 async function send(p) {
   const dialog = await openBackup(p)
-  const [download] = await Promise.all([p.waitForEvent('download'), dialog.getByRole('button', { name: 'Download backup' }).click()])
+  const [download] = await Promise.all([p.waitForEvent('download'), dialog.getByRole('button', { name: /^Download (backup|file to send)/ }).click()])
   const text = fs.readFileSync(await download.path(), 'utf8')
   await dialog.getByRole('button', { name: 'Close' }).click()
   return text
@@ -130,7 +130,10 @@ test('S5/S6: a rename and an archive on the other device arrive, and no setting 
   const data = () => a.evaluate(() => [localStorage.getItem('kaffe.coffees.v1'), localStorage.getItem('kaffe.library.v1')])
   await show(a, 'roast')
   const once = await data()
-  await merge(a, file)
+  const again = await openBackup(a)
+  await again.locator('input[type=file]').setInputFiles({ name: 'kaffe-backup.json', mimeType: 'application/json', buffer: Buffer.from(file) })
+  await again.getByRole('button', { name: 'Merge', exact: true }).click()
+  await expect(again.getByText('Already up to date')).toBeVisible()
   expect(await data()).toEqual(once)
 
   await a.context().close()

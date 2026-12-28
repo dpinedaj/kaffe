@@ -33,7 +33,7 @@ Kaffe is a static, local-first client-side PWA for coffee brewing guidance and r
 **Decision:** Unit tests live next to the code they test (`src/**/*.test.ts`, run by Vitest in node environment). Browser E2E journeys live in `e2e/` (Playwright). `vite.config.ts` includes `services/**/*.test.ts` too.
 
 ### D5: Local-first data, no accounts
-**Decision:** All user data (recipes, coffees, journal, roast library, green lots, cupping notes, backups, chats) lives in IndexedDB via `src/shared/lib/storage.ts` and `src/shared/lib/idb.ts`. Backups are one-file JSON export/import. No sign-in, no sync, no cloud account.
+**Decision:** User data stays in the browser. Recipes, coffees, journal, taste notes, roast library, green lots, cupping notes and preferences are in `localStorage` (keys under `kaffe.`, listed in `src/shared/lib/backup.ts`); Coach chats are in IndexedDB (`src/shared/lib/idb.ts`). Backups are one-file JSON export/import. No sign-in, no automatic sync, no cloud account.
 
 ### D6: The installed icon follows the colour style, inside Chrome's limit
 **Decision:** each colour style has its own manifest (`public/manifest*.webmanifest`: same `id`, `start_url` and `scope`, only the icons differ) and touch icon. `index.html` sets them before the first paint and `applyTheme` on change. **Any two installed icons must differ by 9.0 % or less** (`src/shared/lib/installIcons.test.ts`), so the tiles are dark: the in-app logo colours differ by 17 to 43 % and cannot be used.
@@ -43,6 +43,13 @@ Kaffe is a static, local-first client-side PWA for coffee brewing guidance and r
 **Related apps:** all three manifest URLs are listed in every manifest. Android reads only the first 3 `related_applications` (`MAX_ALLOWED_RELATED_APPS` in `InstalledAppProviderImpl.java`), so a fourth style needs another way. Android also confirms the app directly only when the tab's manifest URL equals the installed one; until the installed app has updated, a browser tab may not know it is installed (the menu then has no icon note). It still offers no second install: Chrome decides that by `start_url` and `id`.
 
 **Saved install prompt:** changing the manifest link restarts Chrome's install check (`AppBannerManager::DidUpdateWebManifestURL`), which leaves the earlier `beforeinstallprompt` event dead, so it is dropped.
+
+### D7: Moving data between devices is by hand
+**Decision:** the person sends one file from one device to the other (the system share menu, `navigator.share`, as `.txt`; a download where the browser cannot share files) and Kaffe merges it there (`applyBackup`). A merge writes lists and Coach chats only, never preferences; the later edit (`updatedAt`) wins; nothing is deleted, except that a plan keeps its newest 20 roasts.
+
+**Why browser sync is not available:** the browser's account sync (Chrome, Safari, Firefox) does not carry a website's `localStorage` or IndexedDB, and a web page has no API to read or write it (`chrome.storage.sync` is for extensions only). Syncing by itself would need a server or a cloud account, which D1 and D5 rule out.
+
+**Consequences:** deletions do not travel, and both directions take two sends. The app says so and never promises automatic sync.
 
 ## Repo layout
 
