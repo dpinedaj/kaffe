@@ -68,6 +68,9 @@ export interface JournalEntry {
   taste?: JournalTaste;
   /** Refractometer reading for the same cup, when one was taken. */
   extract?: JournalExtract;
+  /** ISO date-time the taste and the reading were saved, so a merge keeps the later of each. Absent on older entries. */
+  tasteAt?: string;
+  extractAt?: string;
   /** Recipe snapshot, to reopen this brew. */
   technique?: string;
   mineId?: string;
@@ -153,6 +156,9 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
   if (actual) out.actual = actual;
   const extract = normalizeExtract(e.extract);
   if (extract) out.extract = extract;
+  const time = (v: unknown): v is string => typeof v === "string" && !Number.isNaN(Date.parse(v));
+  if (out.taste && time(e.tasteAt)) out.tasteAt = e.tasteAt;
+  if (out.extract && time(e.extractAt)) out.extractAt = e.extractAt;
   return out;
 }
 
@@ -208,21 +214,29 @@ export function recordTaste(
   );
   if (idx >= 0) {
     const next = items.slice();
-    next[idx] = { ...next[idx], taste };
+    next[idx] = { ...next[idx], taste, tasteAt: now.toISOString() };
     return saveJournal(next);
   }
-  return saveJournal([{ ...fallback, at: now.toISOString(), taste }, ...items]);
+  return saveJournal([{ ...fallback, at: now.toISOString(), taste, tasteAt: now.toISOString() }, ...items]);
 }
 
 /**
  * A refractometer reading for the brew that finished at `at` (the same entry the taste joins, never a second one).
  * Without such an entry nothing is written here: the reading then lives only in the extract history.
  */
-export function recordExtract(lot: string, at: string, extract: JournalExtract, items = loadJournal()): JournalEntry[] {
+export function recordExtract(
+  lot: string,
+  at: string,
+  extract: JournalExtract,
+  items = loadJournal(),
+  now = new Date(),
+): JournalEntry[] {
   const idx = items.findIndex((e) => e.lot === lot && e.at === at);
   if (idx < 0) return items;
   const next = items.slice();
-  next[idx] = { ...next[idx], extract };
+  // Always later than the reading being corrected, even if that one came from a device whose clock runs ahead.
+  const was = Date.parse(next[idx].extractAt ?? "") || 0;
+  next[idx] = { ...next[idx], extract, extractAt: new Date(Math.max(now.getTime(), was + 1)).toISOString() };
   return saveJournal(next);
 }
 

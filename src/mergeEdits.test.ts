@@ -190,7 +190,8 @@ describe("a taste or reading added to a brew both devices have", () => {
     for (const [device, file, gains] of [[A, fromB, true], [B, fromA, onA !== nothing]] as const) {
       disk = device;
       const report = await merge(file);
-      expect(loadJournal()).toEqual([{ ...brew, ...expected }]);
+      const savedTimes = Object.fromEntries(Object.keys(expected).map((part) => [`${part}At`, expect.any(String)]));
+      expect(loadJournal()).toEqual([{ ...brew, ...expected, ...savedTimes }]);
       expect(report.updated.journal).toBe(gains ? 1 : 0);
       expect(report.keptUndated.journal).toBe(0);
       const once = new Map(disk);
@@ -201,14 +202,11 @@ describe("a taste or reading added to a brew both devices have", () => {
     }
   });
 
-  it("two different readings keep this device's and say so", async () => {
-    recordBrew(brew);
-    const A = disk;
-    disk = new Map(A);
-    recordExtract(brew.lot, at, { ...extract, tds: 1.4 });
+  it("two different readings with no save time keep this device's and say so", async () => {
+    recordBrew({ ...brew, extract: { ...extract, tds: 1.4 } });
     const file = send();
-    disk = A;
-    addExtract();
+    disk = new Map();
+    recordBrew({ ...brew, extract });
     const report = await merge(file);
     expect(loadJournal()[0].extract).toEqual(extract);
     expect(report.keptUndated.journal).toBe(1);

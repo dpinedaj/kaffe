@@ -378,28 +378,60 @@ export interface RestoreReport {
 
 const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: [], trimmedLists: [], changed: false });
 
+/** The parts of a journal entry that carry their own save time. */
+const TIMED_PARTS = [
+  ["taste", "tasteAt"],
+  ["extract", "extractAt"],
+] as const;
+
+const savedAt = (v: unknown) => (typeof v === "string" ? Date.parse(v) || 0 : 0);
+
+/** A journal entry joined by field: what either side has stays. Where both have a taste or a reading, the one
+ * saved later wins (one with a time beats one without); with no time on either side, the current one. */
+function joinEntries(cur: Record<string, unknown>, inc: Record<string, unknown>): Record<string, unknown> {
+  const out = { ...inc, ...cur };
+  for (const [part, time] of TIMED_PARTS) {
+    if (inc[part] && savedAt(inc[time]) > savedAt(cur[time])) {
+      out[part] = inc[part];
+      out[time] = inc[time];
+    }
+  }
+  return out;
+}
+
 /** Count one item found on both sides; `merged` is what will be stored. */
 function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur: unknown, inc: unknown, merged: unknown) {
-  const differs = contentText(merged, ["updatedAt"]) !== contentText(cur, ["updatedAt"]);
+  // A newer save time on the same content is not a change to report.
+  const times = ["updatedAt", "tasteAt", "extractAt"];
+  const differs = contentText(merged, times) !== contentText(cur, times);
   if (differs) report.changed = true;
   if (!kind) return;
   if (differs) report.updated[kind]++;
   // A plan's roasts are joined, so a difference in them alone is not a copy that was left behind.
   const skip = kind === "library" ? ["roasts"] : [];
   // A journal entry is joined by field, so only a field both sides have, differently, is left behind.
-  const other = kind === "journal" ? { ...(merged as object), ...(inc as object) } : inc;
+  // A taste or reading with a save time on either side was settled by it, so it is not left behind either.
+  let other = inc;
+  if (kind === "journal") {
+    const theirs: Record<string, unknown> = { ...(merged as object), ...(inc as object) };
+    for (const [part, time] of TIMED_PARTS) {
+      const m = merged as Record<string, unknown>;
+      if (savedAt((cur as Record<string, unknown>)[time]) || savedAt((inc as Record<string, unknown>)[time])) theirs[part] = m[part];
+      theirs[time] = m[time];
+    }
+    other = theirs;
+  }
   const mine = kind === "journal" ? merged : cur;
   if (editTimeOf(cur) === undefined && editTimeOf(inc) === undefined && contentText(mine, skip) !== contentText(other, skip)) {
     report.keptUndated[kind]++;
   }
 }
 
-/** Two versions of the same list item: the later edit wins (see incomingIsLater). Journal entries have no edit
- * time and are joined by field: a taste or reading added on either side stays, and where both have one, this
- * device's does. Library plans also keep the
+/** Two versions of the same list item: the later edit wins (see incomingIsLater). Journal entries are joined by
+ * field (see joinEntries). Library plans also keep the
  * roasts of both sides, up to MAX_ROAST_RECORDS. */
 function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown, report: RestoreReport): unknown {
-  if (spec.key === "kaffe.journal.v1") return { ...(inc as object), ...(cur as object) };
+  if (spec.key === "kaffe.journal.v1") return joinEntries(cur as Record<string, unknown>, inc as Record<string, unknown>);
   const winner = incomingIsLater(cur, inc) ? inc : cur;
   if (spec.key !== "kaffe.library.v1") return winner;
   const roasts = joinRoasts(

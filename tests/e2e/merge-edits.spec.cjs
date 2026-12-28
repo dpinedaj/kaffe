@@ -139,3 +139,41 @@ test('S5/S6: a rename and an archive on the other device arrive, and no setting 
   await a.context().close()
   await b.context().close()
 })
+
+test('S5: a reading corrected by tapping on the other device arrives', async ({ browser, page }) => {
+  test.setTimeout(120_000)
+  const at = new Date(Date.now() - 3_600_000).toISOString()
+  const seed = {
+    'kaffe.mode': 'brew',
+    'kaffe.coffees.v1': SEED['kaffe.coffees.v1'],
+    'kaffe.journal.v1': JSON.stringify([{ at, lot: 'coffee:c1', method: 'v60', recipe: 'V60', doseG: 15, waterG: 250, ratio: 16.7, grind: 'medium' }]),
+    // A brew just finished, which is what offers Measure.
+    'kaffe.brew.rate': JSON.stringify({ at, lot: 'coffee:c1', done: true }),
+  }
+  const a = await device(browser, page, seed)
+  const b = await device(browser, page, seed)
+  const reading = async (p) => (await stored(p, 'kaffe.journal.v1'))[0].extract?.reading
+  const measure = async (value) => {
+    const mine = await myCoffees(b)
+    await mine.getByRole('button', { name: 'Use', exact: true }).click()
+    await mine.getByRole('button', { name: 'Close' }).click()
+    await expect(mine).toBeHidden()
+    await visible(b.getByRole('button', { name: /Measure/ })).click()
+    await visible(b.getByPlaceholder('1.30')).fill(value)
+    await b.getByRole('button', { name: 'Save cup', exact: true }).click()
+    await expect.poll(() => reading(b)).toBe(Number(value))
+  }
+
+  await measure('1.30')
+  await merge(a, await send(b))
+  expect(await reading(a)).toBe(1.3)
+
+  await b.reload()
+  await measure('1.50')
+  await b.reload()
+  await merge(a, await send(b))
+  expect(await reading(a)).toBe(1.5)
+
+  await a.context().close()
+  await b.context().close()
+})

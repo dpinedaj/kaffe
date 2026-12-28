@@ -8,7 +8,7 @@ Send your data to another device, by hand.
 - **Send to another device:** where the browser can share files, one button opens your device's share menu with a `.txt` copy of everything. Elsewhere, "Download file to send" takes its place. The steps for the other device are shown after
 - **Merge or restore a file** takes `.json` and `.txt`, lists what is in the file first, and after merging says what was added and updated
 - **Closing the merge result** (Close, Escape or a tap outside) now reloads the page, so nothing merged or replaced is overwritten by the next edit. While it is still writing, the dialog stays open
-- **A taste or refractometer reading added to a brew** that both devices already have now travels too
+- **A taste or refractometer reading added or corrected on a brew** that both devices already have now travels too; the later one wins
 - **Later edits now travel** for coffees, roast plans, green lots and cupping notes. Older items with no edit date keep this device's copy, and Kaffe says how many differ
 - **A merge no longer changes your settings.** Replace everything still restores them
 - A roast plan keeps its newest 20 roasts; Kaffe now says when a merge passes that
