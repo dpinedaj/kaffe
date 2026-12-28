@@ -1082,3 +1082,18 @@ Start button: PASS (5.7 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
 Gate: GO
+
+## QA: browser tests share one build (t_f0fce6d6, build t_c0e95cf0)
+
+Build under test: `49f182a`, fresh clone under `scratch/t_f0fce6d6/clone`.
+
+| # | Check | Command | Observed | Verdict |
+|---|---|---|---|---|
+| 1 | Three complete runs in a row, 4 workers, 0 failed, no 404 | | | pending |
+| 2 | Only the shared helper builds the current code | | | pending |
+| 3 | A run leaves `dist/` untouched | | | pending |
+| 4 | No server or temporary folder left behind | | | pending |
+| 5 | `QA_BASE_URL` still works | | | pending |
+| 6 | The tests can still fail; a broken build stops the run | | | pending |
+| 7 | Nothing weakened; same number of tests | | | pending |
+| 8 | No product file changed | | | pending |
