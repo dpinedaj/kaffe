@@ -232,7 +232,7 @@ Not checked: a real phone, a real microphone, Safari.
 - **Compare what identifies a thing, not its whole text.** Generated files hold times.
 - **Commit before handing over.** In a shared folder, uncommitted work belongs to nobody.
 - **Merge the live version before QC starts**, and make the version commit before the last browser run.
-- **Run `tests/e2e/` with one worker**, or serve one build and set `QA_BASE_URL`.
+- **Run `tests/e2e/` with `factory-e2e <project> --workers=4`** and no `QA_BASE_URL`. Since 27d3fc1 each run builds the code once in its own folder and never touches `dist/`. One run at a time per folder. (This replaces "run with one worker".)
 
 ### Repo
 
@@ -245,3 +245,36 @@ On 5bfbfcc: `npm test` 1074 passed, `npx tsc -b` clean, `git status` clean, no g
 - Small wording faults ("1 roasts", "DTR now") are in the idea from t_b6eadcef.
 
 Decision: the project stays active. The goal, a better roast model and roast page, is still open. No new ideas: the ones above come first.
+
+## Retro — browser tests share one build (tests only, nothing to publish)
+
+Delivery: until now, test files running at the same time rebuilt `dist/` under each other, and a release was stopped by failures that were not in the app.
+
+Cards: idea t_0cad7ba5 → build t_c0e95cf0 (27d3fc1) → QA t_f0fce6d6, finished by t_8173d220 → this retro t_ecad4de2. The second idea for the same thing, t_2d71abbc, was closed as a duplicate.
+Gate result: `factory-gate` GO on `main` b5d4d97, 486 journeys passed, 0 failed → delivery **GREEN**.
+
+### What is now true
+
+- A complete run with 4 workers passes: 486 of 486, three times in a row on 27d3fc1, 15 to 18 minutes each, and once more in the QC gate for 1.9.0.
+- Each run builds the current code once, in its own temporary folder, and removes it at the end, also after a failure or Ctrl-C. `dist/` is not touched.
+- The tests can still fail: a changed text failed 3 tests, and a type error stopped the run in 11 seconds.
+- Only `tests/e2e/` and `CONTRIBUTING.md` changed. No app file did.
+
+### What failed or was slow
+
+- **Two cards were closed while their test run was still going**: QA t_f0fce6d6, with all 8 rows "pending", and QC t_b1a8c6d9, with no verdict. Each needed a second card.
+- **QA disturbed its own runs.** It started other runs in the same clone and deleted the temporary folder of a run in progress. Its script also edited `src/` in the real project while other cards were working there.
+- **The second review t_4418125b set `QA_BASE_URL` to a port where nothing answered.** 15 tests failed with "connection refused", which turned the release gate to NO-GO for a while.
+
+### Lessons
+
+- **A card is done when its result is written**, not when its test run has started.
+- **Break code on purpose only in a clone**, never in the project folder.
+- **Leave `QA_BASE_URL` unset**, unless you serve the app yourself and have seen it answer.
+- **Never delete `kaffe-e2e-*` folders by pattern.** One may belong to a run in progress.
+
+### Open points
+
+- `icon-install`, "Why?" brew altitude in `polish` and `brew-timer-rotate` "last 10 s" can still fail on a busy computer. They passed when run again. The first two are in the waiting idea t_7d2744e8; `brew-timer-rotate` depends on timing and is not in it.
+
+Decision: the project stays active, and no new idea is filed.
