@@ -201,7 +201,7 @@ describe("backup", () => {
     if (!parsed.ok) throw new Error("parse");
     expect(countBackup(parsed.backup).chats).toBe(1);
 
-    await idbPutMany("coachChats", [{ id: "a", title: "mine", messages: [] }, { id: "b", title: "B", messages: [] }], true);
+    await idbPutMany("coachChats", [{ id: "a", title: "mine", updatedAt: 3, messages: [] }, { id: "b", title: "B", messages: [] }], true);
     await applyBackup(memory(), parsed.backup, "merge");
     const merged = await idbGetAll<{ id: string; title: string }>("coachChats");
     expect(merged.map((c) => c.id).sort()).toEqual(["a", "b"]);
@@ -248,7 +248,7 @@ describe("backup", () => {
       // Replace with no chats in the file never fails because of IndexedDB.
       const noChats = parseBackup(serializeBackup(buildBackup(sample())));
       if (!noChats.ok) throw new Error("parse");
-      await expect(applyBackup(memory(), noChats.backup, "replace", () => skipped++)).resolves.toBeGreaterThan(0);
+      await expect(applyBackup(memory(), noChats.backup, "replace", () => skipped++)).resolves.toMatchObject({ written: expect.any(Number) });
       expect(skipped).toBe(1);
     } finally {
       Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: real });

@@ -1,4 +1,5 @@
 import { migrateProfile, type SavedProfile, MAX_ROAST_RECORDS } from "./storage";
+import { contentText } from "./editTime";
 import { idbAvailable, idbGetAll, idbPutMany } from "./idb";
 import { sanitizeSources } from "./ai/skills/sources";
 import { KNOWN_SKILL_IDS } from "./ai/skills/types";
@@ -286,17 +287,23 @@ export function countBackup(backup: BackupFile): BackupCounts {
 
 export type RestoreMode = "merge" | "replace";
 
-/** Edit time of an item, when it carries one: recipes hold ISO strings; Coach chats hold epoch ms.
- * Missing or old (0) means no edit time: the current copy stays, as today. */
+/** Edit time of an item, when it carries one: ISO text (recipes, coffees, plans, lots, cuppings) or epoch ms
+ * (Coach chats). `createdAt` is not an edit time. */
 function editTimeOf(x: unknown): number | undefined {
   if (!isObject(x)) return undefined;
-  const v = x.updatedAt ?? x.createdAt;
-  if (typeof v === "number" && Number.isFinite(v) && v > 0) return v;
-  if (typeof v === "string") {
-    const t = Date.parse(v);
-    if (!Number.isNaN(t) && t > 0) return t;
-  }
-  return undefined;
+  const v = x.updatedAt;
+  const t = typeof v === "number" ? v : typeof v === "string" ? Date.parse(v) : NaN;
+  return Number.isFinite(t) && t > 0 ? t : undefined;
+}
+
+/** Is the incoming copy the later edit? An item edited since edit times exist is taken as later than a copy
+ * with none (never edited, or not since before them). With no time on either side, or a tie, the current copy
+ * stays. */
+function incomingIsLater(cur: unknown, inc: unknown): boolean {
+  const inT = editTimeOf(inc);
+  if (inT === undefined) return false;
+  const curT = editTimeOf(cur);
+  return curT === undefined || inT > curT;
 }
 
 /** Roast record time (ISO time of Start), when known. Records from before this version carry none (0). */
@@ -306,16 +313,16 @@ function roastTimeOf(x: unknown): number {
   return Number.isNaN(t) ? 0 : t;
 }
 
-/** One record array, newest first, capped at MAX_ROAST_RECORDS: the same id keeps the newer mark. */
-function mergeRoasts(cur: unknown[], inc: unknown[]): unknown[] {
-  const byId = new Map<string, unknown>();
-  for (const r of cur as Record<string, unknown>[]) if (typeof r.id === "string") byId.set(r.id, r);
-  for (const r of inc as Record<string, unknown>[]) {
-    if (typeof r.id !== "string") continue;
+/** Every roast of both sides by id, oldest first, not yet capped. Two records of one roast are joined: every
+ * field either side has; where both have one, the record with the newer time wins, else the current one. */
+function joinRoasts(cur: unknown[], inc: unknown[]): unknown[] {
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const r of [...cur, ...inc]) {
+    if (!isObject(r) || typeof r.id !== "string") continue;
     const prev = byId.get(r.id);
-    if (prev === undefined || roastTimeOf(r) > roastTimeOf(prev)) byId.set(r.id, r);
+    byId.set(r.id, !prev ? r : roastTimeOf(r) > roastTimeOf(prev) ? { ...prev, ...r } : { ...r, ...prev });
   }
-  return [...byId.values()].sort((a, b) => roastTimeOf(a) - roastTimeOf(b)).slice(-MAX_ROAST_RECORDS);
+  return [...byId.values()].sort((a, b) => roastTimeOf(a) - roastTimeOf(b));
 }
 
 /** Library profiles keep their roasts capped at MAX_ROAST_RECORDS, newest kept. */
@@ -324,35 +331,80 @@ function capLibraryProfileRoasts(p: Record<string, unknown>): Record<string, unk
   return { ...p, roasts: [...p.roasts].sort((a, b) => roastTimeOf(a) - roastTimeOf(b)).slice(-MAX_ROAST_RECORDS) };
 }
 
-/** Two versions of the same list item: the later edit wins, when both carry an edit time; otherwise the
- * current copy stays. Library profiles merge their roasts from both sides, and the newer profile wins
- * on profile fields. */
-function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown): unknown {
-  if (spec.key === "kaffe.library.v1") {
-    const c = cur as Record<string, unknown>;
-    const i = inc as Record<string, unknown>;
-    const roasts = mergeRoasts((c.roasts ?? []) as unknown[], (i.roasts ?? []) as unknown[]);
-    const curT = editTimeOf(c);
-    const inT = editTimeOf(i);
-    if (curT !== undefined && inT !== undefined && inT > curT) return { ...i, roasts };
-    return { ...c, roasts };
-  }
-  const curT = editTimeOf(cur);
-  const inT = editTimeOf(inc);
-  if (curT !== undefined && inT !== undefined && inT > curT) return inc;
-  return cur;
+/** Which headline count a list belongs to; other lists are merged but not reported. */
+const COUNT_OF: Record<string, keyof BackupCounts> = {
+  "kaffe.coffees.v1": "coffees",
+  "kaffe.journal.v1": "journal",
+  "kaffe.brew.mine.v1": "recipes",
+  "kaffe.taste.v1": "tasteLog",
+  "kaffe.library.v1": "library",
+  "kaffe.green.v1": "green",
+  "kaffe.cupping.v1": "cupping",
+};
+
+const noCounts = (): BackupCounts => ({ coffees: 0, journal: 0, recipes: 0, tasteLog: 0, library: 0, green: 0, cupping: 0, chats: 0 });
+
+/** What a restore did, for the dialog. All but `written` is filled by a merge only. */
+export interface RestoreReport {
+  /** Storage keys written (the Coach chat store counts as one). */
+  written: number;
+  added: BackupCounts;
+  /** Items on this device that the merge changed. */
+  updated: BackupCounts;
+  /** Items that differ and have no edit time on either side: this device's copy stayed. */
+  keptUndated: BackupCounts;
+  /** Library plans whose roasts from both sides passed the limit, so the oldest were left out. */
+  trimmedPlans: number;
 }
 
-function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[]): unknown[] {
+const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: 0 });
+
+/** Count one item found on both sides; `merged` is what will be stored. */
+function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur: unknown, inc: unknown, merged: unknown) {
+  if (!kind) return;
+  if (contentText(merged, ["updatedAt"]) !== contentText(cur, ["updatedAt"])) report.updated[kind]++;
+  // A plan's roasts are joined, so a difference in them alone is not a copy that was left behind.
+  const skip = kind === "library" ? ["roasts"] : [];
+  if (editTimeOf(cur) === undefined && editTimeOf(inc) === undefined && contentText(cur, skip) !== contentText(inc, skip)) {
+    report.keptUndated[kind]++;
+  }
+}
+
+/** Two versions of the same list item: the later edit wins (see incomingIsLater). Library plans also keep the
+ * roasts of both sides, up to MAX_ROAST_RECORDS. */
+function mergeItemFor(spec: BackupKey, cur: unknown, inc: unknown, report: RestoreReport): unknown {
+  const winner = incomingIsLater(cur, inc) ? inc : cur;
+  if (spec.key !== "kaffe.library.v1") return winner;
+  const roasts = joinRoasts(
+    ((cur as Record<string, unknown>).roasts ?? []) as unknown[],
+    ((inc as Record<string, unknown>).roasts ?? []) as unknown[],
+  );
+  if (roasts.length > MAX_ROAST_RECORDS) report.trimmedPlans++;
+  const out = { ...(winner as Record<string, unknown>) };
+  if (roasts.length) out.roasts = roasts.slice(-MAX_ROAST_RECORDS);
+  return out;
+}
+
+function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[], report: RestoreReport): unknown[] {
+  const kind = COUNT_OF[spec.key];
   const byId = new Map<string, unknown>();
   for (const x of current) byId.set(identityOf(spec, x), x);
   const result = [...current];
   for (const x of incoming) {
     const id = identityOf(spec, x);
     const cur = byId.get(id);
-    if (cur === undefined) { byId.set(id, x); result.push(x); continue; }
-    const merged = mergeItemFor(spec, cur, x);
-    if (merged !== cur) { const i = result.indexOf(cur); result[i] = merged; byId.set(id, merged); }
+    if (cur === undefined) {
+      byId.set(id, x);
+      result.push(x);
+      if (kind) report.added[kind]++;
+      continue;
+    }
+    const merged = mergeItemFor(spec, cur, x, report);
+    tally(report, kind, cur, x, merged);
+    if (merged !== cur) {
+      result[result.indexOf(cur)] = merged;
+      byId.set(id, merged);
+    }
   }
   if (spec.key === "kaffe.library.v1") {
     return result.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
@@ -369,37 +421,43 @@ export class BackupRestoreError extends Error {
 }
 
 /**
- * Write a validated backup into storage. Replace: every backed-up key is cleared first, so the device
- * ends up as the file says. Merge: nothing existing is overwritten; list items with a new identity are added,
- * missing map entries and settings are filled in. Returns the number of keys written.
- * Coach chats (IndexedDB) go in after localStorage succeeded, in one transaction: merge adds chats with a new id,
- * replace swaps the whole store. If that fails, localStorage is put back too.
- * All-or-nothing: the new values are worked out first, and if any write fails (quota) every key is put back and
- * BackupRestoreError is thrown.
- */
-/**
- * `onChatsSkipped` is called when the file's Coach chats could not be written (IndexedDB missing or broken, e.g. some
- * private windows): the brew and roast data is still restored, only the chats are left out.
+ * Write a validated backup into storage.
+ *
+ * Replace: every backed-up key is cleared first, so the device ends up as the file says.
+ *
+ * Merge: only data (the lists, and Coach chats) is written. An item new to this device is added. An item on
+ * both sides is overwritten by the file's copy when that is the later edit (see incomingIsLater); Library plans
+ * keep the roasts and roast fields of both sides, up to MAX_ROAST_RECORDS. Preferences (every text and map key:
+ * timer, scale, voice, grinder, water, language...) are never written, not even when this device has none.
+ *
+ * Coach chats (IndexedDB) go in after localStorage succeeded, in one transaction: merged as above, or the whole
+ * store swapped on replace. `onChatsSkipped` is called when the file's chats could not be written (IndexedDB
+ * missing or broken, e.g. some private windows): the brew and roast data is still restored.
+ *
+ * All-or-nothing for localStorage: the new values are worked out first, and if any write fails (quota) every key
+ * is put back and BackupRestoreError is thrown.
  */
 export async function applyBackup(
   storage: StorageLike,
   backup: BackupFile,
   mode: RestoreMode,
   onChatsSkipped?: () => void,
-): Promise<number> {
+): Promise<RestoreReport> {
+  const report = emptyReport();
   const before = new Map<string, string | null>();
   const next = new Map<string, string | null>();
   for (const spec of BACKUP_KEYS) {
-    if (mode === "merge" && spec.area === "settings") continue; // a merge never changes settings
+    // A merge writes data (lists) only: everything else is a preference of this device.
+    if (mode === "merge" && spec.kind !== "list") continue;
     const existing = storage.getItem(spec.key);
     before.set(spec.key, existing);
     const incoming = backup.data[spec.key];
     let value: unknown = incoming;
-    if (incoming !== undefined && mode === "merge" && existing != null) {
-      if (spec.kind === "text") continue;
+    if (incoming !== undefined && mode === "merge") {
       const cur = parseJson(existing);
-      if (spec.kind === "list" && Array.isArray(cur)) value = mergeList(spec, cur, incoming as unknown[]);
-      else if (spec.kind === "map" && isObject(cur)) value = { ...(incoming as object), ...cur };
+      const kind = COUNT_OF[spec.key];
+      if (Array.isArray(cur)) value = mergeList(spec, cur, incoming as unknown[], report);
+      else if (kind) report.added[kind] += (incoming as unknown[]).length;
     }
     if (incoming !== undefined) next.set(spec.key, spec.kind === "text" ? (value as string) : JSON.stringify(value));
     else if (mode === "replace") next.set(spec.key, null);
@@ -423,11 +481,12 @@ export async function applyBackup(
     rollback();
     throw new BackupRestoreError();
   }
-  let written = 0;
-  for (const v of next.values()) if (v !== null) written++;
+  for (const v of next.values()) if (v !== null) report.written++;
   const chats = backup.idb?.coachChats;
   if (chats || mode === "replace") {
     let ok = true;
+    // Counted apart: chats are reported only once they are written.
+    const chatReport = emptyReport();
     try {
       if (!idbAvailable()) {
         if (chats?.length) throw new Error("IndexedDB unavailable");
@@ -438,20 +497,26 @@ export async function applyBackup(
         for (const c of (await idbGetAll<{ id: string }>("coachChats"))) have.set(c.id, c);
         for (const c of chats as { id: string }[]) {
           const prev = have.get(c.id);
-          if (prev === undefined) { have.set(c.id, c); continue; }
-          // Same id: the later edit wins, when both carry an edit time.
-          const curT = editTimeOf(prev);
-          const inT = editTimeOf(c);
-          if (curT !== undefined && inT !== undefined && inT > curT) have.set(c.id, c);
+          if (prev === undefined) {
+            have.set(c.id, c);
+            chatReport.added.chats++;
+            continue;
+          }
+          const merged = incomingIsLater(prev, c) ? c : prev;
+          tally(chatReport, "chats", prev, c, merged);
+          have.set(c.id, merged);
         }
         await idbPutMany("coachChats", [...have.values()] as object[], true);
+        report.added.chats = chatReport.added.chats;
+        report.updated.chats = chatReport.updated.chats;
+        report.keptUndated.chats = chatReport.keptUndated.chats;
       }
     } catch {
       // The localStorage part is already in and fine: keep it. Only chats the file carried are worth reporting.
       ok = false;
       if (chats?.length) onChatsSkipped?.();
     }
-    if (ok) written += chats?.length ? 1 : 0;
+    if (ok) report.written += chats?.length ? 1 : 0;
   }
-  return written;
+  return report;
 }

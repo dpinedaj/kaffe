@@ -1,3 +1,4 @@
+import { stampEdits } from "./editTime";
 import { defaultIntent, type RoastIntent } from "./roastIntent";
 import { parseKpro, type KproProfile } from "./kpro";
 import { sanitizeMeasured, sanitizeReadings, type ColorReading, type RoastMeasured } from "./roastColor";
@@ -7,6 +8,8 @@ export interface SavedProfile {
   name: string;
   favorite: boolean;
   createdAt: string;
+  /** ISO time of the last edit (a recorded roast alone is not one); absent until the first. */
+  updatedAt?: string;
   kproText: string;
   intent: RoastIntent;
   curveName: string;
@@ -113,7 +116,8 @@ export function loadLibrary(): SavedProfile[] {
   }
 }
 
-export function saveLibrary(items: SavedProfile[]): void {
+export function saveLibrary(list: SavedProfile[]): SavedProfile[] {
+  const items = stampEdits(loadLibrary(), list, (p) => migrateProfile(p as SavedProfile), ["roasts"]);
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
     session = null;
@@ -121,6 +125,7 @@ export function saveLibrary(items: SavedProfile[]): void {
     if ((e as Error)?.name !== "SecurityError") throw e;
     session = [...items];
   }
+  return items;
 }
 
 export function upsertProfile(item: SavedProfile): SavedProfile[] {
@@ -128,14 +133,12 @@ export function upsertProfile(item: SavedProfile): SavedProfile[] {
   const idx = items.findIndex((p) => p.id === item.id);
   if (idx >= 0) items[idx] = item;
   else items.unshift(item);
-  saveLibrary(items);
-  return items;
+  return saveLibrary(items);
 }
 
 export function removeProfile(id: string): SavedProfile[] {
   const items = loadLibrary().filter((p) => p.id !== id);
-  saveLibrary(items);
-  return items;
+  return saveLibrary(items);
 }
 
 export function newSavedId(): string {

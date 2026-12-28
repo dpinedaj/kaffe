@@ -1,3 +1,4 @@
+import { stampEdits, storedList } from "../../shared/lib/editTime";
 import { FLAVORS, ORIGINS, VARIETIES, type FlavorId, type ProcessId, type RoastStyleId } from "../../shared/lib/knowledge";
 import type { RoastToBag } from "../../shared/lib/roastToBag";
 import type { TasteEntry } from "../../shared/lib/tasteLog";
@@ -20,6 +21,8 @@ export interface Coffee {
   name: string;
   bag: BrewBag;
   createdAt: string;
+  /** ISO time of the last edit; absent until the first one. A merge keeps the later edit. */
+  updatedAt?: string;
   archived?: boolean;
   last?: CoffeeLast;
   /** This coffee's own Tuned / Everyday choice; when unset the global preference applies. */
@@ -73,6 +76,7 @@ export function normalizeCoffee(raw: unknown): Coffee | null {
     bag,
     createdAt: typeof c.createdAt === "string" ? c.createdAt : new Date(0).toISOString(),
   };
+  if (typeof c.updatedAt === "string") out.updatedAt = c.updatedAt;
   if (c.archived) out.archived = true;
   if (typeof c.fromRoast === "string" && c.fromRoast) out.fromRoast = c.fromRoast;
   if (c.techniqueMode === "tuned" || c.techniqueMode === "everyday") out.techniqueMode = c.techniqueMode;
@@ -97,12 +101,14 @@ export function loadCoffees(): Coffee[] {
   }
 }
 
-export function saveCoffees(items: Coffee[]): void {
+export function saveCoffees(items: Coffee[]): Coffee[] {
+  const next = stampEdits(storedList(KEY), items, normalizeCoffee);
   try {
-    localStorage.setItem(KEY, JSON.stringify(items));
+    localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     /* quota / private mode */
   }
+  return next;
 }
 
 /** Insert or replace by id (new coffees go first). */
@@ -111,8 +117,7 @@ export function upsertCoffee(item: Coffee, items = loadCoffees()): Coffee[] {
   const next = items.slice();
   if (idx >= 0) next[idx] = item;
   else next.unshift(item);
-  saveCoffees(next);
-  return next;
+  return saveCoffees(next);
 }
 
 export function removeCoffee(id: string, items = loadCoffees()): Coffee[] {
@@ -123,8 +128,7 @@ export function removeCoffee(id: string, items = loadCoffees()): Coffee[] {
 
 export function setCoffeeArchived(id: string, archived: boolean, items = loadCoffees()): Coffee[] {
   const next = items.map((c) => (c.id === id ? { ...c, archived: archived || undefined } : c));
-  saveCoffees(next);
-  return next;
+  return saveCoffees(next);
 }
 
 /** The most recent cup tasted with this lot, or undefined when there is none. */
