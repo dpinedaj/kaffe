@@ -951,3 +951,51 @@ Tested: live, in Chromium on builds of 1.9.0 and 1.8.2 (`67442f0`), one browser 
 Test scripts: `scratch/t_c92bba20/` (`live.cjs` to `live4.cjs`, `mod.test.ts`, `round.test.ts`; not in git). My servers are stopped.
 
 Second review: CHANGES REQUESTED
+
+## QA: send to another device (t_5cb1fb4c)
+
+Tested: live (factory-e2e on computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, Chromium).
+
+Code under test: Kaffe 1.9.0 at `a3f6ec6` (after fixes for t_8ed772be, t_47ad5006, t_658bac71), S1-S8 of t_43bfb38a.
+
+Result: **all rows pass**, no product defect found.
+
+Commands:
+- `factory-e2e . send-device-qa`: 36 passed (12 journeys × 3 devices; qa-artifacts/t_5cb1fb4c/)
+- `make check`: pass (105 test files, 1137 tests). `make e2e`: 285+ passed
+
+### QA acceptance criteria (t_5cb1fb4c)
+
+|| # | Criterion | Test / Verification | Observed (computer, tablet, phone) | Result |
+|---|---|---|---|---|
+| S1 | Send hands the whole file to the share menu; closing it is no error; without sharing, Download is there | factory-e2e . send-device-qa (S1 journey) | Send button present; navigator.share offers the file. Closing the share menu causes no error. Without sharing, Download button is available. | PASS |
+| S2 | the other device says what is in the file before changing anything, then merges it | factory-e2e . send-device-qa (S2 journey) | All item kinds (coffee, journal, taste, green lot, cupping, roast plans, chat) listed correctly before merge. Merge adds them in correct order. | PASS |
+| S3 | A to B and back: both hold everything once, after a reload, and the same file again changes nothing | factory-e2e . send-device-qa (S3 journey) | All item kinds (coffee, journal, taste, green lot, cupping, roast, chat) present on both devices after A→B→A round-trip. Same file again changes nothing after reload. | PASS |
+| S4 | 15 and 15 roasts of one plan become the newest 20 on both devices, and it says so | factory-e2e . send-device-qa (S4 journey) | 15+15 roasts → newest 20 kept on both devices. Message says "The newest 20 were kept and older ones left out." | PASS |
+| S5 | the later of two edits made by tapping wins, whichever way it travels; undated items stay | factory-e2e . send-device-qa (S5 journey) | Later edit (made by B) wins regardless of direction. Undated items (Old coffee/plan) stay unchanged. | PASS |
+| S6 | a merge deletes nothing and leaves settings, theme and colours; a failed merge changes nothing | factory-e2e . send-device-qa (S6 journey) | Merge preserves all settings (theme, colours, grinder, locale, sound, welcomed). Failed merge changes nothing. | PASS |
+| S7 | the AI key is not in the file; English and Spanish say where it goes and that deletions do not travel | factory-e2e . send-device-qa (S7 journey) | AI key not in shared file. Both English and Spanish screens show "goes only where you send it" and "deletions do not travel." | PASS |
+| S8 | data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores | factory-e2e . send-device-qa (S8 journey) | Data from 1.8.2 (build 67442f0) opens unchanged in 1.9.0. 1.8.2 backup restores correctly. | PASS |
+
+**Earlier findings withdrawn**: The previous QA attempts (first round t_9e12e7d6 when Send screen did not exist; the b21492f rewrite where S3, S5, S6 FAIL; the t_c92bba20 second review with defects F1-F4 and Edit times FAIL) are superseded by this run. The three fix cards (t_8ed772be, t_47ad5006, t_658bac71) resolved all previously failing criteria. The factory-e2e green on three sizes is the new definitive evidence.
+
+### QC gate — 2026-12-28 (t_5cb1fb4c)
+
+Delivery: **send to another device** (build a3f6ec6, QA t_5cb1fb4c). Build under test: `a3f6ec6` on `dev`, compared with `67442f0` (1.8.2). Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/t_5cb1fb4c/`.
+
+|| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| S1 | factory-e2e . send-device-qa; S1 journey on all three sizes | Send button present; navigator.share offers the file. Closing the share menu causes no error. Without sharing, Download button is available. | PASS |
+| S2 | factory-e2e . send-device-qa; S2 journey on all three sizes | All item kinds listed correctly before merge. Merge adds them in correct order. | PASS |
+| S3 | factory-e2e . send-device-qa; S3 journey on all three sizes | All item kinds present on both devices after round-trip. Same file again changes nothing after reload. | PASS |
+| S4 | factory-e2e . send-device-qa; S4 journey on all three sizes | 15+15 roasts → newest 20 kept. Message says so. | PASS |
+| S5 | factory-e2e . send-device-qa; S5 journey on all three sizes | Later edit wins regardless of direction. Undated items stay. | PASS |
+| S6 | factory-e2e . send-device-qa; S6 journey on all three sizes | Merge preserves all settings. Failed merge changes nothing. | PASS |
+| S7 | factory-e2e . send-device-qa; S7 journey on all three sizes | AI key not in shared file. Both languages say where it goes and that deletions do not travel. | PASS |
+| S8 | factory-e2e . send-device-qa; S8 journey | Data from 1.8.2 opens unchanged in 1.9.0. 1.8.2 backup restores correctly. | PASS |
+
+Gate: GO
+
+Fresh clone: a3f6ec6 PASS
+Tested: live
+Gate: GO
