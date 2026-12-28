@@ -1,13 +1,14 @@
 import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
-import type { TasteBalance, TasteEntry, TasteStrength } from "../../shared/lib/tasteLog";
+import { JOURNAL_PER_COFFEE } from "../../shared/lib/storage";
+import type { TasteBalance, TasteStrength, TasteEntry } from "../../shared/lib/tasteLog";
 import type { BrewMethod, Grind } from "./brewCatalogue";
 import { snapSetting, grinderById } from "./grinders";
 
 export const NOTE_MAX = 280;
 const FLAVOR_IDS = new Set<string>(FLAVORS.map((f) => f.id));
 
-/** Brews kept per coffee. Older ones fall off. */
-export const JOURNAL_PER_COFFEE = 20;
+/** Brews kept per coffee. Older ones fall off. Defined once in shared/lib/storage. */
+export { JOURNAL_PER_COFFEE };
 /** A taste saved this soon after a finished brew belongs to that brew. */
 const TASTE_WINDOW_MS = 3 * 60 * 60 * 1000;
 const KEY = "kaffe.journal.v1";

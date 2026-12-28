@@ -1,5 +1,6 @@
-import { migrateProfile, type SavedProfile, MAX_ROAST_RECORDS } from "./storage";
+import { migrateProfile, type SavedProfile, MAX_ROAST_RECORDS, TASTE_LOG_LIMIT, EXTRACT_HISTORY_LIMIT, JOURNAL_PER_COFFEE, MAX_SESSIONS } from "./storage";
 import { contentText } from "./editTime";
+import type { MessageKey } from "../../i18n/en";
 import { idbAvailable, idbGetAll, idbPutMany } from "./idb";
 import { sanitizeSources } from "./ai/skills/sources";
 import { KNOWN_SKILL_IDS } from "./ai/skills/types";
@@ -369,11 +370,13 @@ export interface RestoreReport {
   keptUndated: BackupCounts;
   /** Names of the Library plans whose roasts from both sides passed the limit, so the oldest were left out. */
   trimmedPlans: string[];
+  /** Lists whose limit left older entries out: the line to show and the limit. */
+  trimmedLists: { note: MessageKey; max: number }[];
   /** A merge put something on this device that was not there (also in lists the counts don't cover). */
   changed: boolean;
 }
 
-const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: [], changed: false });
+const emptyReport = (): RestoreReport => ({ written: 0, added: noCounts(), updated: noCounts(), keptUndated: noCounts(), trimmedPlans: [], trimmedLists: [], changed: false });
 
 /** Count one item found on both sides; `merged` is what will be stored. */
 function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur: unknown, inc: unknown, merged: unknown) {
@@ -417,8 +420,6 @@ function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[], rep
     if (cur === undefined) {
       byId.set(id, x);
       result.push(x);
-      report.changed = true;
-      if (kind) report.added[kind]++;
       continue;
     }
     const merged = mergeItemFor(spec, cur, x, report);
@@ -428,13 +429,45 @@ function mergeList(spec: BackupKey, current: unknown[], incoming: unknown[], rep
       byId.set(id, merged);
     }
   }
+  // Lists with a limit are sorted newest first and capped, so what a later save drops is the oldest.
+  const kept = capList(spec.key, result, report);
+  // Only what stays counts: an item the cap left out was not added.
+  const had = new Set(current.map((x) => identityOf(spec, x)));
+  const has = new Set(kept.map((x) => identityOf(spec, x)));
+  const added = [...has].filter((id) => !had.has(id)).length;
+  if (added || [...had].some((id) => !has.has(id))) report.changed = true;
+  if (kind) report.added[kind] += added;
   if (spec.key === "kaffe.library.v1") {
-    const plans = result.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
-    const had = roastIds(current);
-    report.added.roasts += [...roastIds(plans)].filter((id) => !had.has(id)).length;
+    const plans = kept.map((x) => capLibraryProfileRoasts(x as Record<string, unknown>));
+    const hadRoasts = roastIds(current);
+    report.added.roasts += [...roastIds(plans)].filter((id) => !hadRoasts.has(id)).length;
     return plans;
   }
-  return result;
+  return kept;
+}
+
+/** The lists the app itself keeps short, with the limit and the time each one is ordered by. */
+const LIST_LIMITS: Record<string, { max: number; time: "at" | "startedAt"; perLot?: boolean; note: MessageKey }> = {
+  "kaffe.taste.v1": { max: TASTE_LOG_LIMIT, time: "at", note: "backup.trimmedTasteLog" },
+  "kaffe.extract.v1": { max: EXTRACT_HISTORY_LIMIT, time: "at", note: "backup.trimmedExtract" },
+  "kaffe.journal.v1": { max: JOURNAL_PER_COFFEE, time: "at", perLot: true, note: "backup.trimmedJournal" },
+  "kaffe.listenSessions": { max: MAX_SESSIONS, time: "startedAt", note: "backup.trimmedSessions" },
+};
+
+/** Newest first, at most the list's limit (the journal's is per coffee). Other lists are returned as they are. */
+function capList(key: string, items: unknown[], report: RestoreReport): unknown[] {
+  const limit = LIST_LIMITS[key];
+  if (!limit) return items;
+  const time = (x: unknown) => Date.parse(String((x as Record<string, unknown>)[limit.time])) || 0;
+  const seen = new Map<string, number>();
+  const kept = [...items].sort((a, b) => time(b) - time(a)).filter((x) => {
+    const group = limit.perLot ? String((x as Record<string, unknown>).lot) : "";
+    const n = (seen.get(group) ?? 0) + 1;
+    seen.set(group, n);
+    return n <= limit.max;
+  });
+  if (kept.length < items.length) report.trimmedLists.push({ note: limit.note, max: limit.max });
+  return kept;
 }
 
 /** Thrown by applyBackup when storage refused a write; everything was put back as it was. */

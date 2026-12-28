@@ -1,4 +1,5 @@
 import type { Frame } from "./detector";
+import { MAX_SESSIONS } from "../../../shared/lib/storage";
 
 /** A first-crack listening session. Only the level trace and the user's marks are stored, never audio. */
 export interface ListenSession {
@@ -21,7 +22,8 @@ export interface ListenSession {
 }
 
 export const SESSIONS_KEY = "kaffe.listenSessions";
-export const MAX_SESSIONS = 30;
+/** How many sessions the device keeps. Defined once in shared/lib/storage. */
+export { MAX_SESSIONS };
 /** How far a log's roast_date may be from the session's charge, seconds. Kaffe heuristic. */
 export const MATCH_WINDOW_S = 600;
 

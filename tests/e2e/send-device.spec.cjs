@@ -340,3 +340,26 @@ test('Spanish, by night: the dialog and the result', async ({ browser, page }, i
   await a.screenshot({ path: shot('es-file') })
   await a.context().close()
 })
+
+test('a merge past a list limit keeps the newest taste notes and says so', async ({ browser, page }, info) => {
+  const shot = (name) => path.join(SHOTS, `${info.project.name}-${name}.png`)
+  const at = (n) => new Date(Date.UTC(2026, 0, 1, 0, n)).toISOString()
+  const notes = (from) => JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ at: at(from + 99 - i), lot: 'a', method: 'v60', balance: 'balanced', strength: 'right' })))
+  const file = { name: 'kaffe-backup.json', text: JSON.stringify({ kind: 'kaffe.backup', version: 1, exportedAt: at(200), data: { 'kaffe.taste.v1': JSON.parse(notes(100)) } }) }
+  for (const [locale, menu, title, button, line] of [
+    ['en', 'Menu', /Back up or restore/, 'Merge', 'There were more than 120 taste notes together. The newest 120 were kept and older ones left out.'],
+    ['es', 'Menú', /Respaldo y restauración/, 'Combinar', 'Había más de 120 notas de sabor en total. Quedaron las 120 más recientes y las más antiguas se dejaron fuera.'],
+  ]) {
+    const a = await device(browser, page, { locale, storage: { 'kaffe.taste.v1': notes(0) } })
+    const dialog = await openBackup(a, menu, title)
+    await pick(dialog, file.name, file.text)
+    await dialog.getByRole('button', { name: button, exact: true }).click()
+    await expect(dialog).toContainText(line)
+    await a.screenshot({ path: shot(`${locale}-taste-limit`) })
+    const kept = await a.evaluate(() => JSON.parse(localStorage.getItem('kaffe.taste.v1')).map((x) => x.at))
+    expect(kept).toHaveLength(120)
+    expect(kept[0]).toBe(at(199))
+    expect(kept.at(-1)).toBe(at(80))
+    await a.context().close()
+  }
+})

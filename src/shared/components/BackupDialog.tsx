@@ -220,6 +220,9 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
         {report.trimmedPlans.map((name, i) => (
           <p key={i} className="mt-2 text-[12px] leading-snug text-orange">{t("backup.trimmed", { name, max: MAX_ROAST_RECORDS })}</p>
         ))}
+        {report.trimmedLists.map((item, i) => (
+          <p key={i} className="mt-2 text-[12px] leading-snug text-orange">{t(item.note, { max: item.max })}</p>
+        ))}
       </>
     );
     if (upToDate) {

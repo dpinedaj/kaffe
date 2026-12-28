@@ -11,6 +11,7 @@ Send your data to another device, by hand.
 - **Later edits now travel** for coffees, roast plans, green lots and cupping notes. Older items with no edit date keep this device's copy, and Kaffe says how many differ
 - **A merge no longer changes your settings.** Replace everything still restores them
 - A roast plan keeps its newest 20 roasts; Kaffe now says when a merge passes that
+- A merge keeps the newest 120 taste notes, 24 extraction readings, 20 journal entries per coffee and 30 listening sessions, counts only what stays, and says when older ones were left out
 - **Nothing syncs on its own**, and what you delete on one device is not deleted on the other
 
 ## 1.8.2 — 2026-12-27

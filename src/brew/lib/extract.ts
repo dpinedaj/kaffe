@@ -1,5 +1,6 @@
 import type { BrewMethod, Grind } from "./brewCatalogue";
 import { grindStepVars, type GrindSetting } from "./grinders";
+import { EXTRACT_HISTORY_LIMIT } from "../../shared/lib/storage";
 
 /** SCA / coffee-industry sucrose Brix → beverage TDS. DiFluid R2 can skip this and send TDS. */
 export const BRIX_TO_TDS = 0.85;
@@ -493,7 +494,7 @@ export function loadExtractHistory(): ExtractHistoryItem[] {
 }
 
 export function rememberExtract(item: ExtractHistoryItem): ExtractHistoryItem[] {
-  const next = [item, ...loadExtractHistory().filter((x) => x.at !== item.at)].slice(0, 24);
+  const next = [item, ...loadExtractHistory().filter((x) => x.at !== item.at)].slice(0, EXTRACT_HISTORY_LIMIT);
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
   } catch {

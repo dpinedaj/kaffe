@@ -55,6 +55,14 @@ export interface RoastRecord {
 
 export const MAX_ROAST_RECORDS = 20;
 
+/** How many items of each kept list a merge leaves on this device (newest first).
+ * One place so the backup merge and the brew/roast save paths cap alike,
+ * without copying the numbers. */
+export const TASTE_LOG_LIMIT = 120; // kaffe.taste.v1 — newest taste notes kept
+export const EXTRACT_HISTORY_LIMIT = 24; // kaffe.extract.v1 — newest extract readings kept
+export const JOURNAL_PER_COFFEE = 20; // kaffe.journal.v1 — newest entries per coffee kept
+export const MAX_SESSIONS = 30; // kaffe.listenSessions — newest listening sessions kept
+
 /** Add or replace a roast record (by id) on a library item, keeping the newest MAX_ROAST_RECORDS. */
 export function withRoastRecord(item: SavedProfile, rec: RoastRecord): SavedProfile {
   const rest = (item.roasts ?? []).filter((r) => r.id !== rec.id);
