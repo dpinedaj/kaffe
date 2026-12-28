@@ -102,6 +102,18 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   const file = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<View>({ at: "home" });
   const [canShare] = useState(canShareBackup);
+
+  // After a merge or replace the merged data is already written, but the app
+  // holds its lists in memory and only re-reads storage on load. Reload so
+  // nothing merged is overwritten by the old in-memory lists, however the
+  // person leaves (Close, Escape, tap outside).
+  const handleClose = () => {
+    if (view.at === "merged" || view.at === "replaced") {
+      window.location.reload();
+      return;
+    }
+    onClose();
+  };
   const canFolder = typeof window !== "undefined" && !!pickDirectory();
   const sharing = useRef(false);
 
@@ -112,10 +124,10 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && handleClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, view]);
 
   const text = (idb: BackupIdb | undefined) => serializeBackup(buildBackup(localStorage, new Date(), idb));
   const fresh = async () => ({ name: backupFileName(), text: text(chats.current ? chats.current.idb : await readIdbSection()) });
@@ -243,7 +255,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       aria-label={t("backup.title")}
       data-kb-lift
       className="fixed inset-0 z-[60] flex items-center justify-center bg-(--scrim) px-6 backdrop-blur-sm"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div data-kb-fit className="sheet-glass max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
         <div className="text-[17px] font-semibold text-fg">{t("backup.title")}</div>
@@ -356,7 +368,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
             e.target.value = "";
           }}
         />
-        <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl px-4 py-2.5 text-[15px] font-medium text-accent-ink">
+        <button type="button" onClick={handleClose} className="mt-3 w-full rounded-2xl px-4 py-2.5 text-[15px] font-medium text-accent-ink">
           {t("backup.close")}
         </button>
       </div>
