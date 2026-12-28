@@ -1,3 +1,4 @@
+import { stampEdits, storedList } from "../../shared/lib/editTime";
 import type { ProcessId } from "../../shared/lib/knowledge";
 import { classifyDensity, type RoastIntent } from "../../shared/lib/roastIntent";
 
@@ -19,6 +20,8 @@ export interface GreenLot {
   densityGL?: number;
   supplier?: string;
   note?: string;
+  /** ISO time of the last edit; absent until the first one. */
+  updatedAt?: string;
 }
 
 const KEY = "kaffe.green.v1";
@@ -53,6 +56,7 @@ export function sanitizeLot(x: unknown): GreenLot | null {
     densityGL: num(r.densityGL),
     supplier: str(r.supplier),
     note: str(r.note),
+    updatedAt: str(r.updatedAt),
   };
   for (const [k, v] of Object.entries(opt)) if (v !== undefined) (lot as unknown as Record<string, unknown>)[k] = v;
   return lot;
@@ -68,12 +72,14 @@ export function loadLots(): GreenLot[] {
   }
 }
 
-export function saveLots(lots: GreenLot[]): void {
+export function saveLots(lots: GreenLot[]): GreenLot[] {
+  const next = stampEdits(storedList(KEY), lots, sanitizeLot);
   try {
-    localStorage.setItem(KEY, JSON.stringify(lots));
+    localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     /* quota / private mode */
   }
+  return next;
 }
 
 export function upsertLot(lots: GreenLot[], lot: GreenLot): GreenLot[] {

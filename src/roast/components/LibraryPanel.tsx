@@ -86,8 +86,7 @@ export default function LibraryPanel({
   const detail = detailId ? items.find((x) => x.id === detailId) : undefined;
 
   function updateCuppings(next: CuppingEntry[]) {
-    saveCuppings(next);
-    setCuppings(next);
+    setCuppings(saveCuppings(next));
   }
 
   async function importFile(file: File) {

@@ -15,6 +15,7 @@ import {
   countBackup,
   parseBackup,
   serializeBackup,
+  shareFileName,
   type StorageLike,
 } from "./backup";
 import { idbClose, idbGetAll, idbPutMany } from "./idb";
@@ -200,7 +201,7 @@ describe("backup", () => {
     if (!parsed.ok) throw new Error("parse");
     expect(countBackup(parsed.backup).chats).toBe(1);
 
-    await idbPutMany("coachChats", [{ id: "a", title: "mine", messages: [] }, { id: "b", title: "B", messages: [] }], true);
+    await idbPutMany("coachChats", [{ id: "a", title: "mine", updatedAt: 3, messages: [] }, { id: "b", title: "B", messages: [] }], true);
     await applyBackup(memory(), parsed.backup, "merge");
     const merged = await idbGetAll<{ id: string; title: string }>("coachChats");
     expect(merged.map((c) => c.id).sort()).toEqual(["a", "b"]);
@@ -247,7 +248,7 @@ describe("backup", () => {
       // Replace with no chats in the file never fails because of IndexedDB.
       const noChats = parseBackup(serializeBackup(buildBackup(sample())));
       if (!noChats.ok) throw new Error("parse");
-      await expect(applyBackup(memory(), noChats.backup, "replace", () => skipped++)).resolves.toBeGreaterThan(0);
+      await expect(applyBackup(memory(), noChats.backup, "replace", () => skipped++)).resolves.toMatchObject({ written: expect.any(Number) });
       expect(skipped).toBe(1);
     } finally {
       Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: real });
@@ -277,5 +278,104 @@ describe("backup", () => {
   it("the size cap is 5 MB and parseBackup refuses longer text", () => {
     expect(MAX_BACKUP_BYTES).toBe(5 * 1024 * 1024);
     expect(parseBackup(" ".repeat(MAX_BACKUP_BYTES + 1))).toEqual({ ok: false, error: "tooBig" });
+  });
+
+  function incoming(data: Record<string, unknown>) {
+    const p = parseBackup(JSON.stringify({ kind: "kaffe.backup", version: 1, data }));
+    if (!p.ok) throw new Error("parse");
+    return p.backup;
+  }
+
+  it("edit time wins: newer incoming item replaces the current one", async () => {
+    const cur = { id: "c1", name: "Old", updatedAt: "2026-01-01T00:00:00Z" };
+    const inc = { id: "c1", name: "New", updatedAt: "2026-01-02T00:00:00Z" };
+    const store = memory({ "kaffe.coffees.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.coffees.v1": [inc] }), "merge");
+    expect(JSON.parse(store.getItem("kaffe.coffees.v1")!)).toEqual([inc]);
+  });
+
+  it("an older incoming item does not replace the current one", async () => {
+    const cur = { id: "c1", name: "Current", updatedAt: "2026-01-02T00:00:00Z" };
+    const inc = { id: "c1", name: "Older", updatedAt: "2026-01-01T00:00:00Z" };
+    const store = memory({ "kaffe.coffees.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.coffees.v1": [inc] }), "merge");
+    expect(JSON.parse(store.getItem("kaffe.coffees.v1")!)).toEqual([cur]);
+  });
+
+  it("the same edit time keeps the current copy (deterministic tie)", async () => {
+    const cur = { id: "c1", name: "Current", updatedAt: "2026-01-01T00:00:00Z" };
+    const inc = { id: "c1", name: "Other", updatedAt: "2026-01-01T00:00:00Z" };
+    const store = memory({ "kaffe.coffees.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.coffees.v1": [inc] }), "merge");
+    await applyBackup(store, incoming({ "kaffe.coffees.v1": [inc] }), "merge");
+    expect(JSON.parse(store.getItem("kaffe.coffees.v1")!)).toEqual([cur]);
+  });
+
+  it("library profiles merge roasts from both sides, keeping every roast id", async () => {
+    const cur = { id: "p1", name: "P1", updatedAt: "2026-01-01T00:00:00Z", kproText: "profile_short_name:X", roasts: [{ id: "r1", at: "2026-01-01T00:00:00Z" }] };
+    const inc = { id: "p1", name: "P1 edited", updatedAt: "2026-01-02T00:00:00Z", kproText: "profile_short_name:X", roasts: [{ id: "r2", at: "2026-01-02T00:00:00Z" }] };
+    const store = memory({ "kaffe.library.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.library.v1": [inc] }), "merge");
+    const got = JSON.parse(store.getItem("kaffe.library.v1")!);
+    expect(got).toHaveLength(1);
+    expect(got[0].name).toBe("P1 edited"); // newer profile wins on fields
+    expect(got[0].roasts.map((r: { id: string }) => r.id).sort()).toEqual(["r1", "r2"]); // both roasts kept
+  });
+
+  it("the same library roast id keeps the newest mark", async () => {
+    const cur = { id: "p1", name: "P1", kproText: "profile_short_name:X", roasts: [{ id: "r1", at: "2026-01-01T00:00:00Z" }] };
+    const inc = { id: "p1", name: "P1", kproText: "profile_short_name:X", roasts: [{ id: "r1", at: "2026-01-03T00:00:00Z" }] };
+    const store = memory({ "kaffe.library.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.library.v1": [inc] }), "merge");
+    const got = JSON.parse(store.getItem("kaffe.library.v1")!);
+    expect(got[0].roasts).toEqual([{ id: "r1", at: "2026-01-03T00:00:00Z" }]);
+  });
+
+  it("library roasts cap at MAX_ROAST_RECORDS keeping the newest", async () => {
+    const roasts = Array.from({ length: 25 }, (_, i) => ({ id: `r${i}`, at: `2026-01-${String(i + 1).padStart(2, "0")}T00:00:00Z` }));
+    const cur = { id: "p1", name: "P1", kproText: "profile_short_name:X", roasts };
+    const store = memory({ "kaffe.library.v1": JSON.stringify([cur]) });
+    await applyBackup(store, incoming({ "kaffe.library.v1": [] }), "merge");
+    const got = JSON.parse(store.getItem("kaffe.library.v1")!);
+    expect(got[0].roasts).toHaveLength(20);
+    expect(got[0].roasts[0].id).toBe("r5"); // oldest five dropped
+    expect(got[0].roasts[19].id).toBe("r24");
+  });
+
+  it("coach chats merge by edit time, keeping ids on both sides", async () => {
+    await idbClose();
+    await idbPutMany("coachChats", [{ id: "a", area: "roast", title: "mine", updatedAt: 1, attachments: [], messages: [] }], true);
+    const inc = { id: "a", area: "roast", title: "theirs", updatedAt: 2, attachments: [], messages: [] };
+    const store = memory({ "kaffe.locale": "en" });
+    await applyBackup(store, incoming({ "kaffe.locale": "en" }), "merge"); // no chats in file -> nothing changes
+    await idbPutMany("coachChats", [{ id: "b", area: "roast", title: "local", updatedAt: 1, attachments: [], messages: [] }], true);
+    const rawBackup = parseBackup(JSON.stringify({ kind: "kaffe.backup", version: 1, data: { "kaffe.locale": "en" }, idb: { coachChats: [inc] } }));
+    if (!rawBackup.ok) throw new Error("parse");
+    await applyBackup(store, rawBackup.backup, "merge");
+    const merged = await idbGetAll<{ id: string; title: string }>("coachChats");
+    expect(merged.map((c) => c.id).sort()).toEqual(["a", "b"]);
+    expect(merged.find((c) => c.id === "a")!.title).toBe("theirs"); // newer edit won
+    await idbClose();
+  });
+
+  it("merge mode never touches settings", async () => {
+    const store = memory({ "kaffe.locale": "es", "kaffe.mode": "roast" });
+    await applyBackup(store, incoming({ "kaffe.locale": "en", "kaffe.mode": "brew" }), "merge");
+    expect(store.getItem("kaffe.locale")).toBe("es");
+    expect(store.getItem("kaffe.mode")).toBe("roast");
+  });
+
+  it("merging the same backup twice changes nothing (idempotent)", async () => {
+    const cur = { id: "c1", name: "N", updatedAt: "2026-01-01T00:00:00Z" };
+    const store = memory({ "kaffe.coffees.v1": JSON.stringify([cur]) });
+    const backup = incoming({ "kaffe.coffees.v1": [cur] });
+    await applyBackup(store, backup, "merge");
+    const first = store.getItem("kaffe.coffees.v1");
+    await applyBackup(store, backup, "merge");
+    expect(store.getItem("kaffe.coffees.v1")).toBe(first);
+  });
+
+  it("shareFileName ends in .txt so the share sheet accepts it", () => {
+    expect(shareFileName(new Date(2026, 0, 5))).toBe("kaffe-backup-2026-01-05.txt");
   });
 });

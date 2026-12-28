@@ -2,7 +2,7 @@
 
 [![Open the app](https://img.shields.io/badge/Open-the%20app-2ea44f)](https://dpinedaj.github.io/kaffe/) [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/danielpineda58100) [![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/dpinedaj)
 
-A local-first coffee studio for **brewing** and **roasting**. Free, open source, offline, with no account, no ads and no tracking. Nothing leaves your device.
+A local-first coffee studio for **brewing** and **roasting**. Free, open source, offline, with no account, no ads and no tracking. Your data stays on your device unless you send it somewhere yourself.
 
 - **Brew**: recipes from world champions and trusted community guides for 15 brewers, grinder clicks for ~210 mills, a step-by-step timer, [Bluetooth scales](docs/SCALES.md), a TDS / extraction chart and two-tap tasting that says what to change next.
 - **Roast**: design roast profiles for your [roaster](docs/ROASTERS.md), overlay them with your roast logs and keep a library. Every roast you finish is kept there with its times. Any roast opens in Brew with one tap, and you can [share your profiles and logs](community/README.md) with other roasters.
@@ -15,6 +15,8 @@ A local-first coffee studio for **brewing** and **roasting**. Free, open source,
 - **iPhone / iPad**: Safari → Share → **Add to Home Screen**.
 
 Three colour styles (**⋯ → Colours**): where the browser allows it, the installed icon follows the one you pick.
+
+**Two devices:** **⋯ → Back up or restore** sends everything as one file, which Kaffe on the other device merges. It is by hand: nothing syncs on its own.
 
 Updates install themselves; the **⋯** menu shows **Update ready** when one arrives. English and Spanish.
 

@@ -271,8 +271,7 @@ export default function App() {
       }}
       onStoreRoast={(record, from) => {
         const { items, id } = storeRoastRecord(loadLibrary(), record, from, t("library.roast"));
-        saveLibrary(items);
-        setLibrary(items);
+        setLibrary(saveLibrary(items));
         return id;
       }}
       onAlert={() => go("roast", "roast")}
@@ -347,8 +346,7 @@ export default function App() {
             lotId,
             onPatchProfile: (id, partial) => {
               const next = library.map((p) => (p.id === id ? { ...p, ...partial } : p));
-              saveLibrary(next);
-              setLibrary(next);
+              setLibrary(saveLibrary(next));
             },
             onSave: saveCurrent,
             onBrew: () => brewRoast({ kind: "generate" }),
@@ -415,8 +413,7 @@ export default function App() {
             items={library}
             lots={lots}
             onLotsChange={(next) => {
-              setLots(next);
-              saveLots(next);
+              setLots(saveLots(next));
             }}
             onGenerateLot={(lot) => {
               setIntent(intentFromLot(lot, intent));
@@ -427,25 +424,21 @@ export default function App() {
               window.scrollTo({ top: 0 });
             }}
             onLibraryChange={(next) => {
-              saveLibrary(next);
-              setLibrary(next);
+              setLibrary(saveLibrary(next));
             }}
             onOpen={openFromLibrary}
             onCompare={compareFromLibrary}
             onToggleFavorite={(id) => {
               const next = library.map((p) => (p.id === id ? { ...p, favorite: !p.favorite } : p));
-              saveLibrary(next);
-              setLibrary(next);
+              setLibrary(saveLibrary(next));
             }}
             onPatch={(id, partial) => {
               const next = library.map((p) => (p.id === id ? { ...p, ...partial } : p));
-              saveLibrary(next);
-              setLibrary(next);
+              setLibrary(saveLibrary(next));
             }}
             onRename={(id, name) => {
               const next = library.map((p) => (p.id === id ? { ...p, curveName: name, name: name.replace(/\s+/g, "_").slice(0, 17) } : p));
-              saveLibrary(next);
-              setLibrary(next);
+              setLibrary(saveLibrary(next));
             }}
             onDelete={(id) => setLibrary(removeProfile(id))}
             onBrew={(item) => brewRoast({ kind: "library", id: item.id })}
@@ -483,8 +476,7 @@ export default function App() {
           canDeduct={lots.find((l) => l.id === followUp.lotId)?.leftG !== undefined}
           onDeduct={(g) => {
             const next = deductBatch(lots, followUp.lotId, g);
-            setLots(next);
-            saveLots(next);
+            setLots(saveLots(next));
             setLibrary(upsertProfile({ ...followUp.item, batchG: g }));
           }}
           onAddCoffee={() => onAddToCoffees(bagFromSaved(followUp.item))}

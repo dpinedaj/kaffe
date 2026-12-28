@@ -1,3 +1,4 @@
+import { stampEdits, storedList } from "../../shared/lib/editTime";
 import { toCsv } from "../../shared/lib/roastColor";
 
 /**
@@ -44,6 +45,8 @@ export interface CuppingEntry {
   nonUniform?: number;
   defective?: number;
   note?: string;
+  /** ISO time of the last edit; absent until the first one. */
+  updatedAt?: string;
 }
 
 const KEY = "kaffe.cupping.v1";
@@ -80,6 +83,7 @@ export function sanitizeCupping(x: unknown): CuppingEntry | null {
     if (kind === "affective" && typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= MAX_CUPS) entry[k] = v;
   }
   if (typeof r.note === "string" && r.note.trim()) entry.note = r.note.trim();
+  if (typeof r.updatedAt === "string") entry.updatedAt = r.updatedAt;
   return entry;
 }
 
@@ -93,12 +97,14 @@ export function loadCuppings(): CuppingEntry[] {
   }
 }
 
-export function saveCuppings(items: CuppingEntry[]): void {
+export function saveCuppings(items: CuppingEntry[]): CuppingEntry[] {
+  const next = stampEdits(storedList(KEY), items, sanitizeCupping);
   try {
-    localStorage.setItem(KEY, JSON.stringify(items));
+    localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
     /* quota / private mode */
   }
+  return next;
 }
 
 /** Sum of the entered ratings (raw; not an SCA score). */

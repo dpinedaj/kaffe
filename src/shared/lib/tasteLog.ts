@@ -1,5 +1,6 @@
 import type { BrewMethod } from "./brewMethod";
 import type { FlavorId } from "./knowledge";
+import { TASTE_LOG_LIMIT } from "./storage";
 
 /**
  * Two-axis cup check after Barista Hustle’s Coffee Compass (Perger): sour ↔ bitter is
@@ -36,7 +37,7 @@ export function loadTastes(): TasteEntry[] {
 }
 
 export function saveTaste(entry: TasteEntry): TasteEntry[] {
-  const next = [entry, ...loadTastes()].slice(0, 120);
+  const next = [entry, ...loadTastes()].slice(0, TASTE_LOG_LIMIT);
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {

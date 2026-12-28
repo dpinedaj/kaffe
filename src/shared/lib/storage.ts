@@ -1,3 +1,4 @@
+import { stampEdits } from "./editTime";
 import { defaultIntent, type RoastIntent } from "./roastIntent";
 import { parseKpro, type KproProfile } from "./kpro";
 import { sanitizeMeasured, sanitizeReadings, type ColorReading, type RoastMeasured } from "./roastColor";
@@ -7,6 +8,8 @@ export interface SavedProfile {
   name: string;
   favorite: boolean;
   createdAt: string;
+  /** ISO time of the last edit (a recorded roast alone is not one); absent until the first. */
+  updatedAt?: string;
   kproText: string;
   intent: RoastIntent;
   curveName: string;
@@ -51,6 +54,14 @@ export interface RoastRecord {
 }
 
 export const MAX_ROAST_RECORDS = 20;
+
+/** How many items of each kept list a merge leaves on this device (newest first).
+ * One place so the backup merge and the brew/roast save paths cap alike,
+ * without copying the numbers. */
+export const TASTE_LOG_LIMIT = 120; // kaffe.taste.v1 — newest taste notes kept
+export const EXTRACT_HISTORY_LIMIT = 24; // kaffe.extract.v1 — newest extract readings kept
+export const JOURNAL_PER_COFFEE = 20; // kaffe.journal.v1 — newest entries per coffee kept
+export const MAX_SESSIONS = 30; // kaffe.listenSessions — newest listening sessions kept
 
 /** Add or replace a roast record (by id) on a library item, keeping the newest MAX_ROAST_RECORDS. */
 export function withRoastRecord(item: SavedProfile, rec: RoastRecord): SavedProfile {
@@ -113,7 +124,8 @@ export function loadLibrary(): SavedProfile[] {
   }
 }
 
-export function saveLibrary(items: SavedProfile[]): void {
+export function saveLibrary(list: SavedProfile[]): SavedProfile[] {
+  const items = stampEdits(loadLibrary(), list, (p) => migrateProfile(p as SavedProfile), ["roasts"]);
   try {
     localStorage.setItem(KEY, JSON.stringify(items));
     session = null;
@@ -121,6 +133,7 @@ export function saveLibrary(items: SavedProfile[]): void {
     if ((e as Error)?.name !== "SecurityError") throw e;
     session = [...items];
   }
+  return items;
 }
 
 export function upsertProfile(item: SavedProfile): SavedProfile[] {
@@ -128,14 +141,12 @@ export function upsertProfile(item: SavedProfile): SavedProfile[] {
   const idx = items.findIndex((p) => p.id === item.id);
   if (idx >= 0) items[idx] = item;
   else items.unshift(item);
-  saveLibrary(items);
-  return items;
+  return saveLibrary(items);
 }
 
 export function removeProfile(id: string): SavedProfile[] {
   const items = loadLibrary().filter((p) => p.id !== id);
-  saveLibrary(items);
-  return items;
+  return saveLibrary(items);
 }
 
 export function newSavedId(): string {
