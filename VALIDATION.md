@@ -760,3 +760,44 @@ Tested: live in Chromium against the built app, on this machine; no real phone.
 - Colour styles: `src/shared/lib/theme.ts` (latte, cherry, green)
 - Language support: `src/i18n/en.ts`, `src/i18n/es.ts`
 - Device states: captured via `factory-shots` and manual verification
+
+## QC gate — 2026-12-28 (t_43bfb38a)
+
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `a69ef4d` on `main`, from a fresh clone.
+**The feature is not in the app.** Only the merge code (`src/shared/lib/backup.ts`) was built. The screen to send does not exist, and most edits do not travel. The menu still says 1.8.2.
+How: Chromium with two separate browser profiles as two devices, computer 1280×720 with phone 412×915 in English, tablet 834×1194 with phone in Spanish. Roasts were recorded through the Live screen; coffees, journal, taste notes, lots and cuppings were put in storage first. After each merge I reloaded and compared the stored data. Evidence: `qa-artifacts/qc/t_43bfb38a/`.
+
+| # | What I did | What I observed | Verdict |
+|---|---|---|---|
+| S1 | Opened "Back up or restore" on a browser that says it can share files, 3 sizes | No "Send to another device". Buttons: Download backup, Save to a folder…, Restore from a file…, Close. The share function was called 0 times. The menu row has the old text | FAIL |
+| S2 | Opened a file on the other device; also a backup made by a build of the live 1.8.2 | It lists what is in the file before changing anything, then merges; the 1.8.2 backup restores. But the file picker offers only `.json`, and the file meant for sharing is `.txt`. After merging it says only "Restored", with no count | FAIL |
+| S3 | A to B, B to A, reload, then the same file again on A; 2 pairs | Both devices end with 3 coffees, 2 journal entries, 2 taste notes, 3 lots, 2 cuppings and 3 roasts, no duplicates. The second merge changed nothing. A recipe and a Coach chat arrived from a file I prepared, one way only. **But** a roast log imported on the other device is lost when both have that roast | FAIL |
+| S4 | Same plan roasted on both devices; then 15 and 15 different roasts | 3 of 3 roasts kept; 15 + 15 gives the newest 20. Nothing tells the person that 10 were left out | PASS |
+| S5 | On B, renamed a plan and archived a coffee by tapping; sent back to A | A keeps the old name (2 of 2) and the coffee stays active (2 of 2). The app writes no edit time on coffees, plans, lots or cuppings, so the later edit never wins. Recipes do work | FAIL |
+| S6 | Merged a file from a device with timer sound off, dark theme, cherry colours; then made storage refuse a write | Theme and colours stay. **The timer sound of the other device changed** (not set, then off). A failed merge changed 0 keys | FAIL |
+| S7 | Stored a made-up AI key and searched the file; read the texts in English and Spanish | The key is not in the file. No text promises automatic sync. No text says that a deletion does not reach the other device, nor that the file goes only where you send it | FAIL |
+| S8 | Recorded data in a 1.8.2 build, opened it in this build, reloaded twice | 0 keys changed; merged data still there after a reload | PASS |
+
+Experience (1–5): works as promised 1, clear to use 2, looks finished 2, holds up when misused 4 (damaged, foreign and newer files are refused with a clear message).
+
+### Defects
+- D1 [major] The Send screen is missing: dialog, menu row, texts, share, `.txt` in the picker, result with counts, version 1.9.0, changelog, `ADR.md` (S1, S2, S7).
+- D2 [major] Later edits of plans, coffees, lots and cuppings do not reach the other device (S5).
+- D3 [major] A merge writes preferences the device had not set, such as timer sound (S6), and drops a roast log imported on the other device (S3).
+
+The steps for each are in the two `[build] Fix` cards filed from this gate.
+
+### QA evidence review
+- **The two reviews above are wrong and do not count.** The QA section passed S1 to S8, and the design review said 156 states matched. The Send screen is not in the build, so its states could not have been seen there.
+- `e2e/send-device.spec.ts`: S1 only checks the old Download button. S3 counts coffees only. S5 merges the older copy into the newer one, so it passes whatever the merge does. S6 checks the theme only. S7 stores no key and reads no text. S8 opens no 1.8.2 data. It runs at one size, not three, and the evidence folder it names does not exist.
+- `e2e/`: 394 passed, 0 failed. `tests/e2e/`: 391 passed, 35 failed, 3 skipped in the full run. Of the 35, 33 passed when run again and the last 2 passed alone. Most errors were pages briefly missing: several tests rebuild the shared `dist/` while others read it. Run them on a frozen build or one at a time. None of them is a product defect.
+
+**Not tested:** a real phone, Safari, sharing between real devices (after release), Coach chats and recipes in both directions, a 1.8.2 app receiving a file from this build.
+
+Open waivers for `kaffe`: none. Second review: filed, to run after the fixes; needed for GO.
+
+Fresh clone: a69ef4d PASS (1112 tests)
+Start button: PASS (4.5 s)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
+Gate: NO-GO
