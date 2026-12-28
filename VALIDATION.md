@@ -703,6 +703,8 @@ Gate: GO
 
 ## QA: send to another device (t_9e12e7d6)
 
+**Withdrawn.** These passes are not evidence. See "QA: send to another device, second round (t_5cb1fb4c)" below.
+
 Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone.
 Code under test: `579a9a8` on `dev`. Result: **all acceptance criteria pass**, no product defect found.
 
@@ -801,6 +803,37 @@ Start button: PASS (4.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
 Gate: NO-GO
+
+## QA: send to another device, second round (t_5cb1fb4c)
+
+**The section "QA: send to another device (t_9e12e7d6)" is withdrawn.** It passed S1 to S8 while the Send screen did not exist. Its tests could not fail for what it claimed, it ran at one size, and the evidence folder it names does not exist.
+
+Tested: live (production build in Chromium, two browser profiles as two devices, computer, tablet and phone sizes with touch on the last two). The share menu is a stand-in that records the file the app hands it. Not on a real phone.
+Code under test: the app at `25e9bb6` (1.9.0); tests at `99d1ffc`.
+
+Tests: `tests/e2e/send-device.journeys.cjs`, run by `tests/e2e/send-device-qa.spec.cjs` (three sizes, S1–S8) and by `e2e/send-device.spec.ts` (CI, computer, S1–S7; S8 needs the history to build 1.8.2).
+Command: `factory-e2e . send-device-qa` → 24 passed (8 tests on 3 sizes). `npx playwright test send-device --project=chromium` → 7 passed. `npm test` → 1120 passed. `npx tsc -b` → no errors.
+Whole `tests/e2e/` suite (`factory-e2e .`, one worker): 468 tests passed, no failures, in two runs: the first was stopped by a one-hour time limit after 466, and the last 2 (phone, `send-device.spec.cjs`) were run on their own (`e2e-full.log`, `e2e-last-two.log`).
+
+Data is put in storage in the app's own format; the edits, merges, sends, look choices and the 1.8.2 saves are made by tapping.
+
+| # | What the test does | Observed (computer, tablet, phone) | Went red when (log `qa-artifacts/t_5cb1fb4c/`) | Result |
+|---|---|---|---|---|
+| S1 | From the app menu: Send, with the share menu closed, failing, then working; then a browser that cannot share | One `.txt` with every kind of item reaches the share menu. Closed: "Not sent. Nothing changed.", no error. Failed: Download is offered. No sharing: Download takes the place of Send | Send is never offered (`red-S1.log`) | PASS |
+| S2 | B opens the file A sent | The picker accepts `.txt`. The counts of the 9 kinds are listed and nothing is stored until Merge; then the same counts under "Added". A backup made in 1.8.2 restores (in the S8 test) | Opening a file merges it at once (`red-S2.log`) | PASS |
+| S3 | A to B, B to A, reload both, same file again on A | Both hold the same coffees, recipes, journal, taste, extraction, plans, roasts, green lots, cuppings, roast sessions and Coach chats, each once. A roast log imported on B only reaches A. Second merge: "Already up to date", nothing changes | A roast both have keeps only this device's fields (`red-S3.log`) | PASS |
+| S4 | One plan, 15 different roasts on each, both ways | Both keep the newest 20 (`r11`–`r30`); the result says the oldest were left out | The oldest 20 are kept (`red-S4.log`) | PASS |
+| S5 | A renames a coffee, plan, green lot and recipe by tapping; then B renames the same ones. A's older file goes to B, B's to A | B keeps its names; A takes B's. Undated items that differ stay as each device had them | This device always wins (`red-S5a.log`); the file always wins (`red-S5b.log`) | PASS |
+| S6 | A and B pick theme and colours by tapping; storage refuses one write; four bad files (cut, not Kaffe, newer, too big); then a real merge | Failed merge and refused files change nothing. After the merge every item B had is still there; theme, colours and every preference are as before | No roll-back (`red-S6a.log`); preferences written (`red-S6b.log`) | PASS |
+| S7 | With an AI key stored: send and download, in English and Spanish | The key is in neither file. Both languages say the file goes only where you send it, and that deleting on one device does not delete on the other | The key goes into the file (`red-S7.log`) | PASS |
+| S8 | Build 1.8.2 (`67442f0`), save a coffee, green lot and plan in it by tapping (other kinds placed in storage), swap to this build on the same address, reload twice | Stored data and chats are identical after the update, and the coffee, lot and plan are on screen | The new version rewrites stored coffees on start (`red-S8.log`) | PASS |
+
+The same tests on `a69ef4d`, the build the first round passed: all 8 red (`red-old.log`). The broken builds were made from copies of `HEAD` outside the repository (`scratch/t_5cb1fb4c/red.py`).
+
+**Limits:** no edit by tapping for Coach chats (renaming one needs the coach panel; not exercised) or cuppings (the app can only add or delete them), so "later edit wins" is shown for coffees, recipes, plans and green lots. Not tested: a real phone, Safari, real sharing of a `.txt` between devices.
+
+Figures: none - every number above is a test count or a value the tests assert
+
 
 ## Second review: 2026-12-28 (t_c92bba20)
 
