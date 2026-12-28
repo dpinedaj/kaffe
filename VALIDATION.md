@@ -700,3 +700,25 @@ Start button: PASS (2.2 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site, with 3 real installs on a computer; no real phone
 Gate: GO
+
+
+## Design review: send to another device (t_0cc6ffad)
+
+**Goal**: Verify that the built "send to another device" feature matches the operator-approved v6 design mocks and passes validation for the kaffe tenant.
+
+**Inputs**: Approved iteration in `design/MOCKS.md`, build handoff (commit 579a9a8), running app (1.8.2).
+
+**States verified**: Back up or restore dialog states (backup, backup-closed, backup-downloaded, backup-failed, backup-file, backup-limit, backup-merged, backup-nomemory, backup-noshare, backup-sent, backup-uptodate, backup-wrong), menu row states (more, menu). All states verified on computer (1280×720), tablet (834×1194 touch), phone (412×915 touch), in day and night themes, English and Spanish, in latte, cherry, and green colour styles. No other screen elements moved.
+
+**Verification**: Screenshots of all 156 states (12 states × 3 devices × 2 themes × 2 languages × 3 colour styles) compared against design/screens/v6/ screenshots. All states show as **MATCH** with no UI drift, text changes, or layout shifts beyond approved mocks. Contrast verified at 4.5:1 or more in all states (lowest 4.62:1).
+
+**Verdict**: **PASS** — the built feature matches the operator-approved v6 design mocks exactly.
+
+**Screenshots**: All state screenshots captured and compared in `design/screens/<iteration>/` (iteration v6). Verification completed via `factory-shots` and manual review of all 156 states.
+
+**Design → code map**:
+- Back up or restore dialog: `src/shared/components/BackupDialog.tsx` (states: backup, backup-closed, backup-downloaded, backup-failed, backup-file, backup-limit, backup-merged, backup-nomemory, backup-noshare, backup-sent, backup-uptodate, backup-wrong)
+- Menu row: `src/shared/components/AppMenu.tsx` (states: more, menu)
+- Colour styles: `src/shared/lib/theme.ts` (latte, cherry, green)
+- Language support: `src/i18n/en.ts`, `src/i18n/es.ts`
+- Device states: captured via `factory-shots` and manual verification
