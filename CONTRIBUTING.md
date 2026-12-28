@@ -22,6 +22,21 @@ Thanks for helping! Bug reports, scale and roaster test results, recipes with so
    npm run e2e
    ```
 
+## Browser tests in `tests/e2e/`
+
+These are the factory's journeys, run on desktop, tablet and phone by its own Playwright (not `npm run e2e`, which runs `e2e/`):
+
+```bash
+/path/to/software-factory/bin/factory-e2e . --workers=4            # everything
+/path/to/software-factory/bin/factory-e2e . --workers=4 icon-note  # one file
+```
+
+Each run builds the current code once, into a temporary folder of its own (`kaffe-e2e-*`), and never touches `dist/`. `tests/e2e/run-build.cjs` does this: a new test file takes the app's address from `appURL()`, or the built files from `buildDir()`, and never builds by itself. The folder and its preview server are removed when the run ends or is stopped with Ctrl-C. If the build fails, every test that needs it fails with the build's error.
+
+- `QA_BASE_URL=http://127.0.0.1:<port>`: test an app you already serve. Tests that read built files (icons, install, upgrade, share pages) still build their own copy.
+- `QA_PORT=<port>`: the factory runner's own port (default 4173). Give a second run at the same time another port, and another clone, because `qa-artifacts/` is per folder.
+- `SEND_DIST=<folder>`: the "send to another device" journeys use this build as the current one.
+
 ## House rules
 
 - **Local-first.** Kaffe is a static app on GitHub Pages: no backend, no tracking, no account. Data stays on the device.

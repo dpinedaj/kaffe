@@ -6,8 +6,8 @@
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const http = require('node:http')
-const os = require('node:os')
 const path = require('node:path')
+const { buildDir, tempDir } = require('./run-build.cjs')
 
 const ROOT = path.resolve(__dirname, '../..')
 const LIVE = '67442f0' // Kaffe 1.8.2, the live version when this delivery was made
@@ -79,13 +79,9 @@ exports.define = function define({ test, expect, factory }) {
       return
     }
     test.setTimeout(300_000)
-    tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaffe-send-'))
+    tmp = tempDir('send-')
     const vite = path.join(ROOT, 'node_modules/vite/bin/vite.js')
-    newDist = process.env.SEND_DIST
-    if (!newDist) {
-      newDist = path.join(tmp, 'new')
-      execFileSync(process.execPath, [vite, 'build', '--outDir', newDist, '--emptyOutDir'], { cwd: ROOT, stdio: 'ignore' })
-    }
+    newDist = process.env.SEND_DIST || (await buildDir())
     const old = path.join(tmp, 'live-src')
     fs.mkdirSync(old)
     execFileSync('bash', ['-c', `git -C "$1" archive ${LIVE} | tar -x -C "$2"`, '-', ROOT, old])

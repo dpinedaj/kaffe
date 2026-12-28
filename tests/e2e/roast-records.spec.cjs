@@ -1,35 +1,20 @@
 // Roast records: one journey per acceptance criterion in DISCOVERY.md (1-10), on the real built app (card t_5e19f18b).
 // factory-e2e runs every test on desktop (1280), tablet (834) and phone (412).
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { spawn, execFileSync } = require('node:child_process')
 const fs = require('node:fs')
-const net = require('node:net')
 const path = require('node:path')
+
+const { appURL } = require('./run-build.cjs')
 
 const ROOT = path.resolve(__dirname, '../..')
 const SHOTS = path.join(ROOT, 'qa-artifacts/roast-records')
 const KLOG = path.join(ROOT, 'public/examples/example-align-a.klog')
-let server
-let base = process.env.QA_BASE_URL
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
+let base
 
 test.beforeAll(async () => {
-  if (base) return
   test.setTimeout(180_000)
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  const port = await freePort()
-  server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
-  base = `http://127.0.0.1:${port}`
-  await expect.poll(() => fetch(base).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true)
+  base = await appURL()
 })
-test.afterAll(() => server?.kill())
 
 const EN = {
   locale: 'en', plan: 'Plan', live: 'Live', now: 'Roast this now', newRoast: 'New roast', save: 'Save to library',

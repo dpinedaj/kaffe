@@ -2,17 +2,18 @@
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
 const { execFileSync, execSync } = require('node:child_process')
 const fs = require('node:fs')
-const os = require('node:os')
 const path = require('node:path')
 const { ROOT, URL_, APP_ID, host, chromeManifest, pwa, ready, menuButton } = require('./pwa-host.cjs')
+const { buildDir, tempDir } = require('./run-build.cjs')
 
 const OLD = '616f14d'
 let old
+let current
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
   test.setTimeout(300_000)
-  if (!process.env.QA_SKIP_BUILD) execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  old = fs.mkdtempSync(path.join(os.tmpdir(), 'kaffe-171-'))
+  current = await buildDir()
+  old = tempDir('171-')
   execSync(`git archive ${OLD} | tar -x -C "${old}"`, { cwd: ROOT })
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(old, 'node_modules'))
   execFileSync(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'build'], { cwd: old, stdio: 'ignore' })
@@ -45,7 +46,7 @@ test('A2: an installed 1.7.1 with Coffee cherry gets the cherry manifest and ico
     await pwa(page, 'install', { manifestId: APP_ID })
     const oldCache = await page.evaluate(async () => (await caches.keys()).filter((k) => k !== 'kaffe-fonts'))
 
-    h.site.dir = path.join(ROOT, 'dist')
+    h.site.dir = current
     // First load after the deploy: the 1.7.1 worker and its cache still answer.
     await page.reload()
     expect(await page.evaluate(async () => (await caches.keys()).filter((k) => k !== 'kaffe-fonts'))).toEqual(expect.arrayContaining(oldCache))

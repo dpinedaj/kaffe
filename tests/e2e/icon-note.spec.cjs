@@ -1,8 +1,8 @@
 // The note under Colours, from 320 to 1920 px wide: whole, uncovered and only for an installed app.
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { execFileSync } = require('node:child_process')
 const path = require('node:path')
 const { ROOT, URL_, host, menuButton } = require('./pwa-host.cjs')
+const { buildDir } = require('./run-build.cjs')
 
 const WIDTHS = [320, 360, 390, 412, 600, 640, 768, 834, 1023, 1024, 1280, 1440, 1920]
 const UA = {
@@ -15,9 +15,9 @@ const fs = require('node:fs')
 const rows = fs.readFileSync(path.join(ROOT, 'design/MOCKS.md'), 'utf8').split('\n').filter((l) => l.startsWith('| Installed,'))
 const MOCK = Object.fromEntries(rows.map((l) => l.split('|').map((c) => c.trim())).map(([, state, en, es]) => [state.includes('Android') ? 'android' : state.includes('iPhone') ? 'ios' : 'desktop', { en, es }]))
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
   test.setTimeout(180_000)
-  if (!process.env.QA_SKIP_BUILD) execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
+  await buildDir()
 })
 
 for (const device of Object.keys(UA)) {

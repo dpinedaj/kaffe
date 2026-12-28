@@ -5,16 +5,18 @@ const { execFileSync } = require('node:child_process')
 const { createHash, X509Certificate } = require('node:crypto')
 const fs = require('node:fs')
 const https = require('node:https')
-const os = require('node:os')
 const path = require('node:path')
+const { buildDir, tempDir } = require('./run-build.cjs')
 
 const ROOT = path.resolve(__dirname, '../..')
 const URL_ = 'https://dpinedaj.github.io/kaffe/'
 const APP_ID = URL_
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' }
 
-async function host({ dir = path.join(ROOT, 'dist'), viewport } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kaffe-pwa-'))
+/** Serves `dir`, or else this run's build of the current code. */
+async function host({ dir, viewport } = {}) {
+  dir ??= await buildDir()
+  const tmp = tempDir('pwa-')
   const key = path.join(tmp, 'key.pem')
   const cert = path.join(tmp, 'cert.pem')
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert, '-days', '2', '-subj', '/CN=dpinedaj.github.io', '-addext', 'subjectAltName=DNS:dpinedaj.github.io'], { stdio: 'ignore' })

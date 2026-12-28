@@ -1,10 +1,10 @@
 // Real installs, one per colour style: what Chromium writes to disk, what the installed app presents, and what a
-// browser tab knows afterwards. factory-e2e has nothing to serve here: pwa-host.cjs serves dist/ itself.
+// browser tab knows afterwards. factory-e2e has nothing to serve here: pwa-host.cjs serves the run's build itself.
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')
 const path = require('node:path')
 const { ROOT, URL_, APP_ID, host, chromeManifest, pwa, pixels, difference, ready, menuButton, pick } = require('./pwa-host.cjs')
+const { buildDir } = require('./run-build.cjs')
 
 const STYLES = ['latte', 'cherry', 'green']
 const SUFFIX = { latte: '', cherry: '-cherry', green: '-green' }
@@ -15,9 +15,9 @@ const FILES = {
   'Icons Maskable/512.png': (s) => [`maskable${s}-512.png`, 512],
 }
 
-test.beforeAll(() => {
+test.beforeAll(async () => {
   test.setTimeout(180_000)
-  if (!process.env.QA_SKIP_BUILD) execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
+  await buildDir()
 })
 
 /** The icon files Chromium stored for the one installed app. */

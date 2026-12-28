@@ -1,35 +1,20 @@
 // Send to another device (card t_1f019bfb), on the real built app. Two browser contexts are the two devices.
 // navigator.share is stubbed (the share menu belongs to the system): the very file the app hands it is merged.
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { spawn, execFileSync } = require('node:child_process')
 const fs = require('node:fs')
-const net = require('node:net')
 const path = require('node:path')
+
+const { appURL } = require('./run-build.cjs')
 
 const ROOT = path.resolve(__dirname, '../..')
 const SHOTS = path.join(ROOT, 'qa-artifacts/send-device')
-let server
-let base = process.env.QA_BASE_URL
-
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
+let base
 
 test.beforeAll(async () => {
   fs.mkdirSync(SHOTS, { recursive: true })
-  if (base) return
   test.setTimeout(180_000)
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  const port = await freePort()
-  server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
-  base = `http://127.0.0.1:${port}`
-  await expect.poll(() => fetch(base).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true)
+  base = await appURL()
 })
-test.afterAll(() => server?.kill())
 
 const visible = (locator) => locator.filter({ visible: true }).first()
 const named = (page, name) => visible(page.getByRole('button', { name, exact: true }).or(page.getByRole('tab', { name, exact: true })))

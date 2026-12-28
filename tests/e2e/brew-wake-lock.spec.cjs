@@ -1,7 +1,7 @@
 /**
  * QA journeys: the screen stays on during a brew (build t_cf458cd3), on computer, tablet and phone.
  *
- *   factory-e2e /home/daniel/dev/kaffe          builds the app and serves it itself
+ *   factory-e2e /home/daniel/dev/kaffe          uses the run's own build (run-build.cjs)
  *   QA_BASE_URL=http://127.0.0.1:<port> ...     runs against an app that is already served
  *
  * The browser's own navigator.wakeLock is WRAPPED: every lock below is a real WakeLockSentinel. Stand-ins
@@ -11,33 +11,16 @@
  */
 // The toolkit's Playwright, not the project's own copy (two copies cannot run together).
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { spawn, execFileSync } = require('node:child_process')
-const net = require('node:net')
-const path = require('node:path')
 
-const ROOT = path.resolve(__dirname, '../..')
-let server
-let base = process.env.QA_BASE_URL
+const { appURL } = require('./run-build.cjs')
 
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
+let base
 
-// The toolkit serves the project folder as static files, which a Vite app is not: build and preview it.
+// The toolkit serves the project folder as static files, which a Vite app is not: use the run's build.
 test.beforeAll(async () => {
-  if (base) return
   test.setTimeout(180_000)
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  const port = await freePort()
-  server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
-  base = `http://127.0.0.1:${port}`
-  await expect.poll(() => fetch(base).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true)
+  base = await appURL()
 })
-test.afterAll(() => server?.kill())
 // Real browsers give the wake lock without asking; headless Chromium denies it unless it is granted.
 test.beforeEach(({ context }) => context.grantPermissions(['screen-wake-lock'], { origin: base }))
 

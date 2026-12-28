@@ -2,39 +2,22 @@
  * QA journeys (t_4b8d0d82): the brew timer survives rotation and resizing, keeps its sound, and
  * "Drawdown done" and the saved scale numbers follow the clock. Version 1.6.1.
  *
- *   factory-e2e /home/daniel/dev/kaffe          builds the app and serves it itself
+ *   factory-e2e /home/daniel/dev/kaffe          uses the run's own build (run-build.cjs)
  *   QA_BASE_URL=http://127.0.0.1:<port> ...     runs against an app that is already served
  *
  * AudioContext, speech and the wake lock are the browser's own, only WRAPPED to count calls. The scale is
  * the app's simulated one (?scale=sim). A test browser is not a real iPad.
  */
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { spawn, execFileSync } = require('node:child_process')
-const net = require('node:net')
-const path = require('node:path')
 
-const ROOT = path.resolve(__dirname, '../..')
-let server
-let base = process.env.QA_BASE_URL
+const { appURL } = require('./run-build.cjs')
 
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
+let base
 
 test.beforeAll(async () => {
-  if (base) return
   test.setTimeout(180_000)
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  const port = await freePort()
-  server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
-  base = `http://127.0.0.1:${port}`
-  await expect.poll(() => fetch(base).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true)
+  base = await appURL()
 })
-test.afterAll(() => server?.kill())
 test.describe.configure({ timeout: 90_000 })
 test.beforeEach(({ context }) => context.grantPermissions(['screen-wake-lock'], { origin: base }))
 

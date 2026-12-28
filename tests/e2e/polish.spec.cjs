@@ -1,32 +1,15 @@
 // Small polish (t_ca6ad188) on the real built app. factory-e2e runs it at 1280, 834 and 412 wide.
-// QA_BASE_URL uses an app already served; without it the file builds and serves its own.
+// QA_BASE_URL uses an app already served; without it, the run's own build (run-build.cjs).
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
-const { spawn, execFileSync } = require('node:child_process')
-const net = require('node:net')
-const path = require('node:path')
 
-const ROOT = path.resolve(__dirname, '../..')
-let server
-let base = process.env.QA_BASE_URL
+const { appURL } = require('./run-build.cjs')
 
-const freePort = () =>
-  new Promise((resolve) => {
-    const s = net.createServer().listen(0, '127.0.0.1', () => {
-      const { port } = s.address()
-      s.close(() => resolve(port))
-    })
-  })
+let base
 
 test.beforeAll(async () => {
-  if (base) return
   test.setTimeout(180_000)
-  execFileSync('npm', ['run', 'build'], { cwd: ROOT, stdio: 'ignore' })
-  const port = await freePort()
-  server = spawn(process.execPath, [path.join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { cwd: ROOT, stdio: 'ignore' })
-  base = `http://127.0.0.1:${port}`
-  await expect.poll(() => fetch(base).then((r) => r.ok, () => false), { timeout: 30_000 }).toBe(true)
+  base = await appURL()
 })
-test.afterAll(() => server?.kill())
 
 const WORDS = {
   en: { menu: 'Menu', why: 'Why?', full: 'Full result', kitchen: 'Kitchen setup', info: 'More info' },
