@@ -283,7 +283,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
               </Info>
             </div>
             <div className="mt-4 space-y-2">
-              <button type="button" className={primary} onClick={() => void (canShare ? send() : saveDownload())}>
+              <button type="button" className={primary} aria-label={t(canShare ? "backup.send" : "backup.downloadToSend")} onClick={() => void (canShare ? send() : saveDownload())}>
                 {t(canShare ? "backup.send" : "backup.downloadToSend")}
                 <span className="mt-0.5 block text-[12px] font-medium">{t(canShare ? "backup.sendHelp" : "backup.downloadToSendHelp")}</span>
               </button>
