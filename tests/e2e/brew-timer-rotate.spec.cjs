@@ -102,12 +102,25 @@ const snapshot = async (page) => ({
   current: await dialog(page).locator('li.ring-accent > button').allTextContents().then((a) => a.map((s) => s.replace(/(\d+:\d\d\s*left|left\s*\d+:\d\d).*/i, '').slice(0, 12))),
 })
 
+/** After a resize, the clock reading must settle: two equal reads (max 10 s), so that a slow
+ *  machine does not race the real-time clock between the resize and the state assertions. */
+async function settled(page, label) {
+  let previous = null
+  await expect.poll(async () => {
+    const read = await now(page)
+    const stable = previous !== null && read === previous
+    previous = read
+    return stable
+  }, { timeout: 10_000, message: label }).toBe(true)
+}
+
 /** Turns or resizes there and back: same DOM node, same state, lock held, clock not behind. */
 async function turn(page, [a, b], label, info) {
   const before = await snapshot(page)
   const at = await now(page)
   for (const size of [b, a]) {
     await page.setViewportSize(size)
+    await settled(page, label)
     await expect(clock(page), label).toHaveAttribute('data-first', '')
     await expect(clock(page), label).toBeVisible()
     expect(await now(page), label).toBeGreaterThanOrEqual(at)

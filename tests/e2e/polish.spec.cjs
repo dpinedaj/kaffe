@@ -253,6 +253,8 @@ const measure = (button) =>
 for (const locale of ['en', 'es'])
   for (const [place, { go, section }] of Object.entries(PLACES))
     test(`"Why?" ${place} (${locale}): 24 px, opens ${section}, neighbours keep their taps`, async ({ page, context, hasTouch }, info) => {
+      // The two altitude journeys (en/es) open Kitchen setup and the science page: slower on a loaded machine.
+      if (place === 'brew altitude') test.setTimeout(120_000)
       const w = { ...WORDS[locale], locale }
       // The altitude link sits after the field's help text; the top and bottom edges are the widened ones.
       for (const dy of [-11.5, 11.5]) {

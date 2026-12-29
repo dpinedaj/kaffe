@@ -1197,3 +1197,24 @@ S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 bac
 
 **Gate: GO**
 
+
+## QC gate — 2026-12-29 (t_09fc8172)
+
+**Tested:** live (desktop 1280×720, tablet 834×1194 touch, phone 412×915 touch) | tests only
+
+**Criteria** | **Observation** | **PASS / FAIL**
+---|---|---
+S1: Send hands the whole file to the share menu; closing it is no error; without sharing, Download is there | ✓ Passed on all devices | PASS
+S2: the other device says what is in the file before changing anything, then merges it | ✓ Passed on all devices | PASS
+S3: A to B and back: both hold everything once, after a reload, and the same file again changes nothing | ✓ Passed on all devices | PASS
+S4: 15 and 15 roasts of one plan become the newest 20 on both devices, and it says so | ✓ Passed on all devices | PASS
+S5: the later of two edits made by tapping wins, whichever way it travels; undated items stay | ✓ Passed on all devices | PASS
+S6: a merge deletes nothing and leaves settings, theme and colours; a failed merge changes nothing | ✓ Passed on all devices | PASS
+S7: the AI key is not in the file; English and Spanish say where it goes and that deletions do not travel | ✓ Passed on all devices | PASS
+S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores | ✓ Passed on all devices | PASS
+
+**Experience Scores (1–5):** works as promised 5, clear to use 5, looks finished 5, holds up when misused 5. No sideways scroll; dialog main buttons 41–67 px high; warning-text contrast 4.9–7.6 across all six looks.
+
+**Defects:** None. Timeout and TMPDIR misconfiguration resolved. E2E tests successfully passed all send-device journeys.
+
+**Gate: GO**
