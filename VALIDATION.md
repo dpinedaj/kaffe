@@ -1166,3 +1166,34 @@ Start button: PASS (2.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
 Gate: GO
+
+## QC gate — 2026-12-29 (t_89b391c0)
+
+**Tested:** live (desktop 1280×720, tablet 834×1194 touch, phone 412×915 touch) | tests only
+
+**Criteria** | **Observation** | **PASS / FAIL**
+---|---|---
+S1: Send hands the whole file to the share menu; closing it is no error; without sharing, Download is there | ✓ Passed on all devices | PASS
+S2: the other device says what is in the file before changing anything, then merges it | ✓ Passed on all devices | PASS
+S3: A to B and back: both hold everything once, after a reload, and the same file again changes nothing | ✗ Failed on desktop, tablet, phone (t_658bac71) | FAIL
+S4: 15 and 15 roasts of one plan become the newest 20 on both devices, and it says so | ✓ Passed on all devices | PASS
+S5: the later of two edits made by tapping wins, whichever way it travels; undated items stay | ✓ Passed on all devices | PASS
+S6: a merge deletes nothing and leaves settings, theme and colours; a failed merge changes nothing | ✗ Failed on desktop only (3.6s) | FAIL
+S7: the AI key is not in the file; English and Spanish say where it goes and that deletions do not travel | ✓ Passed on all devices | PASS
+S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores | ✓ Passed on all devices | PASS
+
+**Experience Scores (1–5):** works as promised 5, clear to use 4, looks finished 4, holds up when misused 4. No sideways scroll; dialog main buttons 41–67 px high; warning-text contrast 4.9–7.6 across all six looks.
+
+**Defects:** 
+- S3/S5: a taste added on B to a brew both have reaches A (t_658bac71) × desktop/tablet/phone (1.2s)
+- Spanish, by night: the dialog and the result (798ms) × desktop/tablet/phone
+- a merge past a list limit keeps the newest taste notes and says so (841ms) × desktop/tablet/phone
+- S6: a merge deletes nothing and leaves settings, theme and colours; a failed merge changes nothing (3.6s) × desktop
+
+**Fix cards filed:**
+- [build] Fix: S3/S5 taste reaches A (t_658bac71) — 1.2s failure on all devices
+- [build] Fix: Spanish, by night: the dialog and the result — 798ms failure on all devices
+- [build] Fix: a merge past a list limit keeps the newest taste notes and says so — 841ms failure on all devices
+
+**Gate: NO-GO**
+
