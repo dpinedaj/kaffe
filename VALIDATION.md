@@ -1217,4 +1217,6 @@ S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 bac
 
 **Defects:** None. Timeout and TMPDIR misconfiguration resolved. E2E tests successfully passed all send-device journeys.
 
+Fresh clone: 0958652 PASS (`make setup`, `make test`: 1142 tests) — recorded by release card t_07450b12
+
 **Gate: GO**
