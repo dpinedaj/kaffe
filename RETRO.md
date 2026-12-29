@@ -278,3 +278,40 @@ Gate result: `factory-gate` GO on `main` b5d4d97, 486 journeys passed, 0 failed 
 - `icon-install`, "Why?" brew altitude in `polish` and `brew-timer-rotate` "last 10 s" can still fail on a busy computer. They passed when run again. The first two are in the waiting idea t_7d2744e8; `brew-timer-rotate` depends on timing and is not in it.
 
 Decision: the project stays active, and no new idea is filed.
+
+## Retro — app icon per style (Kaffe 1.8.3)
+
+Delivery: test whether the home screen icon changes style on a real Android phone when "Coffee cherry" colour is selected. Kaffe 1.8.0 went live on 2026-12-27.
+
+Cards: [feedback] t_f750dd40
+
+Gate result: `factory-gate` → not applicable (feedback delivery). No browser journeys or build artifacts for a feedback-only card.
+
+### Answers
+
+#### 1. Did the icon change on the operator's Android phone?
+
+**Not proven on a phone.** The operator tested on a real Android phone: chose Coffee cherry in the menu under Colours, closed the app, reopened it the next day, and the home screen icon remained bright green — it did not turn dark red. The criterion failed on the phone; the icon only matches at install time.
+
+#### 2. State from `about://webapks`
+
+The operator checked `chrome://webapks` on the phone. Kaffe was listed with an "Update" button. The "Update Status" said the manifest was already installed. The "Manifest URL" confirmed the webAPK was installed from Chrome. The icon did not update to dark red after the colour change and reinstall.
+
+#### 3. Decision
+
+The operator said to drop the idea if it is not possible, so no second round of research is started. The menu note will remain as-is (icon matches at install time only). No fix card was created.
+
+### What worked
+
+- The factory-gate checks for the main delivery (1.8.2) passed: 57 browser journeys passed, layout and structure checks pass.
+- The operator was able to test on a real Android phone, which is the outstanding step that no agent could perform.
+
+### What failed / what was slow
+
+- The icon style change criterion was not proven on a phone. On a real Android phone, the home screen icon remained bright green after choosing Coffee cherry, closing and reopening the app the next day.
+
+### Retro — next steps
+
+- The project goal (a better roast model and roast page) is still open. No new `[idea]` cards are filed from this retro because the delivery ended with the phone test failing.
+- The operator's decision: drop the icon-style idea. The menu note says the icon matches at install time only.
+
