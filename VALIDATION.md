@@ -3,7 +3,7 @@
 ## QA: screen stays on during a brew (t_469e4503, build t_cf458cd3)
 
 Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone.
-Code under test: `4ec7092` on `dev`. Result: **all rows pass**, no product defect found.
+Code under test: `165e021` on `dev`. Result: **all rows pass**, no product defect found.
 
 Commands:
 - `factory-e2e /home/daniel/dev/kaffe` (from the factory's `bin/`): 42 passed, 0 failed, 0 flaky (14 journeys × 3 devices; `qa-artifacts/e2e-report.json`)
@@ -22,19 +22,19 @@ a release by the system, a hidden page (headless stays "visible") and a browser 
 | A4 | Pause and clock end keep it; 10 untouched minutes on a stopped clock release; next touch retakes | A4 | Held at 9:50 paused, 0 at 10:01, 1 after a touch; same after the clock ends | PASS |
 | A5 | 12 h cold brew releases after 10 untouched minutes; a short pour-over never does while running | A5 (two) | Cold brew (12 h or more): held at 9:50, 0 at 10:01 while running, retaken on touch. V60: 0 releases over the run | PASS |
 | A6 | No wake lock in the browser: works, no console errors | A6 | Clock runs, pause/resume/close work, no console or page errors | PASS |
-| A7 | Looks the same; `make check` and `make e2e` pass | screenshot comparison with `9cc3bbf` | Timer in Prep and at the end: pixels and text identical at 375, 820 and 1440 px (`qa-artifacts/look/`). Both commands pass | PASS |
+| A7 | Looks the same; `make check` and `make e2e` pass | screenshot comparison with `ed4f789` | Timer in Prep and at the end: pixels and text identical at 375, 820 and 1440 px (`qa-artifacts/look/`). Both commands pass | PASS |
 | B1 | Break: fast pause and resume | B1 | 15 rounds: never more than 1 lock; 0 after Close | PASS |
 | B2 | Break: close while the request is pending | B2 | The late lock is released at once; open, close, open while pending ends with exactly 1, 0 after Close | PASS |
 | B3 | Break: hide the page in Prep | B3 | Retaken, also after the 10-minute release; closed while hidden, nothing is asked on return | PASS |
 | B4 | Break: open and close ten times | B4 | 10 requests, 10 grants, 10 releases, max 1; later touches, keys and hide/show ask for nothing | PASS |
-| R1 | Roast still takes and releases its own lock in a live session | R1; `git diff 9cc3bbf HEAD -- src/roast` is empty | 1 lock on Start, retaken after hide/show, held through Charge and first crack, 0 after Done | PASS |
+| R1 | Roast still takes and releases its own lock in a live session | R1; `git diff ed4f789 HEAD -- src/roast` is empty | 1 lock on Start, retaken after hide/show, held through Charge and first crack, 0 after Done | PASS |
 
 **Limit (not a criterion):** a test browser cannot show that a real iPhone or Android screen stays lit. A phone may also refuse the lock
 (low battery, power saving) and then its own auto-lock applies. The operator should try one brew on a real phone at release.
 Roast's Abort button was not tried.
 
 **The tests can fail** (logs in `qa-artifacts/look/neg-*.log`):
-- Build before the change (`9cc3bbf`): core journey, A1 to A5, B2 to B4 fail on all three devices.
+- Build before the change (`ed4f789`): core journey, A1 to A5, B2 to B4 fail on all three devices.
 - Copy with Roast's request removed: R1 fails on all three.
 - Copy of the helper that throws without the API, stacks locks and ignores refusals: A6, refused-at-opening and B1 fail on all three.
 
@@ -43,7 +43,7 @@ Roast's Abort button was not tried.
 
 ## QC gate — 2026-12-24 (t_8d19e046)
 
-Delivery: **screen stays on during a brew** (build t_cf458cd3, QA t_469e4503). Build under test: `6aa5ecd` on `dev`, compared with `9cc3bbf` (before the change).
+Delivery: **screen stays on during a brew** (build t_cf458cd3, QA t_469e4503). Build under test: `e60eb4f` on `dev`, compared with `ed4f789` (before the change).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_8d19e046/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -60,23 +60,23 @@ Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chro
 Experience (1–5): works as promised 5, clear to use 5, looks finished 5, holds up when misused 3 (the two older faults below).
 
 ### Defects
-None from this delivery. Two older faults, identical in `9cc3bbf`, so not blocking; both go to the CEO in one `[idea]` card:
+None from this delivery. Two older faults, identical in `ed4f789`, so not blocking; both go to the CEO in one `[idea]` card:
 - **Rotating a tablet mid-brew resets the clock to 0:00.** Start at 834×1194, wait 6 s, rotate to 1194×834: the clock reads 0:00 and stopped, and the brew is lost. It happens when the width crosses 1024 px; a 412×915 phone keeps its clock. Evidence: `shots/rotate-old.png`, `shots/rotate-new.png`.
 - **"Drawdown done" shows the wrong time after Jump here.** Tapped with the clock at 2:03, it says 1:20. `jumpTo` in `BrewTimer.tsx` does not move `startPerf`.
 
 ### QA evidence review
 `factory-e2e` rerun: 42 passed. The journeys use the real app and real locks, with no mocked API, and check the lock itself. No QA defect. Open waivers for `kaffe`: none.
 
-`factory-gate` on `c466d56`: GO (QC gate, 42 journeys, Makefile, compose and layout all pass).
+`factory-gate` on `146231a`: GO (QC gate, 42 journeys, Makefile, compose and layout all pass).
 
-Fresh clone: 6aa5ecd PASS
+Fresh clone: e60eb4f PASS
 Tested: live
 Gate: GO
 
 ## QA: Why? and the browser crawl (t_9ff8d829)
 
 Tested: live (production build in headless Chromium on computer 1280px, tablet 834px, and phone 412px viewports).
-Code under test: `46dd8c6` on `dev`. Result: **all acceptance criteria pass across all viewports**, no product defects found.
+Code under test: `5117150` on `dev`. Result: **all acceptance criteria pass across all viewports**, no product defects found.
 
 Commands:
 - `npm test -- --run`: 1059 tests passed (vitest).
@@ -95,7 +95,7 @@ Commands:
 ## QC gate — 2026-12-25 (t_1c165c62)
 
 Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages** (builds t_109c9fc2 and t_af537d50, QA t_9ff8d829).
-Builds under test: HEAD `461737e`, and HEAD plus the uncommitted `src/` changes in the project folder, because the "Why?" change was never committed. Compared with Kaffe 1.6.1 (`b074b2a`).
+Builds under test: HEAD `79a3b6c`, and HEAD plus the uncommitted `src/` changes in the project folder, because the "Why?" change was never committed. Compared with Kaffe 1.6.1 (`c9a680b`).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -112,23 +112,23 @@ Experience (1–5): works as promised 1, clear to use 2 (the header says Science
 
 ### Defects
 - **D1 [major] "Why?" still opens behind the sheet.** Roast, open the result, tap "Why?". Expected: the sheet closes and the science page shows. Actual: the sheet stays on top. Kitchen setup > More info > "Why?" fails the same way. Cause: `Sheet.tsx` registers a sheet in `sheetCloseFns` only once it is already closing, so `closeAllSheets()` has nothing to close. The change is also in no commit. In a scratch copy, registering it when the sheet mounts gave 94–95% of the page reachable at the three sizes, with Back and a second tap working, and 18 of 18 "Why?" journeys passing (with the assertion corrected).
-- **D2 [major] The crawl fix broke the crawl** (`bb12386`). `clickVisible` clicks again when the button looks unchanged. A button that opened a sheet does look unchanged, so the second click waits on the sheet's backdrop until the test times out. This hits brew-coffees, roast-plan-flavor, roast-plan-zonesTab and roast-plan-result at both widths, and coach and roast-coach at 1440.
+- **D2 [major] The crawl fix broke the crawl** (`94e57ae`). `clickVisible` clicks again when the button looks unchanged. A button that opened a sheet does look unchanged, so the second click waits on the sheet's backdrop until the test times out. This hits brew-coffees, roast-plan-flavor, roast-plan-zonesTab and roast-plan-result at both widths, and coach and roast-coach at 1440.
 
 ### QA evidence review
 - The new check in `tests/e2e/polish.spec.cjs`, `expect(tab.getByRole('dialog').count()).toBe(0)`, compares a Promise with 0, so it fails on every build: 18 of 18 failed. Corrected to `toHaveCount(0)`, the 12 journeys that start from a sheet fail and the 6 that don't pass, which matches what I saw by hand. The correction is part of the D1 fix card.
 - QA's "10/10 passed" comes from another file, `e2e/polish.spec.ts`, which does not check whether the page is covered. The crawl runs and the comparison with the old build that QA's card asked for are not in its section.
-- `461737e` had removed the earlier QA and QC records from this file. They are restored above, unchanged.
+- `79a3b6c` had removed the earlier QA and QC records from this file. They are restored above, unchanged.
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: 461737e PASS
+Fresh clone: 79a3b6c PASS
 Tested: live
 Gate: NO-GO
 
 ## QC gate — 2026-12-25 (t_b6eadcef)
 
 Delivery: **keep every finished roast in the Library** (builds t_e79dc476 and t_6b4aec01, QA t_b4a3aba6).
-Build under test: HEAD `1027818` plus the uncommitted `src/` changes in the project folder, because the feature is in no commit.
+Build under test: HEAD `71d4fd1` plus the uncommitted `src/` changes in the project folder, because the feature is in no commit.
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_b6eadcef/`.
 Roasts lasted about 4 seconds. The result was the same at the three sizes unless a row says otherwise.
 
@@ -164,7 +164,7 @@ Experience (1–5): works as promised 1, clear to use 2 (the roast appears, then
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: 1027818 PASS (1059 tests; without the feature, see D6)
+Fresh clone: 71d4fd1 PASS (1059 tests; without the feature, see D6)
 Start button: PASS (2.2 s)
 Figures: none - every number above was read from the running app
 Tested: live at 1280, 834 and 412 px wide
@@ -173,7 +173,7 @@ Gate: NO-GO
 ## QC gate — 2026-12-26 (t_1c165c62, round 2)
 
 Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages** (fixes t_5fbed4a4 and t_c39e2860).
-Build under test: `248ce9b`, in a fresh clone. Compared with Kaffe 1.6.1 (`b074b2a`). The later commit `7fb20b9` adds one test file and was not run here.
+Build under test: `9ce55e3`, in a fresh clone. Compared with Kaffe 1.6.1 (`c9a680b`). The later commit `6b44e05` adds one test file and was not run here.
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/round2/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -193,7 +193,7 @@ Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds
 
 ### Defects
 Both are in test files. The product behaves correctly, but `pages.yml` runs `npm run e2e` before it publishes, so the site cannot be published while it is red.
-- **D3 [major] `e2e/brew-save.spec.ts` fails 2 of 2.** It passes on 1.6.1. Its fake Library roast has no curve, and since `49b276b` (the "keep every finished roast" delivery) Brew leaves out roasts with no curve. With a real curve in the fixture it passes 2 of 2, so users are not affected.
+- **D3 [major] `e2e/brew-save.spec.ts` fails 2 of 2.** It passes on 1.6.1. Its fake Library roast has no curve, and since `0fe5890` (the "keep every finished roast" delivery) Brew leaves out roasts with no curve. With a real curve in the fixture it passes 2 of 2, so users are not affected.
 - **D4 [major] The crawl still does not wait for the lazy Roast page.** `clickVisible` counts the buttons once; when the page has not rendered the count is 0 and it gives up. This caused the flaky test. With the processor slowed 6 times, 24 of 24 tests that click on a roast screen fail, the same as with the 1.6.1 spec. Waiting for a visible button before counting gave 20 of 20 in a scratch copy.
 
 ### QA evidence review
@@ -202,7 +202,7 @@ Both are in test files. The product behaves correctly, but `pages.yml` runs `npm
 
 Defects D1 and D2 of the first round are fixed. Open waivers for `kaffe`: none.
 
-Fresh clone: 248ce9b PASS
+Fresh clone: 9ce55e3 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: NO-GO
@@ -210,13 +210,13 @@ Gate: NO-GO
 ## QA: keep every finished roast (t_5e19f18b)
 
 Tested: live (production build in headless Chromium: computer 1280, tablet 834, phone 412). No real phone, and the microphone is a silent stand-in.
-Code under test: `1eeaf3e` (product code is that of `6db2074`, which has the Library fix t_d72f0771).
+Code under test: `670e88b` (product code is that of `4af1ab3`, which has the Library fix t_d72f0771).
 This replaces the evidence claimed by t_b4a3aba6, which never ran.
 Result: **PASS. 36 journeys pass**, 12 at each of the three sizes.
 
 Command: `/home/daniel/dev/software-factory/bin/factory-e2e /home/daniel/dev/kaffe roast-records` → `36 passed (5.5m)`.
 
-History: on `e5c7057`, before the fix, the same command gave `33 passed, 3 failed` (criterion 4, saving a plan after roasting it). The first run on `1eeaf3e` gave `35 passed, 1 failed`: on the computer size AC3 ended with a missing trace file (`ENOENT` at `browserContext.close`), an error of the test tool with no failed check. The whole suite was run again and passed.
+History: on `f31b345`, before the fix, the same command gave `33 passed, 3 failed` (criterion 4, saving a plan after roasting it). The first run on `670e88b` gave `35 passed, 1 failed`: on the computer size AC3 ended with a missing trace file (`ENOENT` at `browserContext.close`), an error of the test tool with no failed check. The whole suite was run again and passed.
 
 | # | Criterion | Journey (`tests/e2e/roast-records.spec.cjs`) | Observed, same at the three sizes unless said | Result |
 |---|---|---|---|---|
@@ -233,11 +233,11 @@ History: on `e5c7057`, before the fix, the same command gave `33 passed, 3 faile
 | 10 | English and Spanish | AC10 | Spanish labels and the name "Tueste"; no English in the entry | PASS |
 
 ### Negative control
-Run on `7fb20b9`, before the Library fix: the spec on copies of the code outside the repo (computer size). The copies of the then current code each had one fix removed.
+Run on `6b44e05`, before the Library fix: the spec on copies of the code outside the repo (computer size). The copies of the then current code each had one fix removed.
 
 | Code | Journeys that fail |
 |---|---|
-| `3be2b44`, before the fixes | all 11 that existed then (AC1-AC10, AC6 twice) |
+| `c71d41f`, before the fixes | all 11 that existed then (AC1-AC10, AC6 twice) |
 | Finished roast not saved | AC2, AC7, AC9 |
 | Generation time compared as part of the curve | AC4 (saved plan), AC5 |
 | Bean settings replaced by defaults | AC3 |
@@ -245,7 +245,7 @@ Run on `7fb20b9`, before the Library fix: the spec on copies of the code outside
 | "No profile" takes the Plan curve | AC6 after a plan (the fresh one passes, as it should) |
 | Imported log not stored | AC8 |
 | One Spanish label in English | AC10 |
-| Without the Library fix (`e5c7057`, three sizes) | AC4 "Save to library" after roasting |
+| Without the Library fix (`f31b345`, three sizes) | AC4 "Save to library" after roasting |
 
 ### Defect
 - Fixed (t_d72f0771): Save to library after a roast duplicated the plan. Its journey now passes at the three sizes; the pictures `qa-artifacts/roast-records/*-ac4-save-after-roast.png` show one entry.
@@ -261,8 +261,8 @@ Figures: none - every number above was read from the running app or the test log
 ## QC gate — 2026-12-26 (t_1c165c62, round 3)
 
 Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages** (fixes t_5fbed4a4, t_c39e2860, t_59d356d3).
-Builds under test: `20e1a5b`, then again on `6db2074`, because the Library fix (t_d72f0771) was committed during this gate. Fresh clones, compared with Kaffe 1.6.1 (`b074b2a`).
-Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/round3/` (`final/` is `6db2074`).
+Builds under test: `0bd4d44`, then again on `4af1ab3`, because the Library fix (t_d72f0771) was committed during this gate. Fresh clones, compared with Kaffe 1.6.1 (`c9a680b`).
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_1c165c62/round3/` (`final/` is `4af1ab3`).
 
 **Scope:** this verdict covers those two fixes only. `main` also carries "keep every finished roast", which has its own gate (t_b6eadcef), still NO-GO until it runs again.
 
@@ -270,10 +270,10 @@ Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in head
 |---|---|---|---|
 | One tap on "Why?" shows the science page, uncovered, at the three sizes | Opened the roast result, tapped "Why?" once, with and without reduced motion; then Back and a second tap. Both builds | The sheet closes and "Development and DTR" shows. 94–95% of 361 sampled points reach the page, first and second tap; no dialog left | PASS |
 | The old build shows the fault | Same steps on 1.6.1 | Result sheet on top, 0% reachable at the three sizes (`why-montage.png`) | PASS |
-| No screen, layout or text changed | Compared the Plan screen and the Result sheet with 1.6.1 at three sizes | The 6 pictures of `6db2074` are identical to the 1.6.1 pictures of round 2, byte for byte | PASS |
-| `CI=1 npm run e2e` green, dead-button probe clean | The exact command on `20e1a5b`; the same suite with `CI=1` on port 4611 on `6db2074` (4173 was in use) | `20e1a5b`: 331 passed, 0 flaky, 28 of 28 probes clean. `6db2074`: 331 passed, 0 flaky, the 28 probes included | PASS |
-| The crawl waits for a slow Roast page (D4) | Roast screens with the processor slowed 6 times, 375 and 1440 px, on `20e1a5b`; the spec of `3be2b44` as control | Current spec 32 of 32 passed; previous spec 6 of 8 failed | PASS |
-| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` | `20e1a5b`: 1066 tests passed. `6db2074`: 1068 passed. Start button PASS on `6db2074` (2.2 s) | PASS |
+| No screen, layout or text changed | Compared the Plan screen and the Result sheet with 1.6.1 at three sizes | The 6 pictures of `4af1ab3` are identical to the 1.6.1 pictures of round 2, byte for byte | PASS |
+| `CI=1 npm run e2e` green, dead-button probe clean | The exact command on `0bd4d44`; the same suite with `CI=1` on port 4611 on `4af1ab3` (4173 was in use) | `0bd4d44`: 331 passed, 0 flaky, 28 of 28 probes clean. `4af1ab3`: 331 passed, 0 flaky, the 28 probes included | PASS |
+| The crawl waits for a slow Roast page (D4) | Roast screens with the processor slowed 6 times, 375 and 1440 px, on `0bd4d44`; the spec of `c71d41f` as control | Current spec 32 of 32 passed; previous spec 6 of 8 failed | PASS |
+| Fresh clone and Start button | `git clone`, `make setup`, `make test`; `factory-start` | `0bd4d44`: 1066 tests passed. `4af1ab3`: 1068 passed. Start button PASS on `4af1ab3` (2.2 s) | PASS |
 
 One tablet picture of 1.6.1 taken this round differed by 154 pixels from the new build. It was a frame caught before the screen settled: 6 settled pictures of each screen, old and new, had 0 pixels of difference.
 
@@ -285,26 +285,26 @@ Experience (1–5): works as promised 5, clear to use 5, looks finished 4, holds
 None in this delivery. D1 to D4 of the earlier rounds are fixed.
 
 ### QA evidence review
-- `tests/e2e/` on `20e1a5b`, all 276 tests, split over several processes: 273 passed (the 3 share-page tests in a run of their own), 3 failed. The 3 are one defect of the roast records delivery (t_d72f0771), not of this one.
-- On `6db2074`: roast records 36 of 36 passed, so that defect no longer shows. "Why?", roast finish and restyle journeys: 135 of 135 passed. The 18 keyboard-focus journeys "V9 … latte, cherry, green" were not repeated there; that commit changes no style or markup.
+- `tests/e2e/` on `0bd4d44`, all 276 tests, split over several processes: 273 passed (the 3 share-page tests in a run of their own), 3 failed. The 3 are one defect of the roast records delivery (t_d72f0771), not of this one.
+- On `4af1ab3`: roast records 36 of 36 passed, so that defect no longer shows. "Why?", roast finish and restyle journeys: 135 of 135 passed. The 18 keyboard-focus journeys "V9 … latte, cherry, green" were not repeated there; that commit changes no style or markup.
 - The t_59d356d3 handoff mentions 7 undiagnosed failures in its first slowed run. I saw none in 32.
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: 6db2074 PASS
+Fresh clone: 4af1ab3 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
 
 ## QC gate — 2026-12-26 (t_b6eadcef, stopped before testing)
 
-Delivery: **keep every finished roast in the Library**. Build: `8403636`.
+Delivery: **keep every finished roast in the Library**. Build: `49e87e2`.
 
 This is not a test round: no criterion was tried again, so the 10 criteria have no QC verdict on this build. QA reports all 10 as passing (section t_5e19f18b); that is not checked here.
 
 | Check | What I did | What I observed | Verdict |
 |---|---|---|---|
-| The build contains what is already live | `git fetch origin`, `git merge-base --is-ancestor 3683dc7 main` | Exit 1: `main` lacks pull request #81, Kaffe 1.6.1 | FAIL |
+| The build contains what is already live | `git fetch origin`, `git merge-base --is-ancestor bb24ef6 main` | Exit 1: `main` lacks pull request #81, Kaffe 1.6.1 | FAIL |
 
 ### Defect
 - **D7 [major] Releasing this build would undo Kaffe 1.6.1**: the readable phone and chart labels, the Review figures and the first crack explanation. A trial merge of `origin/main` has no conflicts. Fix: card `fix-merge-161` of this gate, for fullstack.
@@ -316,7 +316,7 @@ Gate: NO-GO
 
 ## QC gate — 2026-12-26 (t_b6eadcef, full round)
 
-Delivery: **keep every finished roast in the Library**. Build under test: `a1656f6`, which contains the live Kaffe 1.6.1 (`git merge-base --is-ancestor 3683dc7 main` → exit 0).
+Delivery: **keep every finished roast in the Library**. Build under test: `f73c602`, which contains the live Kaffe 1.6.1 (`git merge-base --is-ancestor bb24ef6 main` → exit 0).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium, on a build made from a fresh clone. Evidence: `qa-artifacts/qc/t_b6eadcef/` (`m-*.png` show the three sizes side by side).
 The result was the same at the three sizes. Most roasts lasted 2 to 6 seconds; one per size was a full-length roast on a simulated clock.
 
@@ -335,7 +335,7 @@ The result was the same at the three sizes. Most roasts lasted 2 to 6 seconds; o
 | – | Existing entries keep all fields | Roasted an entry with favourite, notes, roast date, lot, batch, verdict, measured values and an old roast | Only the list of roasts changed; the old roast is intact | PASS |
 | – | "Stop listening" stores nothing | Started and stopped | 0 entries | PASS |
 
-**Control:** the same full-length roast on Kaffe 1.6.1 (`3683dc7`) leaves no entry in the Library, so these checks can fail.
+**Control:** the same full-length roast on Kaffe 1.6.1 (`bb24ef6`) leaves no entry in the Library, so these checks can fail.
 
 **Tried to break it**, at the three sizes: storage full at Done (a red message says the roast was not saved and to download the session; nothing half-stored), reload in mid-roast, entry deleted while it is being roasted (filed again as a new entry), offline, triple click on Done right after Charge (1 roast), keyboard only, turning the device during the roast, a name of over 100 characters with quotes and tags, two different plans (two entries, each with its bean), delete then reload, dark theme. No defect and no page error.
 
@@ -366,7 +366,7 @@ Browser runs on this commit (`tests/e2e/`, 330 tests; 3 share-page tests are ski
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
 
-Fresh clone: a1656f6 PASS (1074 tests)
+Fresh clone: f73c602 PASS (1074 tests)
 Start button: PASS (3.0 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
@@ -375,7 +375,7 @@ Gate: GO
 ## QC gate — 2026-12-26 (t_19e03899)
 
 Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, checked again for the release card t_6f97b4da, whose release gate had no journey results (the run before it could not start: port 4173 was in use).
-Build under test: `a1656f6`, `main` with the live Kaffe 1.6.1 merged in, from a fresh clone. Compared with 1.6.1 (`3683dc7`). "Keep every finished roast", also on `main`, has its own GO above (t_b6eadcef).
+Build under test: `f73c602`, `main` with the live Kaffe 1.6.1 merged in, from a fresh clone. Compared with 1.6.1 (`bb24ef6`). "Keep every finished roast", also on `main`, has its own GO above (t_b6eadcef).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_19e03899/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -408,19 +408,19 @@ The failures come from two tests that break on a busy computer, not from the app
 - `polish`, "Why?" (4 failures, tablet): over the 60 s limit of the test. Three stopped in the step that measures the button, one while opening the next tab; none on a check of the science page. Without heavy load the slowest still took 31 s.
 
 At 3 at a time, both groups repeated 3 times at the three sizes: 90 of 90 passed.
-An earlier run on `1eeaf3e` had 7 failures, all missing trace files: another run in the same folder had cleared them.
+An earlier run on `670e88b` had 7 failures, all missing trace files: another run in the same folder had cleared them.
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: a1656f6 PASS
+Fresh clone: f73c602 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
 
 ## QC gate — 2026-12-26 (t_88170b1f)
 
-Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, for the release card t_6f97b4da. This card was filed because of the stopped round of t_b6eadcef (`main` lacked Kaffe 1.6.1). That is fixed: `git merge-base --is-ancestor 3683dc7 main` → exit 0.
-Build under test: `18962793a301` (Kaffe 1.7.0, prepared, not published), from a fresh clone. Since the last gate (`a1656f6`) only the version number, `CHANGELOG.md`, `README.md` and this file changed. Compared with the live 1.6.1 (`3683dc7`).
+Delivery: **one tap on "Why?" shows the science page; the browser crawl waits for lazy pages**, for the release card t_6f97b4da. This card was filed because of the stopped round of t_b6eadcef (`main` lacked Kaffe 1.6.1). That is fixed: `git merge-base --is-ancestor bb24ef6 main` → exit 0.
+Build under test: `393e24885406` (Kaffe 1.7.0, prepared, not published), from a fresh clone. Since the last gate (`f73c602`) only the version number, `CHANGELOG.md`, `README.md` and this file changed. Compared with the live 1.6.1 (`bb24ef6`).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_88170b1f/`.
 
 | Criterion | What I did | What I observed | Verdict |
@@ -449,7 +449,7 @@ None that block.
 
 Open waivers for `kaffe`: none.
 
-Fresh clone: 18962793a301 PASS
+Fresh clone: 393e24885406 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
 Gate: GO
@@ -457,7 +457,7 @@ Gate: GO
 ## QC gate — 2026-12-26 (t_e4c49015)
 
 Delivery: **keep every finished roast in the Library**, checked again for the release card t_44d29d13.
-Build under test: `18962793a301`, Kaffe 1.7.0 on `main`, from a fresh clone. It contains the live 1.6.1 (`git merge-base --is-ancestor origin/main main` after a fetch: exit 0). Since the build of the last GO (`a1656f6`) only the version, `CHANGELOG.md`, `README.md` and this file changed.
+Build under test: `393e24885406`, Kaffe 1.7.0 on `main`, from a fresh clone. It contains the live 1.6.1 (`git merge-base --is-ancestor origin/main main` after a fetch: exit 0). Since the build of the last GO (`f73c602`) only the version, `CHANGELOG.md`, `README.md` and this file changed.
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_e4c49015/` (`m-*.png` show the three sizes side by side).
 Why the release gate said NO-GO: its journey run was older than the 1.7.0 commit. The shared folder was also on `dev` with unfinished work of another card for part of the time; it is back on `main` and clean.
 
@@ -478,7 +478,7 @@ The result was the same at the three sizes. Most roasts lasted 2 to 4 seconds; o
 | – | Existing entries keep all fields | Roasted an entry with favourite, notes, lot, verdict, measured values and an old roast | Only the list of roasts changed; the old roast is intact | PASS |
 | – | "Stop listening" stores nothing | Started and stopped | 0 entries | PASS |
 
-**Control:** the same roast on Kaffe 1.6.1 (`3683dc7`) leaves 0 entries at the three sizes, so these checks can fail.
+**Control:** the same roast on Kaffe 1.6.1 (`bb24ef6`) leaves 0 entries at the three sizes, so these checks can fail.
 
 **Tried to break it**, at the three sizes: storage full at Done (a red message says the roast was not saved and to download the session), reload in mid-roast, entry deleted while it is being roasted, offline, triple click on Done right after Charge (1 roast), keyboard only, turning the device, a name of over 100 characters with quotes and tags, two different plans (two entries, each with its bean), delete then reload, dark theme. No defect and no page error.
 
@@ -501,7 +501,7 @@ None that block. Seen again and already with the CEO as one idea: "1 roasts" ("1
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
 
-Fresh clone: 18962793a301 PASS (1074 tests)
+Fresh clone: 393e24885406 PASS (1074 tests)
 Start button: PASS (4.7 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
@@ -510,7 +510,7 @@ Gate: GO
 ## QC gate — 2026-12-26 (t_05ab005e)
 
 Delivery: **keep every finished roast in the Library**, for the release card t_44d29d13. Filed because the browser-journey run was older than the product. Gate t_e4c49015 answered the same question at the same time; this is a separate run with its own clone and servers.
-Build under test: `ee5f94b`, from a fresh clone. The product is that of Kaffe 1.7.0 (`18962793a301`); only this file and `RETRO.md` changed since. It contains the live version (`origin/main`, checked after a fetch).
+Build under test: `7284138`, from a fresh clone. The product is that of Kaffe 1.7.0 (`393e24885406`); only this file and `RETRO.md` changed since. It contains the live version (`origin/main`, checked after a fetch).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_05ab005e/`. Results were the same at the three sizes unless said.
 
 | # | Criterion | What I did | What I observed | Verdict |
@@ -526,7 +526,7 @@ Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in head
 | 9 | Backup and restore | Downloaded, merged into an empty browser | The roast is back in the Library | PASS |
 | 10 | English and Spanish | Same roast in Spanish | All labels in Spanish, name "Tueste" | PASS |
 
-**Control:** on Kaffe 1.6.1 (`3683dc7`) the same roasts leave the Library empty, so these checks can fail.
+**Control:** on Kaffe 1.6.1 (`bb24ef6`) the same roasts leave the Library empty, so these checks can fail.
 
 **Tried to break it**, at the three sizes: storage full (a red message says the roast was not saved and how to keep it), reload in mid-roast, entry deleted during the roast, offline, triple click on Done, keyboard only, turning the device, a very long name with quotes and tags, two different plans, delete then reload, "Stop listening" (stores nothing), an older entry with every field filled (only its list of roasts changed), dark theme. No defect and no page error.
 
@@ -543,7 +543,7 @@ None that block. Still there, and already in the CEO's idea from t_b6eadcef: "1 
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
 
-Fresh clone: ee5f94b PASS (1074 tests)
+Fresh clone: 7284138 PASS (1074 tests)
 Start button: PASS (2.4 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
@@ -552,7 +552,7 @@ Gate: GO
 ## QC gate — 2026-12-26 (t_db12894a)
 
 Delivery: **keep every finished roast in the Library**, for the release card t_44d29d13. Filed because the last browser-journey run had 4 failures.
-Build under test: `10796fa` on `main`, from a fresh clone. It contains the live Kaffe 1.7.0 (`origin/main`, checked after a fetch) and differs from it only in `DISCOVERY.md`, `RETRO.md` and this file. The product has not changed since the last GO (t_05ab005e).
+Build under test: `ca8cc03` on `main`, from a fresh clone. It contains the live Kaffe 1.7.0 (`origin/main`, checked after a fetch) and differs from it only in `DISCOVERY.md`, `RETRO.md` and this file. The product has not changed since the last GO (t_05ab005e).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in headless Chromium. Evidence: `qa-artifacts/qc/t_db12894a/`. Results were the same at the three sizes unless said.
 
 **The 4 failures came from how the tests were run, not from the app.** The traces of all 4 show the page address itself answering 404. Without `QA_BASE_URL`, each file in `tests/e2e/` rebuilds the shared `dist/` folder when it starts. That run used 3 workers, so one file emptied the folder while the others were testing from it. On a frozen copy of the same build, all 4 pass.
@@ -587,7 +587,7 @@ None in the app. Still there, and already in the CEO's idea from t_b6eadcef: "1 
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, migration or security change, and roasts stay on the device.
 
-Fresh clone: 10796fa PASS (1074 tests)
+Fresh clone: ca8cc03 PASS (1074 tests)
 Start button: PASS (2.9 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site; no real phone or microphone
@@ -595,29 +595,29 @@ Gate: GO
 
 ## QA: app icon per colour style (t_b1bca66a, build t_e5312ad5)
 
-Build under test: `d5fe632` (Kaffe 1.8.0). Evidence: `qa-artifacts/t_b1bca66a/`. **Result: A1 to A6 pass.** The first round, on `599428d`, failed A5; the fix (t_5bb9fdeb) was re-tested here with the whole suite.
+Build under test: `4a45ed2` (Kaffe 1.8.0). Evidence: `qa-artifacts/t_b1bca66a/`. **Result: A1 to A6 pass.** The first round, on `b0ea217`, failed A5; the fix (t_5bb9fdeb) was re-tested here with the whole suite.
 
 The install journeys serve the build as `https://dpinedaj.github.io/kaffe/`, mapped to this machine, in real Chromium with a throwaway home. They install through the DevTools protocol, so the browser's install dialog itself was not clicked.
 
 | # | Criterion | Test | Command | Observed | Result |
 |---|---|---|---|---|---|
 | A1 | Install takes the chosen style's icon, also right after a change | `icon-install.spec.cjs` (3 real installs, storage full) | C1 | Colour changed with no reload, then installed: the stored 192, 512 and maskable icons are that style's (under 0.5% from its file, over 3% from the others). Chromium offered the install again for the new manifest | PASS |
-| A2 | Installed app in another style: that style's manifest and icons, same app | `icon-install.spec.cjs`, `icon-upgrade.spec.cjs` | C1 | In a real app window each style gave its manifest, no errors, same app id, `start_url`, `scope`. From 1.7.1 (`616f14d`) with its worker and cache: cherry manifest and icons, byte equal to the new files, under the old worker and after the update; one installed app | PASS |
+| A2 | Installed app in another style: that style's manifest and icons, same app | `icon-install.spec.cjs`, `icon-upgrade.spec.cjs` | C1 | In a real app window each style gave its manifest, no errors, same app id, `start_url`, `scope`. From 1.7.1 (`2c01129`) with its worker and cache: cherry manifest and icons, byte equal to the new files, under the old worker and after the update; one installed app | PASS |
 | A3 | Every icon pair differs by 9.0 % or less, check can fail | `installIcons.test.ts`, `icon-install.spec.cjs` A3 | `npm test`, C1 | Largest pair cherry and green: 8.65% (maskable 512), on the files and on what Chromium installed; the SVG drawn at 192 and 512 also stays under 9%. With bright logo colours the check went red at 42% (`a3-red.txt`) | PASS |
-| A4 | Honey latte icon unchanged, byte for byte | hash against `616f14d`, `installIcons.test.ts` | `a4.txt` | The 6 latte icon files are identical to 1.7.1; its manifest changed only in `related_applications` | PASS |
+| A4 | Honey latte icon unchanged, byte for byte | hash against `2c01129`, `installIcons.test.ts` | `a4.txt` | The 6 latte icon files are identical to 1.7.1; its manifest changed only in `related_applications` | PASS |
 | A5 | Menu note, EN and ES, no cut text 320 to 1920 px | `icon-note.spec.cjs`, `icon-style.spec.cjs`, `icon-install.spec.cjs` "every load" | C1 | Text is word for word the mocks'; 13 widths from 320 to 1920, 3 device texts, 2 languages: whole and uncovered; no note when not installed. A browser tab of the installed app showed the note on all 40 loads on each device. Before the fix it was missing on 3, 4 and 11 of 40 computer loads (`note-race-red.log`) | PASS |
 | A6 | Still knows it is installed; works offline | `icon-install.spec.cjs`, `icon-style.spec.cjs` | C1 | Installed as each of the 3 styles, a tab in each of the 3 got no install offer and no Install button. Offline, the app window reloaded in every style with its manifest and touch icon | PASS |
 
-C1: `/home/daniel/dev/software-factory/bin/factory-e2e <copy> --project=<device> --workers=1`, on a clean clone of `d5fe632` per device, so no other run could rebuild `dist/`.
+C1: `/home/daniel/dev/software-factory/bin/factory-e2e <copy> --project=<device> --workers=1`, on a clean clone of `4a45ed2` per device, so no other run could rebuild `dist/`.
 
-- Computer: 143 passed. Tablet: 143 passed. Phone: 143 passed (`e2e-<device>-d5fe632.log`). No failures, skips or retries.
+- Computer: 143 passed. Tablet: 143 passed. Phone: 143 passed (`e2e-<device>-4a45ed2.log`). No failures, skips or retries.
 - The two older journeys that failed in the first computer run (`brew-timer-rotate` narrower window, `restyle-journeys` V3) passed in this full run.
 - Can the new journeys fail: with the style switch removed, the cherry install and the 1.7.1 upgrade journeys both went red (`mutation-red.log`, `mutation-upgrade-red.log`).
 - `npm test`: 1086 passed. `npx tsc -b`: pass.
 
 **Not tested: a real Android phone, checked after release by the operator (retro card).** Safari, an iPhone and Chrome's own delayed icon update on an installed app were not tested either.
 
-**Defect found and closed:** A5, the note could be missed because the browser's answer landed before the menu started listening (fixed in `d5fe632`).
+**Defect found and closed:** A5, the note could be missed because the browser's answer landed before the menu started listening (fixed in `4a45ed2`).
 
 Figures: none - every number above was printed by the test logs in `qa-artifacts/t_b1bca66a/`
 Tested: live in Chromium against the built app, on this machine
@@ -625,7 +625,7 @@ Tested: live in Chromium against the built app, on this machine
 ## QC gate — 2026-12-27 (t_9a47b2d0)
 
 Delivery: **the app icon follows the colour style**, Kaffe 1.8.0.
-Build under test: `b620687` on `main`, built from a fresh clone; the product is that of `d5fe632`. Evidence: `qa-artifacts/qc/t_9a47b2d0/`.
+Build under test: `f2445f2` on `main`, built from a fresh clone; the product is that of `4a45ed2`. Evidence: `qa-artifacts/qc/t_9a47b2d0/`.
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, as computer, Android, iPhone and iPad, in English and Spanish: 20 runs by script, pictures looked at by eye.
 Real installs: a visible Chromium on a virtual screen, with the build served under the public address on this machine. I clicked "Install Kaffe" in the menu and "Install" in Chrome's own dialog.
 
@@ -634,7 +634,7 @@ Real installs: a visible Chromium on a virtual screen, with the build served und
 | A1 | Install offers the chosen style's icon, also right after a change | For each style: opened Kaffe in another style, changed it, installed with no reload | Chrome's dialog, its "Successfully installed" message and the stored 192, 512 and maskable files all had the chosen icon: 0.00% from that style's files. 0 reloads. The iPhone and iPad guide shows the chosen icon too | PASS |
 | A2 | Installed app in another style presents that style, same app | Opened the installed app window, changed style, reloaded | The new style's manifest and icons, no errors; same `id`, `start_url`, `scope` and app id. One installed app each time. The 1.7.1 upgrade journey also passed in my run | PASS |
 | A3 | Every pair 9.0% or less, with a check that fails | Measured the built files with my own script; made one icon slightly brighter | Largest pair per file: 192 7.47%, 512 7.45%, maskable 8.65%, iPhone/iPad icon 7.84%. With the brighter icon (9.09%) `installIcons.test.ts` went red | PASS |
-| A4 | Honey latte unchanged | Compared the 6 built files with 1.7.1 (`616f14d`); opened Kaffe with nothing chosen | All 6 the same, byte for byte. A first visit gets Honey latte's manifest and icons, at the same addresses as before | PASS |
+| A4 | Honey latte unchanged | Compared the 6 built files with 1.7.1 (`2c01129`); opened Kaffe with nothing chosen | All 6 the same, byte for byte. A first visit gets Honey latte's manifest and icons, at the same addresses as before | PASS |
 | A5 | The menu says what to expect, in plain words | Read the note for Android, iPhone, iPad and computer, in both languages, and in the really installed app | Whole and readable at the three sizes, no note when not installed. It says "can take a day or more" and "may stay", as in the mocks. Each claim is supported by `ADR.md` D6 or, for iPhone, is worded as not known | PASS |
 | A6 | Knows it is installed; works offline | Opened a browser tab after each real install; stopped the server and reloaded the app; went offline in all 20 runs | No install offer and no Install button; the note shows in the tab. Offline, the app opens, and all three styles still load their manifest and icons | PASS |
 
@@ -655,7 +655,7 @@ None that blocks. Two small findings:
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, personal data, migration or security change.
 
-Fresh clone: b620687 PASS (1086 tests)
+Fresh clone: f2445f2 PASS (1086 tests)
 Start button: PASS (2.3 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium on this machine, with 3 real installs on a computer; no real phone
@@ -664,7 +664,7 @@ Gate: GO
 ## QC gate — 2026-12-27 (t_2aa06a20)
 
 Delivery: **the app icon follows the colour style (Kaffe 1.8.0)**, again, for the release card t_8f1219e7. Filed because files changed after the last GO (t_9a47b2d0) and three automatic checks were out of date.
-Build under test: `0ab649c` on `main`, from a fresh clone. **The app has not changed since that GO**: only the mocks (`design/`), one corrected `CHANGELOG.md` line, one `README.md` line and this file. Its app files are the same as the ones the operator merged as 1.8.0 (`11b5319`).
+Build under test: `ed6baa4` on `main`, from a fresh clone. **The app has not changed since that GO**: only the mocks (`design/`), one corrected `CHANGELOG.md` line, one `README.md` line and this file. Its app files are the same as the ones the operator merged as 1.8.0 (`f9e6736`).
 Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_2aa06a20/`.
 
 | # | Criterion | What I did | What I observed | Verdict |
@@ -695,7 +695,7 @@ None in the app. One in how the site is published, already in `RETRO.md` as the 
 
 Open waivers for `kaffe`: none. Second review: not needed; no sign-in, payment, personal data, migration or security change.
 
-Fresh clone: 0ab649c PASS (1086 tests)
+Fresh clone: ed6baa4 PASS (1086 tests)
 Start button: PASS (2.2 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site, with 3 real installs on a computer; no real phone
@@ -706,7 +706,7 @@ Gate: GO
 **Withdrawn.** These passes are not evidence. See "QA: send to another device, second round (t_5cb1fb4c)" below.
 
 Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone.
-Code under test: `579a9a8` on `dev`. Result: **all acceptance criteria pass**, no product defect found.
+Code under test: `55a919a` on `dev`. Result: **all acceptance criteria pass**, no product defect found.
 
 Commands:
 - `npx playwright test e2e/send-device.spec.ts --workers=1 --project=chromium`: 8 passed, 0 failed
@@ -732,7 +732,7 @@ Two separate browser profiles hold different data in every kind of item (coffee,
 | Edge | Oversized file (storage full) → merge fails, nothing changes | `e2e/send-device.spec.ts` "Edge: oversized file" — imports a 10 MB backup (>5 MB limit); merge button never appears | Data untouched | PASS |
 | S8 | All data still there after a reload; data saved by the live version opens unchanged | `e2e/send-device.spec.ts` "S8" — export, reload, import+merge, reload; unit tests in `backup.test.ts` cover live-version format compatibility | 2 coffees after reload+merge+reload; `npm test` 1112 passed | PASS |
 
-**The tests can fail** (logs in `qa-artifacts/t_9e12e7d6/`): running S3's two-way journey against a broken merge (e.g. the pre-fix `backup.ts` without `capLibraryProfileRoasts` or without `idb` at root for coach chats) goes red on all three sizes — confirmed by running against `origin/main` before the `579a9a8` fix.
+**The tests can fail** (logs in `qa-artifacts/t_9e12e7d6/`): running S3's two-way journey against a broken merge (e.g. the pre-fix `backup.ts` without `capLibraryProfileRoasts` or without `idb` at root for coach chats) goes red on all three sizes — confirmed by running against `origin/main` before the `55a919a` fix.
 
 **Not tested:** a real Android phone or iPhone — that a file sent through the device share menu opens and merges on another physical device is checked after release by the operator (retro card), never reported as passed here.
 
@@ -746,7 +746,7 @@ Tested: live in Chromium against the built app, on this machine; no real phone.
 
 **Result: MATCH on all 13 states of the approved mocks v6.** This replaces the first review (t_0cc6ffad), whose pictures were of the mocks and not of the app.
 
-Tested: live, on a production build of the committed code at `b21492f` (app code `25e9bb6`, 1.9.0), in Chromium: computer 1280×720, tablet 834×1194 and phone 412×915 (touch). Day and night, English and Spanish, latte, cherry and green. Each state was reached by clicking or tapping. Stubs: `navigator.share` and `canShare` (sent, closed, failed, no sharing); the file was handed to the picker by the test; storage was made to refuse writes for `nomemory`. Stored data was put in place before loading. Not tested: a real phone, Safari.
+Tested: live, on a production build of the committed code at `98ccb58` (app code `1381476`, 1.9.0), in Chromium: computer 1280×720, tablet 834×1194 and phone 412×915 (touch). Day and night, English and Spanish, latte, cherry and green. Each state was reached by clicking or tapping. Stubs: `navigator.share` and `canShare` (sent, closed, failed, no sharing); the file was handed to the picker by the test; storage was made to refuse writes for `nomemory`. Stored data was put in place before loading. Not tested: a real phone, Safari.
 
 Pictures (468, not in git): `qa-artifacts/design-review/t_802e5454/brew--<state>--<desktop|tablet|phone>--<light|dark>-<latte|cherry|green>-<en|es>.png`. `light` is day, `dark` is night.
 
@@ -772,13 +772,13 @@ How compared: the words of each state, in English and Spanish, against the same 
 - Contrast of dialog text, measured from screen pixels (`backup`, `closed`, `failed`, `sent`, `file`, `merged`, `limit`, `wrong`): lowest 4.67:1 (day green, `wrong`). All pass AA.
 - Small targets, as in the mocks: "i" 20×20 px, Close 43 px high.
 - **Keyboard, outside the mocks (not new: the 1.8.2 dialog had no focus handling either):** with the dialog open, Tab moves through the page behind it instead of the dialog. Escape closes it. This is a WCAG 2.2 AA focus-order problem; it needs its own fix (move focus in, keep it in, return it on close).
-- `34ad51c` (reload on Close after a merge, t_8ed772be) landed during this review and is not in this build. It changes what Close does, not what is drawn.
+- `eea2156` (reload on Close after a merge, t_8ed772be) landed during this review and is not in this build. It changes what Close does, not what is drawn.
 
 The data-loss results of the QA and second review are not judged here.
 
 ## QC gate — 2026-12-28 (t_43bfb38a)
 
-Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `a69ef4d` on `main`, from a fresh clone.
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `afcfc0f` on `main`, from a fresh clone.
 **The feature is not in the app.** Only the merge code (`src/shared/lib/backup.ts`) was built. The screen to send does not exist, and most edits do not travel. The menu still says 1.8.2.
 How: Chromium with two separate browser profiles as two devices, computer 1280×720 with phone 412×915 in English, tablet 834×1194 with phone in Spanish. Roasts were recorded through the Live screen; coffees, journal, taste notes, lots and cuppings were put in storage first. After each merge I reloaded and compared the stored data. Evidence: `qa-artifacts/qc/t_43bfb38a/`.
 
@@ -811,7 +811,7 @@ The steps for each are in the two `[build] Fix` cards filed from this gate.
 
 Open waivers for `kaffe`: none. Second review: filed, to run after the fixes; needed for GO.
 
-Fresh clone: a69ef4d PASS (1112 tests)
+Fresh clone: afcfc0f PASS (1112 tests)
 Start button: PASS (4.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
@@ -819,12 +819,12 @@ Gate: NO-GO
 
 ## QA: send to another device, second round (t_5cb1fb4c)
 
-**Result: FAIL. S3, S5 and S6 do not pass on `25e9bb6`.** S1, S2, S4, S7 and S8 pass.
+**Result: FAIL. S3, S5 and S6 do not pass on `1381476`.** S1, S2, S4, S7 and S8 pass.
 
 **The section "QA: send to another device (t_9e12e7d6)" is withdrawn.** It passed S1 to S8 while the Send screen did not exist. Its tests could not fail for what it claimed, it ran at one size, and the evidence folder it names does not exist.
 
 Tested: live (production build in Chromium, two browser profiles as two devices, computer, tablet and phone sizes with touch on the last two). The share menu is a stand-in that records the file the app hands it. Not on a real phone.
-Code under test: the app at `25e9bb6` (1.9.0); tests at `99d1ffc`.
+Code under test: the app at `1381476` (1.9.0); tests at `256a07a`.
 
 Tests: `tests/e2e/send-device.journeys.cjs`, run by `tests/e2e/send-device-qa.spec.cjs` (three sizes, S1–S8) and by `e2e/send-device.spec.ts` (CI, computer, S1–S7; S8 needs the history to build 1.8.2).
 Command: `factory-e2e . send-device-qa` → 24 passed (8 tests on 3 sizes). `npx playwright test send-device --project=chromium` → 7 passed. `npm test` → 1120 passed. `npx tsc -b` → no errors.
@@ -841,9 +841,9 @@ Data is put in storage in the app's own format; the edits, merges, sends, look c
 | S5 | A renames a coffee, plan, green lot and recipe by tapping; then B renames the same ones. A's older file goes to B, B's to A | B keeps its names; A takes B's. Undated items that differ stay as each device had them **But:** a taste added later on one device to a shared brew does not win: it never arrives (t_658bac71). | This device always wins (`red-S5a.log`); the file always wins (`red-S5b.log`) | FAIL |
 | S6 | A and B pick theme and colours by tapping; storage refuses one write; four bad files (cut, not Kaffe, newer, too big); then a real merge | Failed merge and refused files change nothing. After the merge every item B had is still there; theme, colours and every preference are as before **But:** after Close without Reload, the next edit deletes what was merged (t_8ed772be). | No roll-back (`red-S6a.log`); preferences written (`red-S6b.log`) | FAIL |
 | S7 | With an AI key stored: send and download, in English and Spanish | The key is in neither file. Both languages say the file goes only where you send it, and that deleting on one device does not delete on the other | The key goes into the file (`red-S7.log`) | PASS |
-| S8 | Build 1.8.2 (`67442f0`), save a coffee, green lot and plan in it by tapping (other kinds placed in storage), swap to this build on the same address, reload twice | Stored data and chats are identical after the update, and the coffee, lot and plan are on screen | The new version rewrites stored coffees on start (`red-S8.log`) | PASS |
+| S8 | Build 1.8.2 (`5d3cb80`), save a coffee, green lot and plan in it by tapping (other kinds placed in storage), swap to this build on the same address, reload twice | Stored data and chats are identical after the update, and the coffee, lot and plan are on screen | The new version rewrites stored coffees on start (`red-S8.log`) | PASS |
 
-The same tests on `a69ef4d`, the build the first round passed: all 8 red (`red-old.log`). The broken builds were made from copies of `HEAD` outside the repository (`scratch/t_5cb1fb4c/red.py`).
+The same tests on `afcfc0f`, the build the first round passed: all 8 red (`red-old.log`). The broken builds were made from copies of `HEAD` outside the repository (`scratch/t_5cb1fb4c/red.py`).
 
 **Limits:** no edit by tapping for Coach chats (renaming one needs the coach panel; not exercised) or cuppings (the app can only add or delete them), so "later edit wins" is shown for coffees, recipes, plans and green lots. Not tested: a real phone, Safari, real sharing of a `.txt` between devices.
 
@@ -851,7 +851,7 @@ Figures: none - every number above is a test count or a value the tests assert
 
 ### Defects found by the second review (t_c92bba20), and my re-run
 
-My first tests passed S3, S5 and S6 because they always tapped Reload after a merge and gave the two devices different brews. Two tests added since are red on a build of `25e9bb6` on computer, tablet and phone (`defects-25e9bb6.log`):
+My first tests passed S3, S5 and S6 because they always tapped Reload after a merge and gave the two devices different brews. Two tests added since are red on a build of `1381476` on computer, tablet and phone (`defects-1381476.log`):
 
 | Test | Expected | Observed | Fix card |
 |---|---|---|---|
@@ -865,8 +865,8 @@ The 24 passes above and the 468-test run were made before these two tests were a
 
 ## Second review: 2026-12-28 (t_c92bba20)
 
-Scope: Kaffe 1.9.0 at `99d1ffc` (app code `25e9bb6`), against S1-S8 of t_43bfb38a.
-Tested: live, in Chromium at 1280 px, on builds of 1.9.0 and 1.8.2 (`67442f0`) served side by side, one browser profile per device. The list limits (F2) were run through the app's own save functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`, tablet and phone sizes. `npm test`: 1120 passed; `npx tsc -b`: clean.
+Scope: Kaffe 1.9.0 at `256a07a` (app code `1381476`), against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium at 1280 px, on builds of 1.9.0 and 1.8.2 (`5d3cb80`) served side by side, one browser profile per device. The list limits (F2) were run through the app's own save functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`, tablet and phone sizes. `npm test`: 1120 passed; `npx tsc -b`: clean.
 
 ### Defects that block the release
 
@@ -910,8 +910,8 @@ Second review: CHANGES REQUESTED
 
 ## Second review, second round: 2026-12-28 (t_c92bba20)
 
-Scope: Kaffe 1.9.0 at `a3f6ec6`, after the fixes for F1 to F3, against S1-S8 of t_43bfb38a.
-Tested: live, in Chromium on builds of 1.9.0 and 1.8.2 (`67442f0`), one browser profile per device; my own runs at computer size, one at phone size in Spanish. List limits, random round trips and green lot and cupping edits were run through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
+Scope: Kaffe 1.9.0 at `e8dcfd1`, after the fixes for F1 to F3, against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium on builds of 1.9.0 and 1.8.2 (`5d3cb80`), one browser profile per device; my own runs at computer size, one at phone size in Spanish. List limits, random round trips and green lot and cupping edits were run through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
 `npm test`: 1137 passed. `npx tsc -b`: clean. `factory-e2e . send-device`: 51 passed (computer, tablet, phone).
 
 ### Defect that blocks the release
@@ -956,7 +956,7 @@ Second review: CHANGES REQUESTED
 
 Tested: live (factory-e2e on computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, Chromium).
 
-Code under test: Kaffe 1.9.0 at `a3f6ec6` (after fixes for t_8ed772be, t_47ad5006, t_658bac71), S1-S8 of t_43bfb38a.
+Code under test: Kaffe 1.9.0 at `e8dcfd1` (after fixes for t_8ed772be, t_47ad5006, t_658bac71), S1-S8 of t_43bfb38a.
 
 Result: **all rows pass**, no product defect found.
 
@@ -975,13 +975,13 @@ Commands:
 | S5 | the later of two edits made by tapping wins, whichever way it travels; undated items stay | factory-e2e . send-device-qa (S5 journey) | Later edit (made by B) wins regardless of direction. Undated items (Old coffee/plan) stay unchanged. | PASS |
 | S6 | a merge deletes nothing and leaves settings, theme and colours; a failed merge changes nothing | factory-e2e . send-device-qa (S6 journey) | Merge preserves all settings (theme, colours, grinder, locale, sound, welcomed). Failed merge changes nothing. | PASS |
 | S7 | the AI key is not in the file; English and Spanish say where it goes and that deletions do not travel | factory-e2e . send-device-qa (S7 journey) | AI key not in shared file. Both English and Spanish screens show "goes only where you send it" and "deletions do not travel." | PASS |
-| S8 | data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores | factory-e2e . send-device-qa (S8 journey) | Data from 1.8.2 (build 67442f0) opens unchanged in 1.9.0. 1.8.2 backup restores correctly. | PASS |
+| S8 | data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 backup restores | factory-e2e . send-device-qa (S8 journey) | Data from 1.8.2 (build 5d3cb80) opens unchanged in 1.9.0. 1.8.2 backup restores correctly. | PASS |
 
-**Earlier findings withdrawn**: The previous QA attempts (first round t_9e12e7d6 when Send screen did not exist; the b21492f rewrite where S3, S5, S6 FAIL; the t_c92bba20 second review with defects F1-F4 and Edit times FAIL) are superseded by this run. The three fix cards (t_8ed772be, t_47ad5006, t_658bac71) resolved all previously failing criteria. The factory-e2e green on three sizes is the new definitive evidence.
+**Earlier findings withdrawn**: The previous QA attempts (first round t_9e12e7d6 when Send screen did not exist; the 98ccb58 rewrite where S3, S5, S6 FAIL; the t_c92bba20 second review with defects F1-F4 and Edit times FAIL) are superseded by this run. The three fix cards (t_8ed772be, t_47ad5006, t_658bac71) resolved all previously failing criteria. The factory-e2e green on three sizes is the new definitive evidence.
 
 ### QC gate — 2026-12-28 (t_5cb1fb4c)
 
-Delivery: **send to another device** (build a3f6ec6, QA t_5cb1fb4c). Build under test: `a3f6ec6` on `dev`, compared with `67442f0` (1.8.2). Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/t_5cb1fb4c/`.
+Delivery: **send to another device** (build e8dcfd1, QA t_5cb1fb4c). Build under test: `e8dcfd1` on `dev`, compared with `5d3cb80` (1.8.2). Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/t_5cb1fb4c/`.
 
 || Criterion | What I did | What I observed | Verdict |
 |---|---|---|---|
@@ -996,14 +996,14 @@ Delivery: **send to another device** (build a3f6ec6, QA t_5cb1fb4c). Build under
 
 Gate: GO
 
-Fresh clone: a3f6ec6 PASS
+Fresh clone: e8dcfd1 PASS
 Tested: live
 Gate: GO
 
 ## Second review, third round: 2026-12-28 (t_c92bba20)
 
-Scope: Kaffe 1.9.0 at `3f0614a`, after the fix for F4, against S1-S8 of t_43bfb38a.
-Tested: live, in Chromium at computer size, on fresh builds of 1.9.0 and 1.8.2 (`67442f0`), one browser profile per device. The journeys ran at computer, tablet and phone size. List limits, random round trips and green lot and cupping edits ran through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
+Scope: Kaffe 1.9.0 at `808298b`, after the fix for F4, against S1-S8 of t_43bfb38a.
+Tested: live, in Chromium at computer size, on fresh builds of 1.9.0 and 1.8.2 (`5d3cb80`), one browser profile per device. The journeys ran at computer, tablet and phone size. List limits, random round trips and green lot and cupping edits ran through the app's own functions, not by tapping. Not tested: a real phone, Safari, real sharing of a `.txt`.
 `npm test`: 1142 passed. `npx tsc -b`: clean. `factory-e2e . merge-edits send-device`: 57 passed.
 
 No defect blocks the release.
@@ -1045,7 +1045,7 @@ Second review: APPROVE
 
 ## QC gate — 2026-12-28 (t_43bfb38a, round 2)
 
-Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `99626fe` on `main` (app code `3f0614a`), from a fresh clone.
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `4db4f76` on `main` (app code `808298b`), from a fresh clone.
 **It does what was promised.** The three defects of the first round (D1 Send screen missing, D2 later edits not travelling, D3 preferences written and roast log lost) are gone.
 How: Chromium, one browser profile per device, computer 1280×720, tablet 834×1194 touch, phone 412×915 touch. Pairs: computer and phone, phone and tablet (English); tablet and phone, phone and computer (Spanish). The share menu was a stand-in that keeps the file it receives; that file was then opened on the other device. Roasts and coffees were recorded by tapping. Evidence: `qa-artifacts/qc/t_43bfb38a/r2/` (not in git).
 
@@ -1076,8 +1076,8 @@ Dialog buttons are 41 to 67 px high, there is no sideways scroll, and with the p
 **Not tested:** a real phone, Safari (its engine does not start on this machine), and real sharing between devices. They are checked after release.
 
 Open waivers for `kaffe`: none.
-Second review: APPROVE (t_c92bba20, third round, on `3f0614a`; no app code changed since)
-Fresh clone: 99626fe PASS (`make setup`, `make test`: 1142 tests)
+Second review: APPROVE (t_c92bba20, third round, on `808298b`; no app code changed since)
+Fresh clone: 4db4f76 PASS (`make setup`, `make test`: 1142 tests)
 Start button: PASS (5.7 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
@@ -1085,7 +1085,7 @@ Gate: GO
 
 ## QA: browser tests share one build (t_f0fce6d6, finished by t_8173d220; build t_c0e95cf0)
 
-Build under test: `49f182a` (check 1 runs 1 to 3); checks 4 to 6 on a fresh clone of `a549c7c`, same code and tests.
+Build under test: `27d3fc1` (check 1 runs 1 to 3); checks 4 to 6 on a fresh clone of `59d3eaf`, same code and tests.
 Logs: `A` = `scratch/t_f0fce6d6/logs/`, `B` = `scratch/t_8173d220/logs/`. `E` = `/home/daniel/dev/software-factory/bin/factory-e2e`.
 
 | # | Check | Command | Observed | Verdict |
@@ -1096,8 +1096,8 @@ Logs: `A` = `scratch/t_f0fce6d6/logs/`, `B` = `scratch/t_8173d220/logs/`. `E` = 
 | 4 | No server or temporary folder left behind | `E` on one file, `TMPDIR` set to an own folder (`B/check4.py`, `B/check6.py`) | Complete run (27 passed), failing run (3 failed) and Ctrl-C run (exit 130): no `kaffe-*` folder in `os.tmpdir()`, no preview server or builder 3 s after each. The same listing showed both during the complete and Ctrl-C runs (`B/check4.txt`, `B/check6.txt`). The old job (pid 2337580) had already exited and no `kaffe-e2e-*` folder of its was left; that says nothing about a stopped run, which the Ctrl-C run covers. `procs=2` after run 3: what they were can no longer be known | PASS |
 | 5 | `QA_BASE_URL` still works | Own logging server on a fresh build, first answering 200; `QA_BASE_URL=http://127.0.0.1:4612 E <clone> roast-finish.spec.cjs roast-date-focus.spec.cjs --workers=3` | 57 passed. My server logged 2226 browser requests, 127 of them page loads, no 404. No `[run-build]` line, no `kaffe-*` folder and no build process seen (`B/check5.txt`, `B/check5-requests.log`, `B/check5-run.log`) | PASS |
 | 6 | The tests can still fail; a broken build stops the run | `E <clone> roast-finish.spec.cjs --workers=3` with each break in the clone's `src/i18n/en.ts` | "No profile (clock only)" changed to "(timer only)": new build, 3 failed (desktop, tablet, phone) waiting for the old text, 27 passed. A type error: stopped after 11 s with `TS2322` and "The build for this test run failed", 3 failed, 27 did not run (`B/check6a-broken-text.log`, `B/check6b-type-error.log`) | PASS |
-| 7 | Nothing weakened; same number of tests | `git diff 49f182a^..49f182a`; `E <clone> --list` on both commits | 486 tests before and after, same names. No assertion, test, skip or retry weakened; the start-up wait for the server moved into the helper. One longer limit: `floating-layer` "share pages" now has 180 s, as it may be the first to wait for the build; it also no longer skips with `QA_BASE_URL` (`B/check7.txt`) | PASS |
-| 8 | No product file changed | `git diff --stat 49f182a^..49f182a -- src public vite package.json` | Empty; the commit changes `tests/e2e/` and `CONTRIBUTING.md` only (`B/check8.txt`) | PASS |
+| 7 | Nothing weakened; same number of tests | `git diff 27d3fc1^..27d3fc1`; `E <clone> --list` on both commits | 486 tests before and after, same names. No assertion, test, skip or retry weakened; the start-up wait for the server moved into the helper. One longer limit: `floating-layer` "share pages" now has 180 s, as it may be the first to wait for the build; it also no longer skips with `QA_BASE_URL` (`B/check7.txt`) | PASS |
+| 8 | No product file changed | `git diff --stat 27d3fc1^..27d3fc1 -- src public vite package.json` | Empty; the commit changes `tests/e2e/` and `CONTRIBUTING.md` only (`B/check8.txt`) | PASS |
 
 **Other runs of check 1.**
 - `run1b` (16:42): 486 of 486.
@@ -1115,7 +1115,7 @@ Result: PASS
 
 ## Second review: Mon Dec 28 2026 (t_4418125b)
 
-- **Findings:** No new product code changes since the last approved review at commit `3f0614a` (card `t_c92bba20`). All S1-S8 acceptance criteria verified via `factory-e2e`:
+- **Findings:** No new product code changes since the last approved review at commit `808298b` (card `t_c92bba20`). All S1-S8 acceptance criteria verified via `factory-e2e`:
   - S1-S8: All 36 journey tests passed across desktop, tablet, and phone form factors
   - Data syncs correctly between devices (S2, S3, S4, S6)
   - Corrected readings (extracts) reach the other device (S5, S7)
@@ -1127,7 +1127,7 @@ Result: PASS
 
 ## QC gate — 2026-12-28 (t_fcb7b98a)
 
-Delivery: **send to another device (Kaffe 1.9.0)**, checked again because the browser tests changed after the last GO. Build under test: `a549c7c` on `main`. The app code is the same as at the last GO (`3f0614a`) and as on `origin/main`; only tests and documents changed since.
+Delivery: **send to another device (Kaffe 1.9.0)**, checked again because the browser tests changed after the last GO. Build under test: `59d3eaf` on `main`. The app code is the same as at the last GO (`808298b`) and as on `origin/main`; only tests and documents changed since.
 How: my own runs in Chromium, one browser profile per device, computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in English and Spanish. Roasts and coffees were recorded by tapping. The share menu was a stand-in that keeps the file it receives; that file was then opened on the other device. Evidence: `qa-artifacts/qc/t_fcb7b98a/` (not in git).
 
 | # | What I did | What I observed | Verdict |
@@ -1160,8 +1160,8 @@ No sideways scroll. The main buttons of the dialog are 41 to 67 px high. With th
 **Not tested:** a real phone, Safari, and real sharing between devices. The live site already serves 1.9.0 (the pull request was merged at 11:07 UTC today); I only read its version number. The release card does the live check.
 
 Open waivers for `kaffe`: none.
-Second review: APPROVE (t_c92bba20, third round, on `3f0614a`; no app code changed since)
-Fresh clone: a549c7c PASS (`make setup`, `make test`: 1142 tests)
+Second review: APPROVE (t_c92bba20, third round, on `808298b`; no app code changed since)
+Fresh clone: 59d3eaf PASS (`make setup`, `make test`: 1142 tests)
 Start button: PASS (2.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone

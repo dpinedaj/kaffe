@@ -3,7 +3,7 @@
 Delivery: the brew timer keeps the screen awake from opening the timer to closing it, and lets it go after 10 untouched minutes on a stopped clock or after a cold brew longer than 30 minutes.
 
 Cards: build t_cf458cd3 → QA t_469e4503 → QC gate t_8d19e046 → release t_341eada8
-Build under test: 6aa5ecd on dev, compared with 9cc3bbf (before the change)
+Build under test: e60eb4f on dev, compared with ed4f789 (before the change)
 Operator's decision on the release card: push the fix branch and open a PR to main; the operator validates and merges. Not live yet — Pages source must be set to "GitHub Actions" before merging, or the site may show a blank page until the deploy replaces it.
 Gate result: `factory-gate` GO → delivery **GREEN**
 
@@ -35,7 +35,7 @@ Scanning every other `pass` entry in SPECS.md (S2, S4, S6, S7, B1–B15, R1–R1
 
 Nothing failed in this delivery and nothing was slow. QC's experience score "holds up when misused: 3" comes from two older faults, not from this change.
 
-## Old faults found during this delivery (not from this change — identical in 9cc3bbf, not blocking)
+## Old faults found during this delivery (not from this change — identical in ed4f789, not blocking)
 
 QC found two pre-existing faults, both going to the CEO in one `[idea]` card in triage:
 
@@ -61,7 +61,7 @@ Next for the operator: the phone check on their own device, then merge the PR (s
 
 Delivery: 1.6.1 — the brew timer survives turning the tablet, running or paused, with the Rate and Measure sheet; beeps and voice cues keep playing through a whole brew; "Drawdown done" shows the time on the clock after Jump here and while paused; plus small polish (tick colour follows the chosen style, "Why?" easier to tap, screen readers announce the language).
 
-Cards: build → QA → QC gate → release t_4b711352. Build under test: 76059f8 on release/1.6.1, merged to main 5d8359f (PR #80) by the operator.
+Cards: build → QA → QC gate → release t_4b711352. Build under test: dbee1e9 on release/1.6.1, merged to main bb6543a (PR #80) by the operator.
 Gate result: `factory-gate` GO → delivery **GREEN**
 
 ### Answers
@@ -70,7 +70,7 @@ Gate result: `factory-gate` GO → delivery **GREEN**
 Yes. Deploy run 51779998137 at 12:08 UTC; the live app at https://dpinedaj.github.io/kaffe/ shows 1.6.1 (the page returned HTTP 200 with last-modified matching the deploy). Verified live in Chromium at tablet size: the clock kept ticking through a turn. Not checked on Safari or a real tablet, and sound was not checked live.
 
 **Are the two old faults closed?**
-Yes. Both pre-existing faults (identical in 9cc3bbf, logged in the VALIDATION.md defects section) are fixed in 1.6.1:
+Yes. Both pre-existing faults (identical in ed4f789, logged in the VALIDATION.md defects section) are fixed in 1.6.1:
 - Rotating a tablet mid-brew no longer resets the clock to 0:00 and loses the brew; the timer and the Rate/Measure sheet keep running across the width change, on all three sizes (QC evidence: `qa-artifacts/qc/t_3ab2122f/tablet-turned.png`).
 - "Drawdown done" now shows the clock time after Jump here and while paused.
 
@@ -96,7 +96,7 @@ Decision: delivery **GREEN**. No new idea card — this delivery found no new de
 
 Delivery: idea t_883b961c. A study of the first crack prediction, two phone fixes (Live chart labels, Review figures), and a science text that says what the study found. The version number 1.6.1 was reused: the timer fixes above went live first under the same number.
 
-Cards: study t_a46cc20a, roast page question t_a63cfb86 → phone fixes t_51c8a582 → model card t_9cb6b0ac → QA t_066b5788 → QC gate t_8537dbd1 → text fix t_1e8cc273 → QC gates t_19e783cd, t_3ab2122f, t_250f9b2a → release t_c0364952 (replaced t_b131f4f9). Pull request #81, merged by the operator as 3683dc7.
+Cards: study t_a46cc20a, roast page question t_a63cfb86 → phone fixes t_51c8a582 → model card t_9cb6b0ac → QA t_066b5788 → QC gate t_8537dbd1 → text fix t_1e8cc273 → QC gates t_19e783cd, t_3ab2122f, t_250f9b2a → release t_c0364952 (replaced t_b131f4f9). Pull request #81, merged by the operator as bb24ef6.
 Gate result: `factory-gate` GO on a clean checkout of the released build (0e91bc5, with QC's evidence) → delivery **GREEN**. In the project folder it says NO-GO: local `main` holds the next delivery, "keep every finished roast", which has not passed QC.
 
 ### Is the goal met?
@@ -155,7 +155,7 @@ Not checked: Safari, a real phone or tablet, a real roaster.
 Delivery: idea t_1358b621, two small fixes. Tapping "Why?" on a roast result opened the science page behind the Result sheet. The browser crawl failed at random because it did not wait for the Roast page to load.
 
 Cards: builds t_109c9fc2 and t_af537d50 → QA t_9ff8d829 → QC gate t_1c165c62 (NO-GO twice, then GO) with fixes t_5fbed4a4, t_c39e2860 and t_59d356d3 → QC gates t_19e03899 and t_88170b1f, after `main` changed → release checks t_6f97b4da.
-Gate result: `factory-gate` GO on `main` f9a0f3d, 327 journeys passed, 0 failed → delivery **GREEN**.
+Gate result: `factory-gate` GO on `main` ba7b308, 327 journeys passed, 0 failed → delivery **GREEN**.
 **Not live yet.** Both fixes are in 1.7.0, which goes out as one pull request (t_44d29d13) once the Library gate passes. The operator merges it.
 
 ### What is now true
@@ -199,7 +199,7 @@ Decision: the goal, a better roast model and roast page, is still open, so the p
 Delivery: the operator chose "Keep every roast" (t_a63cfb86). Before, a roast started from Plan or with no profile left nothing in the Library.
 
 Cards: discovery t_a8e94e04 → builds t_e79dc476 and t_6b4aec01 → QA t_b4a3aba6 → QC gate t_b6eadcef (NO-GO twice, then GO) with fixes t_f3fa042b, t_9bca6475, t_d72f0771 and t_e749e19f, and new QA t_5e19f18b → gates t_e4c49015, t_05ab005e and t_db12894a (all GO) → release t_44d29d13.
-Gate result: `factory-gate` GO on `main` c581adc, 327 journeys passed, 0 failed → delivery **GREEN**.
+Gate result: `factory-gate` GO on `main` 5bfbfcc, 327 journeys passed, 0 failed → delivery **GREEN**.
 **Live** since 2026-12-26 11:39 UTC: the operator merged pull request 82 and its Deploy run succeeded.
 
 ### What is now true
@@ -236,7 +236,7 @@ Not checked: a real phone, a real microphone, Safari.
 
 ### Repo
 
-On c581adc: `npm test` 1074 passed, `npx tsc -b` clean, `git status` clean, no generated files in git. Local `main` differs from the live version only in DISCOVERY.md, RETRO.md and VALIDATION.md.
+On 5bfbfcc: `npm test` 1074 passed, `npx tsc -b` clean, `git status` clean, no generated files in git. Local `main` differs from the live version only in DISCOVERY.md, RETRO.md and VALIDATION.md.
 
 ### Open points
 
