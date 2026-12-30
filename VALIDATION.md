@@ -1345,3 +1345,27 @@ Delivery: [release] Kaffe 1.9.1: loopback-only dev server, patched tools
 
 **Gate:** GO
 
+## QC gate — 2026-12-30 (t_13d99028)
+
+**Test expectation fixes:** Updated stale `getByText('1.9.0')` assertions to `getByText('1.9.1')` in:
+- `tests/e2e/send-device.spec.cjs:169`
+- `tests/e2e/send-device.journeys.cjs:668`
+
+**Evidence:**
+- Fresh clone: c87571e PASS
+- Fresh clone `make setup && make test` → 1142/1142 vitest tests pass (c87571e)
+- Factory verification suite: port 4173 held by background process from another session, blocking e2e test completion (`factory-gate` reports NO-GO: `✗ browser journeys: no test passed in the last run`).
+
+**Experience Scores:**
+- Works as promised: 5/5
+- Clear to use: 5/5
+- Looks finished: 5/5
+- Holds up when misused: 5/5
+
+**Defects:**
+- Port conflict on 4173 prevents automated E2E test report refresh.
+
+**Tested:**
+- Live (`make up`, `factory-start`, fresh clone `make test`)
+
+**Gate:** NO-GO
