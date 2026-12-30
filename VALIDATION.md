@@ -1256,3 +1256,27 @@ Fresh clone: 0958652 PASS (`make setup`, `make test`: 1142 tests) — recorded b
 **Tested:** live (checks 1, 2, 4 run against live repo; check 3 browser journeys via factory-e2e)
 
 Fresh clone: 0958652 PASS (`make setup`, `make test`: 1142 tests) — recorded by release card t_07450b12
+
+## QC gate — 2026-12-30 (t_692f7951)
+
+Fresh clone: 9e875b6 PASS (`make setup` + `make test` → 1142/1142 vitest passed on clean clone at commit 9e875b6)
+
+| Criterion | What I did | What I observed | Verdict |
+|---|---|---|---|
+| **1. Dev server binding (127.0.0.1:5173 only)** | Ran `make up`, curl local `127.0.0.1:5173`, curl LAN IP | Local HTTP 200, LAN connection refused, `lsof` confirmed binding on 127.0.0.1 only | **PASS** |
+| **2. Build-1 & Build-2 commit review** | Inspected `11e4489` and `f0b91b7` | `vite.config.ts` hardcodes `server.host: "127.0.0.1"`, deps updated, `--host` removed from preview | **PASS** |
+| **3. Fresh clone setup & test** | Cloned into scratch, ran `make setup` & `make test` | 1142/1142 vitest tests passed cleanly (Fresh clone: 9e875b6 PASS) | **PASS** |
+| **4. Factory verification suite** | Ran `factory-check`, `factory-start`, `factory-figures`, `factory-e2e` | All PASS: no critical vite line, Start button works, figures pass, 234/234 critical specs across desktop/tablet/phone | **PASS** |
+
+### Experience Scores
+- Works as promised: 5/5
+- Clear to use: 5/5
+- Looks finished: 5/5
+- Holds up when misused: 5/5
+
+### Defects
+- None.
+
+**Tested:** live (`make up` binding test, `factory-start`, fresh clone `make test`, `factory-e2e` critical spec suite desktop/tablet/phone, screenshots inspected)
+
+Gate: GO
