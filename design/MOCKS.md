@@ -1,5 +1,13 @@
 # Kaffe mocks (v7): set your grinder's real number
 
+## Note under Colours (only when installed)
+| State | English | Español |
+|---|---|---|
+| Not installed | no note | sin nota |
+| Installed, Android | The app icon can take a day or more to match: close and reopen Kaffe. An old icon never changes? Back up first (“Back up or restore”), remove Kaffe, then install it again. | El ícono de la app puede tardar un día o más en cambiar: cierra y vuelve a abrir Kaffe. ¿Sigue un ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo. |
+| Installed, iPhone or iPad | The Home Screen icon may stay as it was when you added Kaffe. To match these colours, back up first (“Back up or restore”), remove Kaffe, then add it again. | El ícono en la pantalla de inicio puede quedarse como estaba cuando agregaste Kaffe. Para que use estos colores, primero haz una copia (“Respaldo y restauración”), quita Kaffe y agrégala de nuevo. |
+| Installed, computer | In Chrome, the app icon can take a day or more to match; check the app’s menu for “Review app update”. Still the old icon? Back up first (“Back up or restore”), remove Kaffe, then install it again. | En Chrome, el ícono de la app puede tardar un día o más en cambiar; busca en el menú de la app la opción para revisar la actualización. ¿Sigue el ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo. |
+
 **This is sending by hand: a website has no access to the browser's sync.** The person sends one file from one device to the other, and Kaffe merges it there. No account, no server.
 
 **What to look at:** `design/prototype/grind.html#default`, then tap through it (`grind.html#no-grinder` is the next state). All pictures: `design/screens/v7/` (`grind--*default*`, `grind--*no-grinder*`, `grind--*no-correction*`, `grind--*corrected*`, `grind--*past-range*`, `grind--*burr-safe*`, `grind--*correction-learned*`, `grind--*undo*`).
@@ -89,8 +97,6 @@ Only the grinder control was added. The rest of the app (brew, roast, science, e
 ## How these were made
 `factory-capture` on a copy of today's app with the note and the icon picture added (`scratch/t_0c678549/`). The platform is faked in that copy only. No app code changed in the repository. 189 pages match the copy (worst 0.33 % of pixels). Spanish was checked in one phone render (computer text), not in the prototype.
 
-## How these were made
-`factory-capture` on a copy of today's app with the note and the icon picture added (`scratch/t_0c678549/`). The platform is faked in that copy only. No app code changed in the repository. 189 pages match the copy (worst 0.33 % of pixels). Spanish was checked in one phone render (computer text), not in the prototype.
 
 ## Tells
 `factory-tells`: every page is over the budget of 2, with gradient text, Inter, a pulsing dot and, on some pages, sparkle icons. All come from the shipped app; this card adds none and changes none.
