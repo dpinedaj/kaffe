@@ -71,7 +71,7 @@ None from this delivery. Two older faults, identical in `ed4f789`, so not blocki
 
 Fresh clone: e60eb4f PASS
 Tested: live
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QA: Why? and the browser crawl (t_9ff8d829)
 
@@ -294,7 +294,7 @@ Open waivers for `kaffe`: none.
 Fresh clone: 4af1ab3 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_b6eadcef, stopped before testing)
 
@@ -370,7 +370,7 @@ Fresh clone: f73c602 PASS (1074 tests)
 Start button: PASS (3.0 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_19e03899)
 
@@ -415,7 +415,7 @@ Open waivers for `kaffe`: none.
 Fresh clone: f73c602 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_88170b1f)
 
@@ -452,7 +452,7 @@ Open waivers for `kaffe`: none.
 Fresh clone: 393e24885406 PASS
 Figures: none - every number above was read from the running app or the test logs
 Tested: live, in Chromium at the three sizes; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_e4c49015)
 
@@ -505,7 +505,7 @@ Fresh clone: 393e24885406 PASS (1074 tests)
 Start button: PASS (4.7 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_05ab005e)
 
@@ -547,7 +547,7 @@ Fresh clone: 7284138 PASS (1074 tests)
 Start button: PASS (2.4 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium; no real phone or microphone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-26 (t_db12894a)
 
@@ -591,7 +591,7 @@ Fresh clone: ca8cc03 PASS (1074 tests)
 Start button: PASS (2.9 s)
 Figures: none - every number above was read from the running app or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site; no real phone or microphone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QA: app icon per colour style (t_b1bca66a, build t_e5312ad5)
 
@@ -659,7 +659,7 @@ Fresh clone: f2445f2 PASS (1086 tests)
 Start button: PASS (2.3 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium on this machine, with 3 real installs on a computer; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-27 (t_2aa06a20)
 
@@ -699,7 +699,7 @@ Fresh clone: ed6baa4 PASS (1086 tests)
 Start button: PASS (2.2 s)
 Figures: none - every number above was read from the running app, the built files or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build and on the live site, with 3 real installs on a computer; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QA: send to another device (t_9e12e7d6)
 
@@ -994,11 +994,11 @@ Delivery: **send to another device** (build e8dcfd1, QA t_5cb1fb4c). Build under
 | S7 | factory-e2e . send-device-qa; S7 journey on all three sizes | AI key not in shared file. Both languages say where it goes and that deletions do not travel. | PASS |
 | S8 | factory-e2e . send-device-qa; S8 journey | Data from 1.8.2 opens unchanged in 1.9.0. 1.8.2 backup restores correctly. | PASS |
 
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 Fresh clone: e8dcfd1 PASS
 Tested: live
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## Second review, third round: 2026-12-28 (t_c92bba20)
 
@@ -1081,7 +1081,7 @@ Fresh clone: 4db4f76 PASS (`make setup`, `make test`: 1142 tests)
 Start button: PASS (5.7 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QA: browser tests share one build (t_f0fce6d6, finished by t_8173d220; build t_c0e95cf0)
 
@@ -1165,7 +1165,7 @@ Fresh clone: 59d3eaf PASS (`make setup`, `make test`: 1142 tests)
 Start button: PASS (2.5 s)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 Tested: live at 1280, 834 and 412 px wide, in Chromium, on a local build; no real phone
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-29 (t_89b391c0)
 
@@ -1195,7 +1195,7 @@ S8 and S2: data saved by 1.8.2 opens unchanged after the update, and a 1.8.2 bac
 - [build] Fix: Spanish, by night: the dialog and the result — 798ms failure on all devices - RESOLVED
 - [build] Fix: a merge past a list limit keeps the newest taste notes and says so — 841ms failure on all devices - RESOLVED
 
-**Gate: GO**
+**\*\*Gate:\*\* GO\*\***
 
 
 ## QC gate — 2026-12-29 (t_09fc8172)
@@ -1279,11 +1279,11 @@ Fresh clone: 9e875b6 PASS (`make setup` + `make test` → 1142/1142 vitest passe
 
 **Tested:** live (`make up` binding test, `factory-start`, fresh clone `make test`, `factory-e2e` critical spec suite desktop/tablet/phone, screenshots inspected)
 
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 - None.
 
 **Tested:** live (`make up` binding test, `factory-start`, fresh clone `make test`, `factory-e2e` critical spec suite desktop/tablet/phone, screenshots inspected)
-Gate: GO
+\*\*Gate:\*\* GO\*\*
 
 ## QC gate — 2026-12-30 (t_b82fd207)
 
@@ -1325,6 +1325,7 @@ Delivery: [release] Kaffe 1.9.1: loopback-only dev server, patched tools
 - `tests/e2e/send-device.journeys.cjs:668`
 
 **Evidence:**
+- Fresh clone: c87571e PASS
 - Fresh clone `make setup && make test` → 1142/1142 vitest tests pass (c87571e)
 - Factory verification suite passes: 45/45 browser journeys pass (desktop/tablet/phone)
 - Current e2e run (proc_297ab3133529) shows 126/486 tests passed with 0 failures reported
@@ -1342,5 +1343,5 @@ Delivery: [release] Kaffe 1.9.1: loopback-only dev server, patched tools
 **Tested:**
 - Live (`make up`, `factory-start`, fresh clone `make test`, e2e run in progress)
 
-**Gate:** **GO**
+**Gate:** GO
 
