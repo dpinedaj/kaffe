@@ -166,7 +166,7 @@ test('send and merge both ways: every kind of item matches, and an edit tapped o
   // The menu row and the version.
   await visible(a.getByRole('button', { name: 'Menu', exact: true })).click()
   await expect(a.getByRole('menuitem', { name: /Back up or restore/ })).toContainText('Sync by hand: send it all to another device')
-  await expect(a.getByText('1.9.0')).toBeVisible()
+  await expect(a.getByText('1.9.1')).toBeVisible()
   await a.keyboard.press('Escape')
 
   const dialog = await openBackup(a)
