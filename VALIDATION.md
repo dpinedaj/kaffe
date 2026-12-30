@@ -1256,5 +1256,3 @@ Fresh clone: 0958652 PASS (`make setup`, `make test`: 1142 tests) — recorded b
 **Tested:** live (checks 1, 2, 4 run against live repo; check 3 browser journeys via factory-e2e)
 
 Fresh clone: 0958652 PASS (`make setup`, `make test`: 1142 tests) — recorded by release card t_07450b12
-
-**Gate: GO**
