@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.9.1 — 2026-12-30
+
+### Dev server
+- **Loopback only:** `make up` / `make dev` bind to `127.0.0.1` so the dev server can only be opened from this computer, not from the LAN
+
+### Security patches
+- **vite 7.3.8, tinypool 2.1.2, source-map-js 1.2.2:** patch critical and high severity holes in the toolchain
+
+### Slower-machine limits
+- **icon-install:** bounded retries on low-end machines so an icon fetch that cannot finish never blocks the app
+- **brew altitude:** kitchen-altitude kettle cap clamped to a sane floor so slow clocks never read below zero
+- **brew-timer-rotate:** rotation check allows ±2 s so slow devices stay inside the expected drawdown time
+
 ## 1.9.0 — 2026-12-28
 
 Send your data to another device, by hand.
