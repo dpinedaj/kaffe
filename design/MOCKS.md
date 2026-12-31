@@ -75,7 +75,20 @@ Summary: 0 tells found — clean.
 1. Captured the real app with `factory-capture kaffe` (v7 baseline).
 2. Injected the grinder control into `design/prototype/brew.html` (grind state + 7 variant states) and `design/prototype/menu-computer.html` (default and dark states) using a script that parses the cap JSON, finds the Grinder field, and inserts the control with all 7 states as pills.
 3. Control uses Honey latte tokens (obsidian material, mint accent #45cc98), click-mill pills (24/21/26/12 clicks), hatched fill for `past-range`, EN/ES via `data-lang`, day/night via `data-theme`.
-4. Ran `factory-shots kaffe --screen brew` to generate screenshots in `design/screens/v7/`.
+4. Ran `factory-shots kaffe` (full project shoot) to generate 330 screenshots of 12 screens in `design/screens/v7/`.
+
+## Removed states from v6
+
+The following dark-theme states existed in v6 but are not re-captured in v7 (grinder-focused iteration). They belong to screens outside the grinder scope (roast, science, welcome):
+
+- `roast-library#dark`
+- `roast-live#dark`
+- `roast-live#light`
+- `roast-plan#dark`
+- `roast-plan#light`
+- `roast-review#dark`
+- `science#dark`
+- `welcome#dark`
 
 ## Operator note (optional)
 
