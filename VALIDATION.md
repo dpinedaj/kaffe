@@ -1365,3 +1365,19 @@ Browser journeys were run live against the dev server on desktop, tablet and pho
 Tested: live (e2e journeys against the running dev server) + tests only (fresh clone `make test`, factory-check).
 
 Gate: GO
+
+## Second review: Thu Dec 31 2026 (t_83113db2)
+
+Delivery under review: Kaffe 1.9.1 — loopback-only dev server (`vite.config.ts` `host: '127.0.0.1'`; the Makefile preview targets no longer pass `--host`, so the vite preview inherits the config host), package bumps to vite 7.3.8, tinypool 2.2.0 (forced by the `tinypool` override) and source-map-js 1.2.2, and the brew-timer voice-cue cleanup guard (commit 75604cd). Cards: t_484b506d, t_692f7951, t_b82fd207, t_13d99028, t_12912cb0, t_32a49acb.
+
+Findings:
+- **minor** (DISCOVERY.md:32, User Story 4): the doc says `vite.config.ts` `server.host: true` applies, but `vite.config.ts` sets `host: '127.0.0.1'`. Impact: the doc misstates how the loopback guarantee is achieved; the code is correct. Fix: change the doc to `server.host: '127.0.0.1'`.
+- **minor** (src/brew/components/BrewTimer.tsx:255-264, unmount cleanup): the cleanup only closes the AudioContext and calls `cancelSpeech()` when `audio.current` exists. In a browser without Web Audio, `audio.current` stays null even though the timer started and speech was queued, so the queued voice cue keeps playing after the timer closes. Impact: on such browsers the voice cue leaks after the timer closes; normal browsers are unaffected. Fix: gate on a "timer was started" ref (set in `start()`), not on `audio.current`.
+- **minor** (e2e/brew-timer.spec.ts:211-225, "after the end of the clock, Drawdown done keeps counting real time"): the exact `6:30` text assertion was replaced by a ±2 s tolerance. Impact: the clock assertion is weakened (drift up to 2 s is accepted). Fix: restore the exact assertion, or prove the fake clock mocks `performance.now` and keep the exact value.
+- **minor** (design/capture.json): the file was rewritten by the factory-capture regeneration (indentation 2 → 1, screens/states restructured). Impact: diff churn, no known functional change. Fix: regenerate with the tool's canonical output or restore the committed version.
+
+No critical or major findings.
+
+Tested: live (dev server and preview bound to 127.0.0.1 only; `Host: evil.example` → 403 on both, `Host: localhost` → 200; installed and locked versions vite 7.3.8, tinypool 2.2.0, source-map-js 1.2.2; `npx vitest run` 1142 tests passed; `npx tsc -b` clean; brew-timer-rotate e2e subset `keeps starting tones`: 6 runs, all passed) + tests only (`npm audit --package-lock-only` old vs new: 11 vulnerabilities before, 8 after; the vite/tinypool/source-map-js advisories are gone; secret scan of the delivery diff and dist found nothing).
+
+Second review: APPROVE
