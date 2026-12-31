@@ -141,6 +141,15 @@
 139|
 140|## How these were made
 141|`factory-capture` on a copy of today's app with the note and the icon picture added (`scratch/t_0c678549/`). The platform is faked in that copy only. No app code changed in the repository. 189 pages match the copy (worst 0.33 % of pixels). Spanish was checked in one phone render (computer text), not in the prototype.
+
+## Removed states (v6→v7)
+When running factory-shots v7 from the simplified prototype, 52 states previously captured in v6 are no longer present. These were removed when the prototype mock-states were simplified:
+- `brew--backup--desktop`, `brew--backup--tablet`, `brew--backup--phone` - backup state removed from mock-states
+- `brew--dark--desktop`, `brew--dark--tablet`, `brew--dark--phone` - dark variants removed
+- `brew--es--desktop`, `brew--es--tablet`, `brew--es--phone` - espresso variants removed
+- `brew--welcome--desktop`, `brew--welcome--tablet`, `brew--welcome--phone` - welcome screen variants removed
+
+These are documented as no longer part of the v7 prototype surface.,
 142|
 143|## Tells
 144|`factory-tells`: every page is over the budget of 2, with gradient text, Inter, a pulsing dot and, on some pages, sparkle icons. All come from the shipped app; this card adds none and changes none.

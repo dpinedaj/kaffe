@@ -1,0 +1,2455 @@
+{
+  "checked": 174,
+  "problems": [
+    {
+      "shot": "brew--default--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"Theme\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--everyday--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--everyday--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Theme\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--desktop.png",
+      "problem": "content covers content: <button.relative> \"Theme\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coach--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coach--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coach--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coach--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coach--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--tablet.png",
+      "problem": "content covers content: <button.flex> \"Brew✓\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--tablet.png",
+      "problem": "content covers content: <button.flex> \"Roast\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--tablet.png",
+      "problem": "content covers content: <button.flex> \"Roast\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--tablet.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--default--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"Brew✓\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"Roast\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"Roast\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--more--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--backup--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen-setup--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--everyday--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Main pour\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--brewer--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--coffee--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--cup--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--kitchen--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--grind--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <div.truncate> \"For your coffee · V60\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer-setup--phone.png",
+      "problem": "content covers content: <h1.mt-1> \"Double bloom + one pour\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.obsidian> \"Cup ›1:16.715 g : 251 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.obsidian> \"Kitchen ›93 °CNot sure · — m\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.obsidian> \"Kitchen ›93 °CNot sure · — m\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.obsidian> \"Kitchen ›93 °CNot sure · — m\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <div.mb-1.5> \"For your coffee\" overlaps <h3.scroll-mt-24> \"Steps\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--recipes--phone.png",
+      "problem": "content covers content: <button.relative> \"Double bloom + one pour2:30 · Clear\" overlaps <button.flex> \"PrepRinse & preheat\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "brew--timer--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "grind--no-grinder--desktop.png",
+      "problem": "41% of the first screen is one empty block: the layout may have collapsed (content pushed down or into a column)"
+    },
+    {
+      "shot": "grind--no-grinder--tablet.png",
+      "problem": "44% of the first screen is one empty block: the layout may have collapsed (content pushed down or into a column)"
+    },
+    {
+      "shot": "grind--no-grinder--phone.png",
+      "problem": "44% of the first screen is one empty block: the layout may have collapsed (content pushed down or into a column)"
+    },
+    {
+      "shot": "install-guide--default--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--default--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--desktop.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.min-w-0> \"Bloom 1\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <span.shrink-0> \"45 g\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Heat water to 93 °C. Weigh 15 g and grin\" overlaps <p.pl-[3.75rem]> \"45 g at 93 °C in about 9 s. Do not swirl\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--desktop.png",
+      "problem": "content covers content: <p.pl-[3.75rem]> \"Pour steadily to 251 g in about 33 s, in\" overlaps <span.min-w-0> \"Finish\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--default--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--cherry--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--green--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-cherry--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "install-guide--dark-green--phone.png",
+      "problem": "content covers content: <button.flex> \"0:45Bloom 2\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--default--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--grind--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-android--dark--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--default--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--grind--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-computer--dark--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <h3.text-[17px]> \"Brewer\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <span.truncate> \"V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--desktop.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <div.mt-1> \"This bag\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.flex> \"Start\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Language\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"EN\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <button.min-h-8> \"ES\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--tablet.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Coffee ›This bagWashed · Medium\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--default--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--grind--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"For your coffee · V60\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <div.text-[11px]> \"Roaster\" overlaps <h1.mt-1> \"Double bloom + one pour\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <p.mt-1> \"Clear / gassy lots · 2:30\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Everyday\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.relative> \"Tuned for this coffee\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "menu-iphone--dark--phone.png",
+      "problem": "content covers content: <span.text-[14px]> \"Theme\" overlaps <button.obsidian> \"Brewer ›V60recent: Kalita Wave\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Green coffee\" overlaps <h2.text-[17px]> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <div.mt-1> \"Colombia Castillo\" overlaps <button.flex-1> \"Green lots\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <button.block> \"Colombia — Antioquia / Eje Cafetero\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <button.flex-1> \"Light\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <button.flex-1> \"Medium\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--desktop.png",
+      "problem": "content covers content: <button.flex-1> \"Dark\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Green coffee\" overlaps <h2.text-[17px]> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <div.mt-1> \"Colombia Castillo\" overlaps <button.flex-1> \"Green lots\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <button.block> \"Colombia — Antioquia / Eje Cafetero\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <select.w-full> \"Unknown / mix741107411274140741587416575\" overlaps <button.min-w-0> \"Details: F-WSH L1.6 ANT-CAS 1550m Rest\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <div.pointer-events-none> \"More below ↓\" overlaps <button.min-w-0> \"Details: F-WSH L1.6 ANT-CAS 1550m Rest\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--desktop.png",
+      "problem": "content covers content: <button.flex-1> \"Light\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.flex> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--tablet.png",
+      "problem": "content covers content: <button.relative> \"Plan\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.flex> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--tablet.png",
+      "problem": "content covers content: <button.relative> \"Plan\" overlaps <input.min-h-11> \"Search roasts\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <h2.text-[17px]> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.flex> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--default--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <h2.text-[17px]> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.flex> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-library--filled--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.fixed> \"6:04FC 5:26DTR 10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-live--default--desktop.png",
+      "problem": "content covers content: <div.text-[clamp(44px,5vw,72px)]> \"0:00\" overlaps <div.text-[12px]> \"Ready\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-live--default--phone.png",
+      "problem": "content covers content: <button.relative> \"More info\" overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-live--default--phone.png",
+      "problem": "content covers content: <button.flex> overlaps <button._luci_15m3l_18> \"Luci, your assistant. Tap to talk; drag \" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Roast log · dial-in\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Ask Luci\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <th> \"Bean 0:00\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <td> \"49 °C\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Roast log · dial-in\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Ask Luci\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <th> \"Bean 0:00\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <td> \"49 °C\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <div.truncate> \"Plan · Kaffelogic Nano 7\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <h1.min-w-0> \"Colombia Castillo · Light\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <button.relative> \"Plan\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <button.relative> \"Live\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <button.relative> \"Review\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--desktop.png",
+      "problem": "content covers content: <span.text-[12px]> \"▾\" overlaps <button.relative> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Roast log · dial-in\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Ask Luci\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <th> \"Bean 0:00\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <td> \"49 °C\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Library\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <h3.text-[17px]> \"Roast log · dial-in\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Ask Luci\" overlaps <div.pointer-events-none> \"More below ↓\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Add point\" overlaps <th> \"Bean 0:00\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <caption> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--desktop.png",
+      "problem": "content covers content: <button.bg-card2> \"Delete point\" overlaps <td> \"49 °C\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <button.relative> \"Library\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <button.relative> \"Library\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <button.relative> \"Library\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <button.relative> \"Brew\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <button.relative> \"Roast\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <button.relative> \"Library\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <button.relative> \"Ask Luci\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <button.relative> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--desktop.png",
+      "problem": "content covers content: <span.text-[var(--heart-rail)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <button.obsidian> \"Flavor ›No goal yet0/2\" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--tablet.png",
+      "problem": "content covers content: <button.obsidian> \"Boost zones ›No zonesFan 14,651 → 13,256\" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <button.flex> \"Brew\" overlaps <button.relative> \"Plan\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <button.flex> \"Roast✓\" overlaps <button.relative> \"Plan\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--tablet.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Review\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <span.text-muted> \"↗\" overlaps <span> \"drag the slider or the chart\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <div.mt-1> \"Kaffe 1.9.1 · data stays on this device\" overlaps <div.truncate> \"10.4%\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--tablet.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <button.obsidian> \"Flavor ›No goal yet0/2\" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--tablet.png",
+      "problem": "content covers content: <button.obsidian> \"Boost zones ›No zonesFan 14,651 → 13,256\" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Delete point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Smooth curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.bg-card2> \"Reset\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.relative> \"More info\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--tablet.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <td> \"6:04 · 209 °C\" overlaps <div.truncate> \"First crack time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--default--phone.png",
+      "problem": "content covers content: <button.obsidian> \"Green coffee ›Colombia Castillowashed · \" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"Brew\" overlaps <button.relative> \"Live\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <button.flex> \"Roast✓\" overlaps <button.relative> \"Live\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--menu--phone.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Plan\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Live\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Review\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <button.mb-1> \"How Kaffe worksThe science and sources b\" overlaps <button.relative> \"Library\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <select.appearance-none> \"Roaster\" overlaps <h2.text-[15px]> \"Curve preview\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--more--phone.png",
+      "problem": "content covers content: <p.mt-1> \"Profiles and formats follow this machine\" overlaps <button.bg-card2> \"Add point\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <th> \"Bean 0:00\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <td> \"49 °C\" overlaps <input.w-full> (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <th> \"Drop\" overlaps <div.truncate> \"Total time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <td> \"6:04 · 209 °C\" overlaps <div.truncate> \"First crack time\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coach--phone.png",
+      "problem": "content covers content: <button.obsidian> \"Green coffee ›Colombia Castillowashed · \" overlaps <button.fixed> \"Roast this now\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--coffee--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--target--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--flavor--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--zones--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--log--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <button.relative> \"Switch section\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <span.text-[var(--heart)]> \"♥\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <button.flex> \"How Kaffe works\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <button.relative> \"Menu\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <span> \"Walk curve\" (mark a deliberate overlay data-mock-overlay)"
+    },
+    {
+      "shot": "roast-plan--result--phone.png",
+      "problem": "content covers content: <caption> \"Curve preview\" overlaps <button.sheet-scrim> \"Close\" (mark a deliberate overlay data-mock-overlay)"
+    }
+  ],
+  "pages": {
+    "brew": "9a4a34124999a9abc0948ebbbc4e713aea70a27d4eb6bca4c0787cc548bc2a3a",
+    "grind": "0214215d81e0b2822857f91a75c2d3d7b008c63081038419f399423284bf0dcc",
+    "install-guide": "c4e31b76d1754c1a4a39596b054a0695e4eeb581bacafa78fce9d7eb6be88fbc",
+    "menu-android": "34d357afdc16599939ea311b21792141b8f6e0a5d8ef12832397b7fc894b0a81",
+    "menu-computer": "508e04c2b23f94e096353fc6a9507f376460ada769b64e30c25d8edc5d482e19",
+    "menu-iphone": "8a5142110b9f4c82b9e0ed9011c4c94c8dbe5feeb95022ee8bada4d0b259797f",
+    "roast-library": "152b7b9fe464bc06f093f6547e9ef08636f9ef5c1061f9b7389edd52a538c25e",
+    "roast-live": "6172458d0ee333b3edef6fc596154663e83fa3e8b4b5cc699ed237ce9c00f49d",
+    "roast-plan": "2b7282d03cc15a7660caa59a3442d9a8b8069583ce2e928869d3b2658e5ce48d",
+    "roast-review": "fb6c7917e74329b55452d9a1382c64ef8253eb91b8f2ef53205a55fdec72a52f",
+    "science": "7ca8bd1a35122b53a6858c52e649bf178995d38c0e139b5cb32773f2d951e684",
+    "welcome": "83edf450cf7fe02e4d37a82a0c0ccfb6f08c2ce111a8e4d0c8644ce6868d2507"
+  }
+}
