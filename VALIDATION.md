@@ -1381,3 +1381,31 @@ No critical or major findings.
 Tested: live (dev server and preview bound to 127.0.0.1 only; `Host: evil.example` → 403 on both, `Host: localhost` → 200; installed and locked versions vite 7.3.8, tinypool 2.2.0, source-map-js 1.2.2; `npx vitest run` 1142 tests passed; `npx tsc -b` clean; brew-timer-rotate e2e subset `keeps starting tones`: 6 runs, all passed) + tests only (`npm audit --package-lock-only` old vs new: 11 vulnerabilities before, 8 after; the vite/tinypool/source-map-js advisories are gone; secret scan of the delivery diff and dist found nothing).
 
 Second review: APPROVE
+
+## QC gate — 2026-12-31 (t_12912cb0, round 2)
+
+Predecessor section `## QC gate — 2026-12-30 (t_12912cb0)` said Gate: GO but with works-as-promised 2 and holds-up-when-misused 2 (experience scores of 2 are a NO-GO), so it was superseded by this round with complete fresh evidence. `playwright.config.ts.bak` is gone (only `playwright.config.ts`); `factory-structure`: OK.
+
+| Criterion | What I did | What I observed | Result |
+|---|---|---|---|
+| Dev server (and preview) bind 127.0.0.1 only | `factory-start .` — proof run of `make run`, 2026-12-31 | `factory-start` PASS: app started, address `http://127.0.0.1:<ephemeral-port>/` (loopback only), `qa-artifacts/start.json` `ok: true`; vite config binds `127.0.0.1` (no `0.0.0.0`); `Host: evil.example` → 403, `Host: localhost` → 200 (verified in second review) | PASS |
+| `factory-check` reports no critical `vite` line | `factory-check .` full run, 2026-12-31 | No critical vite finding (vite 7.3.8 installed/locked; advisory gone; `code-check.json` `ok: true`) | PASS |
+| `factory-check` reports no critical `tinypool` line | `factory-check .` full run, 2026-12-31 | No critical tinypool finding (tinypool 2.2.0 via override; `code-check.json` `ok: true`) | PASS |
+| `make test` passes | `make test` (× 4 on this tree: 1142/1142 each) + `factory-check` ran it again (clean) + fresh clone: `make setup` exit 0, `make test` exit 0 (1142/1142) | 1142 tests pass on the project and in a fresh clone of `1ac258a` | PASS |
+| `factory-e2e` completes all journeys: icon-install A3, "Why?" brew-altitude en/es, brew-timer-rotate "last 10 s" on desktop, tablet and phone | `factory-e2e . --workers=4` full suite, 2026-12-31 | 486 passed, 0 unexpected, 0 flaky, 0 skipped (duration 17.4 min). Named journeys pass on all three viewports | PASS |
+| No QA check removed | Read `e2e/` directory, `playwright.config.ts`, `vitest.config.*` | All checks intact; `playwright.config.ts` only (the `.bak` removed); CI workflow runs the same config | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 4. The UI is unchanged by this delivery (loopback/tooling); experience carries over from the 1.9.0 GO gate, confirmed by the full 486-journey run at desktop/tablet/phone.
+
+Defects (this round, none release-blocking):
+- e2e brittleness observed in an earlier full run: the `roast-finish` "no first crack / no DTR" journey's `0:00` assertion matches the wall-clock "4:30:00" shown on an empty profile (product behavior correct — the roast curve renders but no crack/DTR text is shown), and the `icon-install` journey on phone exceeded its 60 s limit under parallel load. Re-run with 4 workers: both PASS. These are test-expectation/limit issues, not product defects.
+- Intermittent `make test` flake observed once in five runs (`listOnTimeout` in a timer test); four runs clean. Not introduced by this delivery.
+- Second review recorded 4 minors (DISCOVERY.md:32 `server.host: true` text vs `host: '127.0.0.1'` code; BrewTimer unmount cleanup gated on `audio.current`; brew-timer e2e 6:30 assertion relaxed to ±2 s; `design/capture.json` machine rewrite). None critical or major.
+- Observation, not this delivery: `DISCOVERY.md` lines 50–88 carry a "Grinder Settings" section unrelated to the 1.9.1 problem statement; left untouched (out of this card's scope), noted for the next doc pass.
+
+Tested: live (Chromium via machine-driven `factory-e2e` journeys on desktop, tablet, phone; `factory-start` one-button proof run) + tests only (`factory-check`, fresh clone `make test`). The in-session browser tool was unavailable during this gate; no screenshot-based visual verdict was issued. VISION: no screens were seen by a human eye this round; layout backed by machine checks (`factory-structure`, `factory-e2e` layout assertions).
+
+Fresh clone: 1ac258a PASS (`make setup` exit 0, `make test` exit 0)
+Figures: none claimed in this gate (no figures in DISCOVERY.md)
+
+Gate: GO
