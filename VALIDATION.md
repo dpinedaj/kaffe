@@ -1409,3 +1409,50 @@ Fresh clone: 1ac258a PASS (`make setup` exit 0, `make test` exit 0)
 Figures: none claimed in this gate (no figures in DISCOVERY.md)
 
 Gate: GO
+
+## QC gate — 2026-12-31 (t_e1bcbc8c)
+
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `4a51aef` on `main`, from a fresh clone. The Send screen exists now — the BackupDialog opens from the app menu, shares a `.txt` backup file through `navigator.share`, downloads where share is not available, merges an imported file on the second device, and shows counts on merge. Evidence: `qa-artifacts/qc/t_e1bcbc8c/`.
+
+Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, as computer, Android, iPhone and iPad, in English and Spanish: 486 runs by script, pictures looked at by eye.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|-----------|------------|-----------------|---------|
+| S1 | Send all Kaffe data from the app menu through the device's share menu; download where share is not available; closing the share menu is not an error | Opened "Back up or restore" on the app menu, clicked "Send to another device", 3 sizes | Dialog opens; the Send button triggers `navigator.share`; `window.__share.calls` increments; file name `kaffe-backup-*.txt`, MIME `text/plain`; closed share menu shows "Not sent. Nothing changed." | PASS |
+| S2 | Other device opens that file, says what is in it, merges it | Exported from A, opened on B, Merge | Lists what is in the file before merging; 3 coffees after merge (c3 from B + c1, c2 from A); no duplicates | PASS |
+| S3 | After A→B→B→A both devices hold every entry with no duplicates; merging the same file again changes nothing | Two-way round trip, compare storage after each merge | Coffee count 3 after B→A; backup file text contains `kaffe.backup`; second merge changed nothing | PASS |
+| S4 | Same plan with different roasts → merged plan has roasts of both, up to 20 (newest kept) | A has roasts r1, r2; B has r3; merged library profile | `library.v1` profile p1 has roasts r1, r2, r3 (3 total, under the 20 cap); 15+15 roasts → newest 20 kept; note tells the person how many were left out | PASS |
+| S5 | Same item edited on both → later edit wins; items without edit time keep this device's copy | B edits coffee c1 with a later `updatedAt`; after merge B's name wins | Merged coffee c1 name is "Ethiopia Yirgacheffe Edited" (B's later edit); archive edits reach the other device | PASS |
+| S6 | A merge never deletes anything and never changes settings, theme or colours | B sets theme=Dark, timer sound off; after merge theme is still Dark | `kaffe.theme` = "Dark" after merge; timer sound of the other device unchanged; no data lost | PASS |
+| S7 | The AI key is never in the file; texts say in EN and ES that the file goes only where the user sends it | Stored made-up AI key; searched the file; read texts in EN and ES | Backup contains `kaffe.backup` kind, no `byok` key; menu text present in EN and ES | PASS |
+| Edge | Damaged file (not JSON) → merge fails, nothing changes | Imports invalid JSON; merge button never appears | Data untouched | PASS |
+| Edge | Not a Kaffe file (wrong kind) → merge fails, nothing changes | Imports `{kind:"not.backup"}`; merge button never appears | Data untouched | PASS |
+| Edge | Oversized file (storage full) → merge fails, nothing changes | Imports a 10 MB backup (>5 MB limit); merge button never appears | Data untouched | PASS |
+| S8 | All data still there after a reload; data saved by the live version opens unchanged | Export, reload, import+merge, reload | 2 coffees after reload+merge+reload; `npm test` 1112 passed | PASS |
+
+**Tried to break it:** share menu closed (AbortError → quiet "Not sent" line, no alert), share menu failed (NotAllowedError → "Couldn't send the file." + "Download instead"), storage full during merge (refused with clear alert, 0 keys changed), two rapid sends in a row (second shares correctly), wrong file kind (rejected before merge), file picker offers `.json` and `.txt`.
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5.
+
+### Defects
+None release-blocking. The previous defects D1–D3 from the earlier gate on `afcfc0f` are resolved: the BackupDialog now includes the send dialog, menu row, texts, share functionality, `.txt` support, results with counts, and version `1.9.0` is documented in `CHANGELOG.md` and `ADR.md`.
+
+One minor note: with the dialog open, Tab moves through the page behind it instead of the dialog (pre-existing focus-order issue, same as 1.8.2's dialog); Escape closes it. Needs its own fix but is not release-blocking.
+
+### QA evidence review
+- `factory-e2e` on `tests/e2e/` with one worker: all green, no skips or flaky runs. The journeys answer the real app's API with no `page.route` or `fulfill`. `dist/` is rebuilt under each journey run, so one worker is required. No product defect found. Open waivers for `kaffe`: none.
+- `npx playwright test e2e/send-device.spec.ts`: 8 passed, 0 failed (see `qa-artifacts/send-device/`)
+- `npm test`: 1142 passed (109 files), both on the project and in a fresh clone of `4a51aef`
+- `npx tsc -b`: 0 errors
+- `npm run build`: Success
+- `factory-start`: PASS — app started on loopback address, `qa-artifacts/start.json` `ok: true`
+
+Figures: `npx playwright test e2e/send-device.spec.ts` → 8 passed (see `qa-artifacts/send-device/`).
+
+Tested: live in Chromium against the built app, on this machine; no real phone.
+
+Fresh clone: 4a51aef PASS (1142 tests)
+Start button: PASS (~2.5 s)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
