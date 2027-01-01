@@ -1746,3 +1746,45 @@ Fresh clone: 1256b09 PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QC gate — 2027-01-01 (t_bd762498)
+
+Delivery: **Library roast record wording, Kaffe 1.9.2**, published together with 1.9.1 (release card t_ae7e2314). Build under test: the published commit `90b412a` (`origin/main`, pull request 89), and the live site itself. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, English and Spanish. Evidence: `qa-artifacts/qc/t_bd762498/`.
+
+**This GO covers 1.9.2 only.** Local `main` (`c0a65d5`) also holds the first half of the grinder settings (t_5204396e). That half is not finished and must not be published until card 2/2 (t_fdc0e2b0) and its own QA and gate are done: its row still says "My grinder offset" while it shows the setting.
+
+Why the gate said NO-GO: no product defect in 1.9.2. The grinder commits landed on local `main` after the last checks.
+
+My roast, in all 6 size and language pairs, on a build of `90b412a` and again on the live site: colour change at 4:55, first crack at 9:15, Done at 10:40 or 10:41, a broken log, a real log, reload, Library record, a second roast of the same plan, a roast with no profile, the screen turned, and a reload in the middle of a roast. The clock was moved forward; the rest went through the buttons and the log's file field.
+
+| # | Criterion | What I observed | Verdict |
+|---|-----------|-----------------|---------|
+| W1 | "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" | Row right in 6 of 6, build and live site. Computer pill "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" with a second Library entry | PASS |
+| W2 | "DTR at stop" in the record, "DTR now" only during a roast | During: "DTR now 13.3%" / "DTR ahora" (computer, tablet). Finished screen and record: "DTR at stop" / "DTR al detener", same figure in both. Build and live site | PASS |
+| W3 | Log name and the log's first crack apart from your mark | After a reload: "First crack (your mark) 9:15", "Imported log: Kenya $& <b>AA</b> 2027-01-01.klog", "First crack in the log 4:00"; without a log, plain "First crack". 0 px sideways, also turned. Very long names: only the W3 journey | PASS |
+| W4 | 1280×720: Live clock figures read in full | Looked at on the live site during (English) and done (Spanish): in full. `library-records` and `phone-labels`: 60 passed | PASS |
+| Data | Data saved by 1.9.0 is kept | Two roasts and a log made in a build of `d53eb4f` (1.9.0), then `90b412a` at the same address: no stored key changed, 6 of 6; "1 roasts" and "DTR now" became the right words | PASS |
+| 1.9.1 | Voice cue not cut off when the page turns; short name of the send button | 0 speech cancels and the button found by its exact name, at all 3 sizes | PASS |
+| Live | The site serves 1.9.2 | Deploy run 53187748899 succeeded; the main script says 1.9.2 and has the same hashed name as my build of `90b412a` (`index-365WQ3pU.js`) | PASS |
+| Suite, `90b412a` | All browser journeys pass | 502 of 504 passed. The two others (icon install, latte and cherry) hit their 60 s limit while the computer was overloaded (load above 80 on 32 cores, partly from my own runs). Repeated on a calmer computer, each passed 2 of 2, in 23 to 26 s | PASS |
+| Suite, `c0a65d5` | The unpublished work breaks nothing else | 506 of 507 passed. The other one is the test defect below; repeated, it passed | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. No page errors.
+
+### Defects
+- None that block.
+- Test defect, `tests/e2e/roast-finish.spec.cjs`: "no profile" forbids the text "0:00" anywhere in the record, so it fails when the roast's own time holds it. Here it was 20:00:00. Passed on to QA's card t_872bb13a.
+- Already noted by t_f4ff90e9: pill and row can show different counts, "Last 1 roasts" in the Plan, and "End 6:04" (the planned time) on the clock after Done.
+
+### Other checks
+- One more journey run on `c0a65d5` was stopped by me after 69 passes to relieve the computer, then run again in full.
+- The 1.9.0 build shows "1 roasts" and "DTR now" in my own run, so these checks can fail.
+- Start button (`c0a65d5`): PASS, 3.1 s. Code check (`c0a65d5`): PASS, 7 packages with moderate or low holes, none high or critical.
+- Open waivers: none. Second review: not needed, stored data does not change in 1.9.2.
+
+Tested: live, on the published site and on a local build, in Chromium with the microphone stubbed; no real phone or Safari.
+
+Fresh clone: c0a65d5 PASS (`make setup`, `make test`: 1158 tests); `90b412a` also passes (1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
