@@ -1575,3 +1575,38 @@ Fresh clone: 6f07ddd PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QC gate — 2027-01-01 (t_2c6a4517)
+
+Delivery: **send to another device (Kaffe 1.9.0)**, in the current code (version 1.9.1). Build under test: `9f62f11`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_2c6a4517/`.
+
+Since the last GO (`3b2b6fc`) only files under `design/` changed. Every check was run again on this commit. The hands-on script is the one of t_ea35dbf9, read, corrected and extended with the misuse steps.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|-----------|------------|-----------------|---------|
+| S1 | Send from the menu, download without sharing, closing is no error | By hand, 3 sizes, share menu stubbed | File `kaffe-backup-2027-01-01.txt`, `text/plain`; closed: "Not sent. Nothing changed."; failed: "Couldn’t send the file. Download it and move it yourself."; no sharing: a `.json` download | PASS |
+| S2 | The other device says what is in the file, then merges | By hand, 3 sizes: 2 coffees into a device with 1 | "In this file: 2 coffees", then "Merged"; the device holds all 3 | PASS |
+| S3 | Both ways gives everything once; the same file again changes nothing | By hand, 3 sizes | 3 coffees on both, seen in My coffees after a reload; second time "Already up to date", stored data identical | PASS |
+| S4 | Roasts of both, newest 20 kept | By hand, 3 sizes: 12 roasts of one plan on each device | 20 kept, 5 to 24 February; the result says so; same 20 on both | PASS |
+| S5 | The later edit wins | By hand, 3 sizes: coffee renamed on A, then on B, files crossed | Both hold "Later edit B", seen in My coffees on A | PASS |
+| S6 | Nothing deleted, settings stay | By hand (theme, own coffee), journeys for the rest | Dark theme and own coffee kept | PASS |
+| S7 | AI key never in the file; EN and ES say where it goes | By hand, 3 sizes: made-up key stored, file searched | Key not in the file; both texts present | PASS |
+| S8 | Data survives a reload and the update | Reload by hand; journey for 1.8.2 data | Passed | PASS |
+| Edge | Damaged, wrong and empty file; double tap; offline; reload before merging | By hand, 3 sizes | Clear error, Merge not offered, data the same; one share for a double tap; sending works offline; nothing lost | PASS |
+| Suite | All browser journeys pass | Complete `factory-e2e`, 8 at a time, tests of one file also in parallel | 486 passed, 0 failed (9.5 min) | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 4. No page errors, no sideways scrolling, main buttons 43 to 67 px high.
+
+### Defects
+- None that block. Known since 1.8.2 and still there: with the dialog open, the first Tab lands on the page behind it, not in the dialog; Escape closes it. It needs its own fix (see the QC notes above and t_43bfb38a).
+
+### QA evidence review
+- Start button: PASS (2.4 s). Code check: PASS; it lists 7 packages with moderate or low holes, none critical or high.
+- Open waivers for `kaffe`: none.
+
+Tested: live in Chromium against the built app, with the share menu stubbed; no real phone.
+
+Fresh clone: 9f62f11 PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
