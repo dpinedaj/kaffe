@@ -19,13 +19,15 @@ test.beforeAll(async () => {
 const EN = {
   locale: 'en', plan: 'Plan', live: 'Live', now: 'Roast this now', newRoast: 'New roast', save: 'Save to library',
   markCc: 'Mark colour change', done: 'Done', none: 'No profile (clock only)', noName: 'Roast', library: 'Library',
-  fc: 'First crack', cc: 'Colour change', end: 'End', dtr: 'DTR', records: 'Roast records', roasts: '2 roasts',
+  fc: 'First crack', cc: 'Colour change', end: 'End', records: 'Roast records', roasts: '2 roasts',
+  one: '1 roast', two: '2 roasts', liveDtr: 'DTR now', markedFc: 'First crack (your mark)', logFile: 'Imported log: ', logFc: 'First crack in the log',
   sumMark: 'First crack (your mark)', sumStop: 'Roast time', sumDtr: 'DTR at stop', sumCc: 'Colour change (your mark): ',
 }
 const ES = {
   locale: 'es', plan: 'Planear', live: 'En vivo', now: 'Tostar ahora', newRoast: 'Nuevo tueste',
   markCc: 'Marcar cambio de color', done: 'Listo', none: 'Sin perfil (solo reloj)', noName: 'Tueste', library: 'Biblioteca',
-  fc: 'Primer crack', cc: 'Cambio de color', end: 'Final', dtr: 'DTR', records: 'Registros de tuestes', roasts: '2 tuestes',
+  fc: 'Primer crack', cc: 'Cambio de color', end: 'Final', records: 'Registros de tuestes', roasts: '2 tuestes',
+  one: '1 tueste', two: '2 tuestes', liveDtr: 'DTR ahora', markedFc: 'Primer crack (tu marca)', logFile: 'Log importado: ', logFc: 'Primer crack en el log',
   sumMark: 'Primer crack (tu marca)', sumStop: 'Tiempo de tueste', sumDtr: 'DTR al detener', sumCc: 'Cambio de color (tu marca): ',
 }
 
@@ -50,7 +52,7 @@ const records = (items) => items.flatMap((i) => i.roasts ?? [])
 const panel = (page) =>
   page.locator(wide(page) ? '[data-testid="library-layer"] > [aria-hidden="false"]' : '[data-testid="library-sheet"][aria-hidden="false"]')
 const rows = (page) => panel(page).getByTestId('library-row')
-const shot = (page, info, name) => page.screenshot({ path: path.join(SHOTS, `${info.project.name}-${name}.png`) })
+const shot = (page, info, name) => page.screenshot({ path: path.join(SHOTS, `${info.project.name}-${name}.png`), animations: 'disabled' })
 const clock = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}` // as the app writes times
 
 async function openLibrary(page, w = EN) {
@@ -63,7 +65,7 @@ async function openLibrary(page, w = EN) {
 /** Below 1024 px the Library is a sheet over the mode tabs: close it first, as a user has to. */
 async function goTo(page, name) {
   if (!wide(page) && (await panel(page).count())) {
-    await panel(page).getByRole('button', { name: 'Close', exact: true }).click()
+    await panel(page).getByRole('button', { name: /^(Close|Cerrar)$/ }).click()
     await expect(panel(page)).toHaveCount(0)
   }
   await tab(page, name).click()
@@ -342,8 +344,13 @@ test('AC8: a bad log is refused; importing a .klog adds its name and first crack
   expect(items).toHaveLength(1)
   expect(items[0].roasts).toEqual([{ ...before[0].roasts[0], logName: 'example-align-a.klog', logFcS: 240 }])
   const detail = await openDetail(page, items[0].curveName)
-  const text = await detail.innerText()
-  info.annotations.push({ type: 'observed', description: `Library detail shows the file name: ${text.includes('example-align-a')}; shows the log's first crack 4:00: ${text.includes(`${EN.fc} 4:00`)}` })
+  const record = detail.getByTestId('roast-record')
+  await expect(record).toContainText(`${EN.logFile}example-align-a.klog`)
+  await expect(record).toContainText(`${EN.logFc} 4:00`)
+  await expect(record).not.toContainText(EN.fc + ' (your mark)') // no mark was made, so none is shown
+  await record.scrollIntoViewIfNeeded()
+  await shot(page, info, 'ac8-library')
+  info.annotations.push({ type: 'observed', description: await record.innerText() })
 })
 
 test('AC9: the backup holds the roasts and restoring it in an empty browser brings them back', async ({ page, browser }, info) => {
@@ -391,8 +398,120 @@ test('AC10: the same journey in Spanish has Spanish labels and names', async ({ 
   const detail = await openDetail(page, ES.noName, ES)
   const [item] = await stored(page)
   const r = item.roasts[0]
-  for (const text of [ES.records, 'Tostado', `${ES.fc} ${clock(r.fcS)}`, `${ES.cc} ${clock(r.ccS)}`, `${ES.end} ${clock(r.endS)}`, ES.dtr]) await expect(detail).toContainText(text)
+  for (const text of [ES.records, 'Tostado', `${ES.fc} ${clock(r.fcS)}`, `${ES.cc} ${clock(r.ccS)}`, `${ES.end} ${clock(r.endS)}`, `${ES.sumDtr} ${(r.dtr * 100).toFixed(1)}%`]) await expect(detail).toContainText(text)
   await expect(detail).not.toContainText(/Roast records|Roasted|First crack|Colour change|\bEnd\b|DTR now/)
   await detail.getByText(ES.records).scrollIntoViewIfNeeded()
   await shot(page, info, 'ac10-library')
 })
+
+/* ---------- Library wording (t_373f582b): W1 singular count, W2 DTR label, W3 imported log ---------- */
+
+/** The count at the end of a row's second line, whole: "1 roasts" does not match "1 roast". */
+const countIn = (row, text) => row.getByText(new RegExp(`· ${text}$`))
+const pill = (page, name) => page.getByTestId('roast-banner').getByRole('button', { name, exact: true })
+
+for (const w of [EN, ES]) {
+  test(`W1 ${w.locale}: one roast reads "${w.one}", two read "${w.two}", in the Library row and the desktop banner`, async ({ page }, info) => {
+    await open(page, w)
+    await roastNow(page, w)
+    await drive(page, { w })
+    const [first] = await stored(page)
+    await openLibrary(page, w)
+    await expect(countIn(rows(page), w.one)).toBeVisible()
+    await shot(page, info, `w1-${w.locale}-one-row`)
+    if (wide(page)) {
+      await goTo(page, w.plan)
+      await expect(pill(page, w.one)).toBeVisible()
+      await shot(page, info, `w1-${w.locale}-one-pill`)
+    }
+
+    // The same plan again: its row counts two roasts. The pill counts Library entries, so it still says one.
+    await goTo(page, w.plan)
+    await roastNow(page, w)
+    await drive(page, { w })
+    await openLibrary(page, w)
+    await expect(countIn(rows(page), w.two)).toBeVisible()
+    await shot(page, info, `w1-${w.locale}-two-row`)
+    if (wide(page)) {
+      await goTo(page, w.plan)
+      await expect(pill(page, w.one)).toBeVisible()
+    }
+
+    // A second entry (a roast with no profile): the pill says two.
+    await goTo(page, w.live)
+    await button(page, w.newRoast).first().click()
+    await pickProfile(page, w.none)
+    await drive(page, { w })
+    expect(await stored(page)).toHaveLength(2)
+    await openLibrary(page, w)
+    await expect(countIn(rows(page).filter({ hasText: first.curveName }), w.two)).toBeVisible()
+    await expect(countIn(rows(page), w.one)).toHaveCount(1)
+    if (wide(page)) {
+      await goTo(page, w.plan)
+      await expect(pill(page, w.two)).toBeVisible()
+      await shot(page, info, `w1-${w.locale}-two-pill`)
+    }
+  })
+
+  test(`W2 ${w.locale}: "${w.liveDtr}" while the roast runs, "${w.sumDtr}" on the finished screen and in the Library`, async ({ page }, info) => {
+    await open(page, w)
+    await roastNow(page, w)
+    await primary(page).click() // Start
+    await primary(page).click() // Charge
+    await page.waitForTimeout(1100)
+    await primary(page).click() // Mark first crack
+    await page.waitForTimeout(1100)
+    await expect(visible(page.getByText(w.liveDtr)).first()).toBeVisible()
+    await expect(visible(page.getByText(w.sumDtr))).toHaveCount(0)
+    await shot(page, info, `w2-${w.locale}-during`)
+    await primary(page).click() // Done
+    await expect(visible(page.locator('dt').getByText(w.sumDtr, { exact: true }))).toBeVisible()
+    await expect(visible(page.getByText(w.liveDtr))).toHaveCount(0)
+    const finished = await summary(page, w.sumDtr)
+    await shot(page, info, `w2-${w.locale}-finished`)
+    const [item] = await stored(page)
+    const record = (await openDetail(page, item.curveName, w)).getByTestId('roast-record')
+    await expect(record).toContainText(`${w.sumDtr} ${finished}`)
+    await expect(record).not.toContainText(w.liveDtr)
+    await record.scrollIntoViewIfNeeded()
+    await shot(page, info, `w2-${w.locale}-library`)
+  })
+
+  test(`W3 ${w.locale}: after a reload the record shows the long log name and both first cracks; a record without a log is unchanged`, async ({ page }, info) => {
+    await open(page, w)
+    await roastNow(page, w)
+    await drive(page, { w }) // the older roast: no log
+    await button(page, w.newRoast).first().click()
+    await drive(page, { w })
+    const name = `qa-roast-${'x'.repeat(150)}.klog` // nothing to break the line on
+    await page.locator('input[type="file"][accept=".klog"]').setInputFiles({ name, mimeType: 'text/plain', buffer: fs.readFileSync(KLOG) })
+    await expect.poll(async () => (await stored(page))[0].roasts.filter((r) => r.logName === name).length).toBe(1)
+    await page.reload()
+    const [item] = await stored(page)
+    const [older, newer] = item.roasts
+    const detail = await openDetail(page, item.curveName, w)
+    const records = detail.getByTestId('roast-record') // newest first
+    await expect(records).toHaveCount(2)
+    await expect(records.nth(0)).toContainText(`${w.markedFc} ${clock(newer.fcS)}`)
+    await expect(records.nth(0)).toContainText(`${w.logFile}${name}`)
+    await expect(records.nth(0)).toContainText(`${w.logFc} 4:00`)
+    await expect(records.nth(1)).toContainText(`${w.fc} ${clock(older.fcS)}`)
+    await expect(records.nth(1)).not.toContainText(/klog|\(/)
+    await expect(records.nth(1)).not.toContainText(w.logFc)
+
+    const text = records.nth(0).getByText(name)
+    await text.scrollIntoViewIfNeeded()
+    const size = await text.evaluate((el) => {
+      const record = el.closest('[data-testid="roast-record"]')
+      const over = []
+      for (let n = el; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && n.clientWidth) over.push(n.tagName + '.' + n.className)
+      return { past: el.getBoundingClientRect().right - record.getBoundingClientRect().right, edge: el.getBoundingClientRect().right - innerWidth, page: document.documentElement.scrollWidth - innerWidth, over }
+    })
+    await shot(page, info, `w3-${w.locale}-library`)
+    info.annotations.push({ type: 'observed', description: `${await records.nth(0).innerText()} || ${await records.nth(1).innerText()} || ${JSON.stringify(size)}` })
+    expect(size.past).toBeLessThanOrEqual(1)
+    expect(size.edge).toBeLessThanOrEqual(0)
+    expect(size.page).toBeLessThanOrEqual(0)
+    expect(size.over).toEqual([])
+  })
+}
