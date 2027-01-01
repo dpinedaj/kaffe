@@ -205,8 +205,21 @@ function cardOverflow(page: Page) {
   });
 }
 
+/** Room (px) the phase name must keep from the bottom edge of the clock tile. */
+const PHASE_ROOM: Record<string, number> = { "360x800": 4, "412x915": 4, "834x1194": 6 };
+
+function phaseRoom(page: Page) {
+  return page.getByTestId("roast-clock").filter({ visible: true }).first().evaluate((tile) => tile.getBoundingClientRect().bottom - tile.lastElementChild!.getBoundingClientRect().bottom);
+}
+
+/** The "More below" hint of the scroll area the desk Clock card sits in. */
+function clockCardHint(page: Page, text: string) {
+  return page.getByTestId("live-cards").locator(":scope > *").filter({ has: page.getByTestId("roast-strip") }).getByText(text);
+}
+
 // 800 px tall desktops, and 1440x720, where the two-line step button in the banner leaves the Clock card the least room.
-const LIVE_SIZES = [...SIZES, [1440, 720], [1280, 800], [1366, 800], [1440, 800], [1440, 900], [1920, 1080]] as const;
+// 1024 to 1180 px wide at 720 px tall is where the desk Clock card is narrowest.
+const LIVE_SIZES = [...SIZES, [1024, 720], [1100, 720], [1180, 720], [1440, 720], [1280, 800], [1366, 800], [1440, 800], [1440, 900], [1920, 1080]] as const;
 
 for (const [width, height] of LIVE_SIZES)
   for (const [locale, msg] of LOCALES)
@@ -222,6 +235,10 @@ for (const [width, height] of LIVE_SIZES)
         await shot(page, `live-figures-${width}x${height}-${locale}-${state}`);
         await expect.poll(() => cutTexts(page, "roast-strip"), { message: state }).toEqual([]);
         if (width >= 1024) expect(await cardOverflow(page), state).toBeLessThanOrEqual(0);
+        // Small laptop windows: the Clock card never has more below it, so nothing fades.
+        if (width >= 1024 && width <= 1280) await expect(clockCardHint(page, msg["brew.moreBelow"]), state).toHaveCount(0);
+        const room = PHASE_ROOM[`${width}x${height}`];
+        if (room) expect(await phaseRoom(page), state).toBeGreaterThanOrEqual(room);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       };
       const primary = page.getByTestId("roast-primary");
@@ -270,6 +287,8 @@ for (const [width, height] of [[360, 460], [412, 500]] as const)
         await shot(page, `live-pinned-${width}-${locale}-${state}`);
       };
       await check("past-first-crack", msg["live.phase.maillard"]);
+      await page.clock.fastForward("06:00");
+      await check("ten-minutes-late", msg["live.phase.maillard"]);
       await primary.click(); // Mark first crack
       await check("first-crack-marked", msg["live.phase.development"]);
     });
