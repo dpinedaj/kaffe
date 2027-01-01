@@ -1499,3 +1499,42 @@ None release-blocking. Previous defects D1–D3 from earlier gate are resolved. 
 Tested: live (`factory-start`, `factory-e2e` send-device and merge-edits suites across desktop, tablet, phone) + tests only (`factory-check`, `npm test`).
 
 Gate: GO
+
+## QC gate — 2027-01-01 (t_ea35dbf9, round 2)
+
+Delivery: **send to another device (Kaffe 1.9.0)**. Build under test: `38de0a1`, built from a fresh clone. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_ea35dbf9/`.
+
+This replaces the GO of the section above. That GO rested on a run of 51 selected journeys; the complete suite of 486 had not been run again since its 23 failures.
+
+**Result: the app does what was promised, but the release check is red because one test file is broken.**
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|-----------|------------|-----------------|---------|
+| S1 | Send from the menu, download without sharing, closing is no error | By hand, 3 sizes, share menu stubbed | File `kaffe-backup-2027-01-01.txt`, `text/plain`; closed: "Not sent. Nothing changed."; failed: "Couldn’t send the file…" with "Download instead"; no sharing: a `.json` download | PASS |
+| S2 | The other device says what is in the file, then merges | By hand, 3 sizes: 2 coffees into a device with 1 | "In this file: 2 coffees", then "Merged, added 2 coffees"; device holds all 3 | PASS |
+| S3 | Both ways gives everything once; the same file again changes nothing | By hand, 3 sizes: A to B, B to A, then the same file again | 3 coffees on both, seen in My coffees after a reload; second time "Already up to date", stored data identical | PASS |
+| S4 | Roasts of both, newest 20 kept | Journey on the real app, 3 sizes | Passed; not repeated by hand | PASS |
+| S5 | The later edit wins | Journeys (taps on the real app), 3 sizes | Passed; not repeated by hand | PASS |
+| S6 | Nothing deleted, settings stay | By hand (theme), journeys for the rest | Dark theme and own coffee kept after the merge | PASS |
+| S7 | AI key never in the file; EN and ES say where it goes | By hand, 3 sizes: made-up key stored, file searched, both languages read | Key not in the file; both texts present and whole | PASS |
+| S8 | Data survives a reload and the update | Reload by hand; journey for 1.8.2 data | Passed | PASS |
+| Edge | Damaged, wrong and empty file | By hand, 3 sizes | "This file is damaged or is not from Kaffe. Nothing changed."; Merge not offered; data the same | PASS |
+| Suite | All browser journeys pass | Complete `factory-e2e`, 486 tests | 467 passed, 19 did not: see D1 and the note on `polish` | FAIL |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. No page errors, no sideways scrolling, main buttons 43 to 67 px high.
+
+### Defects
+- D1 [major, in the test, not in the app]: 18 `icon-note` journeys fail, 6 on each device. They read their expected texts from `design/MOCKS.md`, which the grinder mocks rewrote. With the approved texts of `ac4901b` in a throwaway clone, all 36 pass on this same commit. Fix card for `qa`, filed from this gate.
+
+### QA evidence review
+- `polish.spec.cjs:255` timed out at 60 s once on the tablet while this computer was overloaded (load up to 61 on 32 processors, partly from my own parallel checks). Repeated 9 times in the clone, 3 on each device: 9 passed, 15 to 43 s each. Not counted as a defect; the complete run after the fix must pass it.
+- Every `send-device` and `merge-edits` journey passed in the complete run.
+- Start button: PASS (9.9 s). Code check: PASS; it lists 7 packages with moderate or low holes, none of them critical or high.
+- Open waivers for `kaffe`: none.
+
+Tested: live in Chromium against the built app, with the share menu stubbed; no real phone.
+
+Fresh clone: 38de0a1 PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: NO-GO
