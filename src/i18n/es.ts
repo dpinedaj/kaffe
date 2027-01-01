@@ -1831,7 +1831,7 @@ export const es: Record<MessageKey, string> = {
   "live.dtrTarget": "DTR objetivo",
   "live.armsAt": "se activa en {t}",
   "live.stripFcIn": "Primer crack en",
-  "live.stripFcPast": "Pasado del FC previsto",
+  "live.stripFcPast": "Retraso FC",
   "live.busy": "Hay un tueste en curso. Termínalo o deténlo primero.",
   "live.pillLabel": "Tostando",
   "live.import.title": "Importar el log terminado",

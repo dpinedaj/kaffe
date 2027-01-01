@@ -78,8 +78,8 @@ function RoastStrip() {
   const v = useStripValues();
   return (
     <div className="flex h-full gap-2" data-testid="roast-strip">
-      <div className="flex min-w-0 flex-[2] flex-col items-start justify-center gap-1 rounded-2xl bg-card px-4" data-testid="roast-clock">
-        <span className="text-[48px] leading-none font-bold tabular-nums md:text-[64px]" aria-live="off">
+      <div className="flex min-w-0 flex-[2] flex-col items-start justify-center rounded-2xl bg-card px-4 md:pb-1.5" data-testid="roast-clock">
+        <span className="text-[48px] leading-none font-bold tabular-nums md:text-[60px]" aria-live="off">
           {v.clock}
         </span>
         <span className="text-[12px] leading-tight font-semibold tracking-wide text-muted uppercase">{v.phase}</span>
@@ -95,11 +95,13 @@ function RoastStrip() {
  * Desk clock card: the same numbers as the phone strip, in a card. The roomy spacing starts at 860px of window height:
  * on shorter windows the card (half the page) is too short for it, above all where a Spanish label takes two lines.
  * Below 760px the clock is smaller too: on a wide, short window it would be at its largest where the room is least.
+ * At 1024px wide the card is so narrow that a two-digit clock needs a little less than 56px, and the rows stay tight
+ * so that each label keeps to one line.
  */
 function ClockCard() {
   const v = useStripValues();
   const stat = (value: string, label: string) => (
-    <div className="flex items-baseline justify-between gap-2 rounded-lg bg-card2 px-2 py-0.5 [@media(min-height:860px)]:rounded-xl [@media(min-height:860px)]:px-3 [@media(min-height:860px)]:py-2">
+    <div className="flex items-baseline justify-between gap-1.5 rounded-lg bg-card2 px-1.5 py-0.5 [@media(min-height:860px)]:rounded-xl [@media(min-height:860px)]:px-3 [@media(min-height:860px)]:py-2">
       <span className="min-w-0 text-[11px] leading-tight text-muted">{label}</span>
       <span className="shrink-0 text-[18px] leading-none font-semibold text-fg tabular-nums">{value}</span>
     </div>
@@ -107,7 +109,7 @@ function ClockCard() {
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="roast-strip">
       <div data-testid="roast-clock">
-        <div className="text-[clamp(44px,5vw,72px)] leading-none font-bold tracking-tight tabular-nums [@media(max-height:759px)]:text-[56px]" aria-live="off">
+        <div className="text-[clamp(44px,5vw,72px)] leading-none font-bold tracking-tight tabular-nums [@media(max-height:759px)]:text-[min(56px,5.2vw)]" aria-live="off">
           {v.clock}
         </div>
         <div className="text-[12px] leading-tight font-semibold tracking-wide text-muted uppercase">{v.phase}</div>
