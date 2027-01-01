@@ -1952,3 +1952,39 @@ Notes for the QC gate:
 4. Fixed a test defect QC reported: `roast-finish.spec.cjs` no longer reads the saved time "20:00" as an empty 0:00.
 
 Figures: scripts/qa/grinder-figures.py -> scripts/qa/grinder-figures.txt
+
+## QC gate — 2027-01-01 (t_cdae3695)
+
+Delivery: **Kaffe 1.9.3**, old V60 copies and Live clock room (release t_6db1958e; its title still says 1.9.2). Build under test: the release branch itself, `release/1.9.3` at `2fc53ed`. **This GO covers that branch only**, not the grinder settings (1.10.0) on `main`, which wait for the operator's answer on t_872bb13a and for their own gate, t_2b306f63.
+
+Why again: the gate t_384fa751 tested `f49f8af`, which also holds unreleased grinder number changes. The release branch rightly leaves them out, so the code to be published had not been tested as it is. Against the live version (`90b412a`) it changes only the bloom card rule, three texts, the Clock card's spacing and the version number.
+Sizes: computer 1280×720 and 1024×720, tablet 834×1194 touch, phone 412×915 and 360×800 touch, English and Spanish, with the app's own font. Evidence: `qa-artifacts/qc/t_cdae3695/`.
+
+| # | Criterion | What I did and observed | Verdict |
+|---|-----------|-------------------------|---------|
+| C1 | An old V60 copy's Bloom 1 says not to swirl and shows no Swirl card | Made the copies in the real 1.7.0 and brewed them to the end, 3 sizes, 3 language pairs: 9 of 9 show "Steady centre pour" / "Vertido constante al centro" | PASS |
+| C2 | Other recipes keep Swirl; stored recipes unchanged | Hoffmann and Rao copies, 3 sizes, EN and ES: 12 of 12 blooms show Swirl. Every stored copy is the same text after brewing | PASS |
+| C3 | "Fast centre": text and card agree | Built-in recipe and copies, 3 sizes, EN and ES: "small circles in the centre" with "Keep a steady stream in the middle of the bed…"; "do not circle" appears nowhere | PASS |
+| C4 | Clock card at 1024, 1100, 1180 and 1280 × 720, first crack 1 and 11 minutes late | 16 of 16, EN and ES: three figures in full, no scrolling and no "More below" in the Clock card | PASS |
+| C5 | Room under the phase name | 6 px at 834×1194, 4.5 px at 360×800 and 412×915, in every state | PASS |
+| Roast | Past the expected first crack, mark it, finish | 20 roasts on 5 sizes: right phases and figures, each kept in the Library, 0 px sideways. Turning the screen in the middle keeps the clock | PASS |
+| Data | Data saved by the live version is kept | A copy and a finished roast made in the live build, opened at the same address: 6 of 6 with no stored key changed | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 3. No page errors.
+
+### Defects
+None that block. The double tap on "Mark first crack" that ends the roast, and the Marks card cut at 1024 px, are as in the live version and already in the idea filed by t_384fa751.
+
+### Other checks
+- `e2e/` on the release branch, with the full crawl: 408 passed.
+- QA's device journeys on the release branch: 545 passed, 1 failed. "AC4: a saved plan stays one entry" on the phone waited 60 s for "Mark colour change" while the computer was busy. It then passed 43 of 43 repeats. My reading, as the failure's picture was lost when I repeated the test: the journey taps Start and Charge with no wait, and a second tap in the same instant is not counted. I saw that on purpose in both the live version and this one: the button says "Charge" and one more tap goes on, nothing lost. A test defect: wait for "Charge" before tapping it.
+- Layout: the stray files that stopped the release came from two cards still at work in the shared folder (t_51b33a06, t_872bb13a). Both have cleared theirs; no product file was wrong.
+- On `main` (`b533bc7`): all 618 device journeys passed in one run. Start button and code check: PASS on both (7 packages with moderate or low holes, none high).
+- Open waivers: none. Second review: not needed, stored data is read and never rewritten.
+
+Tested: live, on local builds in headless Chromium with the microphone stubbed and the clock moved forward; no real phone, tablet or Safari.
+
+Fresh clone: 2fc53ed PASS (`make setup`, `make test`: 1144 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
