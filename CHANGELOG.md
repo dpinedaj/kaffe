@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.3 — 2027-01-01
+
+### Saved V60 recipes
+- A saved copy whose bloom says not to swirl no longer shows the Swirl card; it shows the centre pour, as the built-in recipe does. Your recipes are not changed
+- The centre pour card no longer says "do not circle", which not every recipe asks
+
+### Live roast
+- On small laptop windows the Clock card shows all three figures without scrolling. In Spanish, the time past the expected first crack is labelled "Retraso FC"
+- On tablets and phones the phase name no longer touches the edge of the clock
+
 ## 1.9.2 — 2027-01-01
 
 ### Library roast records
