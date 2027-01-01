@@ -1610,3 +1610,32 @@ Fresh clone: 9f62f11 PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QA: Library wording, imported log, brew timer test (t_373f582b, build t_8422e24f, Kaffe 1.9.2)
+
+Tested: live (production build of `5449df5` in headless Chromium: computer 1280x720, tablet 834x1194 touch, phone 412x915 touch; microphone stubbed). No real phone or Safari.
+Tests committed in `d16d806`. Journeys: `tests/e2e/roast-records.spec.cjs`, real roasts through the buttons, no seeded Library.
+
+| # | Criterion | Test that ran | What it saw (computer, tablet, phone) | Result |
+|---|-----------|---------------|----------------------------------------|--------|
+| W1 | "1 roast" / "1 tueste", "2 roasts" / "2 tuestes" in the Library row and desktop banner pill | `W1 en`, `W1 es` | Row "1 roast", then "2 roasts" after a second roast of the plan (ES alike). Desktop pill "1 roast", then "2 roasts" once there are two Library entries (it counts entries, as before this change) | PASS |
+| W2 | Finished record says "DTR at stop", never "DTR now"; during a roast "DTR now" stays | `W2 en`, `W2 es`, `AC10` | During: "DTR now" / "DTR ahora". Finished screen and record: "DTR at stop" / "DTR al detener" with the same figure; no "now" text left | PASS |
+| W3 | After import and reload: file name and the log's first crack, apart from your mark; record without a log unchanged; long name does not widen the page | `W3 en`, `W3 es`, `AC8` | "First crack (your mark) 0:02", "Imported log: qa-roast-xxx….klog" (150 x, wrapped), "First crack in the log 4:00". Older record: "First crack 0:02", no log lines. No element wider than its box | PASS |
+| W4 | 1280x720: Live clock figures read in full before, during, after | `e2e/phone-labels.spec.ts`, `Live figures` (20 passed, 1280x720 EN and ES among them) | Looked at before start (5:26, 10.4%, 6:04), first crack marked (12:35, 7.4%, 14:03) and done (12:35, 7.4%, 6:04): all in full | PASS |
+| Timer | The three turn tests do not depend on the computer's speed | `brew-timer-rotate.spec.cjs`, `before Start, running, …` | With 4 s added before each turn: old file 9 of 9 fail (0:45 passed), new file 9 of 9 pass. Delay removed before the commit; assertions unchanged | PASS |
+
+Commands:
+- `factory-e2e . roast-records --workers=4`: 54 passed
+- `KAFFE_SHOTS=qa-artifacts/live-figures npx playwright test e2e/phone-labels.spec.ts -g "Live figures" --project=chromium`: 20 passed
+- `factory-e2e . --workers=6`, the whole `tests/e2e/` on `d16d806`, one shared build per run: 504 passed, 0 failed (14.3 min)
+
+The tests can fail:
+- Old app (`9b27b7e`), W1, W2, W3, AC8 and AC10: 24 of 24 fail.
+- Copy of the app with the line wrap removed: W3 fails 6 of 6.
+- Live figures with the strip's text clipped on purpose: fails at "before-start".
+
+Notes:
+- Not part of W1, seen in the screenshots: the Plan's roast log card still says "Last 1 roasts, oldest first" / "Últimos 1 tuestes".
+- `send-device.spec.cjs` and `send-device.journeys.cjs` expected version 1.9.1; they now read it from `package.json`.
+
+Figures: none - every number above was read from the running app or the test logs
