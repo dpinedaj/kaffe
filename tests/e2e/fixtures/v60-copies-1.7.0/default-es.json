@@ -1,0 +1,60 @@
+[
+  {
+    "id": "c2fb7aeb-e71e-40ee-8954-b54558ff540b",
+    "name": "Mi Double bloom + one pour",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Hedrick · double bloom",
+    "base": "v60~hedrick~15~16.7~251~~93~150~1~g~m~",
+    "coffeeG": 15,
+    "ratioN": 16.7,
+    "wantedC": 93,
+    "timeS": 150,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Enjuagar y precalentar",
+        "detail": "Calienta el agua a 93 °C. Pesa 15 g y muele medio-grueso. Enjuaga el papel con agua caliente para quitarle el sabor a papel y precalentar el cono y la jarra, y luego descarta el agua. Agrega el café, sacude para nivelar la cama y tara la báscula."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom 1",
+        "detail": "45 g a 93 °C en unos 9 s. No gires. 45 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 45,
+        "pourEndS": 9
+      },
+      {
+        "at": "0:45",
+        "title": "Bloom 2",
+        "detail": "Hasta 90 g. Dejar salir más CO₂ ayuda a que el vertido principal moje parejo y el agua no baje por un solo camino.",
+        "kind": "bloom",
+        "fromG": 45,
+        "toG": 90,
+        "pourEndS": 54
+      },
+      {
+        "at": "1:30",
+        "title": "Centro rápido",
+        "detail": "Vierte de forma constante hasta 251 g en unos 33 s, en círculos pequeños al centro. El drenaje debería terminar hacia 2:30 (2:00–2:30 está bien). Un giro mínimo solo si termina muy rápido. Luego levanta el gotero, descarta el papel y sirve.",
+        "kind": "pour",
+        "fromG": 90,
+        "toG": 251,
+        "motion": "center",
+        "pourEndS": 123
+      },
+      {
+        "at": "2:30",
+        "title": "Terminar",
+        "detail": "Retira el gotero y sirve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:06.722Z",
+    "updatedAt": "2027-01-01T20:25:06.772Z"
+  }
+]

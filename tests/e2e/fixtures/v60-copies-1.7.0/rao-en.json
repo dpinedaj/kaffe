@@ -1,0 +1,60 @@
+[
+  {
+    "id": "7f41f42e-a595-4bb6-9c57-69baac7a364e",
+    "name": "My Rao spin",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Rao · V60 spin",
+    "base": "v60~rao~20~16.5~330~~97~255~1~g~m~",
+    "coffeeG": 20,
+    "ratioN": 16.5,
+    "wantedC": 97,
+    "timeS": 255,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Rinse & make a well",
+        "detail": "Heat water to 97 °C. Weigh 20 g and grind medium-coarse. Rinse the paper in the plastic V60 (plastic holds heat, so a quick rinse is enough) and dump the water. Add the coffee, shake the bed flat and tare the scale. Poke a small well in the middle."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom + spin",
+        "detail": "60 g at 97 °C. Hold the dripper and swirl it hard so the coffee and water spin like a whirlpool; this wets every ground and flattens the bed. 40 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 60,
+        "motion": "swirl",
+        "pourEndS": 12
+      },
+      {
+        "at": "0:40",
+        "title": "Pour 1",
+        "detail": "Steady low pour to 200 g. One gentle spin to settle the grounds on the walls.",
+        "kind": "pour",
+        "fromG": 60,
+        "toG": 200,
+        "pourEndS": 68
+      },
+      {
+        "at": "1:30",
+        "title": "Pour 2",
+        "detail": "When the water has dropped to just above the grounds, pour to 330 g. Another gentle spin. Drawdown should end around 4:15 (4:00–4:30 is fine). Lift the dripper when the drips slow, discard the paper and serve.",
+        "kind": "pour",
+        "fromG": 200,
+        "toG": 330,
+        "pourEndS": 116
+      },
+      {
+        "at": "4:15",
+        "title": "Finish",
+        "detail": "Lift the dripper and serve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:05.503Z",
+    "updatedAt": "2027-01-01T20:25:05.556Z"
+  }
+]

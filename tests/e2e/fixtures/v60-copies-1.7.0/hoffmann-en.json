@@ -1,0 +1,68 @@
+[
+  {
+    "id": "cb513cd4-2c9d-4d34-a7e7-52465756ead8",
+    "name": "My Hoffmann Ultimate",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Hoffmann · Ultimate V60",
+    "base": "v60~hoffmann~15~16.7~251~~93~165~1~g~m~",
+    "coffeeG": 15,
+    "ratioN": 16.7,
+    "wantedC": 93,
+    "timeS": 165,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Rinse & preheat",
+        "detail": "Heat water to 93 °C. Weigh 15 g and grind medium-coarse. Rinse the paper with hot water to wash out the paper taste and preheat the cone and server, then dump the rinse water. Add the coffee, shake the bed flat and tare the scale. Poke a small well in the middle for the bloom."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom",
+        "detail": "Pour 45 g (3× the coffee, still degassing) to wet all the grounds so they puff up (the bloom). Swirl until the bed is wet. Wait 45–60 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 45,
+        "motion": "swirl",
+        "pourEndS": 9
+      },
+      {
+        "at": "0:45",
+        "title": "Main pour",
+        "detail": "Concentric circles to 151 g (~60% of 251 g) by ~1:15. 93 °C.",
+        "kind": "pour",
+        "fromG": 45,
+        "toG": 151,
+        "pourEndS": 75,
+        "motion": "spiral"
+      },
+      {
+        "at": "1:15",
+        "title": "Finish pour",
+        "detail": "Pour the rest to 251 g, finishing by 1:45. Keep the water off the paper walls.",
+        "kind": "pour",
+        "fromG": 151,
+        "toG": 251,
+        "pourEndS": 105
+      },
+      {
+        "at": "1:45",
+        "title": "Stir + swirl",
+        "detail": "Stir with a spoon: back and forth north to south, then east to west. Then swirl the dripper gently so the bed ends up flat. Let it drain; when the drips slow to a trickle (about 2:45), lift the dripper, discard the paper and serve.",
+        "kind": "stir",
+        "motion": "stir-ns-ew"
+      },
+      {
+        "at": "2:45",
+        "title": "Finish",
+        "detail": "Lift the dripper and serve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:03.871Z",
+    "updatedAt": "2027-01-01T20:25:03.923Z"
+  }
+]
