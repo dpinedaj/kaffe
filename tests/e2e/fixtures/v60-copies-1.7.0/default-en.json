@@ -1,0 +1,60 @@
+[
+  {
+    "id": "743b1e99-9752-4856-82ce-84a981668517",
+    "name": "My Double bloom + one pour",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Hedrick · double bloom",
+    "base": "v60~hedrick~15~16.7~251~~93~150~1~g~m~",
+    "coffeeG": 15,
+    "ratioN": 16.7,
+    "wantedC": 93,
+    "timeS": 150,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Rinse & preheat",
+        "detail": "Heat water to 93 °C. Weigh 15 g and grind medium-coarse. Rinse the paper with hot water to wash out the paper taste and preheat the cone and server, then dump the rinse water. Add the coffee, shake the bed flat and tare the scale."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom 1",
+        "detail": "45 g at 93 °C in about 9 s. Do not swirl. 45 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 45,
+        "pourEndS": 9
+      },
+      {
+        "at": "0:45",
+        "title": "Bloom 2",
+        "detail": "To 90 g. Letting more CO₂ out helps the main pour soak evenly, so the water does not rush down one path.",
+        "kind": "bloom",
+        "fromG": 45,
+        "toG": 90,
+        "pourEndS": 54
+      },
+      {
+        "at": "1:30",
+        "title": "Fast centre",
+        "detail": "Pour steadily to 251 g in about 33 s, in small circles in the centre. Drawdown should end around 2:30 (2:00–2:30 is fine). A tiny swirl only if it finishes too fast. Then lift the dripper, discard the paper and serve.",
+        "kind": "pour",
+        "fromG": 90,
+        "toG": 251,
+        "motion": "center",
+        "pourEndS": 123
+      },
+      {
+        "at": "2:30",
+        "title": "Finish",
+        "detail": "Lift the dripper and serve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:02.238Z",
+    "updatedAt": "2027-01-01T20:25:02.289Z"
+  }
+]

@@ -1,0 +1,60 @@
+[
+  {
+    "id": "6d753fb9-fcc3-499c-80e7-d5c8ba625ec5",
+    "name": "Mi Rao spin",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Rao · V60 spin",
+    "base": "v60~rao~20~16.5~330~~97~255~1~g~m~",
+    "coffeeG": 20,
+    "ratioN": 16.5,
+    "wantedC": 97,
+    "timeS": 255,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Enjuaga y haz un hueco",
+        "detail": "Calienta el agua a 97 °C. Pesa 20 g y muele medio-grueso. Enjuaga el papel en el V60 de plástico (el plástico guarda el calor, basta un enjuague rápido) y descarta el agua. Agrega el café, sacude para nivelar la cama y tara la báscula. Haz un pequeño hueco en el centro."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom + giro",
+        "detail": "60 g a 97 °C. Sostén el gotero y hazlo girar con fuerza para que el café y el agua den vueltas como un remolino; así se moja todo el café y la cama queda plana. 40 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 60,
+        "motion": "swirl",
+        "pourEndS": 12
+      },
+      {
+        "at": "0:40",
+        "title": "Vertido 1",
+        "detail": "Vertido bajo y constante hasta 200 g. Un giro suave para bajar el café que quedó en las paredes.",
+        "kind": "pour",
+        "fromG": 60,
+        "toG": 200,
+        "pourEndS": 68
+      },
+      {
+        "at": "1:30",
+        "title": "Vertido 2",
+        "detail": "Cuando el agua haya bajado hasta justo encima del café, vierte hasta 330 g. Otro giro suave. El drenaje debería terminar hacia 4:15 (entre 4:00 y 4:30 está bien). Levanta el gotero cuando las gotas se espacien, descarta el papel y sirve.",
+        "kind": "pour",
+        "fromG": 200,
+        "toG": 330,
+        "pourEndS": 116
+      },
+      {
+        "at": "4:15",
+        "title": "Terminar",
+        "detail": "Retira el gotero y sirve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:10.071Z",
+    "updatedAt": "2027-01-01T20:25:10.122Z"
+  }
+]

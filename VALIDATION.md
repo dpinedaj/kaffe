@@ -1788,3 +1788,30 @@ Fresh clone: c0a65d5 PASS (`make setup`, `make test`: 1158 tests); `90b412a` als
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QA: old V60 copies and Live clock room (t_d6b8e7a0, build t_8f28b11d)
+
+Tested: live (production builds in headless Chromium; computer, tablet and phone sizes). Not on a real device or Safari.
+Code under test: `f49f8af` (1.9.3) in a clean clone; C1 to C6 journeys run again on `d4263e9` (1.10.0, committed during this card).
+Copies were made by the real 1.7.0 build (tag `v1.7.0`) with "Duplicate to my recipes": `tests/e2e/fixtures/v60-copies-1.7.0/`, default setup only.
+Logs and screenshots: `qa-artifacts/qa/t_d6b8e7a0/`.
+
+| # | Criterion | Test | Observed | Verdict |
+|---|---|---|---|---|
+| C1 | Old default V60 copy: Bloom 1 says not to swirl and shows no Swirl card (EN, ES, ES copy in English; also EN copy in Spanish) | `tests/e2e/old-v60-copies.spec.cjs` "C1 …" (`factory-e2e … old-v60`) | On all three sizes the current Bloom 1 reads "Do not swirl." / "No gires." with one card, "Steady centre pour" / "Vertido constante al centro" | PASS |
+| C2 | Hoffmann and Rao copies keep Swirl; stored recipe unchanged | same file, "C2 …" (EN and ES) | One "Swirl" / "Swirl (girar)" card on the bloom; `kaffe.brew.mine.v1` is the same string on load, after brewing and after a reload | PASS |
+| C3 | "Fast centre" text and card agree, built-in and copy; Chad still says no circles | same file, "C3 …" | Text "small circles in the centre" / "círculos pequeños al centro"; card "Keep a steady stream in the middle of the bed…", no "do not circle". Chad: "No spirals, no circles." | PASS |
+| C4 | Clock card at 1024, 1100, 1180, 1280 x 720, FC 1 and 11 minutes late, EN and ES | `e2e/phone-labels.spec.ts` "Live figures"; own `scratch/t_d6b8e7a0/clock.cjs`, all four widths | Card reads e.g. "16:26 MAILLARD · Retraso FC 11:00 · DTR objetivo 10.4% · Final 6:04"; lateness read back as exactly 60 s and 660 s; nothing cut, masked or scrolling, no "More below" in the Clock card. The Marks card beside it is a separate matter, below | PASS |
+| C5 | Room under the phase name: 6 px at 834x1194, 4 px at 360x800 and 412x915, every phase, EN and ES | same two | Measured in 8 states each: 834x1194 6 px, 360x800 4.5 px, 412x915 4.5 px (before the fix: 0, 2.5, 2.5) | PASS |
+| C6 | "Live figures", "Live pinned clock" and brew timer journeys pass | `npx playwright test e2e/phone-labels.spec.ts --project=chromium -g "Live figures\|Live pinned clock"`; `factory-e2e … brew-timer brew-wake-lock` | `f49f8af`: 30 passed; 96 passed. `d4263e9`: 30 passed; 96 passed. C1 to C3: 42 passed on each | PASS |
+
+**The tests can fail:**
+- C1 and C3 on the code before the build (`9834550`): 30 failed (card shows "Swirl"; old tip "do not circle"). C2 passed there, as it should.
+- C2 on a broken copy: every bloom showing the centre pour, 12 of 12 failed; the stored recipe rewritten on load, 12 of 12 failed.
+- C4 and C5 script on `9834550`: Clock card faults at 1024 to 1280 px and phase room 0 to 2.5 px.
+
+**Seen, outside these criteria (not caused by this build):**
+- The **Marks card** at 1024x720 to 1280x720 shows "More below" / "Más abajo" during a roast; at 1024 px Spanish it fades and cuts "Dejar de escuchar" (`clock/1024x720-es-late11.png`). `9834550` shows the hint in the same sizes and states.
+- **Bloom 2 of an old default copy still shows the Swirl card** (`copy-bloom2-en.png`, `-es.png`), while the built-in Bloom 2 shows the centre pour. Its own text says nothing about swirling, so the "read the step's text" rule cannot catch it.
+
+Figures: none - the values above were read from the running app and the test logs

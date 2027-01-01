@@ -1,0 +1,68 @@
+[
+  {
+    "id": "eb61f8d4-84da-4f11-9ae6-b5a6c894dd64",
+    "name": "Mi Hoffmann Ultimate",
+    "method": "v60",
+    "flavor": "",
+    "mechanic": "",
+    "origin": "You · 2027-01-01",
+    "forkedFrom": "Hoffmann · Ultimate V60",
+    "base": "v60~hoffmann~15~16.7~251~~93~165~1~g~m~",
+    "coffeeG": 15,
+    "ratioN": 16.7,
+    "wantedC": 93,
+    "timeS": 165,
+    "grind": "medium-coarse",
+    "steps": [
+      {
+        "at": "Prep",
+        "title": "Enjuagar y precalentar",
+        "detail": "Calienta el agua a 93 °C. Pesa 15 g y muele medio-grueso. Enjuaga el papel con agua caliente para quitarle el sabor a papel y precalentar el cono y la jarra, y luego descarta el agua. Agrega el café, sacude para nivelar la cama y tara la báscula. Haz un pequeño hueco en el centro para el bloom."
+      },
+      {
+        "at": "0:00",
+        "title": "Bloom",
+        "detail": "Vierte 45 g (3× el café, todavía desgasificando) para mojar todo el café y que se hinche (el bloom). Gira suavemente hasta que toda la cama esté mojada. Espera 45–60 s.",
+        "kind": "bloom",
+        "fromG": 0,
+        "toG": 45,
+        "motion": "swirl",
+        "pourEndS": 9
+      },
+      {
+        "at": "0:45",
+        "title": "Vertido principal",
+        "detail": "Círculos concéntricos hasta 151 g (~60% de 251 g) antes de ~1:15. 93 °C.",
+        "kind": "pour",
+        "fromG": 45,
+        "toG": 151,
+        "pourEndS": 75,
+        "motion": "spiral"
+      },
+      {
+        "at": "1:15",
+        "title": "Vertido final",
+        "detail": "Vierte el resto hasta 251 g, terminando antes de 1:45. Evita mojar las paredes del papel.",
+        "kind": "pour",
+        "fromG": 151,
+        "toG": 251,
+        "pourEndS": 105
+      },
+      {
+        "at": "1:45",
+        "title": "Revolver + giro",
+        "detail": "Revuelve con una cuchara: de norte a sur y de vuelta, y luego de este a oeste. Después gira el gotero con suavidad para dejar la cama plana. Deja que drene; cuando las gotas se vuelvan un hilito (hacia 2:45), levanta el gotero, descarta el papel y sirve.",
+        "kind": "stir",
+        "motion": "stir-ns-ew"
+      },
+      {
+        "at": "2:45",
+        "title": "Terminar",
+        "detail": "Retira el gotero y sirve",
+        "kind": "remove"
+      }
+    ],
+    "createdAt": "2027-01-01T20:25:08.369Z",
+    "updatedAt": "2027-01-01T20:25:08.421Z"
+  }
+]
