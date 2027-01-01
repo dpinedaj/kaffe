@@ -25,8 +25,10 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: true,
+      host: '127.0.0.1',
       // Tunnels to the dev server: Cloudflare quick tunnels and Tailscale (`tailscale serve`, MagicDNS *.ts.net).
+      // `host: '127.0.0.1'` means the dev server listens on loopback only;
+      // Cloudflare/Tailscale tunnels terminate at localhost so they still work.
       allowedHosts: [".trycloudflare.com", ".ts.net", "localhost"],
     },
     test: {

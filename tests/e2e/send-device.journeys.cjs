@@ -665,7 +665,7 @@ exports.define = function define({ test, expect, factory }) {
     for (let i = 0; i < 2; i++) {
       await a.reload()
       await openMenu(a)
-      await expect(a.getByText('1.9.0')).toBeVisible()
+      await expect(a.getByText(require('../../package.json').version)).toBeVisible()
       await a.keyboard.press('Escape')
       expect(await snapshot(a), 'stored data after the update').toEqual(stored)
     }

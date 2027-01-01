@@ -134,7 +134,7 @@ CORS (checked with a preflight request from a foreign origin): `api.openai.com`,
 
 ## Safety
 
-- The dev endpoint answers only local requests: the socket must be loopback and the `Host` header `localhost`, `127.0.0.1` or `[::1]`, so a LAN address or tunnel (the dev server listens on all interfaces and allows `*.trycloudflare.com`) gets 403. Requests must be `application/json` (415 otherwise) and any `Origin` header must match the host (403), which blocks cross-site form posts. Bodies over 256 KB get 413; history is cut to the last 8 turns and oversized context is dropped.
+- The dev endpoint answers only local requests: the socket must be loopback and the `Host` header `localhost`, `127.0.0.1` or `[::1]`, so a tunnel (the dev server listens on `127.0.0.1` only but allows `*.trycloudflare.com` and `*.ts.net`) gets 403. Requests must be `application/json` (415 otherwise) and any `Origin` header must match the host (403), which blocks cross-site form posts. Bodies over 256 KB get 413; history is cut to the last 8 turns and oversized context is dropped.
 - Setting `AI_COACH_ALLOW_REMOTE=1` in `.env` disables the local-only rule. Anyone who can reach the dev server (LAN, tunnel) can then spend your API key. Leave it unset.
 - Upstream errors are reduced to the provider name and HTTP status; the provider's message is included only if it does not look like it contains a key.
 - `AI_JSON_MODE=0` stops asking the model for JSON mode, for local servers that reject `response_format`.

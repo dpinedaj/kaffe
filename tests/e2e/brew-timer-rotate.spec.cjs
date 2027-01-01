@@ -69,7 +69,9 @@ const state = (page) =>
     return { held: q.locks.filter((l) => !l.released).length, locks: q.locks.length, ctx: q.ctx.map((c) => c.state), tones: q.tones, spoken: q.spoken, cancels: q.cancels, clocks: q.clocks }
   })
 
-async function openTimer(page, size, { fake = true, sim = false, voice = false } = {}) {
+/* The installed clock also follows real time. With `still`, it is paused once the timer is open, so that only the
+   test moves it and a slow computer cannot carry the clock past the next step. */
+async function openTimer(page, size, { fake = true, sim = false, voice = false, still = false } = {}) {
   await page.setViewportSize(size)
   await page.addInitScript((v) => {
     localStorage.setItem('kaffe.mode', 'brew')
@@ -78,12 +80,13 @@ async function openTimer(page, size, { fake = true, sim = false, voice = false }
     if (v) localStorage.setItem('kaffe.timer.voice', 'on')
   }, voice)
   await page.addInitScript(instrument)
-  if (fake) await page.clock.install()
+  if (fake) await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') })
   await page.goto(`${base}/${sim ? '?scale=sim' : ''}`)
   // V60 is the default brewer; its second step starts at 0:45.
   await visible(page.getByRole('button', { name: /Start/ })).first().click()
   await expect(clock(page)).toBeVisible()
   await clock(page).evaluate((el) => el.setAttribute('data-first', ''))
+  if (still) await page.clock.pauseAt(new Date('2026-12-24T13:00:00Z'))
 }
 
 const P = { width: 834, height: 1194 }
@@ -102,12 +105,25 @@ const snapshot = async (page) => ({
   current: await dialog(page).locator('li.ring-accent > button').allTextContents().then((a) => a.map((s) => s.replace(/(\d+:\d\d\s*left|left\s*\d+:\d\d).*/i, '').slice(0, 12))),
 })
 
+/** After a resize, the clock reading must settle: two equal reads (max 10 s), so that a slow
+ *  machine does not race the real-time clock between the resize and the state assertions. */
+async function settled(page, label) {
+  let previous = null
+  await expect.poll(async () => {
+    const read = await now(page)
+    const stable = previous !== null && read === previous
+    previous = read
+    return stable
+  }, { timeout: 10_000, message: label }).toBe(true)
+}
+
 /** Turns or resizes there and back: same DOM node, same state, lock held, clock not behind. */
 async function turn(page, [a, b], label, info) {
   const before = await snapshot(page)
   const at = await now(page)
   for (const size of [b, a]) {
     await page.setViewportSize(size)
+    await settled(page, label)
     await expect(clock(page), label).toHaveAttribute('data-first', '')
     await expect(clock(page), label).toBeVisible()
     expect(await now(page), label).toBeGreaterThanOrEqual(at)
@@ -119,7 +135,7 @@ async function turn(page, [a, b], label, info) {
 
 for (const [kind, sizes] of Object.entries(SCREENS))
   test(`${kind}: before Start, running, last 10 s, paused and end card survive ${sizes.map((s) => `${s.width}x${s.height}`).join(' <-> ')}`, async ({ page }, info) => {
-    await openTimer(page, sizes[0])
+    await openTimer(page, sizes[0], { still: true })
     // Settings changed from their defaults, so that losing them shows.
     await button(page, 'Show timer options and recipe notes').click()
     await button(page, 'Large type').click()

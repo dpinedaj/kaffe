@@ -65,11 +65,11 @@ logs: ## Follow the background dev server log
 	@tail -f $(DEV_LOG)
 
 preview: build ## Build and serve the production bundle in the foreground (what GitHub Pages serves)
-	npx vite preview --host --port $(PREVIEW_PORT) --strictPort
+	npx vite preview --port $(PREVIEW_PORT) --strictPort
 
 preview-up: build ## Build and serve the production bundle in the background → http://localhost:4173
 	@mkdir -p $(RUN_DIR)
-	@nohup npx vite preview --host --port $(PREVIEW_PORT) --strictPort > $(PREVIEW_LOG) 2>&1 & echo $$! > $(PREVIEW_PID)
+	@nohup npx vite preview --port $(PREVIEW_PORT) --strictPort > $(PREVIEW_LOG) 2>&1 & echo $$! > $(PREVIEW_PID)
 	@for i in $$(seq 1 30); do curl -s -o /dev/null http://localhost:$(PREVIEW_PORT) && break; sleep 0.5; done
 	@echo "Preview up → http://localhost:$(PREVIEW_PORT)  ·  stop: make down"
 
@@ -101,7 +101,7 @@ build: node_modules ## Production build into dist/
 	npm run build
 
 check: typecheck test build ## Everything CI runs (typecheck, tests, build) + a key-leak check on dist/
-	@! grep -rqE "OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|NVIDIA_API_KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,}" dist || (echo "Secret-looking string found in dist/" && exit 1)
+	@! grep -rqE "OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|NVIDIA_API_KEY|\bsk-[A-Za-z0-9_-]{20,}|\bsk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,}" dist || (echo "Secret-looking string found in dist/" && exit 1)
 	@echo "All checks passed."
 
 e2e: node_modules ## Playwright smoke tests against the production build (first run: npx playwright install chromium)

@@ -250,11 +250,15 @@ export function BrewTimer({
   }, [onClose]);
 
   // Only when the timer really closes: `onClose` is new on every render of the page, and a closed AudioContext stays silent.
+  // Only cancel speech if the timer was actually started (audio.current exists). This avoids cancelling on
+  // StrictMode's simulated unmount in dev, and only cleans up when the timer truly closes after being used.
   useEffect(
     () => () => {
-      void audio.current?.close().catch(() => {});
-      audio.current = null;
-      cancelSpeech();
+      if (audio.current) {
+        void audio.current.close().catch(() => {});
+        audio.current = null;
+        cancelSpeech();
+      }
     },
     [],
   );

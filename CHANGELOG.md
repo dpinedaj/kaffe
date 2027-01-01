@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.9.2 — 2027-01-01
+
+### Library roast records
+- One roast now reads "1 roast" ("1 tueste"), in the Library row and in the banner
+- The development ratio of a finished roast reads "DTR at stop", as on the finished screen
+- A roast with an imported log shows the log's file name and the log's own first crack, apart from your mark
+
+## 1.9.1 — 2026-12-30
+
+Published together with 1.9.2.
+
+### Fixes
+- The brew timer's voice cue is no longer cut off when the page is rotated or narrowed
+- The "send to another device" button has a short name for screen readers
+
+### Dev server
+- **Loopback only:** the dev and preview servers listen on `127.0.0.1`, so they can only be opened from this computer, not from the LAN
+
+### Security patches
+- **vite 7.3.8, tinypool 2.2.0, source-map-js 1.2.2:** patch critical and high severity holes in the toolchain
+
 ## 1.9.0 — 2026-12-28
 
 Send your data to another device, by hand.
