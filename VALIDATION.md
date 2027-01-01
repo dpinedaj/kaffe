@@ -1639,3 +1639,36 @@ Notes:
 - `send-device.spec.cjs` and `send-device.journeys.cjs` expected version 1.9.1; they now read it from `package.json`.
 
 Figures: none - every number above was read from the running app or the test logs
+
+## QC gate — 2027-01-01 (t_f4ff90e9)
+
+Delivery: **Library roast record wording (Kaffe 1.9.2)**; the card says 1.9.1, which was already taken. Build under test: `147518b`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, English and Spanish. Evidence: `qa-artifacts/qc/t_f4ff90e9/`.
+
+My roast, in all 6 size and language pairs: Plan, "Roast this now", colour change at 4:30, first crack at 8:01, Done at 9:21, a broken file and then a real `.klog`, reload, Library record, then a second roast of the same plan. The clock was moved forward; everything else went through the buttons.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|-----------|------------|-----------------|---------|
+| W1 | "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" | One roast, then a second of the same plan | Row "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes", 6 of 6. Computer pill "1 roast" / "1 tueste". The pill counts Library entries, so it stays at 1; "2 roasts" in the pill was seen by the W1 journey, not by hand | PASS |
+| W2 | "DTR at stop" in the record, "DTR now" only during a roast | Read the clock during and after, then the record | During: "DTR now 14.3%" / "DTR ahora" (computer and tablet; the phone's clock strip shows first crack only). Finished screen and record, all sizes: "DTR at stop 14.3%" / "DTR al detener 14.3%" | PASS |
+| W3 | After import and reload: log name and the log's first crack, apart from your mark; record without a log unchanged; a long name does not widen the page | Names with accents, `$&` and `<b>`; a name of 212 characters; two logs in a row; a roast with no mark | "First crack (your mark) 8:01", "Imported log: …klog", "First crack in the log 4:00". Names shown letter for letter; the long one wraps inside the card, 0 px of sideways scroll, also with tablet and phone turned. The second log replaces the first. With no mark, only the log's first crack shows. Record without a log: "First crack 8:01", no log lines | PASS |
+| W4 | 1280×720: Live clock figures read in full | Looked at before, during and after, EN and ES | 5:26, 10.4%, 6:04; then 8:01, 14.3%, 8:57; then 8:01, 14.3%, 6:04: all in full. Also with 12:35 and 14:03 in the "Live figures" pictures | PASS |
+| Data | Data saved by the live version: nothing lost or changed | Two roasts and a log made in the app built from `v1.9.0` (same source as the published `main`), then the new build opened at the same address, 6 of 6 | Stored data identical before and after, also after opening the record. The old app said "1 roasts" and "DTR now" and hid the log; the new one shows the same two roasts with the right words and the log | PASS |
+| Suite | All browser journeys pass | Complete `factory-e2e`, 6 at a time; `Live figures` and `library-records` in the fresh clone | 504 passed, 0 failed (11.8 min); 28 passed | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. No page errors, the broken file changed nothing.
+
+### Defects
+- None that block. Older than this delivery, for one idea card: the pill (entries) and the row (roasts) can show different counts; the Plan's roast log card says "Last 1 roasts"; after Done the clock card's "End" is still the planned time (6:04) when the roast stopped at 9:21.
+
+### QA evidence review
+- The W1 to W3 journeys do real roasts through the buttons and read the text on screen and the stored data. The old app shows the old words in my own run, so these checks can fail.
+- Start button: PASS (2.6 s). Code check: PASS; it lists 7 packages with moderate or low holes, none critical or high.
+- The key check in `make check` changed in this delivery: a made-up `sk-` key is still caught, the CSS name `mask-radial-…` no longer is.
+- Open waivers for `kaffe`: none. Second review: not needed; only texts on screen change, and stored data is the same.
+
+Tested: live in Chromium against the built app, with the microphone stubbed; no real phone or Safari.
+
+Fresh clone: 147518b PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
