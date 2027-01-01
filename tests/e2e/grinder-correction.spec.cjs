@@ -5,6 +5,7 @@
  *   factory-e2e /home/daniel/dev/kaffe grinder-correction
  */
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
+const path = require('node:path')
 const { appURL } = require('./run-build.cjs')
 
 let base
@@ -41,7 +42,7 @@ test('a 1.9.0 offset keeps its number, then moves one click and stays', async ({
   await shows(page, 24)
   await plus(page).click()
   await shows(page, 25)
-  await page.screenshot({ path: `qa-artifacts/grinder-correction-${test.info().project.name}.png` })
+  await page.screenshot({ path: path.resolve(__dirname, `../../qa-artifacts/grinder-correction-${test.info().project.name}.png`) })
 
   await page.reload()
   await grindCard(page)
