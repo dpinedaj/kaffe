@@ -344,3 +344,44 @@ Build under test: c87571e on dev, compared with ed4f789 (before the change).
 - `[idea] Real-phone screen wake-lock check`: if operator's phone check shows screen turning off, record phone model and system version; decide whether visible notice ("keep your screen awake while the timer runs") or another method is worth an `[idea]` card in triage; needs design review (ui-ux).
 - `[idea] Fix: "1 roasts" display and DTR now on finished roasts`: the list says "1 roasts" on a finished roast, and the record says "DTR now" — both are pre-existing text issues that keep appearing in CEO ideas; evidence in prior gates; not blocking but candidate for triage.
 
+
+## Retro — Library roast records read correctly (Kaffe 1.9.2, with the 1.9.1 fixes)
+
+Delivery: idea t_56af44b5. Cards: build t_8422e24f → QA t_373f582b → QC gate t_f4ff90e9 → release t_ae7e2314, with three more gates on the way (t_a07ffc37, t_37c61fef, t_bd762498).
+Gate result: `factory-gate` GO on `main` 2e9bf65, no open waivers → delivery **GREEN**.
+**Live** since 2027-01-01: the operator approved pull request 89 (`90b412a`) and its Deploy run succeeded.
+
+### What is now true
+
+- The Library says "1 roast" / "1 tueste", labels the ratio "DTR at stop" / "DTR al detener", and shows the imported log's name and first crack. The count and the DTR label were checked on the live site at three sizes, in English and Spanish; the log lines too, by QC.
+- Roasts saved in 1.9.0 open unchanged.
+- Not checked: a real phone, Safari, or going back to 1.9.0.
+
+### Does the brew timer journey hold on a busy computer?
+
+**Yes, for the three turn tests that used to fail.** Only the test moves their clock now. With 4 s added before each turn, the old file fails 9 of 9 and the new one passes 9 of 9. In QC's full run with the computer overloaded (load above 80 on 32 cores), no brew timer test failed.
+
+- Two sound tests per screen size still use the real clock on purpose. They passed in that run too.
+- Other journeys do not hold as well: two icon install tests hit their 60 s limit in that run, and passed when repeated.
+
+### What worked
+
+- The new Library journeys fail on the old app (24 of 24), so they can catch a return of the fault.
+- QC compared saved data from the published version, and checked the live site itself.
+
+### What failed or was slow
+
+- **Three full gates after the first GO, and none found a fault in 1.9.2.** The release run switched the shared folder to an old branch; then it committed a changelog and `docs/` fix on `main`; then the grinder work landed on `main` while the pull request was open.
+- The card said 1.9.1, which was already taken.
+
+### Lesson
+
+- **After a GO, leave `main` and the shared folder alone until the release is checked live.** Build the release branch in a separate worktree, and correct texts before the gate.
+
+### Next
+
+Decision: the project stays active. Its goal, a better roast model and roast page, comes first and is still open.
+
+- **Roast model:** the first crack estimate has not been improved by this delivery. The study (t_a46cc20a) asks for real roasts from at least 8 lots before a correction; it had 4.
+- **Roast page:** the texts left over are already in t_982b370a, which waits for the operator. No new idea is filed.
+- Local `main` holds half of the grinder settings. Don't publish it before t_fdc0e2b0 and its own gate.
