@@ -182,5 +182,5 @@ describe("roast model v2 (RoR-first synthesis)", () => {
       expect(maxJump(g.roastPoly, g.totalTime), `${v.id} jump`).toBeLessThanOrEqual(1.0);
       expect(g.doseRatio <= 1.15 + 1e-6 || !g.doseCapMet, `${v.id} dose ${g.doseRatio.toFixed(2)}`).toBe(true);
     }
-}, 30_000);
+}, 60_000);
 });

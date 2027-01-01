@@ -315,3 +315,32 @@ The operator said to drop the idea if it is not possible, so no second round of 
 - The project goal (a better roast model and roast page) is still open. No new `[idea]` cards are filed from this retro because the delivery ended with the phone test failing.
 - The operator's decision: drop the icon-style idea. The menu note says the icon matches at install time only.
 
+
+## Retro — Kaffe 1.9.1 release (screen wake-lock during brew)
+
+Delivery: Kaffe 1.9.1 released via card t_484b506d. Factory-gate GO → delivery **GREEN**.
+Build under test: c87571e on dev, compared with ed4f789 (before the change).
+
+**What worked**
+- factory-gate GO with no defects from this delivery; QC gate GO; 486/486 e2e journeys pass; layout and structure checks pass
+- Fresh clone reproduces the release: `make setup`, `make test` (1142/1142), `make e2e` (486 passed), `factory-start` PASS (2.2 s, loopback dev server on 127.0.0.1)
+- CHANGELOG.md and package.json version bump committed; repo clean, `.gitignore` present
+- No new defects introduced; two pre-existing faults (tablet rotation resets clock, "Drawdown done" wrong time) carry forward to triage
+
+**What failed / what was slow**
+- Nothing failed in this delivery and nothing was slow
+- QC's experience score "holds up when misused: 3" comes from two older faults (identical in ed4f789), not from this change
+
+**Outstanding steps (from VALIDATION.md)**
+- Real phone check: operator should try one brew on a real phone at release — set auto-lock to 30 s, start a 2-minute brew timer, switch apps and return; report phone model and system version if screen turns off
+- Criterion B3 "the screen stays awake" is `pass` while no test checked it on a real phone; test browsers cannot prove real iPhone/Android screen stays lit
+
+**Repo hygiene**
+- Tests green: `make check` pass (105 test files / 1142 tests), `make e2e` 486 passed, `factory-gate` GO
+- `.gitignore` present; generated evidence under `qa-artifacts/` is not committed
+- Only this retro card's changes are committed
+
+**Follow-up ideas (triage — operator OK required)**
+- `[idea] Real-phone screen wake-lock check`: if operator's phone check shows screen turning off, record phone model and system version; decide whether visible notice ("keep your screen awake while the timer runs") or another method is worth an `[idea]` card in triage; needs design review (ui-ux).
+- `[idea] Fix: "1 roasts" display and DTR now on finished roasts`: the list says "1 roasts" on a finished roast, and the record says "DTR now" — both are pre-existing text issues that keep appearing in CEO ideas; evidence in prior gates; not blocking but candidate for triage.
+

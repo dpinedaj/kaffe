@@ -1476,6 +1476,7 @@ Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chro
 | Edge | Not a Kaffe file (wrong kind) → merge fails, nothing changes | Imports `{kind:"not.backup"}`; merge button never appears | Data untouched | PASS |
 | Edge | Oversized file (storage full) → merge fails, nothing changes | Imports a 10 MB backup (>5 MB limit); merge button never appears | Data untouched | PASS |
 | S8 | All data still there after a reload; data saved by the live version opens unchanged | Export, reload, import+merge, reload | All data present after reload+merge+reload; `npm test` 1142 passed | PASS |
+Fresh clone: 15a546dc PASS (1142 tests)
 
 **Tried to break it:** share menu closed (AbortError → quiet "Not sent" line, no alert), share menu failed (NotAllowedError → "Couldn't send the file." + "Download instead"), storage full during merge (refused with clear alert, 0 keys changed), two rapid sends in a row (second shares correctly), wrong file kind (rejected before merge), file picker offers `.json` and `.txt`.
 
