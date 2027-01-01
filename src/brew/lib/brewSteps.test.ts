@@ -177,6 +177,19 @@ describe("built-in recipe steps", () => {
     expect(stepSeconds("5 h")).toBe(18000);
   });
 
+  it("reads the same from a built-in bloom with its pour style taken off, in both languages", () => {
+    const notToSwirl = /(do not swirl|no swirl|no gires|sin revolver ni girar)/i;
+    let found = 0;
+    for (const { id, steps } of recipes) {
+      const method = id.split("/")[0] as BrewMethod;
+      for (const { motion: _stored, ...step } of steps.filter((s) => s.kind === "bloom" && notToSwirl.test(s.detail))) {
+        found++;
+        expect(stepMotion(step, method), `${id} · ${step.at} ${step.title}`).toBe("center");
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+
   it("never swirls a step whose English text says not to swirl", () => {
     // The Hedrick blooms say "Do not swirl", the Winton bloom "No stir, no swirl".
     const notToSwirl = /(do not|don't|no) swirl/i;
@@ -189,6 +202,34 @@ describe("built-in recipe steps", () => {
       }
     }
     expect(found).toBeGreaterThan(0);
+  });
+
+  it("shows the centre pour on a saved bloom with no pour style whose text says not to swirl", () => {
+    // Copies saved before the built-in blooms stored a pour style: only their text says it.
+    const bloom = (detail: string): BrewStep => ({ at: "0:00", title: "Bloom", detail, kind: "bloom" });
+    for (const detail of [
+      "45 g at 93 °C in about 9 s. Do not swirl. 45 s.",
+      "45 g a 93 °C en unos 9 s. No gires. 45 s.",
+      "60 g at 93 °C, centre-out. No stir, no swirl. ~30 s.",
+      "60 g a 93 °C, del centro hacia afuera. Sin revolver ni girar. ~30 s.",
+      "Don’t swirl.",
+    ]) {
+      expect(stepMotion(bloom(detail), "v60"), detail).toBe("center");
+    }
+    for (const detail of [
+      "Pour 45 g. Swirl until the bed is wet.",
+      "45 g, gentle swirl. No stir.",
+      "Vierte 45 g y gira suavemente. Sin revolver.",
+      "Do not swirl too hard.",
+      "No gires con fuerza.",
+      "45 g at 93 °C. Wait 45 s.",
+      "",
+    ]) {
+      expect(stepMotion(bloom(detail), "v60"), detail).toBe("swirl");
+    }
+    // A stored pour style wins, and brewers without a swirl card keep theirs.
+    expect(stepMotion({ ...bloom("Do not swirl."), motion: "swirl" }, "v60")).toBe("swirl");
+    expect(stepMotion(bloom("Do not swirl."), "phin")).toBe("spiral");
   });
 
   it("put clocks on the lever espresso phases and give Stanica a flip and Kyoto a valve step", () => {
