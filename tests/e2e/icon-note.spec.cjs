@@ -10,10 +10,22 @@ const UA = {
   ios: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1',
   desktop: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36',
 }
-// Word for word from design/MOCKS.md.
-const fs = require('node:fs')
-const rows = fs.readFileSync(path.join(ROOT, 'design/MOCKS.md'), 'utf8').split('\n').filter((l) => l.startsWith('| Installed,'))
-const MOCK = Object.fromEntries(rows.map((l) => l.split('|').map((c) => c.trim())).map(([, state, en, es]) => [state.includes('Android') ? 'android' : state.includes('iPhone') ? 'ios' : 'desktop', { en, es }]))
+// The approved texts, word for word from design/MOCKS.md at commit ac4901b. Kept here because that file
+// only describes the newest mocks. Not taken from src/i18n: the app would be compared with itself.
+const MOCK = {
+  android: {
+    en: 'The app icon can take a day or more to match: close and reopen Kaffe. An old icon never changes? Back up first (“Back up or restore”), remove Kaffe, then install it again.',
+    es: 'El ícono de la app puede tardar un día o más en cambiar: cierra y vuelve a abrir Kaffe. ¿Sigue un ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo.',
+  },
+  ios: {
+    en: 'The Home Screen icon may stay as it was when you added Kaffe. To match these colours, back up first (“Back up or restore”), remove Kaffe, then add it again.',
+    es: 'El ícono en la pantalla de inicio puede quedarse como estaba cuando agregaste Kaffe. Para que use estos colores, primero haz una copia (“Respaldo y restauración”), quita Kaffe y agrégala de nuevo.',
+  },
+  desktop: {
+    en: 'In Chrome, the app icon can take a day or more to match; check the app’s menu for “Review app update”. Still the old icon? Back up first (“Back up or restore”), remove Kaffe, then install it again.',
+    es: 'En Chrome, el ícono de la app puede tardar un día o más en cambiar; busca en el menú de la app la opción para revisar la actualización. ¿Sigue el ícono viejo? Primero haz una copia (“Respaldo y restauración”), quita Kaffe e instálala de nuevo.',
+  },
+}
 
 test.beforeAll(async () => {
   test.setTimeout(180_000)
