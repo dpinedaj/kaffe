@@ -1765,7 +1765,7 @@ My roast, in all 6 size and language pairs, on a build of `90b412a` and again on
 | W4 | 1280×720: Live clock figures read in full | Looked at on the live site during (English) and done (Spanish): in full. `library-records` and `phone-labels`: 60 passed | PASS |
 | Data | Data saved by 1.9.0 is kept | Two roasts and a log made in a build of `d53eb4f` (1.9.0), then `90b412a` at the same address: no stored key changed, 6 of 6; "1 roasts" and "DTR now" became the right words | PASS |
 | 1.9.1 | Voice cue not cut off when the page turns; short name of the send button | 0 speech cancels and the button found by its exact name, at all 3 sizes | PASS |
-| Live | The site serves 1.9.2 | Deploy run 53187748899 succeeded; the main script says 1.9.2 and has the same hashed name as my build of `90b412a` (`index-365WQ3pU.js`) | PASS |
+| Live | The site serves 1.9.2 | The Deploy run of `90b412a` succeeded; the main script says 1.9.2 and has the same hashed name as my build of `90b412a` (`index-365WQ3pU.js`) | PASS |
 | Suite, `90b412a` | All browser journeys pass | 502 of 504 passed. The two others (icon install, latte and cherry) hit their 60 s limit while the computer was overloaded (load above 80 on 32 cores, partly from my own runs). Repeated on a calmer computer, each passed 2 of 2, in 23 to 26 s | PASS |
 | Suite, `c0a65d5` | The unpublished work breaks nothing else | 506 of 507 passed. The other one is the test defect below; repeated, it passed | PASS |
 
