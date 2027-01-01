@@ -2,7 +2,8 @@ import { FLAVORS, type FlavorId } from "../../shared/lib/knowledge";
 import { JOURNAL_PER_COFFEE } from "../../shared/lib/storage";
 import type { TasteBalance, TasteStrength, TasteEntry } from "../../shared/lib/tasteLog";
 import type { BrewMethod, Grind } from "./brewCatalogue";
-import { snapSetting, grinderById } from "./grinders";
+import { snapSetting, grinderById, formatSetting } from "./grinders";
+import { UNIT_FIXES } from "./grinders.corrections";
 
 export const NOTE_MAX = 280;
 const FLAVOR_IDS = new Set<string>(FLAVORS.map((f) => f.id));
@@ -78,6 +79,11 @@ export interface JournalEntry {
   timeS?: number;
   /** The dial position Kaffe's model proposed for this brew (before any dial-in override). */
   modelAt?: number;
+  /**
+   * How `setting` and `modelAt` are counted. Absent: saved up to 1.9. 1: saved up to 1.9, already in today's
+   * units. 2: saved since.
+   */
+  grindModel?: 1 | 2;
   /** The bag's flavour goals when it was brewed. */
   goals?: FlavorId[];
   /** Numbers measured with a scale, when one was connected. */
@@ -147,6 +153,17 @@ function normalizeEntry(raw: unknown): JournalEntry | null {
   if (typeof e.mineId === "string" && e.mineId) out.mineId = e.mineId;
   if (typeof e.kettleC === "number" && Number.isFinite(e.kettleC)) out.kettleC = e.kettleC;
   if (typeof e.modelAt === "number" && Number.isFinite(e.modelAt)) out.modelAt = Math.round(e.modelAt * 100) / 100;
+  if (e.grindModel === 1 || e.grindModel === 2) out.grindModel = e.grindModel;
+  else {
+    // A mill whose unit was corrected saved whole numbers of the dial; they are ticks now.
+    const fix = out.grinderId ? UNIT_FIXES[out.grinderId] : undefined;
+    if (fix) {
+      if (typeof e.setting === "number" && Number.isFinite(e.setting)) out.setting = Math.round(e.setting * fix.perNumber);
+      if (out.modelAt != null) out.modelAt = Math.round(out.modelAt * fix.perNumber);
+      if (out.setting != null) out.settingLabel = formatSetting(out.setting, fix.kind);
+    }
+    out.grindModel = 1;
+  }
   if (Array.isArray(e.goals)) {
     const g = e.goals.filter((f): f is FlavorId => typeof f === "string" && FLAVOR_IDS.has(f));
     if (g.length) out.goals = g;
@@ -195,7 +212,7 @@ export function saveJournal(entries: JournalEntry[]): JournalEntry[] {
 
 /** Record a finished brew. */
 export function recordBrew(entry: JournalEntry, items = loadJournal()): JournalEntry[] {
-  return saveJournal([entry, ...items]);
+  return saveJournal([{ ...entry, grindModel: 2 }, ...items]);
 }
 
 /**
@@ -217,7 +234,7 @@ export function recordTaste(
     next[idx] = { ...next[idx], taste, tasteAt: now.toISOString() };
     return saveJournal(next);
   }
-  return saveJournal([{ ...fallback, at: now.toISOString(), taste, tasteAt: now.toISOString() }, ...items]);
+  return saveJournal([{ ...fallback, grindModel: 2, at: now.toISOString(), taste, tasteAt: now.toISOString() }, ...items]);
 }
 
 /**

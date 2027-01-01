@@ -56,7 +56,7 @@ const GRINDS: Record<Grind, true> = { coarse: true, "medium-coarse": true, mediu
 const BANDS: Record<GrindBandId, true> = {
   espresso: true, moka: true, aeropress: true, v60: true, pourOver: true, steep: true, frenchPress: true, coldBrew: true, cupping: true,
 };
-const KINDS: Record<SettingKind, true> = { clicks: true, dial: true, niche: true, dotted: true, letters: true, rotation: true, label: true };
+const KINDS: Record<SettingKind, true> = { clicks: true, dial: true, niche: true, dotted: true, letters: true, rotation: true, ticks: true, label: true };
 const STEP_KINDS = ["pour", "bloom", "wait", "swirl", "stir", "press", "flip", "open", "close", "remove", "serve"];
 
 export const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;

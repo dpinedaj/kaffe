@@ -379,3 +379,51 @@ describe("backup", () => {
     expect(shareFileName(new Date(2026, 0, 5))).toBe("kaffe-backup-2026-01-05.txt");
   });
 });
+
+describe("grinder corrections across versions", () => {
+  const V2 = "kaffe.grinderCorrection.v2";
+  const mine = JSON.stringify({ m: { d: 5 } });
+  /** A file as version 1.9.0 wrote it: offsets only. */
+  const old = () =>
+    JSON.stringify({
+      kind: "kaffe.backup",
+      version: 1,
+      data: {
+        "kaffe.grinderOffset.v1": { m: 3 },
+        "kaffe.journal.v1": [{ lot: "a", at: "2026-01-01T00:00:00Z", method: "v60", grinderId: "m", setting: 3, modelAt: 2.85 }],
+      },
+    });
+  const load = async (storage: StorageLike, text: string, mode: "merge" | "replace") => {
+    const parsed = parseBackup(text);
+    if (!parsed.ok) throw new Error(parsed.error);
+    return applyBackup(storage, parsed.backup, mode);
+  };
+
+  it("an old file, replaced or merged, leaves this device's newer correction", async () => {
+    for (const mode of ["replace", "merge"] as const) {
+      const device = memory({ [V2]: mine });
+      await load(device, old(), mode);
+      expect(device.getItem(V2), mode).toBe(mine);
+    }
+  });
+
+  it("a new file carries corrections to another device on replace", async () => {
+    const device = memory({ [V2]: JSON.stringify({ m: { d: -1 } }) });
+    await load(device, serializeBackup(buildBackup(memory({ [V2]: mine }))), "replace");
+    expect(device.getItem(V2)).toBe(mine);
+  });
+
+  it("merging keeps dial numbers of one counting together, whichever side is newer", async () => {
+    const now = { lot: "a", at: "2026-01-01T00:00:00Z", method: "v60", grinderId: "m", setting: 30, modelAt: 29, grindModel: 1 };
+    const K = "kaffe.journal.v1";
+    const device = memory({ [K]: JSON.stringify([now]) });
+    const report = await load(device, old(), "merge");
+    expect(JSON.parse(device.getItem(K)!)).toEqual([now]);
+    expect(report.keptUndated.journal).toBe(0);
+
+    // The old copy is on the device and the file is the newer one.
+    const behind = memory({ [K]: JSON.stringify([JSON.parse(old()).data[K][0]]) });
+    await load(behind, serializeBackup(buildBackup(memory({ [K]: JSON.stringify([now]) }))), "merge");
+    expect(JSON.parse(behind.getItem(K)!)).toEqual([now]);
+  });
+});

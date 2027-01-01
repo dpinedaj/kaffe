@@ -22,6 +22,11 @@ export interface BackupKey {
   /** String fields that identify a list item (what the real type has: `id`, or lot + time + method for log entries). */
   idFields?: string[];
   area: "brew" | "roast" | "settings";
+  /**
+   * Replace keeps this device's value when the file has none. For data an older version did not write: its file
+   * must not wipe the newer meaning and leave only the old one.
+   */
+  keepWhenMissing?: boolean;
 }
 
 export const BACKUP_KEYS: BackupKey[] = [
@@ -33,6 +38,7 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.extract.v1", kind: "list", idFields: ["at", "method"], area: "brew" },
   { key: "kaffe.grinder", kind: "text", area: "brew" },
   { key: "kaffe.grinderOffset.v1", kind: "map", area: "brew" },
+  { key: "kaffe.grinderCorrection.v2", kind: "map", area: "brew", keepWhenMissing: true },
   { key: "kaffe.voice.v1", kind: "map", area: "brew" },
   { key: "kaffe.voiceAdded.v1", kind: "map", area: "brew" },
   { key: "kaffe.brew.bag.v1", kind: "map", area: "brew" },
@@ -384,12 +390,24 @@ const TIMED_PARTS = [
   ["extract", "extractAt"],
 ] as const;
 
+/** What a journal entry says about the grind dial; `grindModel` tells how the numbers are counted. */
+const GRIND_PART = ["setting", "settingLabel", "modelAt", "grindModel"] as const;
+
+/** The two sides' dial numbers are counted differently: the marked side's are kept together. */
+function grindSide(cur: Record<string, unknown>, inc: Record<string, unknown>) {
+  return !cur.grindModel && inc.grindModel && inc.grinderId === cur.grinderId ? inc : undefined;
+}
+
 const savedAt = (v: unknown) => (typeof v === "string" ? Date.parse(v) || 0 : 0);
 
 /** A journal entry joined by field: what either side has stays. Where both have a taste or a reading, the one
  * saved later wins (one with a time beats one without); with no time on either side, the current one. */
 function joinEntries(cur: Record<string, unknown>, inc: Record<string, unknown>): Record<string, unknown> {
   const out = { ...inc, ...cur };
+  const marked = grindSide(cur, inc);
+  if (marked) for (const f of GRIND_PART) if (marked[f] !== undefined) out[f] = marked[f];
+  // An unmarked copy must not lend its dial numbers to a marked one: they may be counted differently.
+  if (cur.grindModel && !inc.grindModel) for (const f of GRIND_PART) if (cur[f] === undefined) delete out[f];
   for (const [part, time] of TIMED_PARTS) {
     if (inc[part] && savedAt(inc[time]) > savedAt(cur[time])) {
       out[part] = inc[part];
@@ -418,6 +436,10 @@ function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur:
       const m = merged as Record<string, unknown>;
       if (savedAt((cur as Record<string, unknown>)[time]) || savedAt((inc as Record<string, unknown>)[time])) theirs[part] = m[part];
       theirs[time] = m[time];
+    }
+    const m = merged as Record<string, unknown>;
+    if (!(cur as Record<string, unknown>).grindModel !== !(inc as Record<string, unknown>).grindModel) {
+      for (const f of GRIND_PART) theirs[f] = m[f];
     }
     other = theirs;
   }
@@ -554,7 +576,7 @@ export async function applyBackup(
       value = mergeList(spec, Array.isArray(cur) ? cur : [], incoming as unknown[], report);
     }
     if (incoming !== undefined) next.set(spec.key, spec.kind === "text" ? (value as string) : JSON.stringify(value));
-    else if (mode === "replace") next.set(spec.key, null);
+    else if (mode === "replace" && !spec.keepWhenMissing) next.set(spec.key, null);
   }
   const rollback = () => {
     for (const [key, old] of before) {
