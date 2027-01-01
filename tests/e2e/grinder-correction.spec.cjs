@@ -48,6 +48,18 @@ test('a 1.9.0 offset keeps its number, then moves one click and stays', async ({
   await grindCard(page)
   await shows(page, 25)
 
+  // Tablet and phone turned sideways.
+  if (test.info().project.name !== 'desktop') {
+    const upright = page.viewportSize()
+    await page.setViewportSize({ width: upright.height, height: upright.width })
+    await page.reload()
+    await grindCard(page)
+    await shows(page, 25)
+    await page.setViewportSize(upright)
+    await page.reload()
+    await grindCard(page)
+  }
+
   // A saved coffee that carries an old offset of 0 does not erase it.
   await page.keyboard.press('Escape')
   if (await page.getByTestId('tile-grind').isVisible()) await visible(page.getByRole('button', { name: /^Coffee / })).click()
