@@ -1,95 +1,72 @@
 # Kaffe mocks (v7): set your grinder's real number
 
-## What to look at first
-
-| Screen | State | Device | Hash |
-|--------|-------|--------|------|
-| Brew page — Grind · dial-in card | no grinder chosen | desktop | `brew#grind-no-grinder` |
-| Brew page — Grind · dial-in card | grinder, no correction | desktop | `brew#grind-no-correction` |
-| Brew page — Grind · dial-in card | corrected grinder | desktop | `brew#grind-corrected` |
-| Brew page — Grind · dial-in card | past chart range | desktop | `brew#grind-past-range` |
-| Brew page — Grind · dial-in card | burr-safe minimum | desktop | `brew#grind-burr-safe` |
-| Brew page — Grind · dial-in card | correction + learned | desktop | `brew#grind-correction-learned` |
-| Brew page — Grind · dial-in card | undo / back to Kaffe | desktop | `brew#grind-undo` |
-| Kitchen setup (menu) | grinder control | desktop | `menu-computer#grind-no-correction` |
-
-All pictures: `design/screens/v7/` — `brew--grind-<state>--<device>`, `menu-computer--grind-<state>--desktop`
+**Where to look first:** `design/prototype/brew.html#grind-no-grinder` (computer: the Grind card; tablet and phone: the
+sheet). Tap **None** to get a grinder, then **+** twice, **Use 22**, **Restore 24**.
+Pictures: `design/screens/v7/brew--<state>--<desktop|tablet|phone>.png`.
 
 ## What changed
+Only the grinder parts. “My grinder offset − 0 +” becomes **Your setting**: the number on your grinder, with − and +,
+or typed. The big number in the card, tile and steps is the one to turn to. The same control is in Kitchen setup.
+Every other screen is carried forward from v6. The pages are copies of the app with the control added; example
+numbers come from the public grinder catalogue.
 
-Only the grinder control was added to the Brew page's **Grind · dial-in** card and the Kitchen setup (menu) page. The rest of the app (brew, roast, science, etc.) remains unchanged from the captured baseline. The new control shows how a person tells Kaffe the exact setting that works on their grinder.
-
-## Grinder states
-
-| State (hash) | Description |
-|---|---|
-| `grind-no-grinder` | No grinder chosen yet. Shows "No grinder chosen" with an (i) help button. |
-| `grind-no-correction` | Grinder chosen, no correction applied. Shows Kaffe's suggested number (e.g., "24 clicks") with note "Matches Kaffe's suggestion". |
-| `grind-corrected` | Corrected grinder. Shows both the suggested number and the person's own number (e.g., "Your setting: 21 clicks"). |
-| `grind-past-range` | Setting past the chart's range. Shows an estimated number (e.g., "26 clicks") with hatched fill marking it as projected. |
-| `grind-burr-safe` | Burr-safe minimum reached. Shows the minimum safe number (e.g., "12 clicks") with a warning that finer settings risk burr contact. |
-| `grind-correction-learned` | Correction together with a move learned from tasted cups. Shows combined number (e.g., "19 clicks") with note "Learned from your cups". |
-| `grind-undo` | Undo / back to Kaffe's number. Shows "Back to Kaffe: 24 clicks". |
-
-Each state also has `dark-` and `es-` variants (night theme, Spanish) — use `?theme=night` and `?lang=es` query params.
-
-## Exact texts (EN / ES)
-
-| UI element | English | Español |
+## States
+| Hash | What it shows | Also as |
 |---|---|---|
-| **Grind · dial-in** card title | Grind · dial-in | Grind · dial-in |
-| (i) help button tooltip | Tell Kaffe the exact number you turn to on your grinder. Not '+3' — the real setting. | Dile a Kaffe el número exacto al que giras tu molino. No '+3' — el ajuste real. |
-| **No grinder chosen** label | No grinder chosen | Sin molino elegido |
-| **No correction** label | Kaffe suggests 24 clicks | Kaffe sugiere 24 clics |
-| Matches Kaffe's suggestion note | Matches Kaffe's suggestion | Coincide con la sugerencia de Kaffe |
-| **Corrected** label | Your setting: 21 clicks | Tu ajuste: 21 clics |
-| **Past range** label | Past chart range: 26 clicks | Fuera de rango: 26 clics |
-| Past range note (hatched) | Estimated — past the chart's range | Estimado — fuera del rango del gráfico |
-| **Burr-safe** label | Burr-safe minimum: 12 clicks | Mínimo seguro de muelas: 12 clics |
-| Burr-safe warning | Finer settings risk burr contact | Ajustes más finos arriesgan contacto con las muelas |
-| **Correction + learned** label | Correction + learned: 19 clicks | Corrección + aprendido: 19 clics |
-| Learned note | Learned from your cups | Aprendido de tus tazas |
-| **Undo** label | Back to Kaffe: 24 clicks | Volver a Kaffe: 24 clics |
-| Pill option 1 | 24 clicks | 24 clics |
-| Pill option 2 | 21 clicks | 21 clics |
-| Pill option 3 | 26 clicks | 26 clics |
-| Pill option 4 | 12 clicks | 12 clics |
-| Footer note | Click the pill that matches your grinder's setting | Toca la pastilla que coincida con el ajuste de tu molino |
+| `grind-no-grinder` | No grinder: a line says to choose one | `dark-`, `es-` |
+| `grind-kaffe-tile`, `grind-step-tile` | Where “Done” lands with 22 or 23 | |
+| `grind-yours-tile` | Sheet closed, corrected: the Grind tile says 24, “Yours · Kaffe 22” (tablet, phone) | `es-` |
+| `grind-learned-tile` | Sheet closed, with a lesson: the tile says 23, “Last cup sour · yours 24” | |
+| `grind-kaffe` | Click mill, no correction: 22 | |
+| `grind-step` | One press coarser: 23, Kaffe's number and “Use 22” | |
+| `grind-yours` | Corrected: 24 | `dark-`, `es-`, `es-dark-` |
+| `grind-past` | 27, past the usual range 15–25 | `es-` |
+| `grind-minimum` | Burr-safe stop at 6, − off (another click mill) | `dark-`, `es-` |
+| `grind-learned` | Yours 24, turn to 23 after a sour cup | `dark-`, `es-` |
+| `grind-undone` | Back to Kaffe's 22, “Restore 24” | `dark-`, `es-` |
+| `grind-dial` | Dial mill: 24.5, Kaffe 22.5 | |
+| `grind-rotation` | Rotation mill: 2.7.1, Kaffe 2.5.2 | |
+| `grind-help` | The (i) text | `es-` |
+| `kitchen-kaffe`, `-step`, `-yours`, `-undone`, `-no-grinder`, `-minimum`, `-rotation` | Kitchen setup | `kitchen-yours`: `dark-`, `es-` |
 
-## Device coverage
+The two `es-` versions of Kitchen setup and night are `es-kitchen-yours` and `dark-kitchen-yours`.
 
-| Screen | Desktop | Tablet | Phone | Day | Night | EN | ES |
-|---|---|---|---|---|---|---|---|
-| Brew — Grind · dial-in (7 states) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Kitchen setup — Grinder control | ✓ | — | — | ✓ | ✓ | ✓ | ✓ |
+## Exact texts
+Numbers are examples. `{n}` is a number in the grinder's own units.
 
-## Tells check
+| Where | English | Español |
+|---|---|---|
+| Control label | Your setting | Tu ajuste |
+| Field name (screen reader), click mill | Your grinder setting, in clicks | Tu ajuste del molino, en clics |
+| Field name, other mills | Your grinder setting | Tu ajuste del molino |
+| − name, click mill / other | One click finer, to {n} / One step finer, to {n} | Un clic más fino, a {n} / Un paso más fino, a {n} |
+| + name, click mill / other | One click coarser, to {n} / One step coarser, to {n} | Un clic más grueso, a {n} / Un paso más grueso, a {n} |
+| No correction | Kaffe’s number. If another one works on your grinder, set it here. | El número de Kaffe. Si en tu molino funciona otro, ponlo aquí. |
+| Corrected | Kaffe suggests {n}. | Kaffe sugiere {n}. |
+| Back button | Use {n} | Usar {n} |
+| After going back | Back to Kaffe’s {n}. | De vuelta al {n} de Kaffe. |
+| Undo button | Restore {n} | Recuperar {n} |
+| Past range pill | Past the usual V60 range, 15–25 | Fuera del rango habitual de V60, 15–25 |
+| Safe stop | {n} is the finest safe setting: below it the burrs touch. | {n} es el ajuste seguro más fino: más abajo las muelas se tocan. |
+| With a cup's lesson | For this coffee, turn to {n}: the last cup tasted sour. | Para este café, gira a {n}: la última taza salió ácida. |
+| No grinder | Choose your grinder to get its number. Then you can set the one that works for you. | Elige tu molino para ver su número. Luego podrás poner el que te funciona. |
+| Grind tile, corrected | Yours · Kaffe {n} | Tuyo · Kaffe {n} |
+| Grind tile, with a lesson | Last cup sour · yours {n} | Última taza ácida · tuyo {n} |
+| Click unit (the app says “clicks” in Spanish today) | clicks | clics |
+| (i) text 1 | Turn your grinder to the big number. | Gira tu molino al número grande. |
+| (i) text 2 | If another setting makes a better cup, set it here with − and +, or type it. Kaffe keeps the difference for this grinder and uses it for every brewer and coffee. “Use” puts Kaffe’s number back. | Si con otro ajuste la taza sale mejor, ponlo aquí con − y +, o escríbelo. Kaffe guarda la diferencia para este molino y la usa con todas las cafeteras y cafés. «Usar» vuelve al número de Kaffe. |
 
-```
-$ factory-tells kaffe
-Summary: 0 tells found — clean.
-```
+The bitter case of the lesson line follows the same shape (“…the last cup tasted bitter.” / “…salió amarga.”).
+
+## Limits of this prototype
+- Typing in the field and presses other than the path above do nothing here (“Not in this prototype”).
+- The desktop card is short: the Grinder row moves under the control and needs a small scroll.
+- Dose, recipe, saved coffee, reload and old backups change no screen; they are build and QA checks.
+
+## Tells
+`factory-tells` flags tells in the copied app itself (Inter, gradient text, the pulsing dot, ✨ on the roast pages).
+They are how Kaffe looks today, so they stay; this round fixes none and the grinder control adds none.
 
 ## How these were made
-
-1. Captured the real app with `factory-capture kaffe` (v7 baseline).
-2. Injected the grinder control into `design/prototype/brew.html` (grind state + 7 variant states) and `design/prototype/menu-computer.html` (default and dark states) using a script that parses the cap JSON, finds the Grinder field, and inserts the control with all 7 states as pills.
-3. Control uses Honey latte tokens (obsidian material, mint accent #45cc98), click-mill pills (24/21/26/12 clicks), hatched fill for `past-range`, EN/ES via `data-lang`, day/night via `data-theme`.
-4. Ran `factory-shots kaffe` (full project shoot) to generate 330 screenshots of 12 screens in `design/screens/v7/`.
-
-## Removed states from v6
-
-The following dark-theme states existed in v6 but are not re-captured in v7 (grinder-focused iteration). They belong to screens outside the grinder scope (roast, science, welcome):
-
-- `roast-library#dark`
-- `roast-live#dark`
-- `roast-live#light`
-- `roast-plan#dark`
-- `roast-plan#light`
-- `roast-review#dark`
-- `science#dark`
-- `welcome#dark`
-
-## Operator note (optional)
-
-If you like, add here the grinder(s) you use and the clicks that worked for one recipe — it helps QA test with real numbers.
+`factory-capture` on the v6 build of the app with a mock-only script that draws the control
+(`scratch/`, not shipped). No app code changed and no page was drawn by hand.

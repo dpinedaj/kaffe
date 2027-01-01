@@ -1,7 +1,7 @@
 {
  "ok": true,
- "app": "scratch/t_efe9eb10/app/dist",
- "iteration": "v6",
+ "app": "scratch/t_0c678549/v7b/app",
+ "iteration": "v7",
  "max_diff": 0.01,
  "not_followed": {
   "Theme": [
@@ -508,7 +508,7 @@
   },
   {
    "shot": "brew--coach--tablet",
-   "diff": 0
+   "diff": 0.0011
   },
   {
    "shot": "brew--coffee--desktop",
@@ -691,6 +691,78 @@
    "diff": 0
   },
   {
+   "shot": "brew--dark-grind-learned--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-learned--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-learned--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-minimum--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-minimum--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-minimum--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-no-grinder--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-no-grinder--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-no-grinder--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "brew--dark-grind-undone--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-undone--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-undone--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-grind-yours--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--dark-kitchen-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-kitchen-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--dark-kitchen-yours--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--dark-menu--desktop",
    "diff": 0
   },
@@ -780,7 +852,7 @@
   },
   {
    "shot": "brew--es-backup-downloaded--phone",
-   "diff": 0.0001
+   "diff": 0
   },
   {
    "shot": "brew--es-backup-downloaded--tablet",
@@ -852,7 +924,7 @@
   },
   {
    "shot": "brew--es-backup-noshare--phone",
-   "diff": 0.0003
+   "diff": 0
   },
   {
    "shot": "brew--es-backup-noshare--tablet",
@@ -895,6 +967,18 @@
    "diff": 0
   },
   {
+   "shot": "brew--es-dark-grind-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-dark-grind-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-dark-grind-yours--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--es-default--desktop",
    "diff": 0
   },
@@ -904,6 +988,114 @@
   },
   {
    "shot": "brew--es-default--tablet",
+   "diff": 0.0012
+  },
+  {
+   "shot": "brew--es-grind-help--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-help--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-help--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-learned--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-learned--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-learned--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--es-grind-minimum--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-minimum--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-minimum--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-no-grinder--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-no-grinder--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-no-grinder--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-past--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-past--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-past--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-undone--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-undone--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-undone--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours-tile--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours-tile--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-grind-yours-tile--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-kitchen-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-kitchen-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--es-kitchen-yours--tablet",
    "diff": 0
   },
   {
@@ -943,6 +1135,186 @@
    "diff": 0
   },
   {
+   "shot": "brew--grind-dial--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-dial--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-dial--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-help--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-help--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-help--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--grind-kaffe--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-kaffe--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-kaffe--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--grind-kaffe-tile--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-kaffe-tile--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-kaffe-tile--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned-tile--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned-tile--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-learned-tile--tablet",
+   "diff": 0.001
+  },
+  {
+   "shot": "brew--grind-minimum--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-minimum--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-minimum--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--grind-no-grinder--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-no-grinder--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-no-grinder--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-past--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-past--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-past--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-rotation--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-rotation--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-rotation--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-step--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-step--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-step--tablet",
+   "diff": 0.0007
+  },
+  {
+   "shot": "brew--grind-step-tile--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-step-tile--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-step-tile--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-undone--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-undone--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-undone--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours-tile--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours-tile--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--grind-yours-tile--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--kitchen--desktop",
    "diff": 0
   },
@@ -955,6 +1327,54 @@
    "diff": 0
   },
   {
+   "shot": "brew--kitchen-kaffe--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-kaffe--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-kaffe--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-minimum--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-minimum--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-minimum--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-no-grinder--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-no-grinder--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-no-grinder--tablet",
+   "diff": 0.0009
+  },
+  {
+   "shot": "brew--kitchen-rotation--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-rotation--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-rotation--tablet",
+   "diff": 0
+  },
+  {
    "shot": "brew--kitchen-setup--desktop",
    "diff": 0
   },
@@ -964,6 +1384,42 @@
   },
   {
    "shot": "brew--kitchen-setup--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-step--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-step--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-step--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-undone--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-undone--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-undone--tablet",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-yours--desktop",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-yours--phone",
+   "diff": 0
+  },
+  {
+   "shot": "brew--kitchen-yours--tablet",
    "diff": 0
   },
   {
@@ -984,11 +1440,11 @@
   },
   {
    "shot": "brew--more--phone",
-   "diff": 0
+   "diff": 0.0002
   },
   {
    "shot": "brew--more--tablet",
-   "diff": 0
+   "diff": 0.0014
   },
   {
    "shot": "brew--recipes--desktop",
@@ -1000,7 +1456,7 @@
   },
   {
    "shot": "brew--recipes--tablet",
-   "diff": 0
+   "diff": 0.0014
   },
   {
    "shot": "brew--timer--desktop",
@@ -1284,7 +1740,7 @@
   },
   {
    "shot": "roast-plan--dark-menu--phone",
-   "diff": 0
+   "diff": 0.0001
   },
   {
    "shot": "roast-plan--dark-menu--tablet",
@@ -1516,7 +1972,7 @@
   },
   {
    "shot": "welcome--roaster-style--tablet",
-   "diff": 0
+   "diff": 0.0004
   },
   {
    "shot": "welcome--style--desktop",
@@ -1532,16 +1988,16 @@
   }
  ],
  "files": {
-  "welcome.html": "43ccd37b48f0f86101589ab8ded07fb7dd2156e836ef58b96ed4edcd37b5198c",
-  "brew.html": "8bae77bb75019c49d24041d12631de99aeaa0e3901d5ac498f4f4dfbaa1ac690",
-  "science.html": "8535f6a87730a77e9548e817921e0c05a8eac037ee146cfac4246a14d8abb383",
-  "roast-plan.html": "b7f95618488c0745a8896a6ce07405e457909e34fb63675af58b063997a39899",
-  "roast-live.html": "01b71b7d43d2aa57690dd4e2f3a7cfba1757d08297c43f08e0ad9c4a4083d433",
-  "roast-review.html": "36594d8ff19ca2a37f8fadb395bf019fa65e68653598e42a8ef61f7464a634d6",
-  "roast-library.html": "d4357406d8b09a27c9c54b0b0c9469888559fca375eb744abe08ae7118427591",
-  "menu-android.html": "1b85a38ce011ce12f74cb671d204999f518d80cffc86e8831f4cf2799346f0f9",
-  "menu-iphone.html": "88b299a6c3143286aecb2a0fce8d19276484de8f09c7e0d3fd03898d2f8dbc19",
-  "menu-computer.html": "dc3204804374f6ef8f47596b74408c3df5e5ca614167a5fa18fcb2bb8e28511f",
-  "install-guide.html": "c4e31b76d1754c1a4a39596b054a0695e4eeb581bacafa78fce9d7eb6be88fbc"
+  "welcome.html": "d910a5a70c40826dcb911c61ae087bc032419122fe7d48522748933177bcea28",
+  "brew.html": "b484d10882d877bd2b8b183ed28874e256e29948377015d02502de7acbdcc293",
+  "science.html": "d25b97bce3389d33093b4c452e416b201fd5f3a2afc76bda9e888d03fecf96f9",
+  "roast-plan.html": "6517a37bb7efce5ce00963ac8efd2dcbd042f2fb73918ab5af9a9ad90b48b93a",
+  "roast-live.html": "3b8467e3c9d838886efb67b1d89596772037f1c649ffa417910339d41de208ac",
+  "roast-review.html": "ce6776d8c2826b05ac63f01650910202376311302bd856fb825f3a26b9161fd2",
+  "roast-library.html": "61412b00c2d27cac1f1245a5ac26ecbca947074aaf308cd61f46a597a5e2ed79",
+  "menu-android.html": "32e514d25ae90801d4c2e6a9b5c9345c76b2bf1af4d09a9b8a85f054b1b2579a",
+  "menu-iphone.html": "e3c078cb43dac19da075f9eb4c3425bd25b44d85a7e95ca0e5572c83cc320adf",
+  "menu-computer.html": "294afa584457950d615e16f62e7cadb7db7679d586711f6295661a155f35b6ad",
+  "install-guide.html": "f6ee6b1a169a3bcf2495884f34a9caad79f0b17929b81f6a7a8f4b550f9aa1cc"
  }
 }

@@ -96,3 +96,25 @@ a restyle may not change them; none is added here.
 | Dialog and its states | `src/shared/components/BackupDialog.tsx` |
 | Menu line, all texts | `src/shared/components/AppMenu.tsx`, `src/i18n/en.ts`, `src/i18n/es.ts` |
 | Merge rules, edit times, `.txt` | `src/shared/lib/backup.ts` |
+
+## Your grinder's real number (v7, waiting for review)
+- **One control** replaces “My grinder offset”: − number +. The number can be typed. It is the number on the grinder,
+  in its own units (clicks, dial number, rotation.number.tick). One press is one real notch. No “+3”.
+- **The big number is always the one to turn to:** in the card, the tile and the recipe steps. With a lesson from
+  tasted cups it differs from “Your setting”, and the line under the control says why.
+- **Limits:** only the burr-safe stop disables −. Past the usual range the number is kept and a pill says so.
+- **Back:** “Use {Kaffe’s number}” removes the correction; “Restore {yours}” brings it back until the view is left.
+- **Desktop card:** the control sits above the Grinder row, so its words show without scrolling. Sheets keep Grinder first.
+- **Keyboard and screen readers:** order −, number, +, Use/Restore. The number is a spin button (arrow keys move one
+  notch, Enter saves what was typed). − and + say where they lead (“One click finer, to 23”). The line under it is
+  `role="status"`. Targets are 44 px on touch, 32 px in the desktop card.
+- **Contrast:** existing text tokens only (`fg`, `muted`, `accent-ink`); the pill's orange is its border, not its text.
+  No new token.
+- **Help (i):** replaces the “Starting clicks from Honest Coffee Guide…” text in the Grind (i). Texts: `MOCKS.md`.
+
+### Design to code map
+| Design | Built in |
+|---|---|
+| Control, card, tile, sheet, Kitchen setup | `src/brew/pages/BrewPage.tsx`, `src/brew/components/` |
+| Correction per grinder, safe stop, past range | `src/brew/lib/grinders.ts`, `src/brew/lib/dialIn.ts` |
+| Texts | `src/i18n/en.ts`, `src/i18n/es.ts` |
