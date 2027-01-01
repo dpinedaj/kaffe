@@ -58,7 +58,8 @@ async function checkRow(page, w, shot, info) {
 for (const locale of ['en', 'es']) {
   const w = WORDS[locale]
   for (const afterPlan of [false, true]) {
-    test(`${locale}: no profile ${afterPlan ? 'picked after a plan' : 'and no plan'}: a named entry with no curve, no first crack, no DTR`, async ({ page }, info) => {
+    const EMPTY_FIGURE = /DTR|(?<![\d:])0:00(?![\d:])|\b0(\.0)?%/
+  test(`${locale}: no profile ${afterPlan ? 'picked after a plan' : 'and no plan'}: a named entry with no curve, no first crack, no DTR`, async ({ page }, info) => {
       await open(page, locale)
       if (afterPlan) {
         await button(page, w.now).first().click()
@@ -88,7 +89,8 @@ for (const locale of ['en', 'es']) {
       await row.getByRole('button', { name: new RegExp(`: ${w.name}$`) }).click()
       const detail = page.getByTestId('library-detail').filter({ visible: true })
       await expect(detail).toContainText(w.name)
-      await expect(detail).not.toContainText(/DTR|0:00|\b0(\.0)?%/)
+      // An empty figure, not the roast's saved time: "20:00" holds "0:00" too. innerText keeps figures apart.
+      expect(await detail.innerText()).not.toMatch(EMPTY_FIGURE)
       await page.screenshot({ path: path.join(ROOT, 'qa-artifacts/roast-finish', `${info.project.name}-${locale}-detail-${afterPlan ? 'after-plan' : 'fresh'}.png`) })
     })
   }

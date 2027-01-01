@@ -1856,3 +1856,99 @@ Fresh clone: f49f8af PASS (`make setup`, `make test`: 1160 tests); `f2a9526` als
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## Design review: grinder settings (t_51b33a06, Kaffe 1.10.0)
+
+Tested: live (production build in headless Chromium on desktop 1280×720, tablet 834×1194, phone 412×839).
+Compared against approved v7 mocks in `design/screens/v7/` and interactive prototype `design/prototype/brew.html`.
+
+| State / Variant | Computer | Tablet | Phone | Result & Picture Path |
+|---|---|---|---|---|
+| `grind-no-grinder` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-no-grinder--desktop.png`) |
+| `grind-kaffe` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-kaffe--desktop.png`) |
+| `grind-step` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-step--desktop.png`) |
+| `grind-yours` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-yours--desktop.png`) |
+| `grind-past` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-past--desktop.png`) |
+| `grind-minimum` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-minimum--desktop.png`) |
+| `grind-learned` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-learned--desktop.png`) |
+| `grind-undone` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-undone--desktop.png`) |
+| `grind-dial` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-dial--desktop.png`) |
+| `grind-rotation` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-rotation--desktop.png`) |
+| `grind-help` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-help--desktop.png`) |
+| `es-grind-*` (Spanish) | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--es-grind-help--desktop.png`) |
+| `dark-grind-*` (Night) | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--dark-grind-learned--desktop.png`) |
+| `kitchen-*` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--kitchen-kaffe--desktop.png`) |
+| `*-tile` | Match | Match | Match | MATCH (`qa-artifacts/compare/brew--grind-kaffe-tile--desktop.png`) |
+
+**Notes:**
+- Exact text strings, aria labels, tap sizes, and keyboard navigation (spinbutton arrows, focus order: −, number, +, Use/Restore) match specifications across all three viewports in English and Spanish.
+- No unintended Brew page layout shifts outside the grinder control component.
+
+Gate: GO (Design Review)
+
+## QA: grinder settings
+
+Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone or a real grinder.
+Code under test: `8a4781f` (app code of `d4263e9`). Result: **criterion 5 FAILS** in part; the other seven pass.
+
+Command: `env -u QA_BASE_URL factory-e2e /home/daniel/dev/kaffe --workers=4`. New journeys:
+`tests/e2e/grinder-settings.spec.cjs` (G below). Earlier ones: `grinder-control.spec.cjs`, `grinder-correction.spec.cjs`.
+Full suite: 616 of 618 passed. The two failures were this new file's own mistake (on tablet and phone it read the number
+before opening the Grind sheet). After the fix, `factory-e2e … "grinder-settings|roast-finish"` passed 84 of 84 on all
+three sizes. `npm test`: 1162 of 1162 passed.
+
+| # | Criterion (DISCOVERY "Grinder Settings") | Journey | What was seen | Result |
+|---|---|---|---|---|
+| 1 | Click mill start matches a worked example | G "a medium V60 start is inside the published numbers" | Medium V60: C40 24, C3S Pro 15, C2 15, ZP6 4.0, ZP6 Special 4.5, K6 82, Exagrind 32. The default card is medium-coarse (C40 25) | PASS |
+| 2 | Dial mill start | same | Encore ESP 24, Ode Gen 2 4. Flair Royal 14.5, a heuristic with no published number | PASS |
+| 3 | Rotation / dotted mill start | same | 1Zpresso J 2.0.9 | PASS |
+| 4 | No grinder: message, choice remembered | G "no grinder says to choose one" | After choosing None and reloading: "Choose your grinder to get its number.", no control, no number in the steps | PASS |
+| 5 | Espresso start shows the burr-safe minimum and the special starting guidance | G "espresso shows its own number and the burr-safe stop" | Chestnut X on espresso shows its own number (5, or 5.5 after one press) and **no minimum**. "3 is the finest safe setting" appears only once the number is at 3. No espresso-only guidance text exists. The stop itself holds | **FAIL** (minimum not shown at the start) |
+| 6 | Changing brewer updates the number | same | Chestnut X V60 15, Chemex 19.5, espresso 5.5, each with the same correction | PASS |
+| 7 | A saved coffee keeps its offset and the mill's setting stays | G "a saved coffee with an old offset or 0" | C40 stays 29 with coffees storing 0 and -2, also after reload. The coffees still store 0, -2, -2. A mill with nothing saved takes the coffee's -2. Read as the card says: the mill's own stays | PASS |
+| 8 | Burr-safe minimum enforced and said | G "past the chart … burr-safe minimum" | C3S Pro: 61 is kept past the range; down to 6, − is off, typing 2 gives 6, the line says so | PASS |
+
+Card journeys:
+
+| Journey | What was seen | Result |
+|---|---|---|
+| Typed number on card, steps and timer after reload | C40 28, Encore ESP 27.5, Mignon Specialità 1+4, 1Zpresso J 2.4.5 | PASS |
+| Three mills, switching, "Use" on one | Each keeps its own; resetting the C40 leaves the Encore at 22 | PASS |
+| Correction with a sour and a bitter cup, then "Brew this again" | Yours 28; turn to 27 (sour) or 29 (bitter); again shows 31; the stored +3 is unchanged | PASS |
+| Data stored by the real 1.9.0 (+3, +1, -2, three coffees) | Medium V60: 23, 19, 19.5, as 1.9.0's code. Default card: 24, 21, 21; 1.9.0 showed 24, **20**, 21 | PASS (see note 1) |
+| 1.9.0 backup file: replace and merge, empty device and one with its own setting | Offsets arrive; a setting made on the device (30) stays | PASS |
+| Spanish | "Tu ajuste", "Kaffe sugiere 25.", 28 clics on card, steps and timer | PASS |
+
+Proof the new journeys can fail:
+- On the 1.9.0 code (a clone of `v1.9.0`, computer): 18 of 18 fail. Most fail because the control did not exist.
+- In a clone of this code, with a saved coffee overwriting the mill's setting and old offsets counted from the new start:
+  the saved-coffee journey and the five 1.9.0 journeys fail, 6 of 6.
+
+Gap against the published V60 numbers, and how a 1.9.0 correction reads now (`scripts/qa/grinder-figures.txt`):
+
+| Mill | Published V60 | 1.9.0 (medium V60) | Gap before | 1.10.0 | Gap after |
+|---|---|---|---|---|---|
+| comandante-c40 | 24–27 | 21 | 3 below | 24 | inside |
+| timemore-c3s-pro | 13–17 | 15 | inside | 15 | inside |
+| timemore-c2 | 13–16 | 18 | 2 above | 15 | inside |
+| 1zpresso-j | none | 2.0.9 | no published number | 2.0.9 | no published number |
+| 1zpresso-zp6 | 4–5 | 3 | wrong unit | 4.0 | inside |
+| 1zpresso-zp6-special | 4–5 | 4 | wrong unit | 4.5 | inside |
+| kingrinder-k6 | 80–100 | 82 | inside | 82 | inside |
+| baratza-encore-esp | 23–25 | 21 | 2 below | 24 | inside |
+| niche-zero | 35–45 | 46 | 1 above | 46 | 1 above |
+| fellow-ode-brew-grinder-gen-2 | 4–5 | 4 | inside | 4 | inside |
+| flair-royal | none | 14.5 | no published number | 14.5 | no published number |
+| wacaco-exagrind | 29–42 | 32 | inside | 32 | inside |
+| cera-cge01 | none | 29 | no published number | 29 | no published number |
+
+Notes for the QC gate:
+1. Medium V60 reads as 1.9.0 did for every mill and offset (ZP6 mills excluded: their unit was wrong). On other brews
+   many mills move by more than one notch, some by a lot (table at the end of the saved output). `docs/BREW.md` says
+   "can differ a little from the old step": that understates it for wide-band brews such as AeroPress.
+2. The research table's K6 "71" is not what 1.9.0 showed (82).
+3. In the grinder picker, a search result is named without a space ("ComandanteC40 MK4") for screen readers. The
+   picker's rows did not change in this build.
+4. Fixed a test defect QC reported: `roast-finish.spec.cjs` no longer reads the saved time "20:00" as an empty 0:00.
+
+Figures: scripts/qa/grinder-figures.py -> scripts/qa/grinder-figures.txt
