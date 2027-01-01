@@ -9,16 +9,17 @@
 
 ## 1.9.1 — 2026-12-30
 
+Published together with 1.9.2.
+
+### Fixes
+- The brew timer's voice cue is no longer cut off when the page is rotated or narrowed
+- The "send to another device" button has a short name for screen readers
+
 ### Dev server
-- **Loopback only:** `make up` / `make dev` bind to `127.0.0.1` so the dev server can only be opened from this computer, not from the LAN
+- **Loopback only:** the dev and preview servers listen on `127.0.0.1`, so they can only be opened from this computer, not from the LAN
 
 ### Security patches
-- **vite 7.3.8, tinypool 2.1.2, source-map-js 1.2.2:** patch critical and high severity holes in the toolchain
-
-### Slower-machine limits
-- **icon-install:** bounded retries on low-end machines so an icon fetch that cannot finish never blocks the app
-- **brew altitude:** kitchen-altitude kettle cap clamped to a sane floor so slow clocks never read below zero
-- **brew-timer-rotate:** rotation check allows ±2 s so slow devices stay inside the expected drawdown time
+- **vite 7.3.8, tinypool 2.2.0, source-map-js 1.2.2:** patch critical and high severity holes in the toolchain
 
 ## 1.9.0 — 2026-12-28
 
