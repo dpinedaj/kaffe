@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.10.0 — 2027-01-01
+
+Set the number that really works on your grinder.
+
+### Your setting
+- **One control** replaces "My grinder offset": the number on your grinder, with − and +, or typed. It is on the Grind card, the Grind sheet and Kitchen setup
+- **It stays:** Kaffe keeps the difference from its own number for each grinder and uses it on every brewer, recipe and coffee, also after a reload. A setting saved before keeps its number on a medium V60
+- **Back to Kaffe:** "Use" returns to Kaffe's number, and "Restore" brings yours back until you leave the view
+- The big number is always the one to turn to. When your tasted cups move it, the line under the control says why
+- It can go past the usual range of the grinder chart; only the burr-safe stop holds it
+
+### Grinder numbers
+- Starting numbers are corrected for the Comandante C40, Timemore C2, Baratza Encore ESP and 1Zpresso ZP6 and ZP6 Special
+- The ZP6 now reads as number.tick
+- Restoring an older backup file leaves your newer grinder settings alone
+- In Spanish, clicks read "clics"
+
 ## 1.9.3 — 2027-01-01
 
 ### Saved V60 recipes

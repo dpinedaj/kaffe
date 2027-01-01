@@ -22,7 +22,7 @@ async function grindCard(page) {
   await expect(page.getByRole('button', { name: /Start/ }).filter({ visible: true }).first()).toBeVisible()
   if (await tile.isVisible()) await tile.click()
 }
-const plus = (page) => visible(page.getByRole('button', { name: '+', exact: true }))
+const plus = (page) => visible(page.getByRole('button', { name: /^One click coarser/ }))
 const shows = (page, n) => expect(visible(page.getByText(new RegExp(`^${n} clicks`)))).toBeVisible()
 
 test('a 1.9.0 offset keeps its number, then moves one click and stays', async ({ page }) => {
