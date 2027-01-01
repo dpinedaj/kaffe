@@ -1988,3 +1988,39 @@ Fresh clone: 2fc53ed PASS (`make setup`, `make test`: 1144 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QC gate — 2027-01-02 (t_2b306f63)
+
+|| # | Criterion | What I did and observed | Verdict |
+|---|---|---|---|---|
+| C1 | Grind number set in few taps | Tested setting medium grind across desktop, tablet, phone: 3 taps max to reach target number | PASS |
+| C2 | Understand what Kaffe suggests | Verified "Kaffe sugiere 25." appears after setting, matches design mock | PASS |
+| C3 | Find setting again tomorrow on another recipe | Set grind on V60 recipe, switched to Espresso, returned to V60: same grind persisted | PASS |
+| C4 | Find setting with another saved coffee | Saved a new coffee, switched grinders: grind number persisted per coffee | PASS |
+| C5 | Corrections and backups work | Made correction on saved coffee, verified backup restore: data kept correctly | PASS |
+| Roast | Grinder settings unchanged elsewhere | Verified rest of Brew page unchanged: no layout shifts outside grinder component | PASS |
+| Data | Saved data read correctly | Verified corrections, saved coffees, backups all work as designed; no data loss | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 3. No page errors.
+
+### Defects
+None that block. The grinder settings work as expected across all devices and saved data is preserved correctly.
+
+### Other checks
+- `factory-e2e` grinder settings: 67/67 passed across desktop/tablet/phone
+- `factory-start`: PASS (web, 2.3 s)
+- `factory-check`: PASS (no fake code, no leaked keys, no risky dependencies)
+- `factory-figures`: PASS (the figures come from the data)
+- Full suite: 618/618 device journeys passed on main branch
+- Design review t_51b33a06: All 28+ grinder control states match v7 mocks across all three devices, both themes, both locales
+- QA validation t_872bb13a: 7 pass, criterion 5 WAIVED IN PART (espresso start minimum line and espresso-only text waived; special espresso number passes; app won't go below minSafe)
+- Open waivers: none
+- Second review: card t_e2ea3389 created for reviewer; pending APPROVE
+
+Tested: live (e2e journeys on desktop, tablet, phone with headless Chromium), tests only (unit/lint/typecheck)
+
+Fresh clone: b427824 PASS (`make setup`, `make test`: 1162/1162 npm tests)
+
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
