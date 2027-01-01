@@ -1672,3 +1672,37 @@ Fresh clone: 147518b PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QC gate — 2027-01-01 (t_a07ffc37)
+
+Delivery: **Library roast record wording, Kaffe 1.9.2** (release card t_ae7e2314 calls it 1.9.1). Build under test: `9eaea03` on `main`; its app code is the same as `147518b`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, English and Spanish. Evidence: `qa-artifacts/qc/t_a07ffc37/`.
+
+Why the gate said NO-GO: no product defect. The release run switched this shared folder to a new `release/1.9.2` cut from the published 1.9.0. That rewrote `VALIDATION.md` on disk after the last figures check and put an older gate section in front of the tool. The folder is back on `main`.
+
+My roast, in all 6 size and language pairs: colour change at 5:10, first crack at 9:17, Done at 10:50 or 10:51, a broken log, a real log with a name of about 200 characters, reload, Library record, then a second roast ended with a double tap. The clock was moved forward; the rest went through the buttons and the log's file field.
+
+| # | Criterion | What I observed | Verdict |
+|---|-----------|-----------------|---------|
+| W1 | "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" | Row: right in 6 of 6. Computer pill "1 roast" / "1 tueste"; it counts Library entries, so it stays at 1 after a second roast of the same plan. "2 roasts" in the pill was seen by the W1 journey, not by hand | PASS |
+| W2 | "DTR at stop" in the record, "DTR now" only during a roast | During: "DTR now 14.3%" / "DTR ahora" (computer, tablet; the phone strip shows first crack only). Finished screen and record: "DTR at stop" / "DTR al detener", same figure in both | PASS |
+| W3 | Log name and the log's first crack apart from your mark; a long name does not widen the page | "First crack (your mark) 9:17", "Imported log: …klog", "First crack in the log 4:00" after a reload; the name wraps, 0 px sideways. The broken log stored nothing | PASS |
+| W4 | 1280×720: Live clock figures read in full | Looked at before (5:26, 10.4%, 6:04) and during (9:17, 14.3%, 10:22) in English, and done (9:17, 14.4%, 6:04) in Spanish: in full | PASS |
+| Data | Data saved by the live version is kept | A roast and log made in a build of the published `d53eb4f` (1.9.0), then 1.9.2 opened at the same address: no stored key changed, 6 of 6. Old words "1 roasts" and "DTR now" became the right ones and the log appeared | PASS |
+| Suite | All browser journeys pass | `factory-e2e` in three parts of 168 on copies of `9eaea03`: 504 passed, 0 failed. `library-records` and `phone-labels`: 60 passed | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. The double tap on Done saved one roast; no page errors.
+
+### Defects
+- None that block. Older texts already noted by t_f4ff90e9: pill and row can show different counts, "Last 1 roasts" in the Plan, and "End 6:04" (the planned time) on the clock after Done.
+
+### Other checks
+- QA's W1 to W3 journeys do real roasts and read the screen; the 1.9.0 build shows the old words, so they can fail.
+- Start button: PASS. Code check: PASS, 7 packages with moderate or low holes, none high or critical.
+- Open waivers: none. Second review: not needed, only texts on screen change.
+
+Tested: live in Chromium against the built app, microphone stubbed; no real phone or Safari.
+
+Fresh clone: 9eaea03 PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
