@@ -145,8 +145,16 @@ const SWIRL_BLOOM_METHODS: readonly BrewMethod[] = ["v60", "kalita", "origami", 
 const NO_POUR_MOTION_METHODS: readonly BrewMethod[] = ["espresso", "coldbrew", "moka", "batch", "cupping"];
 
 /**
+ * A bloom text that says not to swirl, in English or Spanish ("Do not swirl", "No stir, no swirl", "No gires",
+ * "Sin revolver ni girar"). "Do not swirl too hard" still asks for a swirl.
+ */
+const SAYS_NOT_TO_SWIRL =
+  /\b(?:(?:do not|don['’]t|never|no) swirl(?:ing)?|without swirling|no gir(?:es|ar)|sin (?:revolver ni )?girar|sin swirl)\b(?! (?:too |very )?(?:hard|much|fast|violently)| (?:con fuerza|fuerte|demasiado))/i;
+
+/**
  * The animation a step shows: its own `motion` if the recipe set one, otherwise the default for its kind,
  * so the same kind of step looks the same in every recipe (built-in, saved or coach-proposed).
+ * A hand-pour bloom whose text says not to swirl shows the centre pour instead.
  * Only wait (and the pours of machine and bulk brewers) have no animation.
  */
 export function stepMotion(step: BrewStep, method: BrewMethod): StepMotion | undefined {
@@ -154,7 +162,9 @@ export function stepMotion(step: BrewStep, method: BrewMethod): StepMotion | und
   switch (step.kind) {
     case "bloom":
       if (NO_POUR_MOTION_METHODS.includes(method)) return undefined;
-      return SWIRL_BLOOM_METHODS.includes(method) ? "swirl" : "spiral";
+      if (!SWIRL_BLOOM_METHODS.includes(method)) return "spiral";
+      // Saved copies and shared recipes carry no pour style: their own text decides, whatever the app language.
+      return SAYS_NOT_TO_SWIRL.test(step.detail) ? "center" : "swirl";
     case "pour":
       return NO_POUR_MOTION_METHODS.includes(method) ? undefined : "spiral";
     case "swirl":
