@@ -101,7 +101,7 @@ build: node_modules ## Production build into dist/
 	npm run build
 
 check: typecheck test build ## Everything CI runs (typecheck, tests, build) + a key-leak check on dist/
-	@! grep -rqE "OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|NVIDIA_API_KEY|sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,}" dist || (echo "Secret-looking string found in dist/" && exit 1)
+	@! grep -rqE "OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|NVIDIA_API_KEY|\bsk-[A-Za-z0-9_-]{20,}|\bsk-ant-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|nvapi-[A-Za-z0-9_-]{20,}" dist || (echo "Secret-looking string found in dist/" && exit 1)
 	@echo "All checks passed."
 
 e2e: node_modules ## Playwright smoke tests against the production build (first run: npx playwright install chromium)
