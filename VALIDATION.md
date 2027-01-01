@@ -1889,7 +1889,7 @@ Gate: GO (Design Review)
 ## QA: grinder settings
 
 Tested: live (production build in headless Chromium on computer, tablet and phone profiles). Not on a real phone or a real grinder.
-Code under test: `8a4781f` (app code of `d4263e9`). Result: **criterion 5 FAILS** in part; the other seven pass.
+Code under test: `8a4781f` (app code of `d4263e9`). Result: criterion 5 **WAIVED IN PART**; the other seven pass.
 
 Command: `env -u QA_BASE_URL factory-e2e /home/daniel/dev/kaffe --workers=4`. New journeys:
 `tests/e2e/grinder-settings.spec.cjs` (G below). Earlier ones: `grinder-control.spec.cjs`, `grinder-correction.spec.cjs`.
@@ -1903,7 +1903,7 @@ three sizes. `npm test`: 1162 of 1162 passed.
 | 2 | Dial mill start | same | Encore ESP 24, Ode Gen 2 4. Flair Royal 14.5, a heuristic with no published number | PASS |
 | 3 | Rotation / dotted mill start | same | 1Zpresso J 2.0.9 | PASS |
 | 4 | No grinder: message, choice remembered | G "no grinder says to choose one" | After choosing None and reloading: "Choose your grinder to get its number.", no control, no number in the steps | PASS |
-| 5 | Espresso start shows the burr-safe minimum and the special starting guidance | G "espresso shows its own number and the burr-safe stop" | Chestnut X on espresso shows its own number (5, or 5.5 after one press) and **no minimum**. "3 is the finest safe setting" appears only once the number is at 3. No espresso-only guidance text exists. The stop itself holds | **FAIL** (minimum not shown at the start) |
+| 5 | Espresso start shows the burr-safe minimum and the special starting guidance | G "espresso shows its own number and the burr-safe stop" | Chestnut X on espresso shows its own number (5, or 5.5 after one press) and **no minimum at the start**. "3 is the finest safe setting" appears only once the number reaches 3, not at the start of espresso. No espresso-only guidance text exists. The stop itself holds (the app will not go below 3). The grinder's info text is stored in `src/brew/lib/grinders.catalog.ts` (`timemore-chestnut-x`, `note: "Stay at 3 or coarser so the burrs do not kiss."`, `minSafe: 3`) and is shown on screen only at the floor, via `src/brew/components/GrindSettingControl.tsx` (`grinders.safeStop`, shown only when `atFloor` and `minSafe != null`). | **WAIVED IN PART** — operator's helper decision, 2027-01-01 ("Waive espresso minimum line"): the special espresso number passes; the minimum from the start and the espresso-only text are not built. Retro item, not for 1.10.0. |
 | 6 | Changing brewer updates the number | same | Chestnut X V60 15, Chemex 19.5, espresso 5.5, each with the same correction | PASS |
 | 7 | A saved coffee keeps its offset and the mill's setting stays | G "a saved coffee with an old offset or 0" | C40 stays 29 with coffees storing 0 and -2, also after reload. The coffees still store 0, -2, -2. A mill with nothing saved takes the coffee's -2. Read as the card says: the mill's own stays | PASS |
 | 8 | Burr-safe minimum enforced and said | G "past the chart … burr-safe minimum" | C3S Pro: 61 is kept past the range; down to 6, − is off, typing 2 gives 6, the line says so | PASS |
