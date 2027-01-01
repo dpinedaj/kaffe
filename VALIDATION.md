@@ -1538,3 +1538,40 @@ Fresh clone: 38de0a1 PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: NO-GO
+
+## QC gate — 2027-01-01 (t_ea35dbf9, round 3)
+
+Delivery: **send to another device (Kaffe 1.9.0)**, in the current code (version 1.9.1). Build under test: `6f07ddd`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium. Evidence: `qa-artifacts/qc/t_ea35dbf9/`.
+
+Since round 2 only `tests/e2e/icon-note.spec.cjs` changed (t_58f232df). The app's code is the same; I repeated the hands-on checks anyway, and did S4 and S5 by hand, which round 2 left to the journeys.
+
+| # | Criterion | What I did | What I observed | Verdict |
+|---|-----------|------------|-----------------|---------|
+| S1 | Send from the menu, download without sharing, closing is no error | By hand, 3 sizes, share menu stubbed | File `kaffe-backup-2027-01-01.txt`, `text/plain`; closed: "Not sent. Nothing changed."; failed: "Couldn’t send the file. Download it and move it yourself."; no sharing: a `.json` download | PASS |
+| S2 | The other device says what is in the file, then merges | By hand, 3 sizes: 2 coffees into a device with 1 | "Merged"; the device holds all 3 | PASS |
+| S3 | Both ways gives everything once; the same file again changes nothing | By hand, 3 sizes | 3 coffees on both, seen in My coffees after a reload; second time "Already up to date", stored data identical | PASS |
+| S4 | Roasts of both, newest 20 kept | By hand, 3 sizes: one plan with 12 roasts on each device, merged both ways | 20 kept, 5 to 24 February, the 4 oldest left out; the result says "had more than 20 roasts together. The newest 20 were kept."; same 20 on both | PASS |
+| S5 | The later edit wins | By hand, 3 sizes: coffee renamed by tapping on A, then later on B, files crossed | B kept "Later edit B", A received it and shows it in My coffees | PASS |
+| S6 | Nothing deleted, settings stay | By hand (theme), journeys for the rest | Dark theme and own coffee kept after the merge | PASS |
+| S7 | AI key never in the file; EN and ES say where it goes | By hand, 3 sizes: made-up key stored, file searched, both languages read | Key not in the file; both texts present | PASS |
+| S8 | Data survives a reload and the update | Reload by hand; journey for 1.8.2 data | Passed | PASS |
+| Edge | Damaged, wrong and empty file | By hand, 3 sizes | "This file is damaged or is not from Kaffe. Nothing changed."; Merge not offered; data the same | PASS |
+| Suite | All browser journeys pass | Complete `factory-e2e`, 4 at a time | 486 passed, 0 failed, 0 flaky (17.3 min) | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. No page errors, no sideways scrolling, main buttons 43 to 67 px high.
+
+### Defects
+- None open. D1 of round 2 is fixed: the spec's six texts are the approved ones of `ac4901b`, and its 36 journeys pass in the complete run.
+
+### QA evidence review
+- The `polish` tablet journey that timed out in round 2 passed in this complete run.
+- Start button: PASS (2.5 s). Code check: PASS; it lists 7 packages with moderate or low holes, none critical or high.
+- Open waivers for `kaffe`: none.
+- Not part of this build: unfinished mocks of t_0c678549 in `design/`, not committed.
+
+Tested: live in Chromium against the built app, with the share menu stubbed; no real phone.
+
+Fresh clone: 6f07ddd PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
