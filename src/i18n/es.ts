@@ -1092,7 +1092,7 @@ export const es: Record<MessageKey, string> = {
   "motion.tip.swirl": "Sostén la cafetera y gírala con suavidad para que la mezcla dé vueltas y la cama quede plana.",
   "motion.tip.stir-ns-ew": "Imagina una brújula arriba: revuelve primero de arriba abajo (N–S) y luego de lado a lado (E–O), sin raspar el filtro.",
   "motion.tip.spiral": "Vierte en espiral lenta desde el centro hacia afuera y de vuelta, sin mojar las paredes del papel.",
-  "motion.tip.center": "Vierte en un solo punto del centro con un chorro fino y constante; no hagas círculos.",
+  "motion.tip.center": "Mantén un chorro constante en el centro de la cama, lejos de los bordes.",
   "motion.tip.press": "Empuja el émbolo despacio y parejo; para cuando oigas el siseo.",
   "motion.tip.flip": "Sujeta con firmeza la taza, la cafetera y el plato juntos y voltea todo de una vez, con un movimiento suave.",
   "motion.tip.stir-round": "Revuelve despacio en círculos con una cuchara, una o dos vueltas.",

@@ -1090,7 +1090,7 @@ export const en = {
   "motion.tip.swirl": "Hold the brewer and rotate it gently so the slurry spins and the bed lands flat.",
   "motion.tip.stir-ns-ew": "Imagine a compass on top: stir up and down (N–S) first, then side to side (E–W), without scraping the filter.",
   "motion.tip.spiral": "Pour in a slow spiral from the middle outwards and back in, and keep the water off the paper walls.",
-  "motion.tip.center": "Pour in one spot in the middle with a steady, thin stream; do not circle.",
+  "motion.tip.center": "Keep a steady stream in the middle of the bed, away from the edges.",
   "motion.tip.press": "Push the plunger down slowly and evenly; stop when you hear a hiss.",
   "motion.tip.flip": "Hold the cup, brewer and plate together firmly, then turn the whole thing over in one smooth move.",
   "motion.tip.stir-round": "Stir slowly in circles with a spoon, once or twice around.",
