@@ -214,14 +214,20 @@ export default function LibraryPanel({
           <Card className="space-y-1 p-3 text-[13px]">
             <div className="font-semibold">{t("library.records")}</div>
             {[...(detail.roasts ?? [])].reverse().map((r) => (
-                          <div key={r.id} className="flex flex-wrap gap-x-3 text-muted">
-                            <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
-                            {r.fcS != null && <span>{t("live.tl.fc")} {formatClock(r.fcS)}</span>}
-                            {r.ccS != null && <span>{t("live.tl.cc")} {formatClock(r.ccS)}</span>}
-                            {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
-                            {r.dtr != null && <span>{t("live.dtr")} {(r.dtr * 100).toFixed(1)}%</span>}
-                          </div>
-                        ))}
+              <div key={r.id} data-testid="roast-record" className="flex flex-wrap gap-x-3 text-muted">
+                <span>{new Date(r.at).toLocaleString(locale === "es" ? "es" : "en")}</span>
+                {r.fcS != null && <span>{t(r.logName && r.logFcS != null ? "library.markedFc" : "live.tl.fc")} {formatClock(r.fcS)}</span>}
+                {r.ccS != null && <span>{t("live.tl.cc")} {formatClock(r.ccS)}</span>}
+                {r.endS != null && <span>{t("live.tl.end")} {formatClock(r.endS)}</span>}
+                {r.dtr != null && <span>{t("live.sumDtr")} {(r.dtr * 100).toFixed(1)}%</span>}
+                {r.logName && (
+                  <div className="flex w-full min-w-0 flex-wrap gap-x-3">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{t("library.logFile", { name: r.logName })}</span>
+                    {r.logFcS != null && <span>{t("library.logFc")} {formatClock(r.logFcS)}</span>}
+                  </div>
+                )}
+              </div>
+            ))}
           </Card>
         )}
       </div>
@@ -322,7 +328,7 @@ export default function LibraryPanel({
                       <div className="min-w-0 flex-1 truncate text-[12px] text-muted">
                         {date(item)}
                         {days != null ? ` · ${t("library.daysAgo", { days })}` : ""}
-                        {item.roasts?.length ? ` · ${t("library.roastCount", { n: item.roasts.length })}` : ""}
+                        {item.roasts?.length ? ` · ${item.roasts.length === 1 ? t("rlog.countOne") : t("library.roastCount", { n: item.roasts.length })}` : ""}
                       </div>
                       {p && (
                         <Button type="button" size="sm" className="shrink-0" disabled={p.disabled} title={p.disabled ? t("live.busy") : undefined} onClick={p.run}>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.2 — 2027-01-01
+
+### Library roast records
+- One roast now reads "1 roast" ("1 tueste"), in the Library row and in the banner
+- The development ratio of a finished roast reads "DTR at stop", as on the finished screen
+- A roast with an imported log shows the log's file name and the log's own first crack, apart from your mark
+
 ## 1.9.1 — 2026-12-30
 
 ### Dev server
