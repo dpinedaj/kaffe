@@ -1706,3 +1706,43 @@ Fresh clone: 9eaea03 PASS (`make setup`, `make test`: 1142 tests)
 Figures: none - every number above was read from the running app, its stored data or the test logs
 
 Gate: GO
+
+## QC gate — 2027-01-01 (t_37c61fef)
+
+Delivery: **Library roast record wording, Kaffe 1.9.2**, published together with 1.9.1. Build under test: `1256b09` on `main`. Sizes: computer 1280×720, tablet 834×1194 touch, phone 412×915 touch, in Chromium, English and Spanish. Evidence: `qa-artifacts/qc/t_37c61fef/`.
+
+Why the gate said NO-GO: no product defect. After the last GO the release card committed a corrected `CHANGELOG.md` and one line of `docs/AI-COACH.md` (`1256b09`). The gate counts a file in `docs/` as a product change, so every check had to run again. The app code is the same as in `716e1c8`.
+
+My roast, in all 6 size and language pairs: colour change at 5:40, first crack at 9:52 or 9:53, Done at 11:26, a broken log, a real log, reload, Library record, a second roast of the same plan, a roast with no profile, the screen turned, and a reload in the middle of a roast. The clock was moved forward; the rest went through the buttons and the log's file field.
+
+| # | Criterion | What I observed | Verdict |
+|---|-----------|-----------------|---------|
+| W1 | "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" | Row right in 6 of 6. Computer pill "1 roast" / "1 tueste", then "2 roasts" / "2 tuestes" with a second Library entry, this time seen by hand | PASS |
+| W2 | "DTR at stop" in the record, "DTR now" only during a roast | During: "DTR now 13.6%" / "DTR ahora" (computer, tablet). Finished screen and record: "DTR at stop" / "DTR al detener", same figure in both | PASS |
+| W3 | Log name and the log's first crack apart from your mark | After a reload: "First crack (your mark) 9:53", "Imported log: Kenya $& <b>AA</b> 2027-01-01.klog", "First crack in the log 4:00". A roast without a log shows plain "First crack". 0 px sideways, also turned. Very long names: only the W3 journey this time | PASS |
+| W4 | 1280×720: Live clock figures read in full | Looked at before and during in English, done in Spanish: in full | PASS |
+| Data | Data saved by the live version is kept | Two roasts and a log made in a build of the published `d53eb4f` (1.9.0), then this build at the same address: no stored key changed, 6 of 6. A reload in the middle of a roast kept the finished ones | PASS |
+| 1.9.1 voice | The voice cue is not cut off when the page turns | Timer with voice on, turned right after "Pour to ninety grams": 0 speech cancels at all 3 sizes | PASS |
+| 1.9.1 name | The "send to another device" button has a short name | Found by its exact short name at all 3 sizes | PASS |
+| 1.9.1 server | Dev and preview servers open only from this computer | Both listen on `127.0.0.1` only; the computer's LAN address does not answer on the dev server. With a tunnel's host name the page opens and a coach message gets 403, as `docs/AI-COACH.md` now says | PASS |
+| 1.9.1 versions | vite 7.3.8, tinypool 2.2.0, source-map-js 1.2.2 | The same versions in `package-lock.json` | PASS |
+| Suite | All browser journeys pass | Complete `factory-e2e`, 14 at a time: 504 passed, 0 failed (7.6 min) | PASS |
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 5. No page errors.
+
+### Defects
+- None that block. Already noted by t_f4ff90e9: pill and row can show different counts, "Last 1 roasts" in the Plan, and "End 6:04" (the planned time) on the clock after Done.
+
+### Other checks
+- An earlier journey run was stopped by me at about 150 tests to start it again with more workers. Six tests that were open at that moment show as failed in its log; all six pass in the complete run.
+- The 1.9.0 build shows "1 roasts" and "DTR now" in my own run, so these checks can fail.
+- Release branch `release/1.9.2` (`9ca2035`, local): app, tests, changelog and settings are identical to `main`. Under `docs/` it only leaves out `docs/research/grinder-settings.md`.
+- Start button: PASS (5.1 s). Code check: PASS, 7 packages with moderate or low holes, none high or critical.
+- Open waivers: none. Second review: not needed, stored data does not change.
+
+Tested: live in Chromium against the built app, microphone stubbed; no real phone or Safari.
+
+Fresh clone: 1256b09 PASS (`make setup`, `make test`: 1142 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
