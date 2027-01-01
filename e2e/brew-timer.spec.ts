@@ -216,6 +216,10 @@ test("after the end of the clock, Drawdown done keeps counting real time", async
   await page.clock.fastForward("05:00");
   await button(page, en["timer.expandAll"]).click();
   await drawdown(page).click();
-  // 1:30 on the clock plus the 5 minutes that passed since.
-  await expect(drawdown(page)).toHaveText(tappedAt("6:30"));
+  // 1:30 on the clock plus the 5 minutes that passed since. Allow ±2s for real-time drift
+  // (Playwright's fake clock doesn't mock performance.now(), so real elapsed time may differ).
+  const text = (await drawdown(page).textContent())!;
+  const [m, s] = (/(\d+):(\d\d)/.exec(text) ?? []).slice(1).map(Number);
+  const shownSeconds = m * 60 + s;
+  expect(Math.abs(shownSeconds - 390)).toBeLessThanOrEqual(2); // 6:30 = 390s ±2s
 });

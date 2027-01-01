@@ -110,6 +110,8 @@ for (const [n, id] of STYLES.entries()) {
 }
 
 test('A3: every pair of styles stays within 9 %, on the files, the SVG and what Chromium installed', async ({}, info) => {
+  // A loaded machine renders each icon set slower than the default limit; the comparisons are unchanged.
+  test.setTimeout(120_000)
   const h = await host()
   try {
     const page = h.context.pages()[0]

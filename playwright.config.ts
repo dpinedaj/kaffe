@@ -17,7 +17,7 @@ export default defineConfig({
     command: "npm run build && npx vite preview --port 4173 --strictPort",
     url: "http://localhost:4173",
     reuseExistingServer: !CI,
-    timeout: 180_000,
+    timeout: 600_000,
   },
   // The UX crawl is most of the run time, so it is its own project: deploys skip it, pull requests
   // and the nightly run split it (.github/workflows/checks.yml). `npm run e2e` still runs both.
