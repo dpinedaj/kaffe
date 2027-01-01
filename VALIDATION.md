@@ -1815,3 +1815,44 @@ Logs and screenshots: `qa-artifacts/qa/t_d6b8e7a0/`.
 - **Bloom 2 of an old default copy still shows the Swirl card** (`copy-bloom2-en.png`, `-es.png`), while the built-in Bloom 2 shows the centre pour. Its own text says nothing about swirling, so the "read the step's text" rule cannot catch it.
 
 Figures: none - the values above were read from the running app and the test logs
+
+## QC gate — 2027-01-01 (t_384fa751)
+
+Delivery: **old V60 copies and Live clock room, Kaffe 1.9.3** (the card calls it 1.9.2, a number already live). Build under test: `f49f8af`, in a fresh clone. **This GO covers the 1.9.3 work only.** Local `main` (`f2a9526`) also holds the grinder settings, Kaffe 1.10.0 (`d4263e9`); they have their own gate, t_2b306f63, and must not be published on this one.
+Sizes: computer 1280×720 and 1024×720, tablet 834×1194 touch, phone 412×915 and 360×800 touch, in Chromium with the app's own font, English and Spanish. Evidence: `qa-artifacts/qc/t_384fa751/`.
+
+| # | Criterion | What I did and observed | Verdict |
+|---|-----------|-------------------------|---------|
+| C1 | An old V60 copy's Bloom 1 says not to swirl and shows no Swirl card | Made copies in the real 1.7.0 (`v1.7.0`) with "Duplicate to my recipes" and brewed them to the end, on 3 sizes: English, Spanish, and Spanish copy with the app in English. 9 of 9: "Do not swirl." / "No gires." with "Steady centre pour" / "Vertido constante al centro". The code before the fix (`9834550`) shows "Swirl" | PASS |
+| C2 | Nothing else lost its Swirl card; stored recipes unchanged | Hoffmann and Rao copies from 1.7.0, 3 sizes, EN and ES: 12 of 12 blooms show Swirl. Every stored copy was the same text before and after brewing | PASS |
+| C3 | "Fast centre": text and card agree; Chad says no circles | Brewed the built-in recipe to this step, 3 sizes, EN and ES, and the copies too: "small circles in the centre" with "Keep a steady stream in the middle of the bed, away from the edges." Chad keeps "No spirals, no circles." | PASS |
+| C4 | Clock card at 1024, 1100, 1180 and 1280 × 720, first crack 1 and 11 minutes late | 16 of 16: three figures in full, no fade, no "More below" / "Más abajo" in the Clock card. Before the fix, Spanish cut "Final 6:04" at 1024 px and showed "Más abajo" in 7 of 8. At 1024 px English the label takes two lines and still fits | PASS |
+| C5 | Room under the phase name | Measured in 5 states per roast, EN and ES: 6 px at 834×1194 (0 before), 4.5 px at 360×800 and 412×915. The strip is 81 px on the tablet (83 before) | PASS |
+| C6 | No regression | All of `e2e/` on `f49f8af`: 244 passed, with the two Live groups. Journeys: see "Suites" below | PASS |
+| Roast | Past the expected first crack, mark it, finish | 20 full roasts: phases, figures and labels right, each one kept in the Library, 0 px sideways. Turning the screen in the middle keeps the clock and figures | PASS |
+| Label | "Retraso FC" makes sense to a newcomer | It takes the place of "Primer crack en" when that time has passed, and the time counts up. "FC" is not spelled out there, as in the old label; on the computer the Plan card beside it says "Primer crack esperado 5:26" | PASS |
+| Data | Data saved by the live version is kept | A V60 copy and a finished roast made in a build of the live commit (`90b412a`, 1.9.2), then opened at the same address by 1.9.3 and by local `main`, 3 sizes, EN and ES: 12 of 12 with no stored key changed, and the copy opens and brews | PASS |
+
+Beside the old pictures (`qa-artifacts/qc/t_3d40b5af/`), at 1024×720 and 834×1194 only the Clock figures, the label and the phase name changed (`m-1024.png`, `m-strip.png`).
+
+Experience (1–5): works as promised 5, clear to use 4, looks finished 4, holds up when misused 3 (the double tap below). No page errors.
+
+### Defects
+None that block. Not caused by this build, in one idea for the CEO:
+- **A double tap on "Mark first crack" ends the roast**: the same button becomes "Done", and only "New roast" is offered after. The live 1.9.2 does the same.
+- The Marks card shows "Más abajo" in windows 720 px tall and cuts "Dejar de escuchar" at 1024 px. Same before the fix.
+- Bloom 2 of an old copy still shows Swirl; its text says nothing about swirling.
+
+### Other checks
+- QA's journeys use the real app and real 1.7.0 copies, no mocks; they check the card's name and text, and fail on the old code.
+- My first round of pictures used a fallback font, because my test server blocked the web font. I discarded it and repeated everything; the table holds the second round only.
+- Suites on local `main`: all 564 device journeys passed in a clean full run, and all 58 `phone-labels` tests. In the run before it, 562 passed and the two tablet "Why? roast result" journeys hit their 60 s limit while other projects loaded the computer (load up to 136). Repeated alone they passed 4 of 4 in 25 to 38 s, the same as on the live code. Their limit is too tight: they took up to 55 s in the clean run (test defect, in the same idea).
+- Start button: PASS, 8.1 s. Code check: PASS, 7 packages with moderate or low holes, none high or critical.
+- Open waivers: none. Second review: not needed, stored data is read and never rewritten.
+
+Tested: live, on local builds in headless Chromium with the microphone stubbed and the clock moved forward; no real phone, tablet or Safari.
+
+Fresh clone: f49f8af PASS (`make setup`, `make test`: 1160 tests); `f2a9526` also passes (1162 tests)
+Figures: none - every number above was read from the running app, its stored data or the test logs
+
+Gate: GO
