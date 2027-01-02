@@ -1,0 +1,9 @@
+{
+ "kaffe.mode": "brew",
+ "kaffe.brew.bag.v1": "{\"roastStyle\":\"medium\",\"process\":\"natural\",\"flavors\":[]}",
+ "kaffe.welcomed": "1",
+ "kaffe.grinderOffset.v1": "{\"comandante-c40\":3,\"timemore-c2\":1,\"baratza-encore-esp\":-2}",
+ "kaffe.locale": "en",
+ "kaffe.coffees.v1": "[{\"id\":\"ff7ed216-cbca-44d4-bf74-016e9ad91461\",\"name\":\"Bag C\",\"bag\":{\"roastStyle\":\"medium\",\"process\":\"natural\",\"flavors\":[]},\"createdAt\":\"2027-01-01T22:14:50.959Z\",\"last\":{\"method\":\"v60\",\"technique\":\"hedrick\",\"grinderId\":\"baratza-encore-esp\",\"grinderOffset\":-2}},{\"id\":\"1049ef8e-4301-4e1b-a264-fa664f1891f0\",\"name\":\"Bag B\",\"bag\":{\"roastStyle\":\"medium\",\"process\":\"natural\",\"flavors\":[]},\"createdAt\":\"2027-01-01T22:14:50.158Z\",\"last\":{\"method\":\"v60\",\"technique\":\"hedrick\",\"grinderId\":\"timemore-c2\",\"grinderOffset\":1}},{\"id\":\"f4bf9395-0b2e-410a-8de7-7d1993bd4f0e\",\"name\":\"Bag A\",\"bag\":{\"roastStyle\":\"medium\",\"process\":\"natural\",\"flavors\":[]},\"createdAt\":\"2027-01-01T22:14:49.326Z\",\"last\":{\"method\":\"v60\",\"technique\":\"hedrick\",\"grinderId\":\"comandante-c40\",\"grinderOffset\":3}}]",
+ "kaffe.grinder": "baratza-encore-esp"
+}

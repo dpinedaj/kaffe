@@ -449,7 +449,8 @@ export function useReviewMode({
                       const item = savedFromEdit();
                       if (!item || !editTrack) return;
                       onSaveToLibrary(item);
-                      if (!editTrack.id.startsWith("lib-")) {
+                      // A new entry was made (also when this one was deleted): later saves go to it.
+                      if (!editLibraryItem) {
                         setTracks((prev) =>
                           prev.map((t) => (t.id === editTrack.id ? { ...t, id: `lib-${item.id}` } : t)),
                         );

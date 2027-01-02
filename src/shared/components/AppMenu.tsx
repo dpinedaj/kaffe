@@ -42,6 +42,7 @@ export function AppMenu({
   const { pref: themePref, setPref: setThemePref, style, setStyle } = useTheme();
   const help = installHelp();
   const box = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => subscribePwa(setPwa), []);
   const canInstall = !pwa.installed && (!pwa.chromium || pwa.canPrompt);
 
@@ -65,6 +66,7 @@ export function AppMenu({
   return (
     <div ref={box} className="relative">
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
@@ -304,7 +306,7 @@ export function AppMenu({
           </div>
         </div>
       )}
-      {backup && <BackupDialog onClose={() => setBackup(false)} />}
+      {backup && <BackupDialog onClose={() => setBackup(false)} returnFocus={trigger} />}
       {guide && <InstallGuide kind={help} onClose={() => setGuide(false)} />}
     </div>
   );

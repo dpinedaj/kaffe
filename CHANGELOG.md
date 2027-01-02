@@ -1,5 +1,56 @@
 # Changelog
 
+## 1.10.1 — 2027-01-02
+
+### Grinder settings saved before 1.10
+- An offset you have not changed shows the same number as in 1.9 on every brewer, espresso and AeroPress included, not only on a medium V60
+- The first − or + moves the number on the brewer in use by one notch. From then on Kaffe keeps one difference for all brewers, so the other brewers can show a number further from the old one
+- A saved coffee's old offset no longer moves another coffee of the same grinder that had none
+- A saved coffee keeps its old offset for a grinder after you brew it on another one. An older version of Kaffe that saves your coffees forgets the offsets kept this way
+- The exception: when the grinder has its own old offset, a saved coffee's different offset is not used
+- A cup rated in 1.9 with a coffee's own old offset teaches the number 1.9 showed, also on Comandante C40, Timemore C2 and Encore ESP
+- A brew still teaches the same setting after an older version of Kaffe has saved your journal
+
+### Back up or restore
+- The dialog works with a keyboard: focus goes into it, stays there and returns to the menu button
+- It says when Luci chats could not be read, and when an older reading was left out
+- "Replace everything" keeps this device's chats if the file could not include them
+- "What is in the file" is no longer cut off on computer and tablet
+
+### Two tabs
+- With Kaffe open in two tabs, an edit in one no longer erases what the other added or merged to your lists. The page does not reload
+- Saving an open green lot or recipe form changes only the fields you changed in it. The other tab's changes to the rest stay; if both changed the same field, the last save wins
+- Something deleted in the other tab stays deleted. If you were editing it in a list, Kaffe asks before saving it as a new one
+- A Luci chat open in both tabs keeps the messages from both
+- A chat deleted or replaced in the other tab does not come back. A reply or pasted text that can no longer be saved stays on screen to copy
+- "Delete all chats" deletes the chats it counted, not one the other tab saved while the question was open
+- A chat saved in another tab while a file is being merged is kept
+- A "Replace everything" that fails for lack of room keeps what the other tab saved while the question was open
+- A running brew timer keeps the recipe it started with
+- What the other tab saves while a question is on screen (delete a coffee, save something deleted) is no longer lost
+
+### Roast page
+- The button beside the title counts Library entries ("3 in Library")
+- A roast log with one roast says "Last roast"
+- After Done, "End" shows when the roast was stopped, not the planned time
+
+## 1.10.0 — 2027-01-01
+
+Set the number that really works on your grinder.
+
+### Your setting
+- **One control** replaces "My grinder offset": the number on your grinder, with − and +, or typed. It is on the Grind card, the Grind sheet and Kitchen setup
+- **It stays:** Kaffe keeps the difference from its own number for each grinder and uses it on every brewer, recipe and coffee, also after a reload. A setting saved before keeps its number on a medium V60 (on every brewer since 1.10.1)
+- **Back to Kaffe:** "Use" returns to Kaffe's number, and "Restore" brings yours back until you leave the view
+- The big number is always the one to turn to. When your tasted cups move it, the line under the control says why
+- It can go past the usual range of the grinder chart; only the burr-safe stop holds it
+
+### Grinder numbers
+- Starting numbers are corrected for the Comandante C40, Timemore C2, Baratza Encore ESP and 1Zpresso ZP6 and ZP6 Special
+- The ZP6 now reads as number.tick
+- Restoring an older backup file leaves your newer grinder settings alone
+- In Spanish, clicks read "clics"
+
 ## 1.9.3 — 2027-01-01
 
 ### Saved V60 recipes

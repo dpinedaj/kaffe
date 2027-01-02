@@ -1,16 +1,17 @@
+import { useOtherTabs } from "../../shared/hooks/useOtherTabs";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Button, Card, Segmented } from "../../shared/components/ui";
 import { ColorLog } from "./ColorLog";
 import { CuppingPanel } from "./CuppingPanel";
 import { GreenCoffee } from "./GreenCoffee";
 import { cuppingsCsv, loadCuppings, saveCuppings, type CuppingEntry } from "../lib/cupping";
-import type { GreenLot } from "../lib/green";
+import { loadLots, type GreenLot } from "../lib/green";
 import { buildBundle, mergeById, parseBundle } from "../lib/libraryBundle";
 import { colorCalibrationCsv, colorCalibrationRows } from "../../shared/lib/roastColor";
 import { useI18n } from "../../i18n/LocaleContext";
 import { downloadText } from "../lib/generate";
 import { formatClock } from "../lib/curve";
-import { daysSinceRoast, hasCurve, type SavedProfile } from "../../shared/lib/storage";
+import { daysSinceRoast, hasCurve, loadLibrary, type SavedProfile } from "../../shared/lib/storage";
 import { tastesForLot } from "../../shared/lib/tasteLog";
 import type { MessageKey } from "../../i18n/en";
 
@@ -74,6 +75,7 @@ export default function LibraryPanel({
   const [detailId, setDetailId] = useState<string | null>(null);
   const [headerMenu, setHeaderMenu] = useState(false);
   const [cuppings, setCuppings] = useState<CuppingEntry[]>(loadCuppings);
+  useOtherTabs("kaffe.cupping.v1", () => setCuppings(loadCuppings()));
   const [notice, setNotice] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -92,9 +94,10 @@ export default function LibraryPanel({
   async function importFile(file: File) {
     try {
       const parsed = parseBundle(await file.text());
-      onLibraryChange(mergeById(items, parsed.library));
-      onLotsChange(mergeById(lots, parsed.green));
-      updateCuppings(mergeById(cuppings, parsed.cuppings));
+      // The lists as stored now: another tab may have saved while the file was being read.
+      onLibraryChange(mergeById(loadLibrary(), parsed.library));
+      onLotsChange(mergeById(loadLots(), parsed.green));
+      updateCuppings(mergeById(loadCuppings(), parsed.cuppings));
       setNotice(t("library.imported", { n: parsed.library.length, g: parsed.green.length, c: parsed.cuppings.length }));
     } catch {
       setNotice(t("library.importFail"));
@@ -368,7 +371,9 @@ function JournalRow({
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
-  const [notes, setNotes] = useState(item.notes ?? "");
+  // Only what was typed here is held; otherwise the box shows what is stored, which another tab may change.
+  const [typed, setNotes] = useState<string | null>(null);
+  const notes = typed ?? item.notes ?? "";
   const days = daysSinceRoast(item.roastedOn);
   const cups = tastesForLot(`library:${item.id}`);
   const last = cups[0];
@@ -402,7 +407,11 @@ function JournalRow({
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          onBlur={() => onPatch({ notes: notes.trim() || undefined })}
+          onBlur={() => {
+              if (typed === null) return;
+              onPatch({ notes: typed.trim() || undefined });
+              setNotes(null);
+            }}
           rows={3}
           placeholder={t("library.notesPh")}
           className="mt-2 w-full rounded-xl bg-card2 px-3 py-2 text-[13px] text-fg outline-none placeholder:text-muted"

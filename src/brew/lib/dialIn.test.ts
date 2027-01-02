@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closestOffset, nextDial, nextMove } from "./dialIn";
+import { nextDial, nextMove } from "./dialIn";
 import type { JournalEntry } from "./journal";
 import type { TasteBalance, TasteStrength } from "../../shared/lib/tasteLog";
 
@@ -21,6 +21,7 @@ function row(
     waterG: 250,
     ratio: 16.7,
     grind: "medium",
+    grindModel: 2,
     setting,
     grinderId: setting != null ? grinderId : undefined,
     taste: balance ? { balance, strength } : undefined,
@@ -75,14 +76,6 @@ describe("nextDial", () => {
   it("uses the latest tasted brew, skipping untasted ones", () => {
     const d = nextDial([row(4, 20), row(3, 20, "bitter")]);
     expect(d?.grind.direction).toBe("coarser");
-  });
-});
-
-describe("closestOffset", () => {
-  it("picks the offset landing nearest the target", () => {
-    expect(closestOffset(22, (o) => 20 + o)).toBe(2);
-    expect(closestOffset(100, (o) => 20 + o)).toBe(3);
-    expect(closestOffset(20, (o) => 20 + o)).toBe(0);
   });
 });
 
@@ -153,9 +146,11 @@ describe("coffeeCalibration", () => {
     expect(sameBand(cal, "v60")).toBe(true);
     expect(coffeeCalibration([row(2, 20, "balanced")], "timemore-c2")?.grindBias).toBeUndefined();
   });
-  it("clamps to the band", () => {
-    expect(biasedSetting(model, 100)).toBe(model.hi);
-    expect(biasedSetting(model, -100)).toBe(Math.max(model.lo, model.grinder.minSafe ?? model.lo));
+  it("passes the chart's range and stops only at the burr-safe stop", () => {
+    expect(biasedSetting(model, 100)).toBe(Math.round(model.at) + 100);
+    expect(biasedSetting(model, -100)).toBe(model.grinder.minSafe ?? 0);
+    const c3s = resolveGrindSetting("timemore-c3s-pro", "v60", "medium")!;
+    expect(biasedSetting(c3s, -100)).toBe(6);
   });
   it("keeps only the strength factor when no grinder matches", () => {
     const cal = coffeeCalibration([row(2, undefined, "balanced", "weak")], undefined);

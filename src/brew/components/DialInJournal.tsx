@@ -140,6 +140,7 @@ export function DialInDetail({
   onApply,
   onGoals,
   showCount = true,
+  card,
 }: {
   coffee: Coffee;
   journal: JournalEntry[];
@@ -147,6 +148,8 @@ export function DialInDetail({
   onGoals: (c: Coffee, flavors: FlavorId[]) => void;
   /** The "Dial-in · N brews" line (the All cups sheet has it in its title). */
   showCount?: boolean;
+  /** The page's own number for this coffee, when the cups' lesson is on it. */
+  card?: { grinderId?: string; to: string; from: string };
 }) {
   const { t } = useI18n();
   const headline = useBrewHeadline();
@@ -160,7 +163,14 @@ export function DialInDetail({
       </div>
     );
   const { points, grindUnit } = dialSeries(rows);
-  const next = nextDial(rows);
+  const learned = nextDial(rows);
+  // The card on the page adds the cups' lesson to today's setting. When that setting has changed since the cup,
+  // the sentence names the card's number, so the two never disagree.
+  const g = learned?.grind;
+  const next =
+    learned && card && g?.kind === "setting" && learned.from.grinderId === card.grinderId && g.toLabel !== card.to
+      ? { ...learned, grind: { ...g, toLabel: card.to, fromLabel: card.from } }
+      : learned;
   const sweet = sweetSpot(rows);
   const latest = rows[0];
   const draw = drawdownHint(rows);

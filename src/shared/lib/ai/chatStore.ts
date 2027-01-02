@@ -1,6 +1,6 @@
 import { stripBlocks } from "./skills/blocks";
 import type { CoachSource } from "./skills/types";
-import { idbAvailable, idbClear, idbDelete, idbGet, idbGetAll, idbPut } from "../idb";
+import { idbAvailable, idbChange, idbDelete, idbDeleteMany, idbGet, idbGetAll, idbPut } from "../idb";
 
 /** Where a snapshot came from. */
 export type CoachAttachmentKind = "studio" | "overlay" | "library" | "live" | "brew";
@@ -87,9 +87,11 @@ export const getChat = (id: string): Promise<CoachChat | undefined> =>
     () => memory.get(id),
   );
 
+const titled = (chat: CoachChat, updatedAt: number): CoachChat => ({ ...chat, title: chat.title || autoTitle(chat.messages), updatedAt });
+
 /** Store a chat, filling in the title from the first user message when it has none. Returns what was stored. */
 export async function saveChat(chat: CoachChat, now = Date.now()): Promise<CoachChat> {
-  const saved: CoachChat = { ...chat, title: chat.title || autoTitle(chat.messages), updatedAt: now };
+  const saved = titled(chat, now);
   memory.set(saved.id, saved);
   await guarded(
     () => idbPut("coachChats", saved),
@@ -106,20 +108,50 @@ export async function deleteChat(id: string): Promise<void> {
   );
 }
 
-export async function deleteAllChats(): Promise<void> {
-  memory.clear();
+/**
+ * Change a chat as it is stored now (another tab may have written to it), in one transaction. Undefined when the
+ * chat is gone: it is never written back. `known` is the caller's copy, used only when chats live in memory.
+ */
+export async function changeChat(
+  id: string,
+  change: (c: CoachChat) => CoachChat,
+  known?: CoachChat,
+  now: number | "keep" = Date.now(),
+): Promise<CoachChat | undefined> {
+  const apply = (c: CoachChat) => titled(change(c), now === "keep" ? c.updatedAt : now);
+  const saved = await guarded(
+    () => idbChange<CoachChat>("coachChats", id, apply),
+    () => {
+      const have = memory.get(id) ?? known;
+      return have && apply(have);
+    },
+  );
+  if (saved) memory.set(id, saved);
+  else memory.delete(id);
+  return saved;
+}
+
+/** Delete these chats only, not one another tab has added since they were listed. */
+export async function deleteChats(ids: string[]): Promise<void> {
+  ids.forEach((id) => memory.delete(id));
   await guarded(
-    () => idbClear("coachChats"),
+    () => idbDeleteMany("coachChats", ids),
     () => undefined,
   );
 }
 
-/** An empty title falls back to the title derived from the first message. */
-export async function renameChat(id: string, title: string): Promise<CoachChat | undefined> {
-  const chat = await getChat(id);
-  if (!chat) return undefined;
-  return saveChat({ ...chat, title: title.trim().slice(0, 80) }, chat.updatedAt);
+/** Delete a chat nobody wrote in: one that has messages by now (from another tab) stays. */
+export async function deleteChatIfEmpty(id: string): Promise<void> {
+  await guarded(
+    async () => void (await idbChange<CoachChat>("coachChats", id, (c) => (c.messages.length ? c : null))),
+    () => undefined,
+  );
+  if (!memory.get(id)?.messages.length) memory.delete(id);
 }
+
+/** An empty title falls back to the title derived from the first message. */
+export const renameChat = (id: string, title: string): Promise<CoachChat | undefined> =>
+  changeChat(id, (c) => ({ ...c, title: title.trim().slice(0, 80) }), undefined, "keep");
 
 let counter = 0;
 const newId = () => `chat-${Date.now().toString(36)}-${(counter++).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;

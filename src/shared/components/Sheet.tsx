@@ -3,14 +3,10 @@ import { createPortal } from "react-dom";
 import { useI18n } from "../../i18n/LocaleContext";
 import { prefersReducedMotion } from "../lib/motion";
 import { shouldDismiss } from "../lib/sheetDrag";
+import { trapFocus } from "../lib/modalFocus";
 
 /** Exit animation length; keep in step with `duration-300` below. */
 const EXIT_MS = 300;
-const FOCUSABLE =
-  'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])';
-
-// Open sheets, top last: only the top one reacts to Escape and Tab.
-const stack: symbol[] = [];
 let lockCount = 0;
 let lockedStyle: { overflow: string; paddingRight: string } | null = null;
 /** Close callbacks of all currently mounted sheets. closeAllSheets() runs them all. */
@@ -87,7 +83,6 @@ export function Sheet({
   const panel = useRef<HTMLDivElement>(null);
   const closing = useRef(false);
   const onCloseRef = useRef(onClose);
-  const sheetMe = useRef<symbol | null>(null);
   onCloseRef.current = onClose;
 
   // Mount / unmount around the enter and exit animations.
@@ -121,7 +116,7 @@ export function Sheet({
     if (closing.current) return;
     closing.current = true;
     setVisible(false);
-    // The mounted effect's cleanup removes this sheet from stack/sheetCloseFns when it unmounts.
+    // The mounted effect's cleanup removes this sheet from the focus stack and sheetCloseFns when it unmounts.
     if (prefersReducedMotion()) onCloseRef.current();
     else closeTimer.current = window.setTimeout(() => onCloseRef.current(), EXIT_MS);
   }, []);
@@ -129,47 +124,13 @@ export function Sheet({
   // Scroll lock, Escape, focus in and back out.
   useEffect(() => {
     if (!mounted) return;
-    const me = Symbol("sheet");
-    sheetMe.current = me;
-    stack.push(me);
     sheetCloseFns.push(close);
     lockScroll();
-    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const p = panel.current;
-    if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => {
-      if (stack[stack.length - 1] !== me) return;
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        close();
-      } else if (e.key === "Tab" && p) {
-        const items = Array.from(p.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null);
-        if (items.length === 0) {
-          e.preventDefault();
-          return;
-        }
-        const first = items[0];
-        const last = items[items.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || active === p)) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && active === last) {
-          e.preventDefault();
-          first.focus();
-        } else if (!p.contains(active)) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
+    const release = trapFocus(panel.current, { onEscape: close });
     return () => {
-      window.removeEventListener("keydown", onKey, true);
-      stack.splice(stack.indexOf(me), 1);
       sheetCloseFns.splice(sheetCloseFns.indexOf(close), 1);
       unlockScroll();
-      if (prev && prev.isConnected) prev.focus({ preventScroll: true });
+      release();
     };
   }, [mounted, close]);
 

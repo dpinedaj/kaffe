@@ -59,7 +59,15 @@ async function run<T>(store: IdbStore, mode: IDBTransactionMode, work: (s: IDBOb
   const db = await openDb();
   return new Promise<T | undefined>((resolve, reject) => {
     const tx = db.transaction(store, mode);
-    const req = work(tx.objectStore(store));
+    let req: IDBRequest<T> | void;
+    try {
+      req = work(tx.objectStore(store));
+    } catch (e) {
+      // What was already asked for (a clear, some puts) must not be committed.
+      tx.abort();
+      reject(e);
+      return;
+    }
     tx.oncomplete = () => resolve(req ? (req.result as T) : undefined);
     tx.onerror = () => reject(tx.error ?? new Error("IndexedDB transaction failed"));
     tx.onabort = () => reject(tx.error ?? new Error("IndexedDB transaction aborted"));
@@ -74,10 +82,44 @@ export async function idbGetAll<T>(store: IdbStore): Promise<T[]> {
   return ((await run<T[]>(store, "readonly", (s) => s.getAll())) ?? []) as T[];
 }
 
+/**
+ * Read one record and write it back in one transaction. A record that is not there is not created; `change`
+ * returning null deletes it. Returns what was stored.
+ */
+export async function idbChange<T extends object>(store: IdbStore, id: string, change: (have: T) => T | null): Promise<T | undefined> {
+  let stored: T | undefined;
+  await run(store, "readwrite", (s) => {
+    const req = s.get(id);
+    req.onsuccess = () => {
+      if (!req.result) return;
+      const next = change(req.result as T);
+      if (next) s.put((stored = next));
+      else s.delete(id);
+    };
+  });
+  return stored;
+}
+
+export const idbDeleteMany = (store: IdbStore, ids: string[]) =>
+  run(store, "readwrite", (s) => ids.forEach((id) => void s.delete(id))).then(() => undefined);
+
 /** Write many records in one transaction (all or none). `clear` empties the store first, in the same transaction. */
 export async function idbPutMany(store: IdbStore, values: object[], clear = false): Promise<void> {
   await run(store, "readwrite", (s) => {
     if (clear) s.clear();
     for (const v of values) s.put(v);
+  });
+}
+
+/**
+ * Read a whole store and write records back in one transaction, so nothing another tab stores in between is lost.
+ * `change` gets what is stored and returns the records to put; if it or a write throws, the store stays as it was.
+ */
+export async function idbUpdate<T>(store: IdbStore, change: (have: T[]) => object[]): Promise<void> {
+  await run(store, "readwrite", (s) => {
+    const all = s.getAll();
+    all.onsuccess = () => {
+      for (const v of change(all.result as T[])) s.put(v);
+    };
   });
 }

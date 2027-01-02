@@ -5,12 +5,13 @@ import { repairDecision, type ReplyRoute } from "../lib/ai/skills/repair";
 import type { CoachSource } from "../lib/ai/skills/types";
 import { buildAgentChatPrompt } from "../lib/ai/coachChat";
 import {
-  deleteAllChats,
+  changeChat,
   deleteChat,
+  deleteChatIfEmpty,
+  deleteChats,
   listChats,
   newChat,
   renameChat,
-  saveChat,
   type CoachArea,
   type CoachAttachment,
   type CoachChat,
@@ -50,6 +51,8 @@ export function useCoachChat(
   const [activeId, setActiveId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** Set when a chat turned out to be deleted in another tab; holds what could not be saved ("" for nothing typed). */
+  const [lost, setLost] = useState<string | null>(null);
   const chatsRef = useRef<CoachChat[]>([]);
   chatsRef.current = chats;
 
@@ -76,16 +79,30 @@ export function useCoachChat(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /** Apply a change to one chat, store it, and keep the list sorted newest first. */
-  const commit = useCallback(async (id: string, change: (c: CoachChat) => CoachChat): Promise<CoachChat | undefined> => {
-    const cur = chatsRef.current.find((c) => c.id === id);
-    if (!cur) return undefined;
-    const saved = await saveChat(change(cur));
-    const next = [saved, ...chatsRef.current.filter((c) => c.id !== id)];
+  /** Drop a chat that is no longer stored and say so, keeping `unsaved` on screen. */
+  const gone = useCallback((id: string, unsaved = "") => {
+    const next = chatsRef.current.filter((c) => c.id !== id);
     chatsRef.current = next;
     setChats(next);
-    return saved;
+    setActiveId((cur) => (cur === id ? null : cur));
+    setLost((cur) => [cur, unsaved].filter(Boolean).join("\n\n"));
   }, []);
+
+  /** Apply a change to one chat as stored, and keep the list sorted newest first. */
+  const commit = useCallback(
+    async (id: string, change: (c: CoachChat) => CoachChat, unsaved?: string): Promise<CoachChat | undefined> => {
+      const saved = await changeChat(id, change, chatsRef.current.find((c) => c.id === id));
+      if (!saved) {
+        gone(id, unsaved);
+        return undefined;
+      }
+      const next = [saved, ...chatsRef.current.filter((c) => c.id !== id)];
+      chatsRef.current = next;
+      setChats(next);
+      return saved;
+    },
+    [gone],
+  );
 
   const active = chats.find((c) => c.id === activeId) ?? null;
 
@@ -101,11 +118,11 @@ export function useCoachChat(
 
   const rename = useCallback(async (id: string, title: string) => {
     const saved = await renameChat(id, title);
-    if (!saved) return;
+    if (!saved) return gone(id);
     const next = chatsRef.current.map((c) => (c.id === id ? saved : c));
     chatsRef.current = next;
     setChats(next);
-  }, []);
+  }, [gone]);
 
   const remove = useCallback(async (id: string) => {
     await deleteChat(id);
@@ -115,12 +132,17 @@ export function useCoachChat(
     setActiveId((cur) => (cur === id ? (next[0]?.id ?? null) : cur));
   }, []);
 
-  const removeAll = useCallback(async () => {
-    await deleteAllChats();
-    chatsRef.current = [];
-    setChats([]);
-    setActiveId(null);
-  }, []);
+  const removeAll = useCallback(
+    async (ids: string[]) => {
+      await deleteChats(ids);
+      setActiveId(null);
+      await reload();
+    },
+    [reload],
+  );
+
+  /** Closing the coach drops the chat nobody wrote in. */
+  const discardEmpty = useCallback(async (id: string) => deleteChatIfEmpty(id), []);
 
   const addAttachment = useCallback(
     (a: CoachAttachment) =>
@@ -129,7 +151,14 @@ export function useCoachChat(
   );
   const removeAttachment = useCallback(
     (index: number) => {
-      if (activeId) void commit(activeId, (c) => ({ ...c, attachments: c.attachments.filter((_, i) => i !== index) }));
+      // By content, not position: the stored list may have changed in another tab.
+      const shown = chatsRef.current.find((c) => c.id === activeId)?.attachments[index];
+      if (!activeId || !shown) return;
+      const key = JSON.stringify(shown);
+      void commit(activeId, (c) => {
+        const at = c.attachments.findIndex((a) => JSON.stringify(a) === key);
+        return { ...c, attachments: c.attachments.filter((_, i) => i !== at) };
+      });
     },
     [activeId, commit],
   );
@@ -150,10 +179,12 @@ export function useCoachChat(
       const chat = active ?? (await create());
       const sentTo = chat.id;
       setError(null);
-      const withUser = await commit(sentTo, (c) => ({
-        ...c,
-        messages: [...c.messages, { role: "user", content: opts.display?.trim() || q, at: Date.now() }],
-      }));
+      const said = opts.display?.trim() || q;
+      const withUser = await commit(
+        sentTo,
+        (c) => ({ ...c, messages: [...c.messages, { role: "user", content: said, at: Date.now() }] }),
+        said,
+      );
       if (!withUser) return;
       setBusyId(sentTo);
       const ctx = withUser.attachments.map(({ kind, label, context }) => ({ kind, label, context }));
@@ -202,7 +233,7 @@ export function useCoachChat(
               ...(noAction ? { noAction: true } : {}),
             },
           ],
-        }));
+        }), `${said}\n\n${reply.text}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : t("coach.fail"));
       } finally {
@@ -228,7 +259,7 @@ export function useCoachChat(
           ...(q ? [{ role: "user" as const, content: q, at: Date.now() }] : []),
           { role: "assistant" as const, content: text, at: Date.now() + 1, ...tag },
         ],
-      }));
+      }), [q, text].filter(Boolean).join("\n\n"));
       setError(null);
     },
     [active, commit, create],
@@ -257,6 +288,9 @@ export function useCoachChat(
     rename,
     remove,
     removeAll,
+    discardEmpty,
+    lost,
+    dismissLost: () => setLost(null),
     addAttachment,
     removeAttachment,
     send,

@@ -1,0 +1,66 @@
+| Mill | Published V60 | 1.9.0 (medium V60) | Gap before | 1.10.0 | Gap after |
+|---|---|---|---|---|---|
+| comandante-c40 | 24–27 | 21 | 3 below | 24 | inside |
+| timemore-c3s-pro | 13–17 | 15 | inside | 15 | inside |
+| timemore-c2 | 13–16 | 18 | 2 above | 15 | inside |
+| 1zpresso-j | none | 2.0.9 | no published number | 2.0.9 | no published number |
+| 1zpresso-zp6 | 4–5 | 3 | wrong unit | 4.0 | inside |
+| 1zpresso-zp6-special | 4–5 | 4 | wrong unit | 4.5 | inside |
+| kingrinder-k6 | 80–100 | 82 | inside | 82 | inside |
+| baratza-encore-esp | 23–25 | 21 | 2 below | 24 | inside |
+| niche-zero | 35–45 | 46 | 1 above | 46 | 1 above |
+| fellow-ode-brew-grinder-gen-2 | 4–5 | 4 | inside | 4 | inside |
+| flair-royal | none | 14.5 | no published number | 14.5 | no published number |
+| wacaco-exagrind | 29–42 | 32 | inside | 32 | inside |
+| cera-cge01 | none | 29 | no published number | 29 | no published number |
+
+All brews, 1.9.0:
+mill	V60 medium	V60 medium-coarse	Chemex	Espresso	burr-safe
+comandante-c40	21	22	29	10	-
+timemore-c3s-pro	15	16	21	-	6
+timemore-c2	18	20	25	-	6
+1zpresso-j	2.0.9	2.2.5	2.9.2	1.0.7	-
+1zpresso-zp6	3	3	5	-	-
+1zpresso-zp6-special	4	4	6	-	-
+kingrinder-k6	82	92	111	32	-
+baratza-encore-esp	21	22.5	26.5	8	-
+niche-zero	46	50	64	24	-
+fellow-ode-brew-grinder-gen-2	4	4.5	6.5	-	-
+flair-royal	14.5	15.5	20	7.5	-
+wacaco-exagrind	32	35	48	11	-
+cera-cge01	29	31	40	15	-
+
+All brews, this code:
+mill	V60 medium	V60 medium-coarse	Chemex	Espresso	burr-safe
+comandante-c40	24	25	29	10	-
+timemore-c3s-pro	15	16	21	-	6
+timemore-c2	15	17	25	-	6
+1zpresso-j	2.0.9	2.2.5	2.9.2	1.0.7	-
+1zpresso-zp6	4.0	4.4	4.8	-	-
+1zpresso-zp6-special	4.5	5.0	6.1	-	-
+kingrinder-k6	82	92	111	32	-
+baratza-encore-esp	24	25.5	26.5	8	-
+niche-zero	46	50	64	24	-
+fellow-ode-brew-grinder-gen-2	4	4.5	6.5	-	-
+flair-royal	14.5	15.5	20	7.5	-
+wacaco-exagrind	32	35	48	11	-
+cera-cge01	29	31	40	15	-
+
+brew	cases	same number	1 notch apart	2 or more notches apart	largest (notches)
+v60 medium	1236	1236	0	0	0
+v60 medium-coarse	1236	819	410	7	6 (bentwood-vertical-63 +3: 682 -> 685)
+chemex medium-coarse	1236	215	407	614	93 (bentwood-vertical-63 -3: 685.5 -> 732)
+aeropress medium	1236	115	300	821	143 (bentwood-vertical-63 +3: 825.5 -> 754)
+frenchpress coarse	1230	319	420	491	130 (bentwood-vertical-63 -3: 1111 -> 1176)
+espresso fine	816	176	249	391	78 (bentwood-vertical-63 -3: 216 -> 177)
+
+the fixtures' mills	brew	1.9.0	now
+comandante-c40 +3	v60 medium	23	23
+comandante-c40 +3	v60 medium-coarse	24	24
+comandante-c40 +3	chemex medium-coarse	33	31
+timemore-c2 +1	v60 medium	19	19
+timemore-c2 +1	v60 medium-coarse	20	21
+timemore-c2 +1	chemex medium-coarse	26	26
+baratza-encore-esp -2	v60 medium	19.5	19.5
+baratza-encore-esp -2	v60 medium-coarse	21	21
+baratza-encore-esp -2	chemex medium-coarse	24.5	25

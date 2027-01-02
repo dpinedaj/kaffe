@@ -29,8 +29,11 @@ export function ColorLog({
   const [value, setValue] = useState("");
   const [on, setOn] = useState(roastDateFor(0));
   const [note, setNote] = useState("");
-  const [fc, setFc] = useState(item.measured?.fcTempC?.toString() ?? "");
-  const [drop, setDrop] = useState(item.measured?.dropTempC?.toString() ?? "");
+  // As with the notes: a box not typed in follows the stored value.
+  const [fcTyped, setFc] = useState<string | null>(null);
+  const [dropTyped, setDrop] = useState<string | null>(null);
+  const fc = fcTyped ?? item.measured?.fcTempC?.toString() ?? "";
+  const drop = dropTyped ?? item.measured?.dropTempC?.toString() ?? "";
   const readings = item.colors ?? [];
   const num = Number(value);
   const valid = value !== "" && Number.isFinite(num) && num >= COLOR_MIN && num <= COLOR_MAX;
@@ -44,6 +47,8 @@ export function ColorLog({
       dropTempC: drop === "" ? undefined : Number(drop),
     });
     onPatch({ colors: [...readings, r], measured });
+    setFc(null);
+    setDrop(null);
     setValue("");
     setNote("");
   }

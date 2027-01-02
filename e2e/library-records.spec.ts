@@ -93,10 +93,10 @@ for (const [locale, words] of [["en", en], ["es", es]] as const) {
       });
 
       if (lg) {
-        test("banner pill with one saved roast", async ({ page }) => {
-          await open(page, locale, [item("Alpha", [])]);
+        test("banner pill counts Library entries, not roasts", async ({ page }) => {
+          await open(page, locale, [item("Alpha", [roast("a"), roast("b")])]);
           const banner = page.getByTestId("roast-banner");
-          await expect(banner.getByRole("button", { name: words["rlog.countOne"], exact: true })).toBeVisible();
+          await expect(banner.getByRole("button", { name: words["plan.roastsPill"].replace("{n}", "1"), exact: true })).toBeVisible();
           await shot(page, `banner-${tag}`);
         });
       }

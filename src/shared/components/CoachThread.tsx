@@ -225,6 +225,23 @@ export function CoachThread({
             {busyId && busyId === chat.activeId && <p className="text-[13px] text-muted">{t("coach.asking")}</p>}
             <div ref={end} />
           </div>
+          {chat.lost !== null && (
+            <div role="alert" className="mb-2 rounded-lg bg-card2 px-3 py-2 text-[13px] text-orange">
+              <p>{t(chat.lost ? "coach.chatGoneCopy" : "coach.chatGone")}</p>
+              {chat.lost && (
+                <textarea
+                  readOnly
+                  aria-label={t("coach.unsavedLabel")}
+                  value={chat.lost}
+                  rows={4}
+                  className="mt-1.5 w-full rounded bg-ink px-2 py-1 text-fg outline-none"
+                />
+              )}
+              <button type="button" className="min-h-6 text-[12px] font-semibold text-accent-ink" onClick={chat.dismissLost}>
+                {t("coach.dismiss")}
+              </button>
+            </div>
+          )}
           {chat.error && <p className="mb-2 text-[13px] text-orange">{chat.error}</p>}
           {busy && busyId !== chat.activeId && <p className="mb-2 text-[12px] text-muted">{t("coach.busyOther")}</p>}
           {/* The composer stays pinned to the bottom of the panel while the thread scrolls. */}

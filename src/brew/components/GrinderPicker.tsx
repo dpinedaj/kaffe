@@ -86,7 +86,7 @@ export function GrinderPicker({
                       text={t(espressoOnly ? "grinders.nEspresso" : "grinders.n", { n: pool.length })}
                     />{" "}
                     <Info title={t("grinders.label")}>
-                      <p>{t("grinders.help")}</p>
+                      <p>{t("grinders.pickerHelp")}</p>
                     </Info>
                   </div>
                 </div>

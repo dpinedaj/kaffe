@@ -59,7 +59,7 @@ export default function CoachHost({
   }, [chat.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function close() {
-    if (chat.active && chat.active.messages.length === 0) await chat.remove(chat.active.id);
+    if (chat.active && chat.active.messages.length === 0) await chat.discardEmpty(chat.active.id);
     onClose();
   }
 

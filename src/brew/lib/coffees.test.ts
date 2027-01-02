@@ -1,3 +1,4 @@
+import { applyBackup, buildBackup, parseBackup, serializeBackup } from "../../shared/lib/backup";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { TasteEntry } from "../../shared/lib/tasteLog";
 import {
@@ -274,5 +275,35 @@ describe("roastedAtFor", () => {
   it("lands on the same calendar day when added as a coffee", () => {
     const { coffee } = addCoffeeFromRoast({ roastId: "x", name: "n", roastedAt: roastedAtFor({ roastedOn: "2026-03-05" }) }, []);
     expect(coffee.bag.roastedOn).toBe("2026-03-05");
+  });
+});
+
+describe("a coffee's kept grinder offset", () => {
+  const coffee = {
+    id: "c1",
+    name: "A",
+    bag: { roastStyle: "medium", process: "washed", flavors: [] },
+    createdAt: "2026-12-01T00:00:00Z",
+    last: { method: "v60", grinderId: "kingrinder-k6", otherOffsets: { "comandante-c40": 3 } },
+  };
+  const memory = (init: Record<string, string>) => {
+    const m = new Map(Object.entries(init));
+    return {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+      removeItem: (k: string) => void m.delete(k),
+    };
+  };
+
+  it("survives a backup file, replaced or merged", async () => {
+    const file = serializeBackup(buildBackup(memory({ "kaffe.coffees.v1": JSON.stringify([coffee]) })));
+    const parsed = parseBackup(file);
+    if (!parsed.ok) throw new Error(parsed.error);
+    for (const mode of ["replace", "merge"] as const) {
+      const target = memory({});
+      await applyBackup(target, parsed.backup, mode);
+      const [stored] = JSON.parse(target.getItem("kaffe.coffees.v1")!);
+      expect(normalizeCoffee(stored)?.last, mode).toEqual(coffee.last);
+    }
   });
 });

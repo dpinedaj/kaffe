@@ -1,4 +1,4 @@
-// Roast records: one journey per acceptance criterion in DISCOVERY.md (1-10), on the real built app (card t_5e19f18b).
+// Roast records: one journey per acceptance criterion (1-10), on the real built app.
 // factory-e2e runs every test on desktop (1280), tablet (834) and phone (412).
 const { test, expect } = require(process.env.NODE_PATH ? `${process.env.NODE_PATH}/@playwright/test` : '@playwright/test')
 const fs = require('node:fs')
@@ -20,14 +20,14 @@ const EN = {
   locale: 'en', plan: 'Plan', live: 'Live', now: 'Roast this now', newRoast: 'New roast', save: 'Save to library',
   markCc: 'Mark colour change', done: 'Done', none: 'No profile (clock only)', noName: 'Roast', library: 'Library',
   fc: 'First crack', cc: 'Colour change', end: 'End', records: 'Roast records', roasts: '2 roasts',
-  one: '1 roast', two: '2 roasts', liveDtr: 'DTR now', markedFc: 'First crack (your mark)', logFile: 'Imported log: ', logFc: 'First crack in the log',
+  one: '1 roast', two: '2 roasts', pillOne: '1 in Library', pillTwo: '2 in Library', charge: 'Charge', liveDtr: 'DTR now', markedFc: 'First crack (your mark)', logFile: 'Imported log: ', logFc: 'First crack in the log',
   sumMark: 'First crack (your mark)', sumStop: 'Roast time', sumDtr: 'DTR at stop', sumCc: 'Colour change (your mark): ',
 }
 const ES = {
   locale: 'es', plan: 'Planear', live: 'En vivo', now: 'Tostar ahora', newRoast: 'Nuevo tueste',
   markCc: 'Marcar cambio de color', done: 'Listo', none: 'Sin perfil (solo reloj)', noName: 'Tueste', library: 'Biblioteca',
   fc: 'Primer crack', cc: 'Cambio de color', end: 'Final', records: 'Registros de tuestes', roasts: '2 tuestes',
-  one: '1 tueste', two: '2 tuestes', liveDtr: 'DTR ahora', markedFc: 'Primer crack (tu marca)', logFile: 'Log importado: ', logFc: 'Primer crack en el log',
+  one: '1 tueste', two: '2 tuestes', pillOne: '1 en Biblioteca', pillTwo: '2 en Biblioteca', charge: 'Carga', liveDtr: 'DTR ahora', markedFc: 'Primer crack (tu marca)', logFile: 'Log importado: ', logFc: 'Primer crack en el log',
   sumMark: 'Primer crack (tu marca)', sumStop: 'Tiempo de tueste', sumDtr: 'DTR al detener', sumCc: 'Cambio de color (tu marca): ',
 }
 
@@ -90,6 +90,7 @@ async function roastNow(page, w = EN) {
 /** Start, Charge, optionally the two marks, then Done. More than a second passes between steps so every time differs. */
 async function drive(page, { cc = true, fc = true, doubleDone = false, w = EN } = {}) {
   await primary(page).click() // Start
+  await expect(primary(page)).toHaveText(w.charge) // a second tap in the same instant is not counted
   await primary(page).click() // Charge
   await page.waitForTimeout(1100)
   if (cc) await button(page, w.markCc).click()
@@ -404,14 +405,14 @@ test('AC10: the same journey in Spanish has Spanish labels and names', async ({ 
   await shot(page, info, 'ac10-library')
 })
 
-/* ---------- Library wording (t_373f582b): W1 singular count, W2 DTR label, W3 imported log ---------- */
+/* ---------- Library wording: W1 singular count, W2 DTR label, W3 imported log ---------- */
 
 /** The count at the end of a row's second line, whole: "1 roasts" does not match "1 roast". */
 const countIn = (row, text) => row.getByText(new RegExp(`· ${text}$`))
 const pill = (page, name) => page.getByTestId('roast-banner').getByRole('button', { name, exact: true })
 
 for (const w of [EN, ES]) {
-  test(`W1 ${w.locale}: one roast reads "${w.one}", two read "${w.two}", in the Library row and the desktop banner`, async ({ page }, info) => {
+  test(`W1 ${w.locale}: one roast reads "${w.one}", two read "${w.two}", in the Library row; the desktop banner counts Library entries`, async ({ page }, info) => {
     await open(page, w)
     await roastNow(page, w)
     await drive(page, { w })
@@ -421,7 +422,7 @@ for (const w of [EN, ES]) {
     await shot(page, info, `w1-${w.locale}-one-row`)
     if (wide(page)) {
       await goTo(page, w.plan)
-      await expect(pill(page, w.one)).toBeVisible()
+      await expect(pill(page, w.pillOne)).toBeVisible()
       await shot(page, info, `w1-${w.locale}-one-pill`)
     }
 
@@ -434,7 +435,7 @@ for (const w of [EN, ES]) {
     await shot(page, info, `w1-${w.locale}-two-row`)
     if (wide(page)) {
       await goTo(page, w.plan)
-      await expect(pill(page, w.one)).toBeVisible()
+      await expect(pill(page, w.pillOne)).toBeVisible()
     }
 
     // A second entry (a roast with no profile): the pill says two.
@@ -448,7 +449,7 @@ for (const w of [EN, ES]) {
     await expect(countIn(rows(page), w.one)).toHaveCount(1)
     if (wide(page)) {
       await goTo(page, w.plan)
-      await expect(pill(page, w.two)).toBeVisible()
+      await expect(pill(page, w.pillTwo)).toBeVisible()
       await shot(page, info, `w1-${w.locale}-two-pill`)
     }
   })
