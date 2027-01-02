@@ -102,7 +102,11 @@ export function ChatList({ chat, onPicked }: { chat: ReturnType<typeof useCoachC
         <button
           type="button"
           className="mt-2 text-[12px] text-red"
-          onClick={() => window.confirm(t("coach.deleteAllConfirm", { n: chat.chats.length })) && void chat.removeAll()}
+          onClick={() => {
+            // The ones counted in the question: another tab may save more while it is open.
+            const ids = chat.chats.map((c) => c.id);
+            if (window.confirm(t("coach.deleteAllConfirm", { n: ids.length }))) void chat.removeAll(ids);
+          }}
         >
           {t("coach.deleteAll")}
         </button>

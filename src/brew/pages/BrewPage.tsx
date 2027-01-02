@@ -1,9 +1,11 @@
+import { seeOtherTabs, useOtherTabs } from "../../shared/hooks/useOtherTabs";
 import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AllBrewersGrid, BrewerCard } from "../components/BrewerStrip";
 import { CupDots, DialInDetail, useNextShort } from "../components/DialInJournal";
 import { scaleConnected, useScale } from "../hooks/useScale";
 import { ScrollFade } from "../../shared/components/ScrollFade";
 import { loadRecentBrewers, saveRecentBrewers, stripBrewers, withRecentBrewer } from "../lib/recentBrewers";
+import { applyEdits } from "../../shared/lib/applyEdits";
 import { KITCHEN_EVENT } from "../../shared/lib/kitchen";
 import BrewRecipeSheet from "../components/BrewRecipeSheet";
 import { cupLot, offerSaveCoffee } from "../lib/afterSave";
@@ -25,6 +27,8 @@ import {
   lastTasteFor,
   loadCoffees,
   lotOf,
+  offsetOf,
+  offsetsFor,
   newCoffeeId,
   removeCoffee,
   roastedAtFor,
@@ -32,7 +36,7 @@ import {
   upsertCoffee,
   type Coffee,
 } from "../lib/coffees";
-import { biasedSetting, closestOffset, coffeeCalibration, nextDial, sameBand } from "../lib/dialIn";
+import { biasedSetting, coffeeCalibration, nextDial, sameBand } from "../lib/dialIn";
 import { journalForLot, loadJournal, recordBrew, recordExtract, recordTaste, removeJournalForLot, withTasteNotes, type JournalEntry } from "../lib/journal";
 import { importPackExtras, packExtras } from "../lib/brewPack";
 import { ratioFactor, tasteTips } from "../lib/taste";
@@ -97,6 +101,7 @@ import {
   downloadText,
   importRecipes,
   loadMine,
+  newRecipeId,
   mineForMethod,
   recipeFileName,
   removeMine,
@@ -133,14 +138,18 @@ import {
   type RoastStyleId,
 } from "../../shared/lib/knowledge";
 import { GrinderPicker } from "../components/GrinderPicker";
+import { GrindSettingControl } from "../components/GrindSettingControl";
+import { localClicks } from "../components/grindText";
 import {
   grindNoteWithSetting,
   grinderById,
   grinderFitsMethod,
-  loadGrinderOffset,
+  adoptCoffeeOffset,
+  loadCorrection,
+  type Correction,
+  nudgeCorrection,
   loadKitchenGrinder,
-  saveGrinderOffset,
-  OFFSET_MAX,
+  saveCorrection,
   formatSetting,
   resolveGrindSetting,
   saveKitchenGrinder,
@@ -206,7 +215,7 @@ export default function BrewPage({
 
   const [kitchenM, setKitchenM] = useState<number | undefined>(() => loadKitchenAltitudeM());
   const [grinderId, setGrinderId] = useState<string | undefined>(() => loadKitchenGrinder());
-  const [grinderOffset, setGrinderOffset] = useState<number>(() => loadGrinderOffset(loadKitchenGrinder()));
+  const [correction, setCorrection] = useState(() => loadCorrection(loadKitchenGrinder()));
   const [scaleAuto, setScaleAuto] = useState(loadScaleAutoStart);
   const [waterChoice, setWaterChoiceState] = useState<WaterChoice>(loadWaterChoice);
   const water = queryWater(waterChoice);
@@ -241,7 +250,8 @@ export default function BrewPage({
   }, [source, setSource]);
   const [grindOffKey, setGrindOffKey] = useState<string>();
   const [ratioOffKey, setRatioOffKey] = useState<string>();
-  const [pendingSetting, setPendingSetting] = useState<number>();
+  // "Brew this again": the setting that brew really used, shown as it was, without touching the saved correction.
+  const [pinned, setPinned] = useState<{ value: number; method: BrewMethod; grinderId?: string; doseG: number }>();
   const [timerOpen, setTimerOpen] = useState(false);
   const recipeRef = useRef<HTMLElement>(null);
   const [bag, setBag] = useState<BrewBag>(() => loadBrewBag());
@@ -283,6 +293,9 @@ export default function BrewPage({
   const [dialOpen, setDialOpen] = useState(false);
   const [brewerOpen, setBrewerOpen] = useState(false);
   const [grindOpen, setGrindOpen] = useState(false);
+  // What "Use {n}" replaced, offered back until the view is left.
+  const [undo, setUndo] = useState<{ grinderId: string; correction: Correction }>();
+  useEffect(() => setUndo(undefined), [grindOpen, kitchenOpen, coffeeId, grinderId]);
   const [timerSheetOpen, setTimerSheetOpen] = useState(false);
   const scaleOn = scaleConnected(useScale());
   const nextShort = useNextShort();
@@ -294,11 +307,41 @@ export default function BrewPage({
     return () => window.removeEventListener(KITCHEN_EVENT, open);
   }, []);
   const md = useMediaQuery("(min-width: 768px)");
+  const touch = useMediaQuery("(pointer: coarse)");
   const [openStep, setOpenStep] = useState<string | null>(null);
   const [packNote, setPackNote] = useState<string | null>(null);
   const activeCoffee = coffees.find((c) => c.id === coffeeId);
 
+  // Another tab saved or merged: take its lists, so the next save here keeps what it stored.
+  /** Recipes another tab deleted: an open sheet must not bring one back by saving it. */
+  const goneMine = useRef(new Set<string>());
+  useOtherTabs("kaffe.brew.mine.v1", () => {
+    const next = loadMine();
+    for (const r of mineItems) if (!next.some((n) => n.id === r.id)) goneMine.current.add(r.id);
+    setMineItems(next);
+  });
+  useOtherTabs("kaffe.coffees.v1", () => {
+    const next = loadCoffees();
+    setCoffees(next);
+    if (sheetCoffee.current) sheetCoffee.current = next.find((c) => c.id === sheetCoffee.current?.id);
+    if (!activeCoffee) return;
+    const now = next.find((c) => c.id === activeCoffee.id);
+    if (!now) {
+      setCoffeeId(undefined);
+      setEditingCoffee(false);
+    } else if (JSON.stringify(now.bag) !== JSON.stringify(activeCoffee.bag)) {
+      // The bag on screen is saved back with the coffee, so it has to be the newer one.
+      setBag(now.bag);
+    }
+  });
+  useOtherTabs("kaffe.journal.v1", () => setJournal(loadJournal()));
+  useOtherTabs("kaffe.taste.v1", () => setTastes(loadTastes()));
+
   const attachKey = attachKeyOf(attach);
+  // What the reset below reads of the roast. The Library changing around it (a rename, another tab's save) must not
+  // throw away the dose, ratio or recipe chosen here.
+  const attached = resolveSnap(attach, studioSnap, library);
+  const attachedSig = JSON.stringify([attached?.brew, attached?.roastedOn, attached?.drinkPlan, attached?.roastStyle]);
   useEffect(() => {
     const next = resolveSnap(attach, studioSnap, library);
     setMethod(defaultMethod(next?.brew ?? "filter"));
@@ -308,7 +351,8 @@ export default function BrewPage({
     setRatio(undefined);
     setTechnique(undefined);
     setMineId(undefined);
-  }, [attachKey, attach, studioSnap, library]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attachKey, attach, attachedSig]);
 
   function setDose(next: number | undefined) {
     setDoseTyped(next);
@@ -543,36 +587,42 @@ export default function BrewPage({
     const next = id || undefined;
     setGrinderId(next);
     saveKitchenGrinder(next);
-    setGrinderOffset(loadGrinderOffset(next));
+    setCorrection(activeCoffee && usingBag ? coffeeCorrection(activeCoffee, next) : loadCorrection(next));
+    setPinned(undefined);
   }
 
-  function patchOffset(delta: number) {
-    setGrindOffKey(dialKey);
-    const next = Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, grinderOffset + delta));
-    setGrinderOffset(next);
-    saveGrinderOffset(grinderId, next);
+  function setGrindCorrection(next: Correction) {
+    setCorrection(next);
+    saveCorrection(grinderId, next);
+    setPinned(undefined);
+    setUndo(undefined);
   }
 
-  const grindAt = (offsetSteps: number) =>
-    resolveGrindSetting(grinderId, method, shown.grind, {
-      coffeeG: shown.coffeeG,
-      cardDoseG: shown.cardDoseG,
-      nudgeT: shown.grindNudgeT,
-      offsetSteps,
-    });
-  const baseGrind = grindAt(grinderOffset);
+  function patchCorrection(dir: -1 | 1) {
+    if (!baseGrind) return;
+    setGrindCorrection(nudgeCorrection(baseGrind, correction, dir));
+  }
+
+  function takeKaffeNumber() {
+    if (!grinderId) return;
+    setGrindCorrection({ d: 0 });
+    setUndo({ grinderId, correction });
+  }
+
+  const baseGrind = resolveGrindSetting(grinderId, method, shown.grind, {
+    coffeeG: shown.coffeeG,
+    cardDoseG: shown.cardDoseG,
+    nudgeT: shown.grindNudgeT,
+    correction,
+  });
   const autoBias = calibHere?.grindBias != null && baseGrind && grindOffKey !== dialKey ? calibHere.grindBias : undefined;
-  const grindSetting = autoBias != null && baseGrind ? withSettingAt(baseGrind, biasedSetting(baseGrind, autoBias)) : baseGrind;
-  // "Brew this again" picks the grinder offset whose setting lands nearest the old brew's.
-  useEffect(() => {
-    if (pendingSetting == null) return;
-    const off = closestOffset(pendingSetting, (o) => grindAt(o)?.at);
-    setGrinderOffset(off);
-    saveGrinderOffset(grinderId, off);
-    setPendingSetting(undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingSetting]);
-  const grindShown = grindNoteWithSetting(shown.grindNote, grindSetting);
+  const again =
+    pinned && pinned.method === method && pinned.grinderId === grinderId && Math.abs(shown.coffeeG - pinned.doseG) < 0.5
+      ? pinned.value
+      : undefined;
+  const moved = again ?? (autoBias != null && baseGrind ? biasedSetting(baseGrind, autoBias) : undefined);
+  const grindSetting = moved != null && baseGrind ? withSettingAt(baseGrind, moved) : baseGrind;
+  const grindShown = localClicks(grindNoteWithSetting(shown.grindNote, grindSetting), locale);
   const settingValue = grindSetting
     ? formatSetting(grindSetting.at, grindSetting.grinder.kind, grindSetting.grinder)
     : undefined;
@@ -588,6 +638,27 @@ export default function BrewPage({
     [shown.steps, shown.grind, locale, settingValue, settingClicks],
   );
   const kitchenGrinder = grinderById(grinderId);
+  // The big number differs from "Your setting" only by a lesson from tasted cups, or by "Brew this again".
+  const yours = baseGrind ? formatSetting(baseGrind.at, baseGrind.grinder.kind, baseGrind.grinder) : undefined;
+  const moveLine = (() => {
+    if (!baseGrind || settingValue == null || settingValue === yours) return undefined;
+    if (again != null) return { line: t("grinders.thatBrew", { n: settingValue }), tile: t("grinders.tileThatBrew", { n: yours! }) };
+    const cup = calibHere?.from.taste?.balance;
+    if (cup === "sour") return { line: t("grinders.lessonSour", { n: settingValue }), tile: t("grinders.tileSour", { n: yours! }) };
+    if (cup === "bitter") return { line: t("grinders.lessonBitter", { n: settingValue }), tile: t("grinders.tileBitter", { n: yours! }) };
+    return { line: t("grinders.lessonCups", { n: settingValue }), tile: t("grinders.tileCups", { n: yours! }) };
+  })();
+  const kaffeValue = baseGrind ? formatSetting(baseGrind.kaffe, baseGrind.grinder.kind, baseGrind.grinder) : undefined;
+  const tileNote = moveLine?.tile ?? (yours !== kaffeValue ? t("grinders.tileYours", { n: kaffeValue! }) : undefined);
+  const restoreSetting =
+    undo && undo.grinderId === grinderId && baseGrind && !correction.d
+      ? resolveGrindSetting(grinderId, method, shown.grind, {
+          coffeeG: shown.coffeeG,
+          cardDoseG: shown.cardDoseG,
+          nudgeT: shown.grindNudgeT,
+          correction: undo.correction,
+        })
+      : undefined;
 
   async function importKpro(file: File) {
     try {
@@ -679,7 +750,15 @@ export default function BrewPage({
     setSheet(cloneFromCard(card, t("brew.myName", { name })));
   }
 
-  function saveSheet(next: UserBrewRecipe) {
+  async function saveSheet(draft: UserBrewRecipe) {
+    const stored = loadMine().find((r) => r.id === draft.id);
+    // `sheet` is the recipe as it was when the form opened.
+    let next = sheet && stored ? applyEdits(sheet, draft, stored) : draft;
+    if (goneMine.current.has(next.id) && !stored) {
+      if (!window.confirm(t("tabs.deletedElsewhere"))) return;
+      await seeOtherTabs();
+      next = { ...next, id: newRecipeId() };
+    }
     const items = upsertMine(next);
     setMineItems(items);
     setMethod(next.method);
@@ -741,6 +820,12 @@ export default function BrewPage({
   }
 
   const selectValue = attach.kind === "library" ? attach.id : attach.kind;
+  /** The mill's correction with coffee `c` in use; `c` may still carry an offset saved up to 1.9. */
+  function coffeeCorrection(c: Coffee, id: string | undefined): Correction {
+    const otherStoresZero = coffees.some((o) => o.id !== c.id && offsetOf(o.last, id) === 0);
+    return adoptCoffeeOffset(id, offsetOf(c.last, id), otherStoresZero);
+  }
+
   function pickCoffee(c: Coffee) {
     setCoffeeId(c.id);
     setBag(c.bag);
@@ -758,9 +843,8 @@ export default function BrewPage({
     else if (l.technique && mode === "tuned") setTechnique(l.technique);
     setGrinderId(l.grinderId);
     saveKitchenGrinder(l.grinderId);
-    const off = l.grinderOffset ?? loadGrinderOffset(l.grinderId);
-    setGrinderOffset(off);
-    saveGrinderOffset(l.grinderId, off);
+    setCorrection(coffeeCorrection(c, l.grinderId));
+    setPinned(undefined);
   }
 
   /**
@@ -784,6 +868,8 @@ export default function BrewPage({
     setDose(entry.doseG);
     setGrinderId(entry.grinderId);
     saveKitchenGrinder(entry.grinderId);
+    setCorrection(coffeeCorrection(c, entry.grinderId));
+    setPinned(undefined);
     const next = nextDial(journalForLot(lotOf(c.id), journal));
     if (mode.suggestion && next) {
       setRatio(next.ratio.to);
@@ -794,7 +880,9 @@ export default function BrewPage({
       const key = next ? `${next.from.lot}|${next.from.at}` : undefined;
       setGrindOffKey(key);
       setRatioOffKey(key);
-      if (entry.setting != null) setPendingSetting(entry.setting);
+      if (entry.setting != null) {
+        setPinned({ value: entry.setting, method: entry.method, grinderId: entry.grinderId, doseG: entry.doseG });
+      }
     }
     // The saved coffee stays in use; close the sheet it came from and bring the updated recipe into view.
     if (roastTab === "profile") setRoastTab("bag");
@@ -836,20 +924,23 @@ export default function BrewPage({
     if (c.id === coffeeId && !c.archived) setCoffeeId(undefined);
   }
 
-  function deleteCoffee(c: Coffee) {
+  async function deleteCoffee(c: Coffee) {
     if (!window.confirm(t("coffees.confirmDelete"))) return;
-    setCoffees(removeCoffee(c.id, coffees));
-    setJournal(removeJournalForLot(lotOf(c.id), journal));
-    if (c.id === coffeeId) setCoffeeId(undefined);
+    // Another tab may have saved while the question was on screen: remove from what is stored now.
+    await seeOtherTabs();
+    setCoffees(removeCoffee(c.id));
+    setJournal(removeJournalForLot(lotOf(c.id)));
+    setCoffeeId((now) => (now === c.id ? undefined : now));
   }
 
-  function lastUsed(): Coffee["last"] {
+  /** `of` is the saved coffee being brewed: an offset it carries from 1.9 stays with it. */
+  function lastUsed(of?: Coffee): Coffee["last"] {
     return {
       method,
       mineId: mine?.id,
       technique: mine ? undefined : shown.technique,
       grinderId,
-      grinderOffset: grinderId ? grinderOffset : undefined,
+      ...offsetsFor(of?.last, grinderId),
     };
   }
 
@@ -982,7 +1073,7 @@ export default function BrewPage({
 
   /** A brew finished or a cup was tasted: remember what was used with this coffee. */
   function rememberLast() {
-    if (activeCoffee && usingBag) setCoffees(upsertCoffee({ ...activeCoffee, last: lastUsed() }, coffees));
+    if (activeCoffee && usingBag) setCoffees(upsertCoffee({ ...activeCoffee, last: lastUsed(activeCoffee) }, coffees));
   }
 
   const lastCup = activeCoffee && usingBag && !editingCoffee ? lastTasteFor(lotOf(activeCoffee.id), tastes) : undefined;
@@ -993,6 +1084,33 @@ export default function BrewPage({
   const brewTitle = `${methodInfo?.name ?? method}${
     mine ? ` · ${mine.name}` : shown.technique ? ` · ${techniques.find((x) => x.id === shown.technique)?.name ?? ""}` : ""
   }`;
+
+  /**
+   * The brew the timer is running, as it was when it opened: a recipe or coffee changed or deleted in another tab
+   * does not move the steps under a running clock, and what is recorded is what was brewed.
+   */
+  const timerBrew = useRef<ReturnType<typeof brewForTimer> | null>(null);
+  function brewForTimer() {
+    return {
+      entry: journalEntry(),
+      coffeeId: activeCoffee && usingBag ? activeCoffee.id : undefined,
+      last: lastUsed(activeCoffee && usingBag ? activeCoffee : undefined),
+      props: {
+        method,
+        title: brewTitle,
+        subtitle: `${shown.coffeeG} g · ${shown.waterG + (shown.bypassG ?? 0)} g · ${shown.kettleC.toFixed(0)} °C · ${grindLabel(shown.grind, t)}${
+          grindSetting ? ` · ${localClicks(grindSetting.label, locale)}` : ""
+        }`,
+        about: aboutRecipe,
+        steps,
+        totalS: shown.timeS,
+        doseG: shown.coffeeG,
+        waterG: shown.waterG + (shown.bypassG ?? 0),
+      },
+    };
+  }
+  if (!timerOpen) timerBrew.current = null;
+  else timerBrew.current ??= brewForTimer();
 
   // The recipe carousel: the suggested technique first, then the rest, then My recipes, then community ones.
   const selKey = mine ? `mine:${mine.id}` : `tech:${shown.technique ?? ""}`;
@@ -1780,30 +1898,31 @@ export default function BrewPage({
       <GrinderPicker value={grinderId} onChange={patchGrinder} method={method} />
     </Row>
   );
-  const offsetRow = (
-    <Row dense inline label={t("grinders.offset")} last>
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          aria-label="-"
-          disabled={grinderOffset <= -OFFSET_MAX}
-          onClick={() => patchOffset(-1)}
-          className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
-        >
-          −
-        </button>
-        <span className="w-8 text-center text-[14px] tabular-nums">{grinderOffset > 0 ? `+${grinderOffset}` : grinderOffset}</span>
-        <button
-          type="button"
-          aria-label="+"
-          disabled={grinderOffset >= OFFSET_MAX}
-          onClick={() => patchOffset(1)}
-          className="h-7 w-7 rounded-full bg-card2 text-[16px] disabled:opacity-30"
-        >
-          +
-        </button>
-      </div>
-    </Row>
+  const settingRow = (last: boolean) =>
+    baseGrind && (
+      <GrindSettingControl
+        key={`${grinderId}-${method}`}
+        base={baseGrind}
+        current={correction}
+        compact={lg && !touch}
+        last={last}
+        methodName={methodInfo?.name ?? method}
+        lesson={moveLine?.line}
+        restore={
+          undo && restoreSetting
+            ? {
+                value: formatSetting(restoreSetting.at, restoreSetting.grinder.kind, restoreSetting.grinder),
+                run: () => setGrindCorrection(undo.correction),
+              }
+            : undefined
+        }
+        onNudge={patchCorrection}
+        onSet={setGrindCorrection}
+        onUse={takeKaffeNumber}
+      />
+    );
+  const noGrinderNote = !kitchenGrinder && (
+    <p className="px-4 pt-2 pb-2.5 text-[13px] leading-[1.45] text-muted">{t("grinders.choose")}</p>
   );
   const grinderWarn =
     kitchenGrinder && !grinderFitsMethod(kitchenGrinder, method) ? (
@@ -1838,8 +1957,9 @@ export default function BrewPage({
         <Row inline label={t("scale.autoStart")} hint={<Info title={t("scale.autoStart")}><p>{t("scale.autoStartHelp")}</p></Info>}>
           {autoStartToggle}
         </Row>
-        {grinderRow(!grindSetting)}
-        {grindSetting && offsetRow}
+        {grinderRow(!baseGrind)}
+        {settingRow(true)}
+        {noGrinderNote}
       </Card>
       {grinderWarn}
       {boilWarn}
@@ -1973,7 +2093,7 @@ export default function BrewPage({
             {autoBias != null && grindSetting && (
               <p>
                 {t("brew.dial.grind", {
-                  to: grindSetting.label.split(" · ")[0],
+                  to: localClicks(grindSetting.label.split(" · ")[0], locale),
                   bias: autoBias > 0 ? `+${autoBias}` : String(autoBias),
                 })}{" "}
                 <button type="button" className="font-semibold underline" onClick={() => setGrindOffKey(dialKey)}>
@@ -2141,7 +2261,7 @@ export default function BrewPage({
   // Grind · dial-in: the last cups of this coffee and the journal's next-brew suggestion, one tap from the card.
   // The setting leads (it is the number you turn the grinder to), so it never truncates away behind the grinder's
   // name; the name and the grind size sit on a smaller line under it.
-  const grindHead = grindSetting ? grindSetting.label.split(" · ")[0] : grindLabel(shown.grind, t);
+  const grindHead = grindSetting ? localClicks(grindSetting.label.split(" · ")[0], locale) : grindLabel(shown.grind, t);
   const grindSub = grindSetting ? `${grindSetting.grinder.name} · ${grindLabel(shown.grind, t)}` : "";
   const dialShort = dialNext ? nextShort(dialNext) : undefined;
   function applyNext() {
@@ -2199,10 +2319,13 @@ export default function BrewPage({
         {t("dial.saveFirst")} <span aria-hidden="true">›</span>
       </button>
     );
-  const grindRows = (
+  // Sheets keep the Grinder row first; the short desktop card leads with the setting, so its words show unscrolled.
+  const grindRows = (controlFirst: boolean) => (
     <>
-      {grinderRow(!grindSetting)}
-      {grindSetting && offsetRow}
+      {controlFirst && settingRow(false)}
+      {grinderRow(!baseGrind)}
+      {!controlFirst && settingRow(true)}
+      {noGrinderNote}
     </>
   );
 
@@ -2284,7 +2407,14 @@ export default function BrewPage({
                 </div>,
               )}
               <div className="min-h-0 flex-1 overflow-y-auto pb-4">
-                <DialInDetail coffee={activeCoffee} journal={withTasteNotes(journal, tastes)} onApply={applyDial} onGoals={setCoffeeGoals} showCount={false} />
+                <DialInDetail
+                  coffee={activeCoffee}
+                  journal={withTasteNotes(journal, tastes)}
+                  onApply={applyDial}
+                  onGoals={setCoffeeGoals}
+                  showCount={false}
+                  card={autoBias != null && again == null && settingValue != null && yours != null ? { grinderId, to: settingValue, from: yours } : undefined}
+                />
               </div>
             </>
           )}
@@ -2315,7 +2445,7 @@ export default function BrewPage({
               <div className="text-[22px] leading-tight font-bold tabular-nums">{grindHead}</div>
               {grindSub && <div className="mt-0.5 text-[13px] text-muted">{grindSub}</div>}
             </div>
-            <Card>{grindRows}</Card>
+            <Card>{grindRows(false)}</Card>
             {grinderWarn}
             <div className="px-2">{dialEl}</div>
           </>,
@@ -2467,23 +2597,17 @@ export default function BrewPage({
 
       {kitchenOpen && sheetShell("brew.kitchenSetup", "brew-kitchen-title", () => setKitchenOpen(false), kitchenRows)}
 
-      {timerOpen && (
+      {timerBrew.current && (
         <BrewTimer
-          method={method}
-          title={brewTitle}
-          subtitle={`${shown.coffeeG} g · ${shown.waterG + (shown.bypassG ?? 0)} g · ${shown.kettleC.toFixed(0)} °C · ${grindLabel(shown.grind, t)}${
-            grindSetting ? ` · ${grindSetting.label}` : ""
-          }`}
-          about={aboutRecipe}
-          steps={steps}
-          totalS={shown.timeS}
-          doseG={shown.coffeeG}
-          waterG={shown.waterG + (shown.bypassG ?? 0)}
+          {...timerBrew.current.props}
           onClose={() => setTimerOpen(false)}
           onDone={(actual, tab) => {
-            const entry = journalEntry();
+            const brewed = timerBrew.current!;
+            // A coffee deleted in another tab meanwhile gets no journal entry and is not saved again.
+            const coffee = coffees.find((c) => c.id === brewed.coffeeId);
+            const entry = coffee && brewed.entry ? { ...brewed.entry, at: new Date().toISOString() } : undefined;
             if (entry) setJournal(recordBrew(actual ? { ...entry, actual } : entry, journal));
-            rememberLast();
+            if (coffee) setCoffees(upsertCoffee({ ...coffee, last: brewed.last }, coffees));
             setTimerOpen(false);
             const next: PendingRate = { at: entry?.at ?? new Date().toISOString(), lot: entry?.lot };
             setPending(next);
@@ -2790,7 +2914,7 @@ export default function BrewPage({
                 {grindSub && <div className="mt-1 truncate text-[12px] text-muted" title={grindSub}>{grindSub}</div>}
                 {body(
                   <>
-                    <div className="-mx-4 mt-1">{grindRows}</div>
+                    <div className="-mx-4 mt-1">{grindRows(true)}</div>
                     {grinderWarn}
                     {dialEl}
                   </>,
@@ -2915,8 +3039,8 @@ export default function BrewPage({
         <button type="button" data-testid="tile-grind" aria-haspopup="dialog" onClick={() => setGrindOpen(true)} className={tile}>
           {tileHead(t("common.grind"))}
           <div className={statValue}>{grindHead}</div>
-          <div className={dialShort ? "truncate text-[12px] font-semibold text-accent-ink" : sub}>
-            {dialShort ? t("dial.tileNext", { what: dialShort }) : grindSub || " "}
+          <div data-testid="tile-grind-note" className={!tileNote && dialShort ? "truncate text-[12px] font-semibold text-accent-ink" : sub}>
+            {tileNote ?? (dialShort ? t("dial.tileNext", { what: dialShort }) : grindSub || " ")}
           </div>
         </button>
         <button type="button" data-testid="tile-timer" aria-haspopup="dialog" onClick={() => setTimerSheetOpen(true)} className={tile}>

@@ -1,7 +1,7 @@
 import { migrateProfile, type SavedProfile, MAX_ROAST_RECORDS, TASTE_LOG_LIMIT, EXTRACT_HISTORY_LIMIT, JOURNAL_PER_COFFEE, MAX_SESSIONS } from "./storage";
 import { contentText } from "./editTime";
 import type { MessageKey } from "../../i18n/en";
-import { idbAvailable, idbGetAll, idbPutMany } from "./idb";
+import { idbAvailable, idbGetAll, idbPutMany, idbUpdate } from "./idb";
 import { sanitizeSources } from "./ai/skills/sources";
 import { KNOWN_SKILL_IDS } from "./ai/skills/types";
 
@@ -22,6 +22,11 @@ export interface BackupKey {
   /** String fields that identify a list item (what the real type has: `id`, or lot + time + method for log entries). */
   idFields?: string[];
   area: "brew" | "roast" | "settings";
+  /**
+   * Replace keeps this device's value when the file has none. For data an older version did not write: its file
+   * must not wipe the newer meaning and leave only the old one.
+   */
+  keepWhenMissing?: boolean;
 }
 
 export const BACKUP_KEYS: BackupKey[] = [
@@ -33,6 +38,7 @@ export const BACKUP_KEYS: BackupKey[] = [
   { key: "kaffe.extract.v1", kind: "list", idFields: ["at", "method"], area: "brew" },
   { key: "kaffe.grinder", kind: "text", area: "brew" },
   { key: "kaffe.grinderOffset.v1", kind: "map", area: "brew" },
+  { key: "kaffe.grinderCorrection.v2", kind: "map", area: "brew", keepWhenMissing: true },
   { key: "kaffe.voice.v1", kind: "map", area: "brew" },
   { key: "kaffe.voiceAdded.v1", kind: "map", area: "brew" },
   { key: "kaffe.brew.bag.v1", kind: "map", area: "brew" },
@@ -89,6 +95,8 @@ export const BACKUP_EXCLUDED: string[] = [
 /** IndexedDB records by store name (today only Coach chats). Optional: older files and devices without IndexedDB have none. */
 export interface BackupIdb {
   coachChats?: unknown[];
+  /** Reading failed, so what this device has is unknown. Never written to a file; see BackupFile.chatsMissing. */
+  unreadable?: true;
 }
 
 export interface BackupFile {
@@ -97,6 +105,8 @@ export interface BackupFile {
   exportedAt: string;
   data: Record<string, unknown>;
   idb?: BackupIdb;
+  /** The Coach chats could not be read when the file was made: Replace leaves this device's chats alone. */
+  chatsMissing?: true;
 }
 
 export interface StorageLike {
@@ -181,14 +191,15 @@ export function cleanChat(raw: unknown): Record<string, unknown> | null {
   };
 }
 
-/** Everything in IndexedDB that backs up, or undefined when there is none (or IndexedDB is unavailable). */
+/** Everything in IndexedDB that backs up, or undefined when there is none (or no IndexedDB at all). A failed read
+ * says so with `unreadable`. */
 export async function readIdbSection(): Promise<BackupIdb | undefined> {
   if (!idbAvailable()) return undefined;
   try {
     const chats = (await idbGetAll<unknown>("coachChats")).map(cleanChat).filter((c): c is Record<string, unknown> => c !== null);
     return chats.length ? { coachChats: chats } : undefined;
   } catch {
-    return undefined;
+    return { unreadable: true };
   }
 }
 
@@ -201,7 +212,14 @@ export function buildBackup(storage: StorageLike, now: Date = new Date(), idb?: 
     const value = cleanValue(spec, spec.kind === "text" ? raw : parseJson(raw));
     if (value !== undefined) data[spec.key] = value;
   }
-  return { kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt: now.toISOString(), data, ...(idb?.coachChats?.length ? { idb } : {}) };
+  return {
+    kind: BACKUP_KIND,
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    data,
+    ...(idb?.coachChats?.length ? { idb } : {}),
+    ...(idb?.unreadable ? { chatsMissing: true as const } : {}),
+  };
 }
 
 export function serializeBackup(backup: BackupFile): string {
@@ -257,7 +275,8 @@ export function parseBackup(text: string): ParsedBackup {
   }
   if (Object.keys(data).length === 0 && !idb) return { ok: false, error: "empty" };
   const exportedAt = typeof raw.exportedAt === "string" ? raw.exportedAt : "";
-  return { ok: true, backup: { kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt, data, ...(idb ? { idb } : {}) }, ignored };
+  const chatsMissing = raw.chatsMissing === true && !idb ? { chatsMissing: true as const } : {};
+  return { ok: true, backup: { kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt, data, ...(idb ? { idb } : {}), ...chatsMissing }, ignored };
 }
 
 export interface BackupCounts {
@@ -384,12 +403,24 @@ const TIMED_PARTS = [
   ["extract", "extractAt"],
 ] as const;
 
+/** What a journal entry says about the grind dial; `grindModel` tells how the numbers are counted. */
+const GRIND_PART = ["setting", "settingLabel", "modelAt", "grindModel"] as const;
+
+/** The two sides' dial numbers are counted differently: the marked side's are kept together. */
+function grindSide(cur: Record<string, unknown>, inc: Record<string, unknown>) {
+  return !cur.grindModel && inc.grindModel && inc.grinderId === cur.grinderId ? inc : undefined;
+}
+
 const savedAt = (v: unknown) => (typeof v === "string" ? Date.parse(v) || 0 : 0);
 
 /** A journal entry joined by field: what either side has stays. Where both have a taste or a reading, the one
  * saved later wins (one with a time beats one without); with no time on either side, the current one. */
 function joinEntries(cur: Record<string, unknown>, inc: Record<string, unknown>): Record<string, unknown> {
   const out = { ...inc, ...cur };
+  const marked = grindSide(cur, inc);
+  if (marked) for (const f of GRIND_PART) if (marked[f] !== undefined) out[f] = marked[f];
+  // An unmarked copy must not lend its dial numbers to a marked one: they may be counted differently.
+  if (cur.grindModel && !inc.grindModel) for (const f of GRIND_PART) if (cur[f] === undefined) delete out[f];
   for (const [part, time] of TIMED_PARTS) {
     if (inc[part] && savedAt(inc[time]) > savedAt(cur[time])) {
       out[part] = inc[part];
@@ -410,14 +441,19 @@ function tally(report: RestoreReport, kind: keyof BackupCounts | undefined, cur:
   // A plan's roasts are joined, so a difference in them alone is not a copy that was left behind.
   const skip = kind === "library" ? ["roasts"] : [];
   // A journal entry is joined by field, so only a field both sides have, differently, is left behind.
-  // A taste or reading with a save time on either side was settled by it, so it is not left behind either.
+  // A taste or reading the file saved with a time was settled by it, so it is not left behind either. One this
+  // device timed and the file did not is: the file's may be the newer one.
   let other = inc;
   if (kind === "journal") {
     const theirs: Record<string, unknown> = { ...(merged as object), ...(inc as object) };
     for (const [part, time] of TIMED_PARTS) {
       const m = merged as Record<string, unknown>;
-      if (savedAt((cur as Record<string, unknown>)[time]) || savedAt((inc as Record<string, unknown>)[time])) theirs[part] = m[part];
+      if (savedAt((inc as Record<string, unknown>)[time])) theirs[part] = m[part];
       theirs[time] = m[time];
+    }
+    const m = merged as Record<string, unknown>;
+    if (!(cur as Record<string, unknown>).grindModel !== !(inc as Record<string, unknown>).grindModel) {
+      for (const f of GRIND_PART) theirs[f] = m[f];
     }
     other = theirs;
   }
@@ -519,7 +555,8 @@ export class BackupRestoreError extends Error {
 /**
  * Write a validated backup into storage.
  *
- * Replace: every backed-up key is cleared first, so the device ends up as the file says.
+ * Replace: every backed-up key is cleared first, so the device ends up as the file says. The exception is the Coach
+ * chats when the file is marked `chatsMissing`: they stay.
  *
  * Merge: only data (the lists, and Coach chats) is written. An item new to this device is added. An item on
  * both sides is overwritten by the file's copy when that is the later edit (see incomingIsLater); Library plans
@@ -554,15 +591,16 @@ export async function applyBackup(
       value = mergeList(spec, Array.isArray(cur) ? cur : [], incoming as unknown[], report);
     }
     if (incoming !== undefined) next.set(spec.key, spec.kind === "text" ? (value as string) : JSON.stringify(value));
-    else if (mode === "replace") next.set(spec.key, null);
+    else if (mode === "replace" && !spec.keepWhenMissing) next.set(spec.key, null);
   }
   const rollback = () => {
-    for (const [key, old] of before) {
+    // Twice: a list that was longer may not fit until the ones that grew are back to their old size.
+    for (const [key, old] of [...before, ...before]) {
       try {
         if (old === null) storage.removeItem(key);
         else storage.setItem(key, old);
       } catch {
-        /* putting back the old value cannot need more room than it had */
+        /* the second pass has the room */
       }
     }
   };
@@ -577,7 +615,7 @@ export async function applyBackup(
   }
   for (const v of next.values()) if (v !== null) report.written++;
   const chats = backup.idb?.coachChats;
-  if (chats || mode === "replace") {
+  if (chats || (mode === "replace" && !backup.chatsMissing)) {
     let ok = true;
     // Counted apart: chats are reported only once they are written.
     const chatReport = emptyReport();
@@ -587,20 +625,24 @@ export async function applyBackup(
       } else if (mode === "replace") {
         await idbPutMany("coachChats", (chats ?? []) as object[], true);
       } else if (chats?.length) {
-        const have = new Map<string, unknown>();
-        for (const c of (await idbGetAll<{ id: string }>("coachChats"))) have.set(c.id, c);
-        for (const c of chats as { id: string }[]) {
-          const prev = have.get(c.id);
-          if (prev === undefined) {
-            have.set(c.id, c);
-            chatReport.added.chats++;
-            continue;
+        await idbUpdate<{ id: string }>("coachChats", (stored) => {
+          const have = new Map<string, unknown>(stored.map((c) => [c.id, c]));
+          const put: object[] = [];
+          for (const c of chats as { id: string }[]) {
+            const prev = have.get(c.id);
+            if (prev === undefined) {
+              have.set(c.id, c);
+              put.push(c);
+              chatReport.added.chats++;
+              continue;
+            }
+            const merged = incomingIsLater(prev, c) ? c : prev;
+            tally(chatReport, "chats", prev, c, merged);
+            have.set(c.id, merged);
+            if (merged !== prev) put.push(merged as object);
           }
-          const merged = incomingIsLater(prev, c) ? c : prev;
-          tally(chatReport, "chats", prev, c, merged);
-          have.set(c.id, merged);
-        }
-        await idbPutMany("coachChats", [...have.values()] as object[], true);
+          return put;
+        });
         report.added.chats = chatReport.added.chats;
         report.updated.chats = chatReport.updated.chats;
         report.keptUndated.chats = chatReport.keptUndated.chats;

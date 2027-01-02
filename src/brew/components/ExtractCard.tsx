@@ -1,3 +1,4 @@
+import { useOtherTabs } from "../../shared/hooks/useOtherTabs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import { Sheet } from "../../shared/components/Sheet";
@@ -46,6 +47,7 @@ export default function ExtractCard({
   const [yieldG, setYieldG] = useState<number | undefined>();
   const [open, setOpen] = useState(false);
   const [history, setHistory] = useState(() => loadExtractHistory());
+  useOtherTabs("kaffe.extract.v1", () => setHistory(loadExtractHistory()));
   const [target, setTarget] = useState<ExtractTarget>(() => loadExtractTarget());
   const weighs = cupWeightMatters(recipe.method, recipe.technique);
   const cupRatio = (recipe.waterG + (recipe.bypassG ?? 0)) / recipe.coffeeG;

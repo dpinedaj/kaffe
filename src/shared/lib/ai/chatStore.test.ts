@@ -4,19 +4,24 @@ import { IDB_STORES, idbGetAll } from "../idb";
 import {
   autoTitle,
   chatStoreIsMemoryOnly,
-  deleteAllChats,
+  deleteChats,
+  changeChat,
   deleteChat,
+  deleteChatIfEmpty,
   getChat,
   listChats,
   newChat,
   renameChat,
   saveChat,
+  type CoachChat,
 } from "./chatStore";
 
 const att = { kind: "studio" as const, label: "Generate: X", context: "{}" };
 
+const deleteEvery = async () => deleteChats((await listChats()).map((c) => c.id));
+
 beforeEach(async () => {
-  await deleteAllChats();
+  await deleteEvery();
 });
 
 describe("chatStore (IndexedDB)", () => {
@@ -55,7 +60,7 @@ describe("chatStore (IndexedDB)", () => {
     await newChat();
     await deleteChat(a.id);
     expect(await listChats()).toHaveLength(1);
-    await deleteAllChats();
+    await deleteEvery();
     expect(await listChats()).toHaveLength(0);
   });
 
@@ -76,5 +81,36 @@ describe("titles of pasted replies", () => {
   });
   it("still prefers what the user asked", () => {
     expect(autoTitle([{ role: "assistant", content: "Reply", at: 1 }, { role: "user", content: "My question", at: 2 }])).toBe("My question");
+  });
+});
+
+describe("a chat used in two tabs", () => {
+  const say = (content: string) => (c: CoachChat) => ({ ...c, messages: [...c.messages, { role: "user" as const, content, at: 1 }] });
+  const contents = async (id: string) => (await getChat(id))?.messages.map((m) => m.content);
+
+  it("adds to the stored chat, keeping what the other tab added", async () => {
+    const seen = await newChat();
+    await Promise.all([changeChat(seen.id, say("one"), seen), changeChat(seen.id, say("two"), seen)]);
+    expect(await contents(seen.id)).toEqual(["one", "two"]);
+  });
+
+  it("never writes back a deleted chat", async () => {
+    const seen = await newChat();
+    await deleteChat(seen.id);
+    expect(await changeChat(seen.id, say("late"), seen)).toBeUndefined();
+    expect(await renameChat(seen.id, "Back")).toBeUndefined();
+    expect(await listChats()).toHaveLength(0);
+  });
+
+  it("deletes only the chats listed, and an empty chat only while it is empty", async () => {
+    const counted = await newChat();
+    const later = await newChat();
+    await deleteChats([counted.id]);
+    await changeChat(later.id, say("written elsewhere"));
+    await deleteChatIfEmpty(later.id);
+    expect((await listChats()).map((c) => c.id)).toEqual([later.id]);
+    const empty = await newChat();
+    await deleteChatIfEmpty(empty.id);
+    expect(await getChat(empty.id)).toBeUndefined();
   });
 });

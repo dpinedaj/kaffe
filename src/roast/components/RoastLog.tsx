@@ -13,7 +13,7 @@ export function RoastDots({ roasts, size = "h-3.5 w-3.5" }: { roasts: readonly L
   const { t } = useI18n();
   const word = (r: LotRoast) => (r.development ? t(WORD[r.development]) : t("rlog.unjudged"));
   return (
-    <div role="img" data-testid="roast-dots" aria-label={t("rlog.dots", { n: roasts.length, list: roasts.map(word).join(", ") })} className="flex items-center gap-2">
+    <div role="img" data-testid="roast-dots" aria-label={t(roasts.length === 1 ? "rlog.dotsOne" : "rlog.dots", { n: roasts.length, list: roasts.map(word).join(", ") })} className="flex items-center gap-2">
       {roasts.map((r) => (
         <span
           key={r.item.id}
@@ -43,7 +43,7 @@ export function RoastLogBody({ roasts, count, next, onUse, onAll }: { roasts: re
       </div>
       {roasts.length > 0 ? (
         <>
-          <div className="mt-2 text-[12px] text-muted">{t("rlog.lastN", { n: roasts.length })}</div>
+          <div className="mt-2 text-[12px] text-muted">{t(roasts.length === 1 ? "rlog.lastOne" : "rlog.lastN", { n: roasts.length })}</div>
           <div className="mt-1.5">
             <RoastDots roasts={roasts} />
           </div>

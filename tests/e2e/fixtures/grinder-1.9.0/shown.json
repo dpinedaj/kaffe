@@ -1,0 +1,14 @@
+{
+ "comandante-c40": {
+  "offset": 3,
+  "shows": "Grind · dial-in | i | 24 clicks | C40 MK4 · medium-coarse | Grinder | Comandante C40 MK4"
+ },
+ "timemore-c2": {
+  "offset": 1,
+  "shows": "Grind · dial-in | i | 20 clicks | Chestnut C2 · medium-coarse | Grinder | Timemore Chestnut C2"
+ },
+ "baratza-encore-esp": {
+  "offset": -2,
+  "shows": "Grind · dial-in | i | 21 | Encore ESP · medium-coarse | Grinder | Baratza Encore ESP"
+ }
+}

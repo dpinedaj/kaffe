@@ -1,3 +1,4 @@
+import { useOtherTabs } from "../../shared/hooks/useOtherTabs";
 import { forwardRef, useEffect, useMemo, useState } from "react";
 import { useI18n } from "../../i18n/LocaleContext";
 import type { MessageKey } from "../../i18n/en";
@@ -98,6 +99,7 @@ export const TasteCard = forwardRef<
   const [note, setNote] = useState("");
   const [flavors, setFlavors] = useState<FlavorId[]>([]);
   const [items, setItems] = useState(() => loadTastes());
+  useOtherTabs("kaffe.taste.v1", () => setItems(loadTastes()));
   const [saved, setSaved] = useState(false);
   const history = useMemo(() => tastesForLot(lot, items).slice(0, 3), [lot, items]);
   const ready = balance != null && strength != null;

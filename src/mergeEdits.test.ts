@@ -166,7 +166,7 @@ describe("edits travel between devices", () => {
 
 describe("a taste or reading added to a brew both devices have", () => {
   const at = "2026-12-01T09:00:00.000Z";
-  const brew: JournalEntry = { at, lot: "coffee:c1", method: "v60", recipe: "Brew", doseG: 15, waterG: 250, ratio: 16.7, grind: "medium" };
+  const brew: JournalEntry = { at, lot: "coffee:c1", method: "v60", recipe: "Brew", doseG: 15, waterG: 250, ratio: 16.7, grind: "medium", grindModel: 1 };
   const taste: JournalTaste = { balance: "balanced", strength: "right" };
   const extract: JournalExtract = { tds: 1.35, ey: 20, unit: "tds" };
   const addTaste = () => recordTaste(brew.lot, taste, brew);

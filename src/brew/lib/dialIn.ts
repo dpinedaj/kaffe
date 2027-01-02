@@ -1,5 +1,5 @@
 import type { Grind } from "./brewCatalogue";
-import { bandForMethod, formatSetting, grinderById, OFFSET_MAX, resolveGrindSetting, snapSetting, stepGrindValue, type GrindSetting } from "./grinders";
+import { bandForMethod, finestSetting, formatSetting, grinderById, modelShift, resolveGrindSetting, snapSetting, stepGrindValue, type GrindSetting } from "./grinders";
 import type { BrewMethod } from "./brewCatalogue";
 import { GRIND_STEP_ORDER, snapped, type JournalEntry } from "./journal";
 import { ratioFactor, stepGrind } from "./taste";
@@ -125,22 +125,6 @@ export function grindStepValue(g: Grind): number {
   return 5 - GRIND_STEP_ORDER.indexOf(g);
 }
 
-/** The grinder offset (-OFFSET_MAX..OFFSET_MAX) whose resulting setting lands closest to `target`. */
-export function closestOffset(target: number, settingAt: (offset: number) => number | undefined): number {
-  let best = 0;
-  let bestD = Infinity;
-  for (let o = -OFFSET_MAX; o <= OFFSET_MAX; o++) {
-    const v = settingAt(o);
-    if (v == null) continue;
-    const d = Math.abs(v - target);
-    if (d < bestD - 1e-9 || (Math.abs(d - bestD) <= 1e-9 && Math.abs(o) < Math.abs(best))) {
-      best = o;
-      bestD = d;
-    }
-  }
-  return best;
-}
-
 /** An axis domain with round ends and a handful of tick values; flat data is padded by `flatPad`. */
 export function niceDomain(
   values: number[],
@@ -181,9 +165,14 @@ export function sweetSpot(rowsNewestFirst: JournalEntry[]): { lo: number; hi: nu
   return hi > lo ? { lo, hi } : undefined;
 }
 
-/** Where Kaffe's model put this brew's grind: the stored value, else the plain band position. */
+/**
+ * Where the card put this brew's grind (Kaffe's number plus the correction of that day): the stored value, else
+ * Kaffe's number. A value counted as up to 1.9 is moved with the start correction, so the setting it taught stays
+ * the same.
+ */
 function modelAtOf(e: JournalEntry): number | undefined {
-  return e.modelAt ?? resolveGrindSetting(e.grinderId, e.method, e.grind)?.at;
+  if (e.modelAt == null) return resolveGrindSetting(e.grinderId, e.method, e.grind)?.kaffe;
+  return e.grindModel === 2 ? e.modelAt : e.modelAt + modelShift(e.grinderId, e.method, e.lot);
 }
 
 export interface CoffeeCalibration {
@@ -215,11 +204,9 @@ export function coffeeCalibration(rowsNewestFirst: JournalEntry[], grinderId: st
   return out.grindBias == null && !strength ? undefined : out;
 }
 
-/** Card proposal plus the learned bias, snapped and kept inside the band and the burr-safe stop. */
+/** The card's number plus the learned bias, on the mill's notch. Only the burr-safe stop holds it. */
 export function biasedSetting(base: GrindSetting, bias: number): number {
-  const floor = Math.max(base.lo, base.grinder.minSafe ?? base.lo);
-  const v = snapSetting(base.at + bias, base.grinder.kind);
-  return Math.min(base.hi, Math.max(floor, v));
+  return Math.max(finestSetting(base.grinder), snapSetting(base.at + bias, base.grinder.kind));
 }
 
 /** Does a learned bias apply on `method`? Only within the grind band it was learned in. */

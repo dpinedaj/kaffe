@@ -3,8 +3,10 @@ import { Short } from "../../shared/components/Short";
 import { Button, Card } from "../../shared/components/ui";
 import { useI18n } from "../../i18n/LocaleContext";
 import { ORIGINS, PROCESSES, VARIETIES, originById, type ProcessId } from "../../shared/lib/knowledge";
+import { applyEdits } from "../../shared/lib/applyEdits";
+import { seeOtherTabs } from "../../shared/hooks/useOtherTabs";
 import { roastDateFor } from "../../shared/lib/storage";
-import { lotDensityClass, upsertLot, type GreenLot } from "../lib/green";
+import { loadLots, lotDensityClass, upsertLot, type GreenLot } from "../lib/green";
 import type { MessageKey } from "../../i18n/en";
 
 const INPUT = "rounded-md bg-card2 px-2 py-1 text-[12px] text-fg outline-none placeholder:text-muted";
@@ -37,6 +39,8 @@ export function GreenCoffee({
   const { t } = useI18n();
   const [draft, setDraft] = useState<GreenLot | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  /** The saved lot as it was when the draft was opened; none for a new one. */
+  const [editing, setEditing] = useState<GreenLot>();
 
   function set<K extends keyof GreenLot>(key: K, value: GreenLot[K]) {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
@@ -68,7 +72,10 @@ export function GreenCoffee({
           </div>
         </div>
         {!draft && (
-          <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={() => setDraft(blankLot())}>
+          <Button variant="secondary" size="sm" className="shrink-0 whitespace-nowrap" onClick={() => {
+              setEditing(undefined);
+              setDraft(blankLot());
+            }}>
             {t("green.add")}
           </Button>
         )}
@@ -117,7 +124,10 @@ export function GreenCoffee({
                   <Button size="sm" onClick={() => onGenerate(lot)}>
                     {t("green.generate")}
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => setDraft(lot)}>
+                  <Button variant="secondary" size="sm" onClick={() => {
+                    setEditing(lot);
+                    setDraft(lot);
+                  }}>
                     {t("common.edit")}
                   </Button>
                   <Button variant="secondary" size="sm" className="text-red!" onClick={() => setConfirmDel(lot.id)}>
@@ -196,10 +206,19 @@ export function GreenCoffee({
             <Button
               size="sm"
               disabled={!draft.name.trim()}
-              onClick={() => {
+              onClick={async () => {
+                const stored = loadLots().find((l) => l.id === draft.id);
+                const edited = editing && stored ? applyEdits(editing, draft, stored) : draft;
                 // A new lot with a purchase weight starts with all of it left.
-                const lot = draft.boughtG !== undefined && draft.leftG === undefined ? { ...draft, leftG: draft.boughtG } : draft;
-                onChange(upsertLot(lots, { ...lot, name: lot.name.trim() }));
+                const lot = edited.boughtG !== undefined && edited.leftG === undefined ? { ...edited, leftG: edited.boughtG } : edited;
+                const saved = { ...lot, name: lot.name.trim() };
+                if (editing && !stored) {
+                  // Deleted in another tab while it was open here: it comes back only as a new lot, and only if asked.
+                  if (!window.confirm(t("tabs.deletedElsewhere"))) return;
+                  // The other tab may have saved while the question was on screen.
+                  await seeOtherTabs();
+                  onChange(upsertLot(loadLots(), { ...saved, id: crypto.randomUUID() }));
+                } else onChange(upsertLot(loadLots(), saved));
                 setDraft(null);
               }}
             >

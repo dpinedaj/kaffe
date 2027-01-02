@@ -68,9 +68,12 @@ function useStripValues() {
     : dev
       ? { value: pct(dev.dtr), label: t("live.dtr") }
       : { value: pct(plan?.targetDtr ?? null), label: t("live.dtrTarget") };
-  const end = dev?.endS != null && !done
-    ? { value: formatClock(dev.endS), label: t("live.endAbout") }
-    : { value: plan?.endS != null ? formatClock(plan.endS) : "—", label: t("live.tl.end") };
+  // Once done, the end is when the roast was stopped, not what the profile planned.
+  const end = done
+    ? { value: formatClock(summary.stopS), label: t("live.tl.end") }
+    : dev?.endS != null
+      ? { value: formatClock(dev.endS), label: t("live.endAbout") }
+      : { value: plan?.endS != null ? formatClock(plan.endS) : "—", label: t("live.tl.end") };
   return { clock, phase, hasPlan, fc, dtr, end, showFc: hasPlan || markS != null || Boolean(done), showDtr: hasPlan || dev != null || Boolean(done) };
 }
 

@@ -1,3 +1,4 @@
+import { useOtherTabs } from "./shared/hooks/useOtherTabs";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import BrewPage from "./brew/pages/BrewPage";
 import { LiveSessionProvider, useLiveSession, type LivePreset } from "./roast/lib/live/LiveSessionProvider";
@@ -146,6 +147,17 @@ export default function App() {
   useEffect(() => {
     setLibrary(loadLibrary());
   }, []);
+  // Another tab saved or merged: take its list. A plan or lot it deleted is no longer the one in use here.
+  useOtherTabs("kaffe.library.v1", () => {
+    const next = loadLibrary();
+    setLibrary(next);
+    if (savedId && !next.some((p) => p.id === savedId)) setSavedId(undefined);
+  });
+  useOtherTabs("kaffe.green.v1", () => {
+    const next = loadLots();
+    setLots(next);
+    if (lotId && !next.some((l) => l.id === lotId)) setLotId(undefined);
+  });
 
   function go(next: AppMode, roastAt?: RoastRoute) {
     leaveScience();
@@ -234,13 +246,14 @@ export default function App() {
   async function saveCurrent() {
     const { generateProfile } = await import("./roast/lib/generate");
     const generated = generateProfile(intent);
-    const prior = priorEntry(library, savedId, generated.kproText);
+    // Read after the wait: another tab may have saved the plan or the lot meanwhile.
+    const prior = priorEntry(loadLibrary(), savedId, generated.kproText);
     // Re-saving a roast replaces its curve only: notes, roast date, favorite, colours, lot and live records stay.
     const item = mergeResave(
       savedFromGenerated(generated.kproText, intent, generated.curveName, generated.profile, savedId),
       prior,
     );
-    const lot = lotId ? lots.find((l) => l.id === lotId) : undefined;
+    const lot = lotId ? loadLots().find((l) => l.id === lotId) : undefined;
     if (lot && prior?.batchG === undefined) {
       item.lotId = lot.id;
       // Offered in the app (grams, then My coffees) once the roast is saved.
@@ -477,7 +490,9 @@ export default function App() {
           onDeduct={(g) => {
             const next = deductBatch(lots, followUp.lotId, g);
             setLots(saveLots(next));
-            setLibrary(upsertProfile({ ...followUp.item, batchG: g }));
+            // The plan as it is stored now; one deleted in another tab stays deleted.
+            const saved = loadLibrary().find((p) => p.id === followUp.item.id);
+            if (saved) setLibrary(upsertProfile({ ...saved, batchG: g }));
           }}
           onAddCoffee={() => onAddToCoffees(bagFromSaved(followUp.item))}
           onClose={() => setFollowUp(null)}

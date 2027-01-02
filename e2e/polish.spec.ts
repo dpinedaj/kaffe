@@ -91,6 +91,14 @@ test("the language buttons say which language is chosen", async ({ page }) => {
 
 /** A 24 × 24 px square on the button's centre reaches it, and it takes no tap from a neighbouring control. */
 async function expectTapArea(button: Locator) {
+  // A sheet slides (phones) or scales (wider) into place, and has not started to for its first frames, which looks
+  // still to Playwright. Wait until it has arrived: no offset, full size and nothing animating.
+  await button.page().waitForFunction((el) => {
+    const sheet = el!.closest(".sheet-glass");
+    if (!sheet) return true;
+    const { translate, scale } = getComputedStyle(sheet);
+    return /^(none|0px( 0px)?)$/.test(translate) && /^(none|1( 1)?)$/.test(scale) && sheet.getAnimations().length === 0;
+  }, await button.elementHandle());
   await button.scrollIntoViewIfNeeded();
   const result = await button.evaluate((el) => {
     const r = el.getBoundingClientRect();

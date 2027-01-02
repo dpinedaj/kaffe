@@ -13,6 +13,23 @@ export interface CoffeeLast {
   technique?: string;
   grinderId?: string;
   grinderOffset?: number;
+  /** Offsets saved up to 1.9 for grinders this coffee was brewed on before `grinderId`. */
+  otherOffsets?: Record<string, number>;
+}
+
+/** The offset saved up to 1.9 that a coffee carries for this grinder, last used or not. */
+export function offsetOf(last: CoffeeLast | undefined, grinderId: string | undefined): number | undefined {
+  if (!last || !grinderId) return undefined;
+  return last.grinderId === grinderId ? last.grinderOffset : last.otherOffsets?.[grinderId];
+}
+
+/** The offset fields of a coffee's `last` once it is brewed on `grinderId`: no grinder's offset is dropped. */
+export function offsetsFor(last: CoffeeLast | undefined, grinderId: string | undefined): Pick<CoffeeLast, "grinderOffset" | "otherOffsets"> {
+  const others = { ...last?.otherOffsets };
+  if (last?.grinderId && last.grinderOffset !== undefined) others[last.grinderId] = last.grinderOffset;
+  const grinderOffset = offsetOf(last, grinderId);
+  if (grinderId) delete others[grinderId];
+  return { grinderOffset, ...(Object.keys(others).length ? { otherOffsets: others } : {}) };
 }
 
 /** A bag the user keeps in "My coffees". Its taste and journal entries attach to `lotOf(id)`. */
@@ -87,6 +104,8 @@ export function normalizeCoffee(raw: unknown): Coffee | null {
     if (typeof l.technique === "string") out.last.technique = l.technique;
     if (typeof l.grinderId === "string") out.last.grinderId = l.grinderId;
     if (typeof l.grinderOffset === "number" && Number.isFinite(l.grinderOffset)) out.last.grinderOffset = l.grinderOffset;
+    const others = Object.entries(l.otherOffsets && typeof l.otherOffsets === "object" ? l.otherOffsets : {}).filter(([, n]) => Number.isFinite(n));
+    if (others.length) out.last.otherOffsets = Object.fromEntries(others);
   }
   return out;
 }

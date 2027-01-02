@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Short } from "./Short";
 import { Info } from "./Info";
 import { createPortal } from "react-dom";
@@ -20,6 +20,8 @@ import {
   type RestoreMode,
   type RestoreReport,
 } from "../lib/backup";
+import { seeOtherTabs } from "../hooks/useOtherTabs";
+import { trapFocus } from "../lib/modalFocus";
 import { MAX_ROAST_RECORDS } from "../lib/storage";
 
 type DirectoryHandle = {
@@ -52,8 +54,8 @@ function download(name: string, text: string) {
 const COUNT_ORDER: (keyof BackupCounts)[] = ["coffees", "journal", "recipes", "tasteLog", "library", "roasts", "green", "cupping", "chats"];
 
 type View =
-  | { at: "home"; share?: "closed" | "failed"; saved?: string; error?: string }
-  | { at: "sent" | "downloaded"; name: string }
+  | { at: "home"; share?: "closed" | "failed"; saved?: string; chatsUnread?: boolean; error?: string }
+  | { at: "sent" | "downloaded"; name: string; chatsUnread: boolean }
   | { at: "file"; backup: BackupFile; ignored: number }
   | { at: "merged"; report: RestoreReport; chatsSkipped: boolean }
   | { at: "replaced"; chatsSkipped: boolean }
@@ -97,7 +99,11 @@ function Counts({ title, counts }: { title: string; counts: BackupCounts }) {
  * Back up everything Kaffe keeps on this device to one file, send it to another device by hand, or merge or restore
  * such a file. No upload and no sync: the file goes only where the person sends it.
  */
-export function BackupDialog({ onClose }: { onClose: () => void }) {
+export function BackupDialog({ onClose, returnFocus }: {
+  onClose: () => void;
+  /** Gets focus on closing: what opened the dialog is gone by then. */
+  returnFocus?: RefObject<HTMLElement | null>;
+}) {
   const { t, locale } = useI18n();
   const file = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<View>({ at: "home" });
@@ -124,9 +130,22 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
 
   // Read the Coach chats on opening: the share menu must open right on the tap, and Safari refuses a late one.
   const chats = useRef<{ idb?: BackupIdb } | null>(null);
+  const [chatsUnread, setChatsUnread] = useState(false);
   useEffect(() => {
-    void readIdbSection().then((idb) => (chats.current = { idb }));
+    void readIdbSection().then((idb) => {
+      chats.current = { idb };
+      setChatsUnread(!!idb?.unreadable);
+    });
   }, []);
+  const readChats = async () => (chats.current ? chats.current.idb : await readIdbSection());
+
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => trapFocus(panelRef.current, { returnTo: returnFocus?.current }), [returnFocus]);
+  // A new view can remove the button that had focus.
+  useEffect(() => {
+    const p = panelRef.current;
+    if (p && !p.contains(document.activeElement)) p.focus({ preventScroll: true });
+  }, [view]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && handleClose();
@@ -135,17 +154,20 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   }, [onClose, view]);
 
   const text = (idb: BackupIdb | undefined) => serializeBackup(buildBackup(localStorage, new Date(), idb));
-  const fresh = async () => ({ name: backupFileName(), text: text(chats.current ? chats.current.idb : await readIdbSection()) });
+  const fresh = async () => {
+    const idb = await readChats();
+    return { name: backupFileName(), text: text(idb), chatsUnread: !!idb?.unreadable };
+  };
   const saveFailed = () => setView({ at: "home", error: t("backup.saveFailed") });
 
   async function send() {
     if (sharing.current) return;
     sharing.current = true;
     try {
-      const idb = chats.current ? chats.current.idb : await readIdbSection();
+      const idb = await readChats();
       const name = shareFileName();
       await navigator.share({ files: [shareFile(name, text(idb))] });
-      setView({ at: "sent", name });
+      setView({ at: "sent", name, chatsUnread: !!idb?.unreadable });
     } catch (e) {
       // AbortError: the person closed the share menu.
       setView({ at: "home", share: (e as Error)?.name === "AbortError" ? "closed" : "failed" });
@@ -158,7 +180,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
     try {
       const out = await fresh();
       download(out.name, out.text);
-      setView({ at: "downloaded", name: out.name });
+      setView({ at: "downloaded", name: out.name, chatsUnread: out.chatsUnread });
     } catch {
       saveFailed();
     }
@@ -171,7 +193,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       const w = await (await dir.getFileHandle(out.name, { create: true })).createWritable();
       await w.write(out.text);
       await w.close();
-      setView({ at: "home", saved: out.name });
+      setView({ at: "home", saved: out.name, chatsUnread: out.chatsUnread });
     } catch (e) {
       if ((e as Error)?.name === "AbortError") return;
       saveFailed();
@@ -197,11 +219,13 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
   }
 
   async function restore(backup: BackupFile, mode: RestoreMode) {
-    if (mode === "replace" && !window.confirm(t("backup.replaceConfirm"))) return;
+    if (mode === "replace" && !window.confirm(t(backup.chatsMissing ? "backup.replaceConfirmNoChats" : "backup.replaceConfirm"))) return;
     if (restored.current === "writing") return;
     restored.current = "writing";
     let chatsSkipped = false;
     try {
+      // The undo copy must hold what other tabs saved while the question was on screen.
+      if (mode === "replace") await seeOtherTabs();
       const report = await applyBackup(localStorage, backup, mode, () => (chatsSkipped = true));
       restored.current = "written";
       setView(mode === "merge" ? { at: "merged", report, chatsSkipped } : { at: "replaced", chatsSkipped });
@@ -220,6 +244,8 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
 
   const skippedChats = (skipped: boolean): ReactNode =>
     skipped && <div className="mt-2 text-[12px] text-orange"><Short text={t("backup.chatsSkipped")} title={t("backup.title")} /></div>;
+
+  const note = (key: MessageKey) => <p className="mt-2 text-[12px] leading-snug text-orange" role="status">{t(key)}</p>;
 
   function result(report: RestoreReport, chatsSkipped: boolean) {
     const kept = COUNT_ORDER.reduce((n, k) => n + report.keptUndated[k], 0);
@@ -270,18 +296,19 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[60] flex items-center justify-center bg-(--scrim) px-6 backdrop-blur-sm"
       onClick={handleClose}
     >
-      <div data-kb-fit className="sheet-glass max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} tabIndex={-1} data-kb-fit className="sheet-glass max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl bg-card p-5 text-left shadow-2xl ring-1 ring-line outline-none" onClick={(e) => e.stopPropagation()}>
         <div className="text-[17px] font-semibold text-fg">{t("backup.title")}</div>
 
         {view.at === "home" && (
           <>
             <div className="mt-2 text-[13px] leading-relaxed text-label">
               {t("backup.intro")}{" "}
-              <Info title={t("backup.about")}>
+              <Info title={t("backup.about")} trap>
                 <p>{t("backup.aboutBody")}</p>
                 <p className="mt-2">{t("backup.aboutSync")}</p>
               </Info>
             </div>
+            {chatsUnread && !(view.saved && view.chatsUnread) && note("backup.chatsUnread")}
             <div className="mt-4 space-y-2">
               <button type="button" className={primary} aria-label={t(canShare ? "backup.send" : "backup.downloadToSend")} onClick={() => void (canShare ? send() : saveDownload())}>
                 {t(canShare ? "backup.send" : "backup.downloadToSend")}
@@ -311,6 +338,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
               </button>
             </div>
             {view.saved && <p className="mt-3 text-[13px] text-green" role="status">{t("backup.saved", { name: view.saved })}</p>}
+            {view.saved && view.chatsUnread && note("backup.chatsUnread")}
             {view.error && <p className="mt-3 text-[13px] text-orange" role="alert">{view.error}</p>}
           </>
         )}
@@ -319,6 +347,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
           <div className={panel}>
             <Heading text={t(view.at === "sent" ? "backup.sentTitle" : "backup.downloadedTitle")} ok />
             <p className="mt-0.5 text-[12px] break-all text-muted">{view.name}</p>
+            {view.chatsUnread && note("backup.chatsUnread")}
             <div className={`${caps} mt-3`}>{t("backup.otherDevice")}</div>
             <ol className="mt-1 list-decimal space-y-1 pl-4 text-[13px] leading-snug text-label">
               <li>{t(view.at === "sent" ? "backup.stepSaveSent" : "backup.stepSaveDownloaded")}</li>
@@ -336,6 +365,7 @@ export function BackupDialog({ onClose }: { onClose: () => void }) {
               <Heading text={t("backup.found", { date: fileDate(view.backup.exportedAt) })} />
               <Counts title={t("backup.inFile")} counts={countBackup(view.backup)} />
               {view.ignored > 0 && <p className="mt-2 text-[12px] text-muted">{t("backup.ignored", { n: view.ignored })}</p>}
+              {view.backup.chatsMissing && note("backup.chatsMissing")}
             </div>
             <button type="button" onClick={() => void restore(view.backup, "merge")} className={`${primary} mt-3`}>
               {t("backup.merge")}

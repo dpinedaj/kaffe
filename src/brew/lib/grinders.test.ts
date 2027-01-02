@@ -16,6 +16,7 @@ import {
   resolveGrindSetting,
   searchGrinders,
   settingAt,
+  startShift,
   stepGrindSetting,
 } from "./grinders";
 
@@ -199,13 +200,11 @@ describe("grinders", () => {
     expect(juicyClicks?.at).toBe(plainClicks?.at);
   });
 
-  it("personal offset +2 moves the C3S Pro V60 setting about one grind word coarser", () => {
+  it("adds a correction in the mill's own clicks", () => {
     const dose = { coffeeG: 15, cardDoseG: 15 };
-    const a = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", dose);
-    const b = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", { ...dose, offsetSteps: 2 });
-    const word = 0.14 * ((a?.hi ?? 0) - (a?.lo ?? 0));
-    expect((b?.at ?? 0) - (a?.at ?? 0)).toBeCloseTo(word, 1);
-    expect(b?.at).toBeGreaterThan(a?.at ?? 0);
+    const a = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", dose)!;
+    const b = resolveGrindSetting("timemore-c3s-pro", "v60", "medium", { ...dose, correction: { d: 2 } })!;
+    expect([formatSetting(a.at, "clicks"), b.at, formatSetting(b.kaffe, "clicks")]).toEqual(["15", 17, "15"]);
   });
 
   it("lands a day-7 Colombia natural Switch near 18 clicks on the C3S Pro, not 14", () => {
@@ -321,7 +320,9 @@ describe("grind size across every method and flavor bag", () => {
       for (const method of ["v60", "switch", "espresso"] as const) {
         const out = resolveGrindSetting(id, method, "medium");
         if (!out) continue;
-        const t = bandPos(out.at, out.lo, out.hi);
+        // The chart position, before any published start correction.
+        const band = grinderById(id)!.bands[out.band]!;
+        const t = bandPos(out.at - startShift(id, out.band), band.lo, band.hi);
         expect(t, `${id} ${method}`).toBeGreaterThanOrEqual(0.5);
         expect(t, `${id} ${method}`).toBeLessThanOrEqual(0.7);
       }
@@ -362,10 +363,10 @@ describe("grind size across every method and flavor bag", () => {
     expect(stepGrindSetting(now!, -1)).toEqual({ from: "15", to: "16", clicks: true });
   });
 
-  it("moves at least one notch and stops at the edge of the band", () => {
+  it("moves at least one notch and stops only at the burr-safe stop", () => {
     const now = resolveGrindSetting("timemore-c3s-pro", "v60", "fine")!;
-    const tight = { ...now, lo: 10, hi: 11, at: 10.4 };
-    expect(stepGrindSetting(tight, -1)?.to).toBe("11");
+    const tight = { ...now, lo: 10, hi: 11, at: 6 };
+    expect(stepGrindSetting(tight, -1)?.to).toBe("7");
     expect(stepGrindSetting(tight, 1)).toBeUndefined();
   });
 

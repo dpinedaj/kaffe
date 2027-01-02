@@ -18,7 +18,7 @@ import {
   shareFileName,
   type StorageLike,
 } from "./backup";
-import { idbClose, idbGetAll, idbPutMany } from "./idb";
+import { idbClose, idbGetAll, idbPutMany, idbPut, idbUpdate } from "./idb";
 
 function memory(initial: Record<string, string> = {}): StorageLike & { data: Map<string, string> } {
   const data = new Map(Object.entries(initial));
@@ -190,6 +190,33 @@ describe("backup", () => {
     expect(store.data).toEqual(before);
   });
 
+  it("puts every list back when storage is full, also one that had become shorter", async () => {
+    const long = JSON.stringify([{ id: "a", name: "x".repeat(200) }]);
+    const store = memory({ "kaffe.library.v1": "[]", "kaffe.coffees.v1": long });
+    const before = new Map(store.data);
+    const size = () => [...store.data.values()].join("").length;
+    const room = size() + 50;
+    const full: StorageLike = {
+      ...store,
+      setItem: (k, v) => {
+        if (k === "kaffe.journal.v1" || size() - (store.getItem(k)?.length ?? 0) + v.length > room) throw new Error("QuotaExceededError");
+        store.setItem(k, v);
+      },
+    };
+    const data = { "kaffe.coffees.v1": [], "kaffe.library.v1": [{ id: "b", name: "y".repeat(200) }], "kaffe.journal.v1": [] };
+    const backup = { kind: "kaffe.backup", version: 1, data } as unknown as Parameters<typeof applyBackup>[1];
+    await expect(applyBackup(full, backup, "replace")).rejects.toThrow(BackupRestoreError);
+    expect(store.data).toEqual(before);
+  });
+
+  it("leaves the store as it was when a write throws after the clear", async () => {
+    await idbClose();
+    await idbPutMany("coachChats", [{ id: "mine" }], true);
+    // A record without an id makes put() itself throw.
+    await expect(idbPutMany("coachChats", [{ id: "first" }, {}], true)).rejects.toThrow();
+    expect(await idbGetAll("coachChats")).toEqual([{ id: "mine" }]);
+  });
+
   it("backs up and restores Coach chats from IndexedDB, merging by id", async () => {
     await idbClose();
     await idbPutMany("coachChats", [
@@ -253,6 +280,66 @@ describe("backup", () => {
     } finally {
       Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: real });
       await idbClose();
+    }
+  });
+
+  const chat = (id: string) => ({ id, area: "roast", title: id, createdAt: 1, updatedAt: 1, attachments: [], messages: [] });
+  const ids = async () => (await idbGetAll<{ id: string }>("coachChats")).map((c) => c.id);
+
+  it("tells a failed chat read from no chats, and marks the file", async () => {
+    await idbClose();
+    await idbPutMany("coachChats", [], true);
+    expect(await readIdbSection()).toBeUndefined();
+
+    const real = globalThis.indexedDB;
+    await idbClose();
+    Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: { open: () => { throw new Error("blocked"); } } });
+    try {
+      const idb = await readIdbSection();
+      expect(idb).toEqual({ unreadable: true });
+      const file = JSON.parse(serializeBackup(buildBackup(sample(), new Date(), idb)));
+      expect(file).toMatchObject({ version: 1, chatsMissing: true });
+      expect(file.idb).toBeUndefined();
+      // The rest of the file is still made.
+      expect(Object.keys(file.data).length).toBeGreaterThan(0);
+
+      Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: undefined });
+      expect(await readIdbSection()).toBeUndefined();
+    } finally {
+      Object.defineProperty(globalThis, "indexedDB", { configurable: true, value: real });
+      await idbClose();
+    }
+  });
+
+  it("a merge keeps a chat saved while it was reading", async () => {
+    await idbClose();
+    await idbPutMany("coachChats", [chat("mine")], true);
+    const parsed = parseBackup(serializeBackup(buildBackup(sample(), new Date(), { coachChats: [chat("theirs")] })));
+    if (!parsed.ok) throw new Error("parse");
+    const merge = applyBackup(memory(), parsed.backup, "merge");
+    // Another tab's save, started after the merge was.
+    await Promise.all([merge, idbPut("coachChats", chat("other"))]);
+    expect((await ids()).sort()).toEqual(["mine", "other", "theirs"]);
+  });
+
+  it("a merge that cannot write a chat leaves the store as it was", async () => {
+    await idbClose();
+    await idbPutMany("coachChats", [chat("mine")], true);
+    await expect(idbUpdate("coachChats", () => [chat("new"), { title: "no id" }])).rejects.toThrow();
+    expect(await ids()).toEqual(["mine"]);
+  });
+
+  it("Replace keeps this device's chats for a marked file, and removes them for an unmarked one", async () => {
+    await idbClose();
+    for (const [idb, left] of [[{ unreadable: true }, ["mine"]], [undefined, []]] as const) {
+      await idbPutMany("coachChats", [chat("mine")], true);
+      const parsed = parseBackup(serializeBackup(buildBackup(sample(), new Date(), idb)));
+      if (!parsed.ok) throw new Error("parse");
+      expect(!!parsed.backup.chatsMissing).toBe(!!idb);
+      let skipped = 0;
+      await applyBackup(memory(), parsed.backup, "replace", () => skipped++);
+      expect(await ids()).toEqual(left);
+      expect(skipped).toBe(0);
     }
   });
 
@@ -377,5 +464,87 @@ describe("backup", () => {
 
   it("shareFileName ends in .txt so the share sheet accepts it", () => {
     expect(shareFileName(new Date(2026, 0, 5))).toBe("kaffe-backup-2026-01-05.txt");
+  });
+});
+
+describe("grinder corrections across versions", () => {
+  const V2 = "kaffe.grinderCorrection.v2";
+  const mine = JSON.stringify({ m: { d: 5 } });
+  /** A file as version 1.9.0 wrote it: offsets only. */
+  const old = () =>
+    JSON.stringify({
+      kind: "kaffe.backup",
+      version: 1,
+      data: {
+        "kaffe.grinderOffset.v1": { m: 3 },
+        "kaffe.journal.v1": [{ lot: "a", at: "2026-01-01T00:00:00Z", method: "v60", grinderId: "m", setting: 3, modelAt: 2.85 }],
+      },
+    });
+  const load = async (storage: StorageLike, text: string, mode: "merge" | "replace") => {
+    const parsed = parseBackup(text);
+    if (!parsed.ok) throw new Error(parsed.error);
+    return applyBackup(storage, parsed.backup, mode);
+  };
+
+  it("an old file, replaced or merged, leaves this device's newer correction", async () => {
+    for (const mode of ["replace", "merge"] as const) {
+      const device = memory({ [V2]: mine });
+      await load(device, old(), mode);
+      expect(device.getItem(V2), mode).toBe(mine);
+    }
+  });
+
+  it("a new file carries corrections to another device on replace", async () => {
+    const device = memory({ [V2]: JSON.stringify({ m: { d: -1 } }) });
+    await load(device, serializeBackup(buildBackup(memory({ [V2]: mine }))), "replace");
+    expect(device.getItem(V2)).toBe(mine);
+  });
+
+  it("merging keeps dial numbers of one counting together, whichever side is newer", async () => {
+    const now = { lot: "a", at: "2026-01-01T00:00:00Z", method: "v60", grinderId: "m", setting: 30, modelAt: 29, grindModel: 1 };
+    const K = "kaffe.journal.v1";
+    const device = memory({ [K]: JSON.stringify([now]) });
+    const report = await load(device, old(), "merge");
+    expect(JSON.parse(device.getItem(K)!)).toEqual([now]);
+    expect(report.keptUndated.journal).toBe(0);
+
+    // The old copy is on the device and the file is the newer one.
+    const behind = memory({ [K]: JSON.stringify([JSON.parse(old()).data[K][0]]) });
+    await load(behind, serializeBackup(buildBackup(memory({ [K]: JSON.stringify([now]) }))), "merge");
+    expect(JSON.parse(behind.getItem(K)!)).toEqual([now]);
+  });
+});
+
+describe("a reading left behind", () => {
+  const K = "kaffe.journal.v1";
+  const entry = (extra: object) => ({ lot: "a", at: "2026-01-01T00:00:00Z", method: "v60", ...extra });
+  const T1 = "2026-02-01T00:00:00Z";
+  const T2 = "2026-03-01T00:00:00Z";
+  const merge = async (mine: object, theirs: object) => {
+    const device = memory({ [K]: JSON.stringify([entry(mine)]) });
+    const parsed = parseBackup(serializeBackup(buildBackup(memory({ [K]: JSON.stringify([entry(theirs)]) }))));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const report = await applyBackup(device, parsed.backup, "merge");
+    return { count: report.keptUndated.journal, kept: JSON.parse(device.getItem(K)!)[0] };
+  };
+
+  for (const [part, time] of [["taste", "tasteAt"], ["extract", "extractAt"]]) {
+    it(`counts a ${part} only this device dated, and keeps this device's`, async () => {
+      const r = await merge({ [part]: "mine", [time]: T1 }, { [part]: "theirs" });
+      expect(r.count).toBe(1);
+      expect(r.kept[part]).toBe("mine");
+    });
+
+    it(`does not count a ${part} settled by a save time, or an equal one`, async () => {
+      expect((await merge({ [part]: "mine" }, { [part]: "theirs", [time]: T1 })).count).toBe(0);
+      expect((await merge({ [part]: "mine", [time]: T2 }, { [part]: "theirs", [time]: T1 })).count).toBe(0);
+      expect((await merge({ [part]: "mine", [time]: T1 }, { [part]: "theirs", [time]: T2 })).count).toBe(0);
+      expect((await merge({ [part]: "same", [time]: T1 }, { [part]: "same" })).count).toBe(0);
+    });
+  }
+
+  it("counts an entry once when both its taste and its reading differ", async () => {
+    const r = await merge({ taste: "a", tasteAt: T1, extract: "b", extractAt: T1 }, { taste: "c", extract: "d" });
+    expect(r.count).toBe(1);
   });
 });

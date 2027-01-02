@@ -1,6 +1,8 @@
 import { bedResistsDose, type BrewMethod, type Grind } from "./brewCatalogue";
 import { GRINDER_CATALOG } from "./grinders.catalog";
 import { COMMUNITY_GRINDERS } from "./communityPacks";
+import { UNIT_FIXES, V60_START_SHIFTS } from "./grinders.corrections";
+import { loadCoffees, lotOf, offsetOf } from "./coffees";
 
 const KEY = "kaffe.grinder";
 
@@ -16,7 +18,7 @@ export type GrindBandId =
   | "coldBrew"
   | "cupping";
 
-export type SettingKind = "clicks" | "dial" | "niche" | "dotted" | "letters" | "rotation" | "label";
+export type SettingKind = "clicks" | "dial" | "niche" | "dotted" | "letters" | "rotation" | "ticks" | "label";
 
 export interface GrindBand {
   lo: number;
@@ -51,7 +53,10 @@ export interface GrindSetting {
   band: GrindBandId;
   lo: number;
   hi: number;
+  /** The number to turn to; on the mill's own notch once corrected. */
   at: number;
+  /** Kaffe's own number for the same brew, without the person's correction. */
+  kaffe: number;
   label: string;
 }
 
@@ -77,7 +82,17 @@ const BRAND_ALIASES: Record<string, string[]> = {
 };
 
 /** Honest Coffee Guide starting settings. Zero / chirp is burrs touching unless noted. */
-export const GRINDERS: Grinder[] = [...GRINDER_CATALOG, ...COMMUNITY_GRINDERS];
+export const GRINDERS: Grinder[] = [...GRINDER_CATALOG, ...COMMUNITY_GRINDERS].map(fixUnits);
+
+function fixUnits(g: Grinder): Grinder {
+  const fix = UNIT_FIXES[g.id];
+  if (!fix) return g;
+  const scale = (v: number) => Math.round(v * fix.perNumber);
+  const bands = Object.fromEntries(
+    Object.entries(g.bands).map(([id, b]) => [id, { lo: scale(b.lo), hi: scale(b.hi) }]),
+  ) as Grinder["bands"];
+  return { ...g, kind: fix.kind, unit: fix.unit, bands };
+}
 
 /**
  * Mills the maker sells for filter, not espresso. HCG still extrapolates an
@@ -305,29 +320,61 @@ export function formatSetting(value: number, kind: SettingKind, grinder?: Pick<G
   if (kind === "letters" && grinder?.steps) return formatLetters(value, grinder.steps);
   if (kind === "rotation" && grinder?.steps) return formatRotation(value, grinder.steps, grinder.sep ?? "+");
   if (kind === "niche" || kind === "clicks") return String(Math.round(value));
+  if (kind === "ticks") {
+    const v = Math.max(0, Math.round(value));
+    return `${Math.floor(v / 10)}.${v % 10}`;
+  }
   const rounded = Math.round(value * 2) / 2;
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
-/** One "My grinder offset" step = half a grind word of band-t (positive = coarser). */
-export const OFFSET_STEP_T = 0.07;
-export const OFFSET_MAX = 3;
+/** How far Kaffe's number on `band` sits from the plain chart position, in the mill's units (see corrections). */
+export function startShift(grinderId: string | undefined, band: GrindBandId): number {
+  const s = band === "v60" && grinderId ? V60_START_SHIFTS[grinderId] : undefined;
+  const grinder = s && grinderById(grinderId);
+  return s && grinder ? s.notches * notchFor(grinder.kind) : 0;
+}
+
+/**
+ * What a journal entry's `modelAt` counted as up to 1.9 (`grindModel` 1 or none) lacks of today's number: the start
+ * shift. Nothing for a brew counted with an old offset, the mill's or its coffee's: that number already is the old one.
+ */
+export function modelShift(grinderId: string | undefined, method: BrewMethod, lot: string): number {
+  if (!grinderId || (!UNIT_FIXES[grinderId] && (legacyOffset(grinderId) || coffeeOffset(lot, grinderId)))) return 0;
+  return startShift(grinderId, bandForMethod(method));
+}
+
+/** The finest setting the app will show: the burr-safe stop, else the mill's zero. */
+export function finestSetting(grinder: Grinder): number {
+  return grinder.minSafe ?? 0;
+}
 
 export function resolveGrindSetting(
   grinderId: string | undefined,
   method: BrewMethod,
   grind: Grind,
-  dose?: { coffeeG?: number; cardDoseG?: number; nudgeT?: number; offsetSteps?: number },
+  opts?: { coffeeG?: number; cardDoseG?: number; nudgeT?: number; correction?: Correction },
 ): GrindSetting | undefined {
   const grinder = grinderById(grinderId);
   if (!grinder || grinder.kind === "label" || !grinderFitsMethod(grinder, method)) return undefined;
   const bandId = bandForMethod(method);
   const range = grinder.bands[bandId];
   if (!range) return undefined;
-  const extraT = doseGrindT(method, dose?.coffeeG, dose?.cardDoseG) + (dose?.nudgeT ?? 0) +
-    (dose?.offsetSteps ?? 0) * OFFSET_STEP_T;
-  const at = settingAt(range.lo, range.hi, grind, grinder.minSafe, extraT);
-  return { grinder, band: bandId, lo: range.lo, hi: range.hi, at, label: labelFor(grinder, range.lo, range.hi, at) };
+  const extraT = doseGrindT(method, opts?.coffeeG, opts?.cardDoseG) + (opts?.nudgeT ?? 0);
+  const chart = settingAt(range.lo, range.hi, grind, grinder.minSafe, extraT);
+  const shift = startShift(grinder.id, bandId);
+  const floor = finestSetting(grinder);
+  const kaffe = Math.max(floor, chart + shift);
+  const c = opts?.correction;
+  let at = kaffe;
+  // An untouched old offset counts as 1.9 did: a share of this brewer's own range, from the chart position.
+  if (c?.steps) at = Math.max(floor, settingAt(range.lo, range.hi, grind, grinder.minSafe, extraT + c.steps * LEGACY_STEP_T));
+  // A correction moves whole notches from the notch Kaffe's own number shows.
+  else if (c && (c.d || c.chart)) at = Math.max(floor, snapSetting(c.chart ? chart : kaffe, grinder.kind) + c.d);
+  // A corrected start outside the chart widens the usual range, so Kaffe's own number is never "past" it.
+  const lo = shift ? Math.min(range.lo, snapSetting(kaffe, grinder.kind)) : range.lo;
+  const hi = shift ? Math.max(range.hi, snapSetting(kaffe, grinder.kind)) : range.hi;
+  return { grinder, band: bandId, lo, hi, at, kaffe, label: labelFor(grinder, lo, hi, at) };
 }
 
 function labelFor(grinder: Grinder, lo: number, hi: number, at: number): string {
@@ -349,7 +396,7 @@ export function withSettingAt(setting: GrindSetting, value: number): GrindSettin
 const GRIND_STEP_T = 0.14;
 
 /** Smallest move the grinder's own scale can show. */
-function notchFor(kind: SettingKind): number {
+export function notchFor(kind: SettingKind): number {
   return kind === "dial" || kind === "rotation" ? 0.5 : 1;
 }
 
@@ -367,7 +414,7 @@ export function snapSetting(value: number, kind: SettingKind): number {
 
 /**
  * Numeric form of one step finer / coarser (`dir` 1 = finer), starting from `setting.at`.
- * At least one notch, never past the band or the burr-safe stop.
+ * At least one notch. It may pass the chart's range; only the burr-safe stop (or zero) holds it.
  */
 export function stepGrindValue(setting: GrindSetting, dir: -1 | 1): { from: number; to: number } | undefined {
   const { grinder, lo, hi } = setting;
@@ -375,14 +422,14 @@ export function stepGrindValue(setting: GrindSetting, dir: -1 | 1): { from: numb
   const from = snapSetting(setting.at, grinder.kind);
   let to = snapSetting(from - dir * GRIND_STEP_T * (hi - lo), grinder.kind);
   if (to === from) to = from - dir * notch;
-  to = Math.min(hi, Math.max(lo, grinder.minSafe ?? lo, to));
+  to = Math.max(finestSetting(grinder), to);
   if (Math.abs(to - from) < notch / 2) return undefined;
   return { from, to };
 }
 
 /**
  * Where "one step finer / coarser" lands on the kitchen grinder (`dir` 1 = finer).
- * At least one notch, never past the band or the burr-safe stop.
+ * At least one notch, never past the burr-safe stop.
  */
 export function stepGrindSetting(setting: GrindSetting, dir: -1 | 1): GrindStep | undefined {
   const step = stepGrindValue(setting, dir);
@@ -430,32 +477,151 @@ export function saveKitchenGrinder(id: string | undefined): void {
   }
 }
 
-const OFFSET_KEY = "kaffe.grinderOffset.v1";
+/**
+ * A person's correction for one mill: `d` in the mill's own units, added to Kaffe's number on every brewer.
+ * `chart` marks one carried over from before the start corrections: it counts from the chart position, so the
+ * number that person saw does not move.
+ * `steps` is an offset saved up to 1.9 that nobody has changed since: each brewer shows what 1.9 showed, and `d`
+ * and `chart` are not used (1.10.1 reads them). The first − or + or typed number replaces it with a plain `d`.
+ */
+export interface Correction {
+  d: number;
+  chart?: boolean;
+  steps?: number;
+  /** ISO time it was saved. */
+  at?: string;
+}
 
-function loadOffsets(): Record<string, number> {
+const CORRECTION_KEY = "kaffe.grinderCorrection.v2";
+/** The −3…+3 steps saved up to 1.9. Read, never written: an older version keeps working with them. */
+const OFFSET_KEY = "kaffe.grinderOffset.v1";
+/** What one of those steps was: 0.07 of the method's range. */
+const LEGACY_STEP_T = 0.07;
+const LEGACY_MAX = 3;
+
+function loadMap(key: string): Record<string, unknown> {
   try {
-    const raw = localStorage.getItem(OFFSET_KEY);
+    const raw = localStorage.getItem(key);
     const o = raw ? JSON.parse(raw) : {};
-    return o && typeof o === "object" ? o : {};
+    return o && typeof o === "object" && !Array.isArray(o) ? o : {};
   } catch {
     return {};
   }
 }
 
-export function loadGrinderOffset(id: string | undefined): number {
-  if (!id) return 0;
-  const v = Number(loadOffsets()[id]);
-  return Number.isFinite(v) ? Math.max(-OFFSET_MAX, Math.min(OFFSET_MAX, Math.round(v))) : 0;
+function clampSteps(steps: number): number {
+  return Math.max(-LEGACY_MAX, Math.min(LEGACY_MAX, Math.round(steps)));
 }
 
-export function saveGrinderOffset(id: string | undefined, steps: number): void {
+export function legacyOffset(id: string): number {
+  const v = Number(loadMap(OFFSET_KEY)[id]);
+  return Number.isFinite(v) ? clampSteps(v) : 0;
+}
+
+/** The offset a saved coffee still carries from 1.9 for this mill. 1.9 could remove the mill's and leave this one. */
+function coffeeOffset(lot: string, grinderId: string): number {
+  const last = loadCoffees().find((c) => lotOf(c.id) === lot)?.last;
+  return clampSteps(offsetOf(last, grinderId) ?? 0);
+}
+
+export function correctionFromOffset(id: string, steps: number): Correction {
+  const grinder = grinderById(id);
+  const n = clampSteps(steps);
+  if (!grinder || !n) return { d: 0 };
+  // The notches the steps moved a medium V60.
+  const range = grinder.bands.v60 ?? grinder.bands.pourOver;
+  const at = (k: number) => snapSetting(settingAt(range!.lo, range!.hi, "medium", grinder.minSafe, k * LEGACY_STEP_T), grinder.kind);
+  const d = range ? at(n) - at(0) : 0;
+  // A mill whose unit was wrong showed no true number to keep: its steps count from the corrected start.
+  return UNIT_FIXES[id] ? { d } : { d, chart: true, steps: n };
+}
+
+function storedCorrection(id: string): Correction | undefined {
+  const x = loadMap(CORRECTION_KEY)[id] as Partial<Correction> | undefined;
+  if (!x || typeof x.d !== "number" || !Number.isFinite(x.d)) return undefined;
+  const steps = typeof x.steps === "number" && Number.isFinite(x.steps) ? clampSteps(x.steps) : 0;
+  return { d: x.d, ...(x.chart === true ? { chart: true } : {}), ...(steps ? { steps } : {}), ...(typeof x.at === "string" ? { at: x.at } : {}) };
+}
+
+export function loadCorrection(id: string | undefined): Correction {
+  if (!id) return { d: 0 };
+  return storedCorrection(id) ?? correctionFromOffset(id, legacyOffset(id));
+}
+
+/** A zero is stored too, so that "back to Kaffe's number" is not undone by an old offset. */
+export function saveCorrection(id: string | undefined, c: Correction, now = new Date()): void {
   if (!id) return;
   try {
-    const all = loadOffsets();
-    if (steps) all[id] = steps;
-    else delete all[id];
-    localStorage.setItem(OFFSET_KEY, JSON.stringify(all));
+    const all = loadMap(CORRECTION_KEY);
+    all[id] = { d: c.d, ...(c.chart ? { chart: true } : {}), ...(c.steps ? { steps: c.steps } : {}), at: now.toISOString() };
+    localStorage.setItem(CORRECTION_KEY, JSON.stringify(all));
   } catch {
     /* quota / private mode */
+  }
+}
+
+/**
+ * The correction to show for a saved coffee from before, which carries its own offset. The offset counts only when
+ * this mill has nothing saved at all, and it is kept for the mill unless `otherStoresZero`: another coffee of the
+ * mill stores 0, and saving it would move that coffee too.
+ */
+export function adoptCoffeeOffset(id: string | undefined, steps: number | undefined, otherStoresZero = false): Correction {
+  if (!id || !steps || storedCorrection(id) || loadMap(OFFSET_KEY)[id] !== undefined) return loadCorrection(id);
+  const c = correctionFromOffset(id, steps);
+  if (!otherStoresZero) saveCorrection(id, c);
+  return c;
+}
+
+/** "This is the number that worked": the correction that makes `setting` show `value`. */
+export function correctionFor(setting: GrindSetting, value: number): Correction {
+  const at = Math.max(finestSetting(setting.grinder), snapSetting(value, setting.grinder.kind));
+  return { d: at - snapSetting(setting.kaffe, setting.grinder.kind) };
+}
+
+/** One press finer (`dir` -1) or coarser (1) from what `setting` (resolved with `current`) shows. */
+export function nudgeCorrection(setting: GrindSetting, current: Correction, dir: -1 | 1): Correction {
+  const notch = notchFor(setting.grinder.kind);
+  const floor = finestSetting(setting.grinder);
+  const shown = snapSetting(setting.at, setting.grinder.kind);
+  // The first press on an old offset: one notch from what this brewer shows, and a plain correction from then on.
+  if (current.steps) {
+    if (dir < 0 && shown <= floor) return current;
+    return correctionFor(setting, shown + dir * notch);
+  }
+  if (shown > floor) return { ...current, d: current.d + dir * notch };
+  if (dir < 0) return current;
+  // Held at the floor (the stored number may point below it here): count from what is shown.
+  const from = current.chart ? setting.kaffe - startShift(setting.grinder.id, setting.band) : setting.kaffe;
+  return { ...current, d: floor + notch - snapSetting(from, setting.grinder.kind) };
+}
+
+/** A typed number in the mill's own notation, or undefined when it is not one. */
+export function parseSetting(text: string, grinder: Pick<Grinder, "kind" | "steps" | "sep">): number | undefined {
+  const s = text.trim().toUpperCase().replace(/,/g, ".");
+  let m: RegExpMatchArray | null;
+  switch (grinder.kind) {
+    case "clicks":
+    case "niche":
+      return /^\d+$/.test(s) ? Number(s) : undefined;
+    case "dial":
+      return /^\d+(\.[05])?$/.test(s) ? Number(s) : undefined;
+    case "ticks":
+      m = s.match(/^(\d+)(?:\.(\d))?$/);
+      return m ? Number(m[1]) * 10 + Number(m[2] ?? 0) : undefined;
+    case "dotted":
+      m = s.match(/^(\d+)\.(\d)\.(\d)$/);
+      return m ? Number(m[1]) * 100 + Number(m[2]) * 10 + Number(m[3]) : undefined;
+    case "letters":
+      m = s.match(/^(\d+)([A-Z])$/);
+      return m && grinder.steps && m[2].charCodeAt(0) - 65 < grinder.steps && Number(m[1]) > 0
+        ? (Number(m[1]) - 1) * grinder.steps + m[2].charCodeAt(0) - 65
+        : undefined;
+    case "rotation": {
+      if (/^\d+(\.[05])?$/.test(s)) return Number(s);
+      m = s.match(grinder.sep === "/" ? /^(\d+)\/(\d+(?:\.[05])?)$/ : /^(\d+)\+(\d+(?:\.[05])?)$/);
+      return m && grinder.steps ? Number(m[1]) * grinder.steps + Number(m[2]) : undefined;
+    }
+    default:
+      return undefined;
   }
 }

@@ -199,7 +199,7 @@ export default function RoastWorkspace({
               onClick={() => go(libraryOpen ? lastMode : "library")}
               className="flex h-8 shrink-0 items-center rounded-full border border-white/25 px-3 text-[14px] font-semibold text-hero-muted"
             >
-              {plan.library.length === 1 ? t("rlog.countOne") : t("plan.roastsPill", { n: plan.library.length })}
+              {t("plan.roastsPill", { n: plan.library.length })}
               <span aria-hidden="true" className="ml-1">▾</span>
             </button>
           </div>
